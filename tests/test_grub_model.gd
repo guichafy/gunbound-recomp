@@ -27,7 +27,7 @@ func fresh(facing: int = 1, item: String = ""):
 	return model
 
 func test_row() -> void:
-	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/openbound/grub/combat_native.json"))
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/classic/combat/grub.json"))
 	var row: Array = catalog.row
 	check(row.size() == 83 and int(row[22]) == 1000 and int(row[23]) == 0 and int(row[24]) == 0, "type 12 row: life 1000, shield 0, shield regen 0")
 	check(Mobiles.force_max(13) == int(row[25]) and Mobiles.gravity_native(13) == int(row[40]), "force [25] and gravity [40] feed the Godot tables")

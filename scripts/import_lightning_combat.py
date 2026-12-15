@@ -27,7 +27,7 @@ def main():
     weapons=[dict(power=row[i],dimension=row[i+3],aspect=row[i+6],shock_radius=row[i+9],flags=row[i+10],shock=row[i+11],chain=row[i+12])for i in [44,57,70]]
     catalog=dict(binary_sha256=PE_SHA,characterdata_sha256=DAT_SHA,weapons=weapons,
         body=dict(width=row[0],height=row[1],vulnerability=row[21],hp=row[22],shield=row[23],regen=row[24],force=row[25],gravity=row[40]))
-    (ROOT/'assets/openbound/lightning/combat_native.json').write_text(json.dumps(catalog,indent=2)+'\n')
+    (ROOT/'assets/classic/combat/lightning.json').write_text(json.dumps(catalog,indent=2)+'\n')
     fixtures=[]
     for shot in weapons:
         for dx in range(-70,71,7):

@@ -52,7 +52,7 @@ class AdukaAssets(unittest.TestCase):
         self.assertEqual(self.read(0x4c4f9a, 3), bytes.fromhex("536a14"))
 
     def test_native_combat_catalog_and_luts(self):
-        catalog = json.loads((FOLDER / "combat_native.json").read_text())
+        catalog = json.loads((ROOT / "assets/classic/combat/aduka.json").read_text())
         rows = json.loads((ROOT / ".tools/battle-execution/shots-research/characterdata.json").read_text())["rows"]
         for body in catalog["bodies"].values():
             row = rows[body["source_type"]]

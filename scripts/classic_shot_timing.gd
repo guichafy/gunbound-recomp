@@ -7,7 +7,7 @@ static var records: Dictionary = {}
 static func prewarm() -> void:
 	if not records.is_empty():
 		return
-	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/openbound/classic/shot_timing.json"))
+	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/classic/combat/shot_timing.json"))
 	for row in source.records:
 		if not records.has(int(row.game_id)):
 			records[int(row.game_id)] = {}

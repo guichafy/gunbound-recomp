@@ -164,11 +164,11 @@ def import_manifest(matrix_path, sound_archive, water_path):
                 stream.setframerate(rate)
                 stream.writeframes(raw[16:])
             entry["resource"] = "res://" + str(destination.relative_to(ROOT))
-    (folder / "shot_timing.json").write_text(json.dumps(matrix, indent=2) + "\n")
+    (ROOT / "assets/classic/combat/shot_timing.json").write_text(json.dumps(matrix, indent=2) + "\n")
     shutil.copyfile(water_path, folder / "WaterEffect.png")
     lines = ["# Matriz audiovisual original — 48 combinações", "",
              "Gerada de graphics.xfs, sound.xfs, EPA e MainAction do cliente. Tipos13/14/15 são Dragon/Knight/Aduka.",
-             "Fonte completa com hashes, durações e endereços: `assets/openbound/classic/shot_timing.json`.",
+             "Fonte completa com hashes, durações e endereços: `assets/classic/combat/shot_timing.json`.",
              "Matriz de evidência preenchida; paridade audiovisual integral ainda não validada (partículas Dragon, estágios secundários SS e satélites).", "",
              "| ID / mobile | Arma / tipo | Tank / EPA | Corpo / luz | Impacto / secundário | Spawn ticks × componentes | Pose ticks | Fire / blast | Evidência |",
              "|---|---|---|---|---|---|---|---|---|"]

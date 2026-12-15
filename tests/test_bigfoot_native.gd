@@ -97,7 +97,7 @@ func run() -> void:
 				var angle: float = [40,40,35][weapon]
 				var theta := int(angle if facing>0 else 180-angle) + int(geom[i].get("native_angle",0))
 				var p := 420 + int(geom[i].get("native_power",0))
-				var sine := FileAccess.get_file_as_bytes("res://assets/openbound/physics/native-sine-f32.bin").to_float32_array()
+				var sine := FileAccess.get_file_as_bytes("res://assets/classic/physics/native-sine-f32.bin").to_float32_array()
 				var expected := Vector2i(int((int(sine[posmod(theta+90,360)]*p)<<8)/10),-int((int(sine[posmod(theta,360)]*p)<<8)/10))
 				check(shells[i].launch_velocity_fp == expected,"Clamp then native spread, both directions")
 	# Actual damage path, not just Shared.amount: a centered native blast.

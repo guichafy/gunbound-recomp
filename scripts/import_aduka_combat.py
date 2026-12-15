@@ -57,7 +57,7 @@ def main():
     row = rows[15]
     catalog['t1'] = {'power': row[44], 'dimension': row[47], 'aspect': row[50], 'flags': row[53]}
     catalog['thor'] = {'aspect': 150, 'flags': 4, 'percent': 100}
-    (ROOT / 'assets/openbound/aduka/combat_native.json').write_text(json.dumps(catalog, indent=2) + '\n')
+    (ROOT / 'assets/classic/combat/aduka.json').write_text(json.dumps(catalog, indent=2) + '\n')
     fixtures = []
     for dimension, aspect in [(64, 120)] + [(value, 150) for value in [44, 46, 48, 50, 52, 54]]:
         for dx in [-64, -43, -32, -17, -1, 0, 1, 17, 32, 43, 64]:

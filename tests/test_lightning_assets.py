@@ -55,7 +55,7 @@ class LightningAssets(unittest.TestCase):
         actual=list(Image.open(FOLDER/'Lightning.png').convert('RGBA').getdata())
         self.assertEqual(actual,[xfs._argb4444(v)for v, in struct.iter_unpack('<H',raw[9:])])
     def test_dat_fields_are_distinct(self):
-        r=native_row();c=json.loads((FOLDER/'combat_native.json').read_text())
+        r=native_row();c=json.loads((ROOT/'assets/classic/combat/lightning.json').read_text())
         for i,shot in zip([44,57,70],c['weapons']):
             self.assertEqual([shot[k]for k in ['power','dimension','aspect','shock_radius','flags','shock','chain']],[r[i+j]for j in [0,3,6,9,10,11,12]])
         self.assertEqual([r[i]for i in [21,22,23,24,25,40]],[86,750,300,20,47,90])
@@ -78,7 +78,7 @@ class LightningAssets(unittest.TestCase):
     def test_shoot_blast_pcm_matches_original(self):
         archive=ROOT/'.tools/gunbound-client/sound.xfs'
         toc={e['name']:e for e in xfs.read_toc(archive)}
-        timing=json.loads((ROOT/'assets/openbound/classic/shot_timing.json').read_text())['records']
+        timing=json.loads((ROOT/'assets/classic/combat/shot_timing.json').read_text())['records']
         for record in timing:
             if record['game_id']!=8:continue
             self.assertEqual(record['spawn_ticks'],[1])

@@ -69,7 +69,6 @@ const SPECIAL_WEAPON := Mobiles.SPECIAL
 # Stable mobile IDs are independent of menu slots. Removed ID 0 is not playable.
 const PLAYABLE_VEHICLES := Mobiles.PLAYABLE
 static var VEHICLES := {}
-static var NATIVE_STAGE := {}
 var mode := MatchMode.SOLO
 var jewel_state: Dictionary = {}
 var mines: Array = []
@@ -85,7 +84,6 @@ static func _static_init() -> void:
 	GrubCombat.warmup()
 	LightningCombat.warmup()
 	IceEffects.warmup()
-	NATIVE_STAGE = JSON.parse_string(FileAccess.get_file_as_string("res://assets/openbound/weather/native_stage.json"))
 	Physics.warmup()
 	VEHICLES = Mobiles.ALL
 var terrain

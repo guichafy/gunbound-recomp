@@ -66,7 +66,7 @@ class GrubAssets(unittest.TestCase):
         assert hashlib.sha256(GRAPHICS.read_bytes()).hexdigest() == GRAPHICS_SHA
         cls.toc = {e["name"]: e for e in xfs.read_toc(GRAPHICS)}
         cls.states, _ = xfs.parse_epa(xfs.read_entry(GRAPHICS, cls.toc["tank13.epa"]))
-        cls.timing = [r for r in json.loads((ROOT / "assets/openbound/classic/shot_timing.json").read_text())["records"] if r["game_id"] == 13]
+        cls.timing = [r for r in json.loads((ROOT / "assets/classic/combat/shot_timing.json").read_text())["records"] if r["game_id"] == 13]
 
     def test_entries_are_in_the_archive(self):
         for _pose, body, light, impact, secondary, _, _ in SHOTS.values():

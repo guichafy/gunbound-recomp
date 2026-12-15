@@ -44,8 +44,8 @@ def scenario(pe,p):
  e.hook_fn(e.r32(e.vtable+4),pose,pop=4)
  e.w32(j+0x24,p.get('pose',1))
  # Verify immutable lookup data really are the PE bytes, not an ideal atan/sin.
- assert bytes(e.uc.mem_read(0x588f80,131072))==(ROOT/'assets/openbound/physics/native-angle-i16.bin').read_bytes()
- assert bytes(e.uc.mem_read(0x54c240,1440))==(ROOT/'assets/openbound/physics/native-sine-f32.bin').read_bytes()
+ assert bytes(e.uc.mem_read(0x588f80,131072))==(ROOT/'assets/classic/physics/native-angle-i16.bin').read_bytes()
+ assert bytes(e.uc.mem_read(0x54c240,1440))==(ROOT/'assets/classic/physics/native-sine-f32.bin').read_bytes()
  rows=[]
  for _ in range(p.get('ticks',26)):
   e.call(0x479ba0,ecx=j)

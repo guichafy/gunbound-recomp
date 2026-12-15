@@ -121,7 +121,7 @@ novo e os três sons não foram escutados nesta máquina.
 ## Arquivos
 
 `scripts/grub_surface.gd` (0x4a1740 + varredores), `scripts/grub_flight.gd` (varredura, tick, ricochete),
-`scripts/grub_combat.gd` + `assets/openbound/grub/combat_native.json` (`scripts/import_grub_combat.py`),
+`scripts/grub_combat.gd` + `assets/classic/combat/grub.json` (`scripts/import_grub_combat.py`),
 `scripts/match.gd` (`advance_grub`, emissão com `native_angle`), `scripts/classic_mobiles.gd` (linha 13),
 `scripts/grub_sprite.gd` (luz aditiva de tiros e casco), `scripts/classic_sprite.gd` (espelho SS), `tests/test_grub_{surface,flight,model}.gd`,
 `tests/test_grub_assets.py`, `tests/fixtures/grub_*_native.json`, `tests/tools/grub_oracle/`,
