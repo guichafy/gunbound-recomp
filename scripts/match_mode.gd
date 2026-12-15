@@ -26,11 +26,12 @@ static func fall(model, index: int) -> bool:
 	model.events.append({"type":"jewel_waiting","actor":index,"position":actor.pos})
 	# Offline CPU chooses its previous X immediately. Human choice stays a
 	# map click. The client supplies no offline AI policy for that choice.
-	if index==model.CPU:choose_respawn(model,index,float(actor.pos.x))
+	if model.is_cpu(index):choose_respawn(model,index,float(actor.pos.x))
 	return true
 
 static func choose_respawn(model, index: int, x: float) -> bool:
-	if model.mode!=JEWEL or index<0 or index>=model.actors.size() or model.phase==model.PHASE_FINISHED:return false
+	if model.mode != JEWEL or index < 0 or index >= model.actors.size() or not is_finite(x):return false
+	if model.phase in [model.PHASE_MENU, model.PHASE_FINISHED]:return false
 	var actor: Dictionary=model.actors[index]
 	if not bool(actor.jewel_waiting) or int(actor.jewel_respawn_turn)>=0:return false
 	actor.jewel_respawn_x=clampf(floorf(x),model.WORLD_MARGIN,model.terrain.world_size().x-model.WORLD_MARGIN)

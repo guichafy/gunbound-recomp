@@ -65,7 +65,7 @@ func run_case(id: int, random_pick := false, native_map := false) -> void:
 	var label := "random" if random_pick else "mobile-%02d" % id
 	if native_map:
 		label += "-native-map"
-	var row := {"case": label, "player": scene.loading_player, "cpu": scene.loading_cpu}
+	var row := {"case": label, "player": scene.loading_config.participants[0].vehicle, "cpu": scene.loading_config.participants[1].vehicle}
 	row.map = compare(before, after, Rect2(332, 51, 136, 84), label + " map and embedded title")
 	# Skip the intentionally empty header; include rider, hull and ground contact.
 	row.player_figure = compare(before, after, Rect2(39, 82, 124, 80), label + " complete player figure")

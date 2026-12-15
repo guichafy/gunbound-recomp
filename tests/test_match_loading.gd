@@ -61,11 +61,14 @@ func run() -> void:
 	scene.opening = 0
 	scene.select_vehicle(Choice.RANDOM)
 	scene.select_cpu_vehicle(4)
+	scene.match_seed = 73
+	scene.options.items = ["dual"]
+	scene.cpu_difficulty = 2
 	var saves_before: int = scene.profile.saves
 	var before: int = scene.room_rng.state
 	var map_before: Texture2D = scene.menu.map_preview.texture
 	scene.menu.stage.get_node("Start").pressed.emit()
-	check(scene.screen == "loading" and scene.loading_player in [14, 15] and scene.loading_cpu == 4, "Room Start resolves Random before the match and keeps the CPU pick")
+	check(scene.screen == "loading" and scene.loading_config.participants[0].vehicle in [14, 15] and scene.loading_config.participants[1].vehicle == 4, "Room Start resolves Random before the match and keeps the CPU pick")
 	check(scene.room_rng.state != before, "Random and the two spawn draws happen when the loading screen opens")
 	check(scene.menu.map_preview.texture == map_before, "Start preserves the selected map bitmap and its embedded MIRAMO TOWN title")
 	check(scene.menu.map_preview.visible and scene.menu.map_preview.position == Vector2(332, 51) and scene.menu.map_preview.size == Vector2(136, 84), "Selected map stays inside the native center window")
@@ -73,10 +76,10 @@ func run() -> void:
 	check(not scene.menu.cpu_mobile.visible and not scene.menu.player_mobile.visible, "Slot headers remain free of mobile names while loading")
 	var view = scene.menu.stage.get_node("MatchLoading")
 	check(view != null and view.get_node("SpawnName0").text == "Piloto" and view.get_node("SpawnName1").text == "CPU", "The map preview labels the player and the CPU")
-	var player_spawn := Vector2(scene.loading_spawns[0])
-	var cpu_spawn := Vector2(scene.loading_spawns[1])
-	var player_mark: Vector2 = Loading.point(int(player_spawn.x), scene.loading_width, catalog_rows)
-	var cpu_mark: Vector2 = Loading.point(int(cpu_spawn.x), scene.loading_width, catalog_rows)
+	var player_spawn := Vector2(scene.loading_config.map.spawns[0])
+	var cpu_spawn := Vector2(scene.loading_config.map.spawns[1])
+	var player_mark: Vector2 = Loading.point(int(player_spawn.x), scene.loading_config.map.world_width, catalog_rows)
+	var cpu_mark: Vector2 = Loading.point(int(cpu_spawn.x), scene.loading_config.map.world_width, catalog_rows)
 	var font: Font = load("res://assets/classic/room/settings/room_text.fnt")
 	var player_width := font.get_string_size("Piloto", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	var view_script = load("res://scripts/loading_view.gd")
@@ -91,17 +94,48 @@ func run() -> void:
 		probe.show_marks(1800, [Vector2(spawn_x[i], 0)], PackedStringArray(["Pilot"]))
 		check(probe.get_node("SpawnName0").position.y == origin.y + surfaces[i] + 5, "Name stays five pixels below Miramo surface%d" % i)
 		probe.free()
-	var rolled_player: int = scene.loading_player
-	var rolled_cpu: int = scene.loading_cpu
+	var rolled_player: int = scene.loading_config.participants[0].vehicle
+	var rolled_cpu: int = scene.loading_config.participants[1].vehicle
+	# Simulate unrelated writes to room/profile data during the hold.
+	var frozen: Dictionary = scene.loading_config
+	var equipment: Dictionary = scene.profile.equipped_set().duplicate()
+	scene.options.items.clear()
+	scene.profile.attributes[0] = 30
+	scene.profile.equipped[str(scene.profile.gender)].clear()
+	scene.match_seed = 99
+	scene.opening = 1
+	scene.weather_mode = "all"
+	scene.cpu_difficulty = 0
 	scene.loading_elapsed = 0.0
 	scene._process(4.9)
 	check(scene.screen == "loading" and view.progress < 1.0, "The screen stays up until the 5 second minimum")
 	scene._process(0.2)
 	check(scene.screen == "match", "The match starts once the minimum time has elapsed")
+	check(scene.model.active == 0 and scene.model.rng.seed == 73 and scene.model.difficulty == 2,
+		"Opening, seed and CPU difficulty come from the frozen room")
+	check(scene.actor_avatars[0] == equipment and scene.model.actors[0].attributes == frozen.participants[0].attributes,
+		"Profile changes during loading do not change battle equipment or stats")
+	check(scene.model.actors[0].items == [{"id":"dual","used":false}] and scene.model.actors[1].items.is_empty(),
+		"Training inventory frozen at Start")
+	check(PackedInt32Array(scene.model.weather.weights) == PackedInt32Array(Maps.native_weather(map)), "Map weather frozen at Start")
 	check(scene.profile.saves == saves_before + 1, "Room to loading to match saves the nickname once")
 	check(int(scene.model.actors[0].vehicle) == rolled_player and int(scene.model.actors[1].vehicle) == rolled_cpu, "Combat uses the mobiles shown on the loading screen")
 	check(is_equal_approx(float(scene.model.actors[0].pos.x), player_spawn.x) and is_equal_approx(float(scene.model.actors[1].pos.x), cpu_spawn.x), "Combat spawns are the points marked on the preview")
 	check(scene.player_random and not scene.cpu_random, "Leaving for the match does not clear the room's Random choice")
+	scene.show_menu()
+	scene.select_map("random")
+	scene.select_vehicle(Choice.RANDOM)
+	scene.select_cpu_vehicle(Choice.RANDOM)
+	for loading in [true, false]:
+		scene.room_rng.seed = 82
+		mirror.seed = 82
+		var expected := {} if loading else MapChoice.resolve("random", mirror)
+		var vehicles := [Choice.roll(mirror), Choice.roll(mirror)]
+		if loading:
+			expected = MapChoice.resolve("random", mirror)
+		var config: Dictionary = scene.resolve_training(loading)
+		check(config.map == expected and scene.room_rng.state == mirror.state, "Random map and spawns drawn once")
+		check([config.participants[0].vehicle, config.participants[1].vehicle] == vehicles, "Direct and loading preserve their draw order")
 	scene.free()
 	for path in [PROFILE, PROFILE.get_basename() + "-options.json"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

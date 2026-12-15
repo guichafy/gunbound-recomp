@@ -48,6 +48,10 @@ herdado continuam identificados. Os avisos de distribuição estão em
 
 ## Fluxo de entrada
 
+**Atualização da #77.** A [configuração de participantes e os comandos por
+sessão](PARTICIPANTS_77.md) substituem o contador contínuo descrito abaixo.
+O restante desta seção registra a implementação anterior.
+
 `TurnActions` recebe o ator e guarda o número sequencial local do turno.
 `Match.begin_turn` incrementa esse número inclusive quando o mesmo modelo
 é reiniciado. O contador de regras `total_turns` continua voltando a zero.

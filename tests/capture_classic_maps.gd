@@ -49,7 +49,7 @@ func run() -> void:
 		scene.begin_loading()
 		var loading: Image = await picture()
 		loading.save_png(OUT+id+"-loading.png")
-		scene.start_match(scene.loading_player,scene.loading_cpu,scene.loading_spawns)
+		scene.start_match()
 		var arena: Image = await picture()
 		arena.save_png(OUT+id+"-arena.png")
 		scene.model.fire(45,30,0)

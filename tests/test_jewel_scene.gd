@@ -16,7 +16,7 @@ func run() -> void:
 		var old_button: WeakRef = weakref(scene.menu.mode_button)
 		scene.opening = 0
 		scene.begin_loading()
-		check(scene.screen == "loading" and scene.loading_mode == "jewel", "Start freezes the selected mode through loading")
+		check(scene.screen == "loading" and scene.loading_config.mode == "jewel", "Start freezes the selected mode through loading")
 		scene.set_room_mode("solo")
 		check(scene.room_mode == "jewel", "Loading blocks changes to the selected mode")
 		scene._tick_loading(10.0)
@@ -30,6 +30,8 @@ func run() -> void:
 		var clock: float = scene.model.turn_time
 		scene._process(0.5)
 		check(scene.model.turn_time == clock, "Pause freezes JEWEL battle")
+		var delayed: Dictionary = scene.player_turn.command(["pass"])
+		var old_session: String = scene.model.session_id
 		scene.model.actors[0].jewel_waiting = true
 		scene.model.actors[0].jewel_respawn_turn = -1
 		var click := InputEventMouseButton.new()
@@ -54,6 +56,13 @@ func run() -> void:
 		scene.show_result()
 		check(scene.overlays.kind == "result" and scene.model.winner == 0, "JEWEL score victory opens the existing result window")
 		var awarded: int = scene.profile.xp
+		var saved: Dictionary = scene.profile.snapshot()
+		var result_points: int = scene.reward
+		check(old_session in scene.profile.awarded, "Reward uses the same identity as commands")
+		scene.model.events.append({"type": "finished", "winner": 0})
+		scene.consume_events()
+		check(scene.profile.snapshot() == saved, "Duplicate finish leaves XP, gold and match count unchanged")
+		check(scene.reward == result_points and result_points > 0, "Duplicate finish preserves displayed XP")
 		scene.show_result()
 		check(scene.profile.xp == awarded, "Reopening JEWEL result does not duplicate XP")
 		scene.show_menu()
@@ -63,6 +72,12 @@ func run() -> void:
 		check(scene.room_mode == "solo", "Native mode button returns to SOLO")
 		scene.start_match()
 		check(scene.model.mode == "solo" and scene.hud.mode_scores(scene.model).is_empty(), "SOLO keeps its original Gold panel")
+		var rematch: Dictionary = scene.profile.snapshot()
+		check(scene.model.session_id != old_session and not scene.player_turn.submit(delayed), "Previous session cannot pass in rematch")
+		scene.model.events.append({"type": "finished", "winner": 0})
+		scene.consume_events()
+		check(scene.model.total_turns == 1 and scene.model.active == 0 and scene.profile.snapshot() == rematch,
+			"Delayed command does not mutate the match or award a second reward")
 		scene.show_menu()
 	scene.queue_free()
 	await process_frame

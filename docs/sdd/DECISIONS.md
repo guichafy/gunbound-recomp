@@ -1,5 +1,14 @@
 # Registro de decisões
 
+## Participantes e identidade dos comandos (#77)
+
+Emenda às ADR-057/076/081 e à manutenção antes do online. A configuração
+congelada pode ser reutilizada. A sessão é exclusiva de cada execução.
+O turno e a sequência por ator substituem o contador contínuo de turnos
+como proteção contra entradas obsoletas. Somente o controlador CPU recebe
+tempo fixo e retorno JEWEL automático. A cena mantém o treino 1×1.
+[Contrato de configuração, ordem e reprodução](PARTICIPANTS_77.md).
+
 ## Mídia clássica e grupos de CI (#76 e #78)
 
 Emenda à ADR-132. O conteúdo comprovado de graphics.xfs e sound.xfs
