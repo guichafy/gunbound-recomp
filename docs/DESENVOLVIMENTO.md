@@ -2,10 +2,17 @@
 
 ## Preparar e verificar
 
-Na raiz do projeto, com o Godot 4.7.2 instalado:
+Na raiz do projeto, com Godot 4.7.2 e Python 3.13, use um ambiente virtual
+com as dependências de `.github/requirements-ci.txt`. O comando abaixo
+prepara as fontes de teste verificadas. Para usar uma cópia local, acrescente
+`--client-source /caminho/para/TestClient`.
 
 ```bash
-mkdir -p .tools
+python3 -m venv .tools/venv
+source .tools/venv/bin/activate
+python3 -m pip install -r .github/requirements-ci.txt
+python3 scripts/ci/bootstrap.py --skip-godot --no-legacy-sound
+export GUNBOUND_SOUND_XFS="$PWD/.tools/gunbound-client/sound.xfs"
 ```
 
 ```bash
@@ -16,11 +23,15 @@ mkdir -p .tools
 ./scripts/check.sh
 ```
 
-`check.sh` compila todos os scripts e capturas e roda todas as suítes, incluindo as 29
-partidas (13 seeds e os 16 mobiles). `--quick` omite as duas suítes de partidas. Mudanças
-em regras de combate exigem os testes de modelos e as partidas completas. Mudanças de
-navegação ou input exigem os testes de cena. A skill `check` escolhe as suítes pertinentes
-ao diff.
+`check.sh` verifica scripts e capturas e roda o inventário de `tests/suites.txt`
+em série. Inclui 103 partidas (13 seeds, 16 mobiles, 44 de mapas e 30 JEWEL).
+`--quick` omite as quatro suítes de partidas. Para um recorte sem a etapa
+de compilação global, use por exemplo `./scripts/check.sh test_turn_actions test_hud`.
+O comando completo do CI é `python3 scripts/ci/check.py`. Ele importa o
+projeto, divide as partidas entre processos e inclui as suítes de automação
+`test_ci_*.py`, cobertura e relatório em `.tools/check-logs/report.json`.
+Mudanças em regras de combate exigem os testes de modelos e as partidas completas. Mudanças de
+navegação ou input exigem os testes de cena.
 
 `.godot/`, `.tools/` e `builds/` são locais e ficam fora do Git. Um checkout novo precisa
 importar o projeto antes dos testes. Os testes usam um perfil isolado, nunca o real.
