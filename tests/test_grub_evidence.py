@@ -51,7 +51,7 @@ class GrubEvidence(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), HASHES[key], relative)
 
     def test_catalog_row_matches_the_dat(self):
-        catalog = json.loads((ROOT / "assets/openbound/grub/combat_native.json").read_text())
+        catalog = json.loads((ROOT / "assets/classic/combat/grub.json").read_text())
         self.assertEqual(catalog["binary_sha256"], HASHES["pe"])
         self.assertEqual(catalog["characterdata_sha256"], HASHES["characterdata"])
         self.assertEqual(len(catalog["row"]), 83)

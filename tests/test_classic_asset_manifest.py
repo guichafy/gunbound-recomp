@@ -21,8 +21,32 @@ class ClassicManifest(unittest.TestCase):
         self.assertNotIn('bullet14c.img', module.sheet_names(14, 1))
         self.assertNotIn('bullet14c.img', module.sheet_names(14, 2))
 
+    def test_native_data_sources_and_export_presets(self):
+        pins = json.loads((ROOT / '.github/ci-tools.json').read_text())['client_sha256']
+        classic = ROOT / 'assets/classic'
+        combat = classic / 'combat'
+        for mobile in ('aduka', 'grub', 'lightning', 'mage'):
+            record = json.loads((combat / f'{mobile}.json').read_text())
+            self.assertEqual(record['binary_sha256'], pins['GunBound.gme'])
+        timing = json.loads((combat / 'shot_timing.json').read_text())
+        for name in ('GunBound.gme', 'graphics.xfs', 'sound.xfs'):
+            self.assertEqual(timing['source_archives'][name], pins[name])
+        physics = classic / 'physics'
+        source = json.loads((physics / 'source.json').read_text())
+        self.assertEqual(source['source_sha256'], pins['GunBound.gme'])
+        for key, filename in [('sine', 'native-sine-f32.bin'), ('angle', 'native-angle-i16.bin')]:
+            data = (physics / filename).read_bytes()
+            self.assertEqual(len(data), source[key]['size'])
+            self.assertEqual(hashlib.sha256(data).hexdigest(), source[key]['sha256'])
+        presets = (ROOT / 'export_presets.cfg').read_text().splitlines()
+        filters = [line.split('"')[1].split(',') for line in presets if line.startswith('include_filter=')]
+        self.assertEqual(len(filters), 3)
+        for patterns in filters:
+            for pattern in ('combat/*.json', 'physics/*.bin', 'physics/*.json'):
+                self.assertIn('assets/classic/' + pattern, patterns)
+
     def test_runtime_manifest(self):
-        path = ROOT / 'assets/openbound/classic/shot_timing.json'
+        path = ROOT / 'assets/classic/combat/shot_timing.json'
         self.assertTrue(path.exists(), 'Generated source timing manifest must ship in PCK')
         if not path.exists(): return
         meta = json.loads(path.read_text())

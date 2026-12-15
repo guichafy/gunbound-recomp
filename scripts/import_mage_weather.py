@@ -43,7 +43,7 @@ def main():
     output = dict(stage_sha256=hashlib.sha256(raw).hexdigest(),
                   native_categories=['force', 'tornado', 'electricity', 'wind', 'thor', 'moon', 'eclipse'],
                   miramo_town_a=miramo)
-    path = ROOT / 'assets/openbound/weather/native_stage.json'
+    path = ROOT / 'tests/fixtures/miramo_native_stage.json'
     path.write_text(json.dumps(output, indent=2)+'\n')
     print('Native Miramo weather:', miramo['weights'], 'three sets of eight X ranges')
 

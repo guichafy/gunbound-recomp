@@ -11,7 +11,7 @@ static var catalog: Dictionary = {}
 
 static func warmup() -> void:
 	if catalog.is_empty():
-		catalog = JSON.parse_string(FileAccess.get_file_as_string("res://assets/openbound/mage/original/combat_native.json"))
+		catalog = JSON.parse_string(FileAccess.get_file_as_string("res://assets/classic/combat/mage.json"))
 
 static func active(projectile: Dictionary) -> bool:
 	return int(projectile.get("vehicle",0))==1 and not bool(projectile.get("beacon",false))

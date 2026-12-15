@@ -47,7 +47,7 @@ proteção de voo12s permanecem bridges quando não fechados nesta revisão.
 
 ## Contrato portado — ADR-126
 
-`MageCombat` pré-aquece `original/combat_native.json` no principal. Cada
+`MageCombat` pré-aquece `assets/classic/combat/mage.json` no principal. Cada
 componente usa poder200/186/380, dimensão66/54/60 e aspecto143/134/130,
 flags100. MainAction488ac0 passa divisor1/2/1 ao spawner/41da80:
 `poder += trunc(3*Attack/divisor)`,

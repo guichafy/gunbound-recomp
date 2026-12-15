@@ -15,7 +15,7 @@ import gunbound_xfs as xfs
 class NativeStage(unittest.TestCase):
     def test_native_miramo_record(self):
         raw = (ROOT/'.tools/gunbound-client/stage.dat').read_bytes()
-        saved = json.loads((ROOT/'assets/openbound/weather/native_stage.json').read_text())
+        saved = json.loads((ROOT/'tests/fixtures/miramo_native_stage.json').read_text())
         self.assertEqual(hashlib.sha256(raw).hexdigest(), saved['stage_sha256'])
         stage = next(s for s in decode_stage(raw) if s['name'] == 'MiramoTown')
         self.assertEqual(stage, saved['miramo_town_a'])

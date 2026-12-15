@@ -12,7 +12,7 @@ static var catalog: Dictionary = {}
 
 static func warmup() -> void:
 	if catalog.is_empty():
-		catalog = JSON.parse_string(FileAccess.get_file_as_string("res://assets/openbound/aduka/combat_native.json"))
+		catalog = JSON.parse_string(FileAccess.get_file_as_string("res://assets/classic/combat/aduka.json"))
 
 static func body(actor: Dictionary) -> Dictionary:
 	return catalog.bodies.get(str(int(actor.get("vehicle",16))),catalog.bodies["16"])

@@ -86,7 +86,7 @@ exatamente em float64; não exigir emulação de x87 para estes valores. O `_fto
 original corrige o resultado de FISTP para truncar: não usar round().
 
 Entrega runtime das duas tabelas: copiar os arquivos validados para
-`assets/openbound/physics/` mantendo estas fontes scratch como evidência, registrar
+`assets/classic/physics/` mantendo estas fontes scratch como evidência, registrar
 origem/VA/hash em um JSON, e incluir explicitamente bin/JSON no preset de export.
 Usar preload/cache estático já aquecido na thread principal **antes** de iniciar
 WorkerThreadPool; a busca recebe dados prontos e nunca faz load/FileAccess/JSON

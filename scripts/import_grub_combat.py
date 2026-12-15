@@ -1,4 +1,4 @@
-"""Grub (client type 12) characterdata.dat row -> assets/openbound/grub/combat_native.json.
+"""Grub (client type 12) characterdata.dat row -> assets/classic/combat/grub.json.
 
 Cell layout of each 13-cell weapon block (0x41da80, see Lightning/Mage): power
 [i..i+2], dimension [i+3..], aspect [i+6..], electric radius [i+9], attack flags
@@ -40,7 +40,7 @@ def main():
                    body=dict(vulnerability=row[21], hp=row[22], shield=row[23], shield_regen=row[24], force=row[25], time_factor=row[29],
                              delay_base=row[28], delay_cost=[row[30], row[31], row[32]], gravity=row[40],
                              aim=[dict(low=row[4], high=row[3]), dict(low=row[10], high=row[9]), dict(low=row[16], high=row[15])]))
-    path = ROOT / 'assets/openbound/grub/combat_native.json'
+    path = ROOT / 'assets/classic/combat/grub.json'
     path.write_text(json.dumps(catalog, indent=2) + '\n')
     print('Grub:', weapons)
 

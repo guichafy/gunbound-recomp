@@ -31,7 +31,7 @@ func expected_velocity(sine: PackedFloat32Array, theta: int, power: int) -> Vect
 	return Vector2i(int(float(integers.x) * 25.6), -int(float(integers.y) * 25.6))
 
 func run() -> void:
-	var sine := FileAccess.get_file_as_bytes("res://assets/openbound/physics/native-sine-f32.bin").to_float32_array()
+	var sine := FileAccess.get_file_as_bytes("res://assets/classic/physics/native-sine-f32.bin").to_float32_array()
 	check(sine.size() == 360, "PE sine table contains one degree cycle")
 	var boundary_checks := 0
 	var velocity_checks := 0

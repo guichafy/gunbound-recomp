@@ -87,7 +87,7 @@ Harness final `./scripts/check.sh`: **16544checksGodot,44testesPython,
 exit0. Log `.tools/aduka-combat/verified-harness.log`. Revisão posterior
 semP1/P2, `git diff --check` limpo; código validado por SHA no JSON de QA.
 
-- `aduka_combat.gd`/`combat_native.json`: poderT1=152+3×Attack,
+- `aduka_combat.gd`/`assets/classic/combat/aduka.json`: poderT1=152+3×Attack,
   dimensão64+trunc(Dig/2), aspecto120, flags70. Defesa é
   row21−trunc(8×Defense/10); elemento altera o percentual antes de dividi-lo.
   Thor recebe poder100..300, dimensão44..54, aspecto150/flags4/percentual100,

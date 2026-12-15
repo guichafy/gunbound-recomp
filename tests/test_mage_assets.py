@@ -36,7 +36,7 @@ class MageAssets(unittest.TestCase):
         raw = (ROOT / '.tools/gunbound-client/characterdata.dat').read_bytes()
         decoded = xfs.lzhuf(raw,16*332)
         row = struct.unpack_from('<83i', decoded,332)
-        actual = json.loads((ROOT / 'assets/openbound/mage/original/combat_native.json').read_text())
+        actual = json.loads((ROOT / 'assets/classic/combat/mage.json').read_text())
         self.assertEqual([[s[k] for k in ['power','dimension','aspect','flags','emp']] for s in actual['weapons']],
                          [[row[b+i] for i in [0,3,6,9,11]] for b in [44,57,70]])
         self.assertEqual([(s['power'],s['dimension'],s['aspect']) for s in actual['weapons']],[(200,66,143),(186,54,134),(380,60,130)])

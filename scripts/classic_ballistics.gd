@@ -1,6 +1,6 @@
 extends RefCounted
 ## Original 20 Hz integer ballistics (ADR-084). Pure state after warmup on main.
-## Native LUT bytes/VA/hashes are recorded in assets/openbound/physics/source.json.
+## Native LUT bytes/VA/hashes are recorded in assets/classic/physics/source.json.
 const STEP := 0.05
 const SCALE := 256
 static var sine: PackedFloat32Array
@@ -8,10 +8,10 @@ static var angles: PackedByteArray
 static func warmup() -> void:
 	if not sine.is_empty():
 		return
-	var bytes := FileAccess.get_file_as_bytes("res://assets/openbound/physics/native-sine-f32.bin")
+	var bytes := FileAccess.get_file_as_bytes("res://assets/classic/physics/native-sine-f32.bin")
 	assert(bytes.size() == 1440)
 	sine = bytes.to_float32_array()
-	angles = FileAccess.get_file_as_bytes("res://assets/openbound/physics/native-angle-i16.bin")
+	angles = FileAccess.get_file_as_bytes("res://assets/classic/physics/native-angle-i16.bin")
 	assert(angles.size() == 131072)
 static func quot(n: int, d: int) -> int:
 	return int(n / d)

@@ -31,7 +31,7 @@ def main():
     weapons = []
     for offset in [44, 57, 70]:
         weapons.append(dict(power=row[offset], dimension=row[offset+3], aspect=row[offset+6], flags=row[offset+9], emp=row[offset+11]))
-    path = ROOT / 'assets/openbound/mage/original/combat_native.json'
+    path = ROOT / 'assets/classic/combat/mage.json'
     path.write_text(json.dumps(dict(binary_sha256=PE_SHA, characterdata_sha256=DAT_SHA, weapons=weapons), indent=2)+'\n')
     fixtures = []
     for shot in weapons:
