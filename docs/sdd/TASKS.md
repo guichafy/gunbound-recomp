@@ -1,5 +1,15 @@
 # Entregas e próximos trabalhos
 
+## Participantes e comandos locais (#77)
+
+- [x] Compartilhar a configuração resolvida entre loading e simulação.
+- [x] Separar controle, inventário e regras de CPU dos índices de ator.
+- [x] Reproduzir SOLO e JEWEL com dois controles locais e recusar comandos obsoletos.
+- [x] Validar retorno fora da vez, recompensa única, snapshot e as 103 partidas.
+- [x] Conferir o PCK temporário em perfil isolado fora do checkout.
+
+[Resultados e fronteira do trabalho de rede](PARTICIPANTS_77.md).
+
 ## Mídia clássica e experimento de CI (#76 e #78)
 
 - [x] Inventariar mídia, comparar RGBA, PCM e importações e separar os recursos comprovados.

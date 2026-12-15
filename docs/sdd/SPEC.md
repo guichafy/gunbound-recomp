@@ -1,5 +1,13 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Participantes e comandos locais (#77)
+
+REQ-06/12/27–30/32/35/44/49/50, REQ-MAPS-45 e REQ-JEWEL-46.
+Congelar as escolhas dos dois participantes ao iniciar o loading. Preservar
+o treino e aceitar dois controladores locais no modelo. A mesma configuração,
+os mesmos comandos e os mesmos passos de relógio devem reproduzir os estados
+e eventos. [Plano e critérios](PARTICIPANTS_77.md).
+
 ## Mídia clássica e CI desktop (#76 e #78)
 
 REQ-01/04/32/45/52 e ADR-132. Preservar pixels, áudio, ausências, UIDs, perfil, fallbacks e os 103 casos por plataforma. A divisão do CI será experimental e deve bloquear empacotamento e publicação se faltar evidência. [Plano e evidências](MEDIA_CI_76_78.md).

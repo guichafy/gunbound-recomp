@@ -110,7 +110,7 @@ func run() -> void:
 		view.select_map("meta_mine_b")
 		view.set_room_mode("jewel")
 		view.begin_loading()
-		check(view.screen=="loading" and view.loading_mode=="jewel","packaged JEWEL loading")
+		check(view.screen=="loading" and view.loading_config.mode=="jewel","packaged JEWEL loading")
 		view._tick_loading(10.0)
 		check(view.screen=="match" and view.model.mode=="jewel" and view.model.map_id=="meta_mine_b","packaged JEWEL selector/map/context")
 		print("PACKAGED JEWEL: ","PASS" if failures==0 else "FAIL")

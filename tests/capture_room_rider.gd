@@ -8,8 +8,8 @@ func _initialize() -> void: call_deferred("run")
 func expected(canvas: Node2D) -> void:
 	for sprite in scene.sprites.values():
 		if sprite.has_method("begin_hull_glow"): sprite.begin_hull_glow(canvas)
-	var a: int = scene.loading_player if scene.screen == "loading" else scene.vehicle
-	var b: int = scene.loading_cpu if scene.screen == "loading" else scene.resolved_cpu_id()
+	var a: int = scene.loading_config.participants[0].vehicle if scene.screen == "loading" else scene.vehicle
+	var b: int = scene.loading_config.participants[1].vehicle if scene.screen == "loading" else scene.resolved_cpu_id()
 	scene.draw_figure(canvas,a,scene.menu.player_anchor,1,scene.profile.equipped_set())
 	scene.draw_figure(canvas,b,scene.menu.cpu_anchor,-1,scene.profile.catalog.defaults(0))
 func snap(path: String) -> Image:
@@ -50,8 +50,7 @@ func run() -> void:
 			scene.select_cpu_vehicle(id)
 			for mode in ["menu","loading"]:
 				scene.screen = mode
-				scene.loading_player = id
-				scene.loading_cpu = id
+				scene.loading_config = scene.training_config(id, id)
 				scene.elapsed = 0.35
 				var name := "%s-%s-%d-%d" % [tag,mode,gender,id]
 				scene.menu.figures.paint = scene.draw_room_figures
@@ -72,7 +71,8 @@ func run() -> void:
 			await snap(OUT+"%s-live-loading-%d-%d.png" % [tag,gender,id])
 			scene.opening = 0
 			# Two legal Miramo spawn columns keep both actors inside one view.
-			scene.start_match(id,id,[Vector2(743,0),Vector2(1041,0)])
+			scene.loading_config = scene.training_config(id, id, {"spawns": [Vector2(743,0),Vector2(1041,0)]})
+			scene.start_match()
 			scene.menu.figures.paint = scene.draw_room_figures
 			scene.queue_redraw()
 			await snap(OUT+"%s-battle-%d-%d.png" % [tag,gender,id])

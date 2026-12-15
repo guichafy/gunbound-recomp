@@ -7,7 +7,7 @@ const JewelCombat = preload("res://scripts/jewel_combat.gd")
 const Attributes = preload("res://scripts/player_attributes.gd")
 const Terrain = preload("res://scripts/terrain.gd")
 const Maps = preload("res://scripts/maps.gd")
-const MapChoice = preload("res://scripts/map_choice.gd")
+const Config = preload("res://scripts/match_config.gd")
 const Weather = preload("res://scripts/weather.gd")
 const MageWeather = preload("res://scripts/mage_weather.gd")
 const MageWeatherEffects = preload("res://scripts/mage_weather_effects.gd")
@@ -45,7 +45,7 @@ const AdukaWeather = preload("res://scripts/aduka_weather.gd")
 const PROCEDURAL_WEATHER := [0, 0, 0, 1, 0, 0, 0, 0, 0, 0]
 # Training option "all": equal weight for every weather type, Thor included.
 const ALL_WEATHER := [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-# Training slots. Index 0 is the human, index 1 is the CPU. The match stays 1×1.
+# Default training layout for the scene. Controller policy is independent of slot.
 const PLAYER := 0
 const CPU := 1
 # TimePerPlayerTurn. The original clock is 20 s, but the user kept 30 (ADR-076).
@@ -58,7 +58,7 @@ const PHASE_SETTLE := "settle"
 const PHASE_FINISHED := "finished"
 const TURN_TIME := 30.0
 # start(opening): draw the first actor from the match rng (real matches).
-const RANDOM_OPENING := -1
+const RANDOM_OPENING := Config.RANDOM_OPENING
 # Lateral distance a mobile keeps from the world edges (move, teleport, drift).
 const WORLD_MARGIN := 24.0
 # Wait between the last shell and settling the mobiles.
@@ -101,8 +101,10 @@ var movement_left := 90.0
 var difficulty := 1
 var winner := -1
 var total_turns := 0
-# Local input identity. Unlike total_turns this survives start() on the same model.
-var turn_serial := 0
+# Each start has a fresh identity, even when replaying exactly the same inputs.
+var session_id := ""
+var controllers := [Config.LOCAL, Config.CPU]
+var next_command := [0, 0]
 var accumulator := 0.0
 var shot_weapon := 0
 var shot_actor := 0
@@ -127,47 +129,53 @@ static func other(index: int) -> int:
 	return TurnTable.other(index)
 
 func start(vehicle: int, cpu_difficulty: int = 1, seed_value: int = -1, map: String = Maps.DEFAULT, weather_mode: String = "original", mask = null, loadout: Array = [], attributes_by_actor: Array = [], gear_bonuses_by_actor: Array = [], opening: int = PLAYER, cpu_vehicle: int = -1, spawn_override: Array = [], match_mode: String = MatchMode.SOLO) -> void:
-	vehicle = normalize_vehicle(vehicle)
-	if seed_value < 0:
-		rng.randomize()
-	else:
-		rng.seed = seed_value
-	terrain = mask if mask != null else Terrain.new()
-	# An empty or unavailable map falls back to the procedural arena.
-	var spawns := [Vector2(235.0, 0.0), Vector2(1045.0, 0.0)]
-	map_id = map if not map.is_empty() and terrain.load_map(map) else ""
-	if map_id.is_empty():
-		terrain.generate()
-	else:
-		# RoomMetadata.cs draws each spawn from the original list; 1×1 keeps sides.
-		# The loading screen passes the points it already showed.
-		if spawn_override.size() >= 2:
-			spawns[PLAYER] = Vector2(spawn_override[PLAYER])
-			spawns[CPU] = Vector2(spawn_override[CPU])
-		elif map_id != Maps.DEFAULT:
-			var context := MapChoice.resolve(map_id,rng)
-			assert(not context.is_empty(),"Selected map must have supported offline spawns")
-			spawns = context.spawns
-		else:
-			spawns = MapChoice.roll_miramo_spawns(rng, Maps.get_map(map_id), terrain.world_size().x)
+	# Keep the fixture API while routing all initialization through one contract.
+	var player := Config.pilot_at(0, attributes_by_actor, gear_bonuses_by_actor)
+	player.items = loadout
+	var opponent := Config.pilot_at(1, attributes_by_actor, gear_bonuses_by_actor)
+	var other_vehicle := Mobiles.opponent(normalize_vehicle(vehicle)) if cpu_vehicle < 0 else cpu_vehicle
+	var config := Config.resolve(Config.participant(vehicle, Config.LOCAL, player),
+		Config.participant(other_vehicle, Config.CPU, opponent), {
+			"seed": seed_value, "map_id": map if Maps.is_available(map) else "",
+			"spawns": spawn_override, "weather": weather_mode, "difficulty": cpu_difficulty,
+			"opening": opening, "mode": match_mode,
+		})
+	start_config(config, mask)
+
+func is_cpu(index: int) -> bool:
+	return index >= 0 and index < controllers.size() and controllers[index] == Config.CPU
+
+func start_config(config: Dictionary, mask = null) -> bool:
+	if config.is_empty():
+		return false
+	var arena = mask if mask != null else Terrain.new()
+	if config.map.map_id.is_empty():
+		arena.generate()
+	elif not arena.load_map(config.map.map_id):
+		return false
+	terrain = arena
+	map_id = config.map.map_id
+	rng.seed = config.seed
+	rng.state = config.rng_state
+	session_id = "%s:%s:%s" % [Time.get_unix_time_from_system(), Time.get_ticks_usec(), get_instance_id()]
+	var spawns: Array = config.map.spawns
 	actors.clear()
-	for index in [PLAYER, CPU]:
-		# cpu_vehicle < 0 keeps the pairing (1↔2, Nak→Mage, anyone else→Mage).
-		var cpu_kind := Mobiles.opponent(vehicle) if cpu_vehicle < 0 else normalize_vehicle(cpu_vehicle)
-		var kind := vehicle if index == PLAYER else cpu_kind
+	for index in 2:
+		var participant: Dictionary = config.participants[index]
+		controllers[index] = participant.controller
+		var kind: int = participant.vehicle
 		var x: float = spawns[index].x
 		# Search from just above the listed spawn so layered maps keep its platform.
 		var ground: float = terrain.surface_at(x, maxf(0.0, spawns[index].y - (80.0 if map_id == Maps.DEFAULT else 0.0)))
 		var spec: Dictionary = Mobiles.definition(kind)
-		var values: Array = Attributes.sanitize(attributes_by_actor[index] if index < attributes_by_actor.size() and attributes_by_actor[index] is Array else [])
-		# Pilot points plus signed gear modifiers (XFS equipment).
-		values = Attributes.with_equipment(values, gear_bonuses_by_actor[index] if index < gear_bonuses_by_actor.size() and gear_bonuses_by_actor[index] is Array else [])
+		var values: Array = participant.attributes.duplicate()
 		var max_health := Attributes.health(int(spec.hp), int(values[Attributes.HEALTH]))
-		# Equipped items (EquippedButtonBar); the CPU plays without items for now.
-		var items: Array = Items.sanitize(loadout) if index == PLAYER else []
-		actors.append(ActorState.create(kind, Vector2(x, ground - float(spec.stance)), 1 if index == PLAYER else -1, max_health, int(spec.shield), items, values))
-	difficulty = clampi(cpu_difficulty, 0, 2)
-	active = PLAYER
+		actors.append(ActorState.create(kind, Vector2(x, ground - float(spec.stance)), 1 if index == 0 else -1,
+			max_health, int(spec.shield), participant.items, values))
+	difficulty = config.difficulty
+	active = 0
+	shot_actor = 0
+	shot_weapon = 0
 	shot_elapsed = 0
 	winner = -1
 	clock = 0.0
@@ -187,12 +195,11 @@ func start(vehicle: int, cpu_difficulty: int = 1, seed_value: int = -1, map: Str
 	last_shots = [{}, {}]
 	# The native calendar is global; MageWeather retains its historical name.
 	weather = MageWeather.new()
-	var preset: Array = Maps.get_map(map_id).weather if not map_id.is_empty() else PROCEDURAL_WEATHER
-	if weather_mode == "all":
-		preset = ALL_WEATHER
+	var preset: Array = ALL_WEATHER if config.weather == "all" else PROCEDURAL_WEATHER
 	if not map_id.is_empty():
 		var stage: Dictionary = Maps.get_map(map_id)
-		if weather_mode!="all":preset=Maps.native_weather(stage)
+		if config.weather != "all":
+			preset = Maps.native_weather(stage)
 		for kind in stage.column_ranges:
 			weather.spawn_ranges[kind]=[]
 			for pair in stage.column_ranges[kind]:
@@ -210,11 +217,12 @@ func start(vehicle: int, cpu_difficulty: int = 1, seed_value: int = -1, map: Str
 			KnightEffect.ensure_ion(self,actor_index)
 		elif int(actors[actor_index].vehicle) == 16:
 			AdukaEffect.ensure_thor(self)
-	MatchMode.setup(self,match_mode)
+	MatchMode.setup(self, config.mode)
 	# The server draws the turn order (MatchManager / jglim start_game); fixtures
 	# pass an explicit side so their first shot stays the player's.
-	active = rng.randi_range(PLAYER, CPU) if opening == RANDOM_OPENING else clampi(opening, PLAYER, CPU)
+	active = rng.randi_range(0, 1) if config.opening == RANDOM_OPENING else config.opening
 	begin_turn()
+	return true
 
 func movement_budget() -> float:
 	return float(VEHICLES[actors[active].vehicle].move)
@@ -225,7 +233,7 @@ func begin_turn() -> void:
 	turn_time = TURN_TIME
 	actors[active].turns += 1
 	total_turns += 1
-	turn_serial += 1
+	next_command = [0, 0]
 	MatchMode.begin_turn(self)
 	var native_climate: bool = weather.get("is_native")==true
 	if native_climate:
@@ -587,7 +595,7 @@ func tick(delta: float) -> void:
 		if bool(actors[active].get("jewel_waiting",false)):
 			pass_turn()
 			return
-		if cpu_thinking and active == CPU:
+		if cpu_thinking and is_cpu(active):
 			return
 		turn_time = maxf(0.0, turn_time - delta)
 		if turn_time <= 0.0:

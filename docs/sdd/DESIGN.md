@@ -1,5 +1,12 @@
 # Design implementado
 
+## Participantes e comandos locais (#77)
+
+A configuração resolvida alimenta loading e simulação. O modelo distingue
+sessão e turno dos dados reproduzíveis. Cada participante tem controlador e
+inventário próprios. A previsão copia as políticas necessárias ao voo.
+[Contrato de execução](PARTICIPANTS_77.md).
+
 ## Mídia clássica e CI desktop (#76 e #78)
 
 Separar a mídia nativa por família, mantendo referências explícitas ao legado. Comparar a fila atual com grupos balanceados por plataforma e validar a união antes do pacote. [Plano e evidências](MEDIA_CI_76_78.md).

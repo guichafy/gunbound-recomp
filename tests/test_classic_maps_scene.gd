@@ -51,11 +51,11 @@ func run() -> void:
 		var cave_name = scene.menu.map_preview.get_node_or_null("MapFixedName")
 		check(cave_name!=null and cave_name.visible==(int(Maps.get_map(id).stage_index)%11==0),"Fixed Cave name distinct from Random "+id)
 		scene.begin_loading()
-		check(scene.screen=="loading" and scene.loading_context.map_id==id,"Loading context "+id)
+		check(scene.screen=="loading" and scene.loading_config.map.map_id==id,"Loading context "+id)
 		check(scene.sound.music_request=="ready","Room music through loading "+id)
-		var spawns: Array = scene.loading_context.spawns.duplicate()
+		var spawns: Array = scene.loading_config.map.spawns.duplicate()
 		var state: int = scene.room_rng.state
-		scene.start_match(scene.loading_player,scene.loading_cpu,spawns)
+		scene.start_match()
 		check(scene.model.map_id==id and scene.room_rng.state==state,"Resolved map no reroll "+id)
 		var row := Maps.get_map(id)
 		for category in 7:
@@ -68,11 +68,11 @@ func run() -> void:
 	check(cave_name!=null and not cave_name.visible,"Random keeps its original name")
 	check(scene.menu.stage.get_node("MapSide").disabled,"Random side pending, plaque disabled")
 	scene.begin_loading()
-	var chosen: String = scene.loading_context.map_id
+	var chosen: String = scene.loading_config.map.map_id
 	var random_state: int = scene.room_rng.state
 	scene.select_map(Maps.DEFAULT)
-	check(scene.room_map_id=="random" and scene.loading_context.map_id==chosen,"Loading blocks map changes")
-	scene.start_match(scene.loading_player,scene.loading_cpu,scene.loading_spawns)
+	check(scene.room_map_id=="random" and scene.loading_config.map.map_id==chosen,"Loading blocks map changes")
+	scene.start_match()
 	check(scene.model.map_id==chosen and scene.room_rng.state==random_state,"Random resolved exactly once")
 	scene.show_menu()
 	scene.room_map_id="unknown"

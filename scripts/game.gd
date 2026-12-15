@@ -43,6 +43,7 @@ const BattleArt = preload("res://scripts/battle_art.gd")
 const MobileLooks = preload("res://scripts/mobile_looks.gd")
 const SpritePose = preload("res://scripts/sprite_pose.gd")
 const Maps = preload("res://scripts/maps.gd")
+const MatchConfig = preload("res://scripts/match_config.gd")
 const MapChoice = preload("res://scripts/map_choice.gd")
 const MapArt = preload("res://scripts/map_art.gd")
 var map_art = MapArt.new()
@@ -53,7 +54,6 @@ const JewelArt = preload("res://scripts/jewel_art.gd")
 const ClassicRanks = preload("res://scripts/classic_ranks.gd")
 const Options = preload("res://scripts/options.gd")
 const OptionsPopup = preload("res://scripts/options_popup.gd")
-const Terrain = preload("res://scripts/terrain.gd")
 const Mobiles = preload("res://scripts/mobiles.gd")
 const AimControl = preload("res://scripts/aim_control.gd")
 const CameraRig = preload("res://scripts/camera_rig.gd")
@@ -99,16 +99,10 @@ var room_random_sprite = preload("res://scripts/room_random_sprite.gd").new()
 var player_random := false
 var cpu_random := false
 var room_mode := "solo"
-var loading_mode := "solo"
-# Resolved while the loading screen is up. -1 until Start from the room.
-var loading_player := -1
-var loading_cpu := -1
-var loading_spawns: Array = []
-var loading_width := 0
+var loading_config: Dictionary = {}
 var loading_elapsed := 0.0
 var loading_view: Control = null
 var room_map_id := Maps.DEFAULT
-var loading_context: Dictionary = {}
 var room_rng := RandomNumberGenerator.new()
 var impact_rng := RandomNumberGenerator.new()
 var vehicle := 2
@@ -125,7 +119,6 @@ var elapsed := 0.0
 var cpu := CpuTurn.new()
 # Who opens the next match: Match.RANDOM_OPENING in play (ADR-076); tests pin a side.
 var opening := Match.RANDOM_OPENING
-var match_id := ""
 var reward := 0
 var result_wait := -1.0
 var effects: Array = []
@@ -288,6 +281,7 @@ func show_lobby() -> void:
 
 func show_menu() -> void:
 	_clear_front()
+	loading_config = {}
 	screen = "menu"
 	model.phase = Match.PHASE_MENU
 	# The room keeps ready.mp3 through its popups and the loading screen.
@@ -397,6 +391,39 @@ func set_room_mode(value: String) -> void:
 	if menu != null:
 		menu.show_mode(room_mode)
 
+func training_config(player_id: int, cpu_id: int, context: Dictionary = {}) -> Dictionary:
+	var equipment: Dictionary = profile.equipped_set()
+	var player := MatchConfig.participant(player_id, MatchConfig.LOCAL, {
+		"name": profile.nickname.left(12), "items": options.items, "equipment": equipment,
+		"attributes": profile.attributes, "bonuses": profile.equipment_bonuses(equipment),
+	})
+	var opponent := MatchConfig.participant(cpu_id, MatchConfig.CPU, {
+		"name": "CPU", "equipment": profile.catalog.defaults(0),
+	})
+	return MatchConfig.resolve(player, opponent, {
+		"seed": match_seed, "mode": room_mode, "weather": weather_mode,
+		"map_id": context.get("map_id", room_map_id), "spawns": context.get("spawns", []),
+		"opening": opening, "difficulty": cpu_difficulty,
+	})
+
+func resolve_training(loading: bool) -> Dictionary:
+	# Preserve both draw orders. Direct Random starts draw the map first,
+	# loading draws mobiles first. Direct fixed maps use the match RNG.
+	var context := {}
+	if not loading and room_map_id == "random":
+		context = MapChoice.resolve(room_map_id, room_rng)
+		if context.is_empty():
+			return {}
+	var player_id := RoomChoice.roll(room_rng) if player_random else vehicle
+	var cpu_id := cpu_vehicle if cpu_vehicle >= 0 else Mobiles.opponent(player_id)
+	if cpu_random:
+		cpu_id = RoomChoice.roll(room_rng)
+	if loading:
+		context = MapChoice.resolve(room_map_id, room_rng)
+		if context.is_empty():
+			return {}
+	return training_config(player_id, cpu_id, context)
+
 func begin_loading() -> void:
 	if screen != "menu" or menu == null or not is_instance_valid(menu.stage):
 		start_match()
@@ -404,64 +431,44 @@ func begin_loading() -> void:
 	if read_room_nickname():
 		profile.save_profile()
 		menu.player_name.text = profile.nickname
-	var player_id := vehicle
-	if player_random:
-		player_id = RoomChoice.roll(room_rng)
-	var cpu_id := cpu_vehicle if cpu_vehicle >= 0 else Mobiles.opponent(player_id)
-	if cpu_random:
-		cpu_id = RoomChoice.roll(room_rng)
-	loading_context = MapChoice.resolve(room_map_id,room_rng)
-	if loading_context.is_empty():
+	loading_config = resolve_training(true)
+	if loading_config.is_empty():
 		menu.status_line.text = I18n.text("Recursos do mapa indisponíveis")
 		return
-	var width: int = loading_context.world_width
-	var spawns: Array = loading_context.spawns
-	if room_map_id=="random":
-		menu.refresh_map(str(loading_context.map_id))
-	loading_player = player_id
-	loading_cpu = cpu_id
-	loading_spawns = spawns
-	loading_width = width
+	var context: Dictionary = loading_config.map
+	if room_map_id == "random":
+		menu.refresh_map(context.map_id)
 	loading_elapsed = 0.0
-	loading_mode = room_mode
 	screen = "loading"
 	menu.present_loading()
 	loading_view = LoadingView.new()
 	menu.stage.add_child(loading_view)
-	loading_view.configure(Maps.get_map(str(loading_context.map_id)))
-	var names := PackedStringArray([profile.nickname.left(12), "CPU"])
-	loading_view.show_marks(width, spawns, names)
+	loading_view.configure(Maps.get_map(context.map_id))
+	var pilots: Array = loading_config.participants
+	loading_view.show_marks(context.world_width, context.spawns, PackedStringArray([pilots[0].name, pilots[1].name]))
 	queue_redraw()
 
 func select_map(id: String) -> void:
 	if screen!="menu":return
 	if id!="random" and not Maps.is_available(id):return
 	room_map_id = id
-	loading_context = {}
 	if menu!=null:menu.refresh_map(id)
 
-func start_match(resolved_player: int = -1, resolved_cpu: int = -1, spawns: Array = []) -> void:
-	var selected_mode := loading_mode if screen == "loading" else room_mode
-	var resolved_map := room_map_id
-	if screen=="loading" and not loading_context.is_empty():
-		resolved_map = str(loading_context.map_id)
-	elif resolved_map=="random" or not Maps.is_available(resolved_map):
-		loading_context = MapChoice.resolve(resolved_map,room_rng)
-		if loading_context.is_empty():return
-		resolved_map = str(loading_context.map_id)
-		spawns = loading_context.spawns
+func start_match() -> void:
 	# Loading already saved the room nickname before hiding the controls.
 	if read_room_nickname() or (screen == "loading" and not profile.last_save_ok):
 		profile.save_profile()
-	if player_random:
-		vehicle = resolved_player if resolved_player >= 0 else RoomChoice.roll(room_rng)
+	var config := loading_config if screen == "loading" else resolve_training(false)
+	if not model.start_config(config):
+		return
+	var pilots: Array = config.participants
+	vehicle = pilots[0].vehicle
 	if cpu_random:
-		cpu_vehicle = resolved_cpu if resolved_cpu >= 0 else RoomChoice.roll(room_rng)
+		cpu_vehicle = pilots[1].vehicle
 	screen = "match"
 	loading_view = null
-	model.start(vehicle, cpu_difficulty, match_seed, resolved_map, weather_mode, Terrain.new(), options.items, [profile.attributes, []], [profile.equipment_bonuses(), []], opening, cpu_vehicle, spawns, selected_mode)
 	item_art.clear()
-	actor_avatars = [profile.equipped_set(), profile.catalog.defaults(0)]
+	actor_avatars = [pilots[0].equipment, pilots[1].equipment]
 	# The map's stage track; the result window keeps it until OK returns to the room.
 	sound.request_music(sound.battle_music(int(Maps.get_map(model.map_id).get("client_stage", 0))))
 	prepare_sprites([int(model.actors[0].vehicle),int(model.actors[1].vehicle)])
@@ -473,7 +480,6 @@ func start_match(resolved_player: int = -1, resolved_cpu: int = -1, spawns: Arra
 	rig.position = clamp_camera(camera_goal())
 	weather_art.reset(Maps.get_map(model.map_id))
 	map_art.prepare(Maps.get_map(model.map_id))
-	match_id = str(Time.get_unix_time_from_system()) + ":" + str(Time.get_ticks_usec())
 	reward = 0
 	gold_reward = 0
 	result_wait = -1.0
@@ -782,9 +788,13 @@ func consume_events() -> void:
 			"fall":
 				floating.append({"pos": Vector2(model.actors[event.actor].pos.x, minf(float(model.actors[event.actor].pos.y), model.terrain.world_size().y) - 80.0), "text": "QUEDA!", "age": 0.0, "color": Color("ffbc79")})
 			"finished":
+				# A stale finish cannot award a live rematch. Repeated delivery
+				# must keep the original points on screen. Failed saves can retry.
+				if model.phase != Match.PHASE_FINISHED or reward > 0:
+					continue
 				aim.charging = false
 				gold_reward = model.player_gold_reward()
-				reward = profile.award(match_id, model.winner == Match.PLAYER, model.winner == -1, gold_reward)
+				reward = profile.award(model.session_id, model.winner == Match.PLAYER, model.winner == -1, gold_reward)
 				result_wait = 1.7
 				sound.play("result")
 	model.events.clear()
@@ -813,7 +823,7 @@ func update_hud() -> void:
 	var displayed_weapon: int = aim.weapon if model.active == Match.PLAYER else cpu.weapon()
 	if model.phase == Match.PHASE_FINISHED:
 		queue_entries = []
-	elif model.phase == Match.PHASE_AIM and model.active == Match.CPU and cpu.plan.is_empty():
+	elif model.phase == Match.PHASE_AIM and model.is_cpu(model.active) and cpu.plan.is_empty():
 		queue_entries = current_order()
 	else:
 		queue_entries = model.initiative_preview(displayed_weapon)
@@ -839,11 +849,7 @@ func _tick_loading(delta: float) -> void:
 		loading_view.queue_redraw()
 	if loading_elapsed < MatchLoading.HOLD:
 		return
-	var player_id := loading_player
-	var cpu_id := loading_cpu
-	var spawns := loading_spawns
-	loading_view = null
-	start_match(player_id, cpu_id, spawns)
+	start_match()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if android_enabled() and (effective_paused() or get_viewport().gui_get_focus_owner() is LineEdit):return
@@ -979,23 +985,28 @@ func draw_room_figures(canvas: Node2D) -> void:
 		return
 	var player_kind := vehicle
 	var cpu_kind := resolved_cpu_id()
+	var equipment: Array
 	if screen == "loading":
-		player_kind = loading_player
-		cpu_kind = loading_cpu
-	elif player_random:
-		player_kind = RoomChoice.RANDOM
-	if screen != "loading" and cpu_random:
-		cpu_kind = RoomChoice.RANDOM
+		var pilots: Array = loading_config.participants
+		player_kind = pilots[0].vehicle
+		cpu_kind = pilots[1].vehicle
+		equipment = [pilots[0].equipment, pilots[1].equipment]
+	else:
+		equipment = [profile.equipped_set(), profile.catalog.defaults(0)]
+		if player_random:
+			player_kind = RoomChoice.RANDOM
+		if cpu_random:
+			cpu_kind = RoomChoice.RANDOM
 	prepare_sprites([player_kind,cpu_kind])
 	# The Grub hull light (tank13l) is part of the mobile, here as in the battle;
 	# opening it on this canvas clears the previous redraw.
 	for sprite in sprites.values():
 		if sprite.has_method("begin_hull_glow"):
 			sprite.begin_hull_glow(canvas)
-	draw_figure(canvas, player_kind, menu.player_anchor, 1, profile.equipped_set())
+	draw_figure(canvas, player_kind, menu.player_anchor, 1, equipment[0])
 	# Same default rider as battle: native room draws avatar before chassis
 	# (0x4d90c0). Empty equipment would select the legacy foreground rider.
-	draw_figure(canvas, cpu_kind, menu.cpu_anchor, -1, profile.catalog.defaults(0))
+	draw_figure(canvas, cpu_kind, menu.cpu_anchor, -1, equipment[1])
 
 func _draw_screen_hud() -> void:
 	if screen == "match" and is_instance_valid(screen_hud) and model.terrain != null:
@@ -1353,7 +1364,7 @@ func choose_respawn_at(point: Vector2) -> bool:
 	if not HudArt.Layout.in_world(point, model.mode):
 		return false
 	# Consume the world click even if a return point was already selected.
-	model.choose_respawn(Match.PLAYER, point.x - HudArt.Layout.WORLD.position.x + rig.position.x)
+	player_turn.choose_respawn(point.x - HudArt.Layout.WORLD.position.x + rig.position.x)
 	return true
 
 func touch_context() -> Dictionary:
@@ -1487,7 +1498,7 @@ func _handle_platform_back() -> void:
 		if is_instance_valid(shop.modal):shop.close_buy()
 		elif shop.attributes_panel.visible:shop.close_attributes()
 		else:leave_shop()
-	elif screen=="loading":loading_context={};loading_player=-1;loading_cpu=-1;loading_spawns=[];show_menu()
+	elif screen=="loading":show_menu()
 	elif screen=="menu":
 		if menu!=null and menu.popup_open():menu.cancel_popup()
 		else:show_lobby()

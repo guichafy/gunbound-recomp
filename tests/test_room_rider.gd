@@ -38,8 +38,9 @@ func run() -> void:
 				scene.cpu_vehicle = id
 				scene.player_random = id == Choice.RANDOM
 				scene.cpu_random = id == Choice.RANDOM
-				scene.loading_player = 2 if id == Choice.RANDOM else id
-				scene.loading_cpu = 2 if id == Choice.RANDOM else id
+				if screen == "loading":
+					var selected: int = 2 if id == Choice.RANDOM else id
+					scene.loading_config = scene.training_config(selected, selected)
 				scene.elapsed = 0.35
 				recorder.requests.clear()
 				scene.draw_room_figures(scene.menu.figures)

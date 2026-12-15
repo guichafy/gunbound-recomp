@@ -33,12 +33,12 @@ func live_state(scene) -> Dictionary:
 		"wind":scene.model.wind,"weather":scene.model.weather.weights.duplicate()}
 
 func check_loading(scene, chosen: String, mode: String) -> void:
-	var context: Dictionary = scene.loading_context
+	var context: Dictionary = scene.loading_config.map
 	var row: Dictionary = Maps.get_map(chosen)
-	check(scene.screen == "loading" and scene.loading_mode == mode and context.map_id == chosen,
+	check(scene.screen == "loading" and scene.loading_config.mode == mode and context.map_id == chosen,
 		"Start freezes mode/map: %s/%s" % [mode,chosen])
-	check(scene.loading_width == int(context.world_width) and scene.loading_spawns == context.spawns,
-		"Loading width and spawn list share the resolved context: " + chosen)
+	check(context.is_read_only() and context.spawns.is_read_only() and context.spawns.size() == 2,
+		"Resolved map and both spawns frozen: " + chosen)
 	check(scene.sound.music_request == "ready", "Loading retains ready music: " + chosen)
 	check(scene.loading_view.get_node("MapHole").get_child(0).texture.resource_path == str(row.preview),
 		"Loading preview follows the resolved side/fallback: " + chosen)
@@ -71,9 +71,9 @@ func exercise(scene, selection: String, mode: String) -> void:
 		return
 	scene.begin_loading()
 	check_loading(scene,expected,mode)
-	check(scene.loading_context == expected_context and scene.room_rng.state == mirror.state,
+	check(scene.loading_config.map == expected_context and scene.room_rng.state == mirror.state,
 		"Map resolves once with only the expected selection/spawn draws: %s/%s" % [selection,mode])
-	var frozen: Dictionary = scene.loading_context.duplicate(true)
+	var frozen: Dictionary = scene.loading_config.map.duplicate(true)
 	var rng_state: int = scene.room_rng.state
 	scene.select_map("nirvana_b" if expected == Maps.DEFAULT else Maps.DEFAULT)
 	scene.set_room_mode("solo" if mode == "jewel" else "jewel")
@@ -83,13 +83,13 @@ func exercise(scene, selection: String, mode: String) -> void:
 	scene._unhandled_key_input(escape)
 	scene._tick_loading(0.1)
 	check(scene.screen == "loading" and scene.room_map_id == selection and scene.room_mode == mode
-		and scene.loading_context == frozen and scene.room_rng.state == rng_state,
+		and scene.loading_config.map == frozen and scene.room_rng.state == rng_state,
 		"Loading ignores map/mode/Escape changes without rerolling: %s/%s" % [selection,mode])
 	scene._tick_loading(5.0)
 	await process_frame
 	check(scene.screen == "match" and scene.model.mode == mode and scene.model.map_id == expected,
 		"Battle receives both frozen selections: %s/%s" % [selection,mode])
-	check(scene.room_rng.state == rng_state and scene.loading_context == frozen,
+	check(scene.room_rng.state == rng_state and scene.loading_config.map == frozen,
 		"Match start leaves resolved context and room RNG unchanged: " + expected)
 	var row: Dictionary = Maps.get_map(expected)
 	check(scene.model.terrain.map_id == expected and scene.model.terrain.world_size().x == frozen.world_width,

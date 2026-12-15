@@ -34,8 +34,9 @@ static func begin(model) -> Dictionary:
 		weapon = 2
 	var snapshot = FlightSnapshot.capture(model)
 	snapshot.active = index
-	model.cpu_thinking = true
-	return {"actor": index, "weapon": weapon, "limits": model.aim_limits(index, weapon), "min_power": model.minimum_power(index), "snapshot": snapshot,
+	model.cpu_thinking = model.is_cpu(index)
+	return {"session": model.session_id, "turn": model.total_turns,
+		"actor": index, "weapon": weapon, "limits": model.aim_limits(index, weapon), "min_power": model.minimum_power(index), "snapshot": snapshot,
 		"target": target_position, "jewel_baseline": model.jewel_state.scores.duplicate() if model.mode=="jewel" else [],
 		"jewel_progress": model.JewelCombat.progress(model.jewel_state,index) if model.mode=="jewel" else 0.0, "best": {"angle": 45.0, "power": 65.0, "weapon": weapon}}
 
@@ -71,6 +72,8 @@ static func score(plan: Dictionary, angle: int, power: float) -> void:
 		plan.best = {"angle": float(angle), "power": float(power), "weapon": plan.weapon}
 
 static func finish(model, plan: Dictionary) -> Dictionary:
+	if plan.session != model.session_id or plan.turn != model.total_turns or plan.actor != model.active or plan.snapshot == null:
+		return {}
 	var best: Dictionary = plan.best
 	var limits: Vector2 = plan.limits
 	var angle_error: float = ANGLE_ERROR[model.difficulty]

@@ -2,8 +2,8 @@ extends RefCounted
 ## Turn order for the two training slots. The match keeps phase, actors and events.
 
 const Mobiles = preload("res://scripts/mobiles.gd")
-const PLAYER := 0
-const CPU := 1
+const FIRST := 0
+const SECOND := 1
 const DelayUnits = preload("res://scripts/delay_units.gd")
 # Delay units are the original ones ÷ 7.5 (delay_units.gd, MAGE_0_4.md).
 const DELAY_SCALE := DelayUnits.SCALE
@@ -18,14 +18,14 @@ static func other(index: int) -> int:
 ## The one ordering rule: lowest readiness first; equal readiness puts
 ## `first_on_tie` ahead. Entries carry the delay still to wait from `clock`.
 static func order(ready: Array, clock: float, first_on_tie: int) -> Array:
-	var first := first_on_tie if is_zero_approx(float(ready[PLAYER]) - float(ready[CPU])) else (PLAYER if float(ready[PLAYER]) < float(ready[CPU]) else CPU)
+	var first := first_on_tie if is_zero_approx(float(ready[FIRST]) - float(ready[SECOND])) else (FIRST if float(ready[FIRST]) < float(ready[SECOND]) else SECOND)
 	return [
 		{"actor": first, "ready": float(ready[first]), "delay": maxf(0.0, float(ready[first]) - clock)},
 		{"actor": other(first), "ready": float(ready[other(first)]), "delay": maxf(0.0, float(ready[other(first)]) - clock)}
 	]
 
 static func readiness(model) -> Array:
-	return [float(model.actors[PLAYER].ready), float(model.actors[CPU].ready)]
+	return [float(model.actors[FIRST].ready), float(model.actors[SECOND].ready)]
 
 static func schedule(model, index: int, delay: float) -> void:
 	# The turn is over: item effects are dismissed (also after a pass, ADR-058).
@@ -47,7 +47,7 @@ static func pass_turn(model) -> void:
 ## The CPU does not read the wall clock: its search time depends on the machine
 ## (worker thread, export target), so it pays a fixed think time (ADR-076).
 static func elapsed_seconds(model) -> int:
-	if int(model.active) == CPU:
+	if model.is_cpu(model.active):
 		return CPU_THINK_SECONDS
 	return maxi(0, floori(float(model.TURN_TIME) - float(model.turn_time) + 0.000001))
 
@@ -74,11 +74,11 @@ static func current_order(model) -> Array:
 	return order(readiness(model), model.clock, other(model.active))
 
 static func check_end(model) -> bool:
-	if int(model.actors[PLAYER].hp) > 0 and int(model.actors[CPU].hp) > 0:
+	if int(model.actors[FIRST].hp) > 0 and int(model.actors[SECOND].hp) > 0:
 		return false
-	var player_alive := int(model.actors[PLAYER].hp) > 0
-	var cpu_alive := int(model.actors[CPU].hp) > 0
-	model.winner = -1 if not player_alive and not cpu_alive else (PLAYER if player_alive else CPU)
+	var first_alive := int(model.actors[FIRST].hp) > 0
+	var second_alive := int(model.actors[SECOND].hp) > 0
+	model.winner = -1 if not first_alive and not second_alive else (FIRST if first_alive else SECOND)
 	model.phase = model.PHASE_FINISHED
 	model.projectiles.clear()
 	model.events.append({"type": "finished", "winner": model.winner})

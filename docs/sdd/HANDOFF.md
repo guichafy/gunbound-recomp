@@ -1,5 +1,18 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Participantes e comandos locais (#77) · 15/12/2026
+
+A sala congela uma única configuração no Start. Use `MatchConfig.resolve`
+e `Match.start_config` para novas simulações. `TurnActions` exige sessão,
+ator, turno e sequência. A CPU segue o controlador, inclusive no retorno
+JEWEL. O jogo continua em treino offline 1×1. O segundo controlador local
+é exercitado no modelo. Transporte e autenticação ficam para outra entrega.
+
+Passaram 426 compilações, 93.124 verificações, 103 partidas, 276 testes
+Python e o smoke do PCK temporário macOS. Os 21 scripts alterados e as
+cenas afetadas pelos ajustes finais foram verificados novamente. Sem
+publicação ou build de distribuição da #77. [Contrato e evidências](PARTICIPANTS_77.md).
+
 ## Mídia clássica e CI desktop de 15/12/2026
 
 A mídia comprovada de 16 mobiles, áudio e clima migrou para
