@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import gunbound_xfs as xfs
 
-FOLDER = ROOT / "assets/openbound/aduka"
+FOLDER = ROOT / "assets/classic/mobiles/aduka"
 PE = ROOT / ".tools/mobile-animation-port/GunBound.gme"
 ARCHIVE = ROOT / ".tools/gunbound-client/graphics.xfs"
 
@@ -128,7 +128,7 @@ class AdukaAssets(unittest.TestCase):
         sound = ROOT / ".tools/gunbound-client/sound.xfs"
         toc = {e["name"]:e for e in xfs.read_toc(sound)}
         native = xfs.read_entry(sound, toc["22blast.xes"])
-        with wave.open(str(ROOT / "assets/openbound/classic/22blast.wav"), "rb") as audio:
+        with wave.open(str(ROOT / "assets/classic/audio/22blast.wav"), "rb") as audio:
             channels, bits, rate = audio.getnchannels(), audio.getsampwidth()*8, audio.getframerate()
             align = channels*bits//8
             actual = struct.pack("<HHIIHH", 1, channels, rate, rate*align, align, bits)+audio.readframes(audio.getnframes())

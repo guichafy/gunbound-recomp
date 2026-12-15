@@ -11,7 +11,7 @@ func run() -> void:
 		check(sprite.original_art, "Original mobile bypasses the generated rig")
 		# Bigfoot draws the same native sheets at the approved4x density (ADR-115).
 		var active_texture: String = sprite.texture.resource_path
-		check(active_texture.contains("/original/") if id == 1 else active_texture.contains("mobiles_smooth_4x/bigfoot/"), "Active texture is extracted from original client")
+		check(active_texture == "res://assets/classic/mobiles/mage/CharacterSpritesheet.png" if id == 1 else active_texture.contains("mobiles_smooth_4x/bigfoot/"), "Active texture is extracted from original client")
 		check(sprite.hull_width == 60.0, "One native pixel per world pixel matches classic roster")
 		check(sprite.meta.tank == (2 if id == 1 else 5), "Stable ID resolves the correct native tank")
 		check(sprite.frame_index("moving",0,0,false) == 20, "Native move begins at original frame")

@@ -4,7 +4,7 @@ extends RefCounted
 var texture: Texture2D
 
 func _init() -> void:
-	texture = load("res://assets/openbound/mage/original/LaserEffect.png")
+	texture = load("res://assets/classic/mobiles/mage/LaserEffect.png")
 
 static func segments(shot: Dictionary, weapon: int) -> Array:
 	var history: Array = shot.get("trail",[]).slice(-16).duplicate()

@@ -43,7 +43,7 @@ class MageAssets(unittest.TestCase):
         self.assertEqual(row[25],45); self.assertEqual(row[40],90)
 
     def test_all_pixels_pivots_and_epa(self):
-        folder = ROOT / 'assets/openbound/mage/original'
+        folder = ROOT / 'assets/classic/mobiles/mage'
         meta = json.loads((folder / 'frames.json').read_text())
         sheets = {'CharacterSpritesheet.png':dict(entry='tank2.img',**{k:meta[k] for k in ['cell','origin','columns']}),**meta['sheets']}
         count = 0
@@ -68,12 +68,12 @@ class MageAssets(unittest.TestCase):
         toc = {e['name']:e for e in xfs.read_toc(sound)}
         for name in ['21fire','22blast']:
             native = xfs.read_entry(sound,toc[name+'.xes'])
-            with wave.open(str(ROOT / ('assets/openbound/classic/'+name+'.wav')),'rb') as audio:
+            with wave.open(str(ROOT / ('assets/classic/audio/'+name+'.wav')),'rb') as audio:
                 channels,bits,rate=audio.getnchannels(),audio.getsampwidth()*8,audio.getframerate(); align=channels*bits//8
                 self.assertEqual(struct.pack('<HHIIHH',1,channels,rate,rate*align,align,bits)+audio.readframes(audio.getnframes()),native)
         raw = xfs.read_entry(self.archive,self.toc['LaserEffect.xtf'])
         expected=bytes(c for (v,) in struct.iter_unpack('<H',raw[9:]) for c in [((v>>8)&15)*17,((v>>4)&15)*17,(v&15)*17,((v>>12)&15)*17])
-        self.assertEqual(Image.open(ROOT / 'assets/openbound/mage/original/LaserEffect.png').convert('RGBA').tobytes(),expected)
+        self.assertEqual(Image.open(ROOT / 'assets/classic/mobiles/mage/LaserEffect.png').convert('RGBA').tobytes(),expected)
 
 
 if __name__=='__main__':unittest.main()

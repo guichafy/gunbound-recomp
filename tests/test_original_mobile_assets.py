@@ -20,7 +20,7 @@ class OriginalMobileAssets(unittest.TestCase):
                          "a52f9f468bb1c6d772bfa0431ec436b0c515a7cebc490c6970e55c7dffb20f08")
         toc = {e["name"]: e for e in xfs.read_toc(archive)}
         for kind, number in [("mage", 2), ("bigfoot", 5)]:
-            folder = ROOT / f"assets/openbound/{kind}/original"
+            folder = ROOT / f"assets/classic/mobiles/{kind}"
             meta = json.loads((folder / "frames.json").read_text())
             states, _ = xfs.parse_epa(xfs.read_entry(archive, toc[f"tank{number}.epa"]))
             self.assertEqual(meta["poses"]["recoil_1"], next(s["frames"] for s in states if s["name"] == "fire2"))
@@ -49,7 +49,7 @@ class OriginalMobileAssets(unittest.TestCase):
         raw = xfs.read_entry(archive, toc["LaserEffect.xtf"])
         width, height, fmt = struct.unpack_from("<IIB", raw)
         self.assertEqual((width,height,fmt),(256,256,1))
-        actual = Image.open(ROOT / "assets/openbound/mage/original/LaserEffect.png").convert("RGBA")
+        actual = Image.open(ROOT / "assets/classic/mobiles/mage/LaserEffect.png").convert("RGBA")
         expected = bytes(channel for (value,) in struct.iter_unpack("<H", raw[9:]) for channel in [((value>>8)&15)*17,((value>>4)&15)*17,(value&15)*17,((value>>12)&15)*17])
         self.assertEqual(actual.tobytes(), expected)
 

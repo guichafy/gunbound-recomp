@@ -77,8 +77,8 @@ func run() -> void:
 	check(sound.played.size()==played_count,"Missing native contact record cannot play an impact sound")
 	var guide_sound = load("res://scripts/classic_shot_timing.gd").stream(16,2,"blast")
 	check(guide_sound is AudioStreamWAV and guide_sound.data.is_empty(), "Missing guide23blast does not invent a second sound")
-	check(FileAccess.file_exists("res://assets/openbound/aduka/thor_native.json"), "Thor original body/light/EPA catalog ships")
-	if FileAccess.file_exists("res://assets/openbound/aduka/thor_native.json"):
+	check(FileAccess.file_exists("res://assets/classic/mobiles/aduka/thor_native.json"), "Thor original body/light/EPA catalog ships")
+	if FileAccess.file_exists("res://assets/classic/mobiles/aduka/thor_native.json"):
 		var thor_art = load("res://scripts/thor_native_art.gd").new()
 		var state := {"pos":Vector2(400,100),"display_pos":Vector2(400,100),"previous_display_pos":Vector2(400,100),"state":"normal","state_tick":0,"idle_tick":0,"native_angle":0}
 		var sample: Dictionary = thor_art.sample(state)

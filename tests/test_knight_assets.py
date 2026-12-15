@@ -15,7 +15,7 @@ import gunbound_xfs as xfs
 
 ARCHIVE = ROOT / ".tools/gunbound-client/graphics.xfs"
 GRAPHICS_SHA = "a52f9f468bb1c6d772bfa0431ec436b0c515a7cebc490c6970e55c7dffb20f08"
-FOLDER = ROOT / "assets/openbound/knight"
+FOLDER = ROOT / "assets/classic/mobiles/knight"
 ENTRIES = {"Ion.png": ("knightion.img", "knightion.epa"), "IonLight.png": ("knightionl.img", "knightion.epa"),
            "Child.png": ("knightbullet.img", "knightbullet.epa"), "ChildLight.png": ("knightbulletl.img", "knightbullet.epa")}
 

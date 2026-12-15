@@ -16,7 +16,7 @@ import gunbound_xfs as xfs
 ARCHIVE_SHA = 'a52f9f468bb1c6d772bfa0431ec436b0c515a7cebc490c6970e55c7dffb20f08'
 PE_SHA = '4af6283dfd151f5256b9bc0da8d07fff16384950c00da3b2baae825f5fc0fcde'
 ENTRY_SHA = '82a67f447474ea5b304e74330ffacfd62e58ab8446a2cfa4123cf2c618fb12ee'
-FOLDER = ROOT / 'assets/openbound/mage/original'
+FOLDER = ROOT / 'assets/classic/mobiles/mage'
 
 
 class NativeSparks(unittest.TestCase):

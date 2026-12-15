@@ -15,7 +15,7 @@ def main():
     if hashlib.sha256(ARCHIVE.read_bytes()).hexdigest() != SHA:
         raise ValueError("Unexpected source archive")
     toc = {entry["name"]: entry for entry in xfs.read_toc(ARCHIVE)}
-    folder = ROOT / "assets/openbound/aduka"
+    folder = ROOT / "assets/classic/mobiles/aduka"
     metadata = {"archive_sha256": SHA, "columns": 14, "sheets": {}}
     for entry, filename in [("thor.img", "ThorBody.png"), ("thorl.img", "ThorLight.png")]:
         raw = xfs.read_entry(ARCHIVE, toc[entry])

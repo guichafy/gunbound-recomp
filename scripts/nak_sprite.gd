@@ -32,7 +32,8 @@ const BUBBLE_PERIOD := 6.0
 # from that raw point to fit its avatar registration; Nak takes the mean.
 const RIDER_ADJUST := Vector2(5, 4)
 const SHOT_FPS := 20.0
-const FOLDER := "res://assets/openbound/nak"
+const LEGACY := "res://assets/openbound/nak"
+const FOLDER := "res://assets/classic/mobiles/nak"
 const NativeBallistics = preload("res://scripts/classic_ballistics.gd")
 const IceEffects = preload("res://scripts/ice_effects.gd")
 
@@ -50,9 +51,9 @@ var hull_light: Texture2D
 var hull_view := 0
 
 func _init() -> void:
-	configure(FOLDER, CELL, PIVOT, SEQUENCES, 51.0, 53.0)
+	configure(FOLDER, CELL, PIVOT, SEQUENCES, 51.0, 53.0, "", LEGACY)
 	meta = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + "/frames.json"))
-	load_shot_assets(FOLDER)
+	load_shot_assets(FOLDER, LEGACY)
 	for name in ["Bullet1", "Bullet2", "Bullet3"]:
 		bullets.append(pixel_texture(load(FOLDER + "/%s.png" % name)))
 	for name in ["Bullet1Light", "Bullet2Light"]:

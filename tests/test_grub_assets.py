@@ -49,7 +49,7 @@ def pe_string_at(table: int, index: int) -> str:
     pointer = struct.unpack("<I", read(table + 4 * index, 4))[0]
     return read(pointer, 40).split(b"\0")[0].decode("latin1")
 GRAPHICS = ROOT / ".tools/gunbound-client/graphics.xfs"
-GRUB = ROOT / "assets/openbound/grub"
+GRUB = ROOT / "assets/classic/mobiles/grub"
 # slot -> (pose state, projectile entry, light entry, impact, secondary impact, fire sound, blast sound)
 SHOTS = {
     0: ("fire1", "bullet13n", "bullet13nl", "flame131", None, "131fire", "132blast"),

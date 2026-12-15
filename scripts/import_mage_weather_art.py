@@ -19,7 +19,7 @@ PE_SHA = '4af6283dfd151f5256b9bc0da8d07fff16384950c00da3b2baae825f5fc0fcde'
 def main():
     assert hashlib.sha256(ARCHIVE.read_bytes()).hexdigest() == ARCHIVE_SHA
     toc = {item['name']: item for item in xfs.read_toc(ARCHIVE)}
-    folder = ROOT / 'assets/openbound/weather/native'
+    folder = ROOT / 'assets/classic/weather'
     folder.mkdir(parents=True, exist_ok=True)
     sheets = {}
     for name, consumer in [('FirewallTexture', '0x471550'), ('LightningTexture', '0x46e020'), ('TornadoTexture', '0x4ac760')]:

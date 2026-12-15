@@ -27,7 +27,7 @@ func run() -> void:
 	check(art.quads({"type":"wind","x":0,"native_width":128},0,100).is_empty(),"Only native column families emit quads")
 	check(art.quads({"type":"force","x":100,"native_width":128},31,1800)==art.quads({"type":"force","x":100,"native_width":128},31,1800),"Pure geometry freezes with the caller's pausedtick")
 	for name in ["FirewallTexture","LightningTexture","TornadoTexture"]:
-		var file := "res://assets/openbound/weather/native/%s.png"%name
+		var file := "res://assets/classic/weather/%s.png"%name
 		var picture := Image.load_from_file(file)
 		check(picture!=null and picture.get_size()==Vector2i(256,256),"Original ARGB4444 texture decoded %s"%name)
 	finish("MAGE WEATHER ART CHECKS")

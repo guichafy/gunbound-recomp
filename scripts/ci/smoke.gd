@@ -46,6 +46,30 @@ func _ready() -> void:
 func finish_report() -> void:
 	pass
 
+func check_media() -> void:
+	const Timing = preload("res://scripts/classic_shot_timing.gd")
+	Timing.prewarm()
+	check(preload("res://scripts/mobile_looks.gd").ids().size() == 16, "mobile roster")
+	for id in range(1, 17):
+		# Android keeps only the visible pair. Probe one uncached mobile at a time.
+		var sprite = view.sprites.get(id)
+		if sprite == null:
+			sprite = view.build_sprites([id]).get(id)
+		check(sprite != null and sprite.texture is Texture2D and not sprite.rider_offsets.is_empty(), "mobile %d" % id)
+		if id == 10 and sprite != null:
+			check(sprite.satellite_sounds.size() == 3, "ASate audio slots")
+			for slot in sprite.satellite_sounds.size():
+				check((sprite.satellite_sounds[slot].get_length() > 0) == (slot < 2), "ASate audio %d" % slot)
+		for weapon in range(3):
+			var row := Timing.shot(id, weapon)
+			for role in ["fire", "blast"]:
+				var entry: Dictionary = row.get("sounds", {}).get(role, {})
+				var stream := Timing.stream(id, weapon, role)
+				var present := bool(entry.get("present", false))
+				check(entry.has("present") and present == (not str(entry.get("resource", "")).is_empty())
+					and stream is AudioStreamWAV and present == (stream.get_length() > 0), "%d/%d %s" % [id, weapon, role])
+	print("PACKAGED MEDIA: ", "PASS" if failures == 0 else "FAIL", " (16 mobiles, 48 combinations)")
+
 func run() -> void:
 	for forbidden in ["res://override.cfg", "res://export_credentials.cfg", "res://tests/test_runner.gd", "res://.github/workflows/desktop.yml", "res://assets/xfs/reference/avatar.xfs", "res://assets/xfs/reference/mh.dat"]:
 		check(not FileAccess.file_exists(forbidden) and not ResourceLoader.exists(forbidden), "unexpected private/source resource: " + forbidden)
@@ -70,6 +94,7 @@ func run() -> void:
 		check(view.profile.path == requested.profile and view.profile.save_profile(), "temporary profile save failed")
 		cases.ui = 3
 	if failures == 0:
+		check_media()
 		var shots := CombatSmoke.run(check)
 		cases.shots = shots
 		check(shots == 48, "all 16 mobiles and three weapons exercised")

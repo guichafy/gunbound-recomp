@@ -1,7 +1,7 @@
 """Extract original Thor's Hammer sheets for the mobiles still missing in Godot.
 
 Mage (tank2) and Bigfoot (tank5) keep their previous assets untouched in
-parallel with native sheets under original/. Nak has a dedicated importer.
+parallel with native sheets under assets/classic/mobiles/. Nak has a dedicated importer.
 This importer follows scripts/import_nak_assets.py: unchanged pixels, hotspot
 origin, 20 columns, frames.json with the .epa pose lists.
 
@@ -123,6 +123,7 @@ def save_sheet(toc, path, entry, columns, meta, label):
 
 def copy_audio(folder, prefix):
     out = ROOT / "assets" / "openbound" / folder
+    out.mkdir(parents=True, exist_ok=True)
     for kind, src_dir, dest in (("Shoot", AUDIO / "Shoot", "Shoot"), ("Blast", AUDIO / "Blast", "Blast")):
         for shot in ("S1", "S2", "SS"):
             source = src_dir / f"{prefix if prefix != 'Raon' else 'RaonLauncher'}{shot}.mp3"
@@ -143,7 +144,7 @@ def import_manifest(matrix_path, sound_archive, water_path):
     sound_toc = {entry["name"]: entry for entry in xfs.read_toc(sound_archive)}
     if hashlib.sha256(sound_archive.read_bytes()).hexdigest() != matrix["source_archives"]["sound.xfs"]:
         raise SystemExit("unexpected sound.xfs")
-    folder = ROOT / "assets/openbound/classic"
+    folder = ROOT / "assets/classic/audio"
     folder.mkdir(parents=True, exist_ok=True)
     for record in matrix["records"]:
         for role in ("fire", "blast"):
@@ -163,9 +164,11 @@ def import_manifest(matrix_path, sound_archive, water_path):
                 stream.setsampwidth(bits // 8)
                 stream.setframerate(rate)
                 stream.writeframes(raw[16:])
-            entry["resource"] = "res://" + str(destination.relative_to(ROOT))
+            entry["resource"] = "res://" + destination.relative_to(ROOT).as_posix()
     (ROOT / "assets/classic/combat/shot_timing.json").write_text(json.dumps(matrix, indent=2) + "\n")
-    shutil.copyfile(water_path, folder / "WaterEffect.png")
+    water = ROOT / "assets/classic/combat/WaterEffect.png"
+    if water_path.resolve() != water.resolve():
+        shutil.copyfile(water_path, water)
     lines = ["# Matriz audiovisual original — 48 combinações", "",
              "Gerada de graphics.xfs, sound.xfs, EPA e MainAction do cliente. Tipos13/14/15 são Dragon/Knight/Aduka.",
              "Fonte completa com hashes, durações e endereços: `assets/classic/combat/shot_timing.json`.",
@@ -206,9 +209,7 @@ def main():
     for folder, number, prefix in MOBILES:
         if args.only and folder != args.only:
             continue
-        out = ROOT / "assets" / "openbound" / folder
-        if number in (2, 5):
-            out = out / "original"
+        out = ROOT / "assets/classic/mobiles" / folder
         out.mkdir(parents=True, exist_ok=True)
         raw = xfs.read_entry(ARCHIVE, toc[f"tank{number}.img"])
         frames = xfs.frames(raw)

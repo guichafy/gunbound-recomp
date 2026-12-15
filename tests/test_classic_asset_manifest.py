@@ -6,6 +6,7 @@ import unittest
 import hashlib
 import struct
 import wave
+from PIL import Image
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -42,8 +43,45 @@ class ClassicManifest(unittest.TestCase):
         filters = [line.split('"')[1].split(',') for line in presets if line.startswith('include_filter=')]
         self.assertEqual(len(filters), 3)
         for patterns in filters:
-            for pattern in ('combat/*.json', 'physics/*.bin', 'physics/*.json'):
+            for pattern in ('mobiles/*/*.json', 'audio/*.json', 'weather/*.json', 'combat/*.json', 'physics/*.bin', 'physics/*.json'):
                 self.assertIn('assets/classic/' + pattern, patterns)
+
+    def test_legacy_media(self):
+        base = ROOT / 'assets/openbound'
+        hashes = (ROOT / 'tests/fixtures/legacy_media.sha256').read_text().splitlines()
+        for line in hashes:
+            digest, name = line.split('  ', 1)
+            self.assertEqual(hashlib.sha256((base / name).read_bytes()).hexdigest(), digest, name)
+        self.assertEqual((base / 'ATTRIBUTION.md').read_bytes(),
+                         (ROOT / 'assets/licenses/OPENBOUND_ATTRIBUTION.md').read_bytes())
+        for name, metadata in json.loads((ROOT / 'assets/classic/mobiles/nak/source.json').read_text()).items():
+            self.assertEqual(hashlib.sha256((ROOT / 'assets/classic/mobiles/nak' / name).read_bytes()).hexdigest(),
+                             metadata['sha256'], name)
+
+    def test_classic_media(self):
+        inventory = json.loads((ROOT / 'tests/fixtures/classic_media.json').read_text())
+        self.assertEqual(len(inventory), 245)
+        for path, row in inventory.items():
+            with self.subTest(path=path):
+                asset = ROOT / path
+                self.assertFalse((ROOT / row['from']).exists())
+                self.assertEqual(hashlib.sha256(asset.read_bytes()).hexdigest(), row['sha256'])
+                if asset.suffix == '.json':
+                    continue
+                meta = (ROOT / (path + '.import')).read_text()
+                self.assertIn(f'uid="{row["uid"]}"', meta)
+                self.assertEqual(hashlib.sha256(meta.split('[params]')[1].encode()).hexdigest(), row['params'])
+                self.assertIn(f'source_file="res://{path}"', meta)
+                digest = hashlib.md5(('res://' + path).encode()).hexdigest()
+                self.assertEqual(meta.count(f'{asset.name}-{digest}.'), 2)
+                if asset.suffix == '.png':
+                    with Image.open(asset) as image:
+                        pixels = image.convert('RGBA').tobytes()
+                    self.assertEqual(hashlib.sha256(pixels).hexdigest(), row['rgba'])
+                else:
+                    with wave.open(str(asset)) as stream:
+                        pcm = stream.readframes(stream.getnframes())
+                    self.assertEqual(hashlib.sha256(pcm).hexdigest(), row['pcm'])
 
     def test_runtime_manifest(self):
         path = ROOT / 'assets/classic/combat/shot_timing.json'
@@ -59,6 +97,8 @@ class ClassicManifest(unittest.TestCase):
                 row=rows[game_id,weapon]
                 for kind in ['fire','blast']:
                     audio=row['sounds'][kind]
+                    if not audio['present']:
+                        self.assertEqual(audio['resource'], '')
                     if audio['present']:
                         resource = ROOT / audio['resource'].removeprefix('res://')
                         self.assertTrue(resource.exists())
@@ -69,23 +109,26 @@ class ClassicManifest(unittest.TestCase):
                             raw = header + stream.readframes(stream.getnframes())
                         self.assertEqual(hashlib.sha256(raw).hexdigest(),audio['sha256'], 'PCM bytes preserve original XES without volume scaling')
                 self.assertEqual(sum(row['pose_durations']),row['pose_ticks'])
+        missing = {(r['game_id'], r['weapon'], role) for r in meta['records']
+                   for role in ('fire', 'blast') if not r['sounds'][role]['present']}
+        self.assertEqual(missing, {(15, 0, 'blast'), (15, 1, 'blast'), (15, 2, 'blast'), (16, 2, 'blast')})
         self.assertFalse(rows[15,0]['sounds']['blast']['present'])
         self.assertFalse(rows[16,2]['sounds']['blast']['present'])
 
     def test_imported_composition(self):
         for kind in ['jd','asate','ice','knight','aduka']:
-            meta=json.loads((ROOT / f'assets/openbound/{kind}/frames.json').read_text())
+            meta=json.loads((ROOT / f'assets/classic/mobiles/{kind}/frames.json').read_text())
             self.assertIn('contact_feet',meta)
             self.assertIn('pose_durations',meta)
             for slot in range(1,4):
                 sheets=meta['sheets']; body=sheets.get(f'Bullet{slot}.png',{}); light=sheets.get(f'Bullet{slot}Light.png',{})
                 self.assertFalse(body and light and body['entry']==light['entry'], 'Glow-only sheets cannot draw twice')
-        dragon=json.loads((ROOT / 'assets/openbound/dragon/frames.json').read_text())
+        dragon=json.loads((ROOT / 'assets/classic/mobiles/dragon/frames.json').read_text())
         self.assertNotIn('Bullet1.png',dragon['sheets'])
         self.assertNotIn('Bullet2.png',dragon['sheets'])
         self.assertIn('SSChild.png',dragon['sheets'])
-        turtle=json.loads((ROOT / 'assets/openbound/turtle/frames.json').read_text())
+        turtle=json.loads((ROOT / 'assets/classic/mobiles/turtle/frames.json').read_text())
         self.assertEqual(turtle['projectile_composition'][0], 'water_ribbon')
-        self.assertTrue((ROOT / 'assets/openbound/classic/WaterEffect.png').exists())
+        self.assertTrue((ROOT / 'assets/classic/combat/WaterEffect.png').exists())
 
 if __name__=='__main__': unittest.main()

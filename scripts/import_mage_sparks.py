@@ -56,5 +56,5 @@ def import_assets(output_dir, archive=ARCHIVE, pe=PE):
 
 
 if __name__ == '__main__':
-    import_assets(ROOT / 'assets/openbound/mage/original')
+    import_assets(ROOT / 'assets/classic/mobiles/mage')
     print('Native Mage sparks: 65536 original RGBA pixels decoded from CrashTexture.xtf')

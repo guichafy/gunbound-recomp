@@ -17,7 +17,7 @@ const USING_ITEM_TIME := 20.0 / 19.0
 const LOOKS := {
 	1: {
 		"kind": "mage", "sprite": "res://scripts/classic_mage_sprite.gd",
-		"assets": "res://assets/openbound/mage/original", "native_animation": true,
+		"assets": "res://assets/classic/mobiles/mage", "native_animation": true,
 		# COMPOSITION_FIX_0_6_3: seat, body, staff and tip on the 60 px layout.
 		"rig": {"row": 1, "parts": 2, "hull": 46.0, "seat": Vector2(18, -28), "body_size": Vector2(60, 36),
 			"body_top": -36.0, "gun_pivot": Vector2(-19, -34), "gun_rect": Rect2(-17, -23, 29, 23),
@@ -28,7 +28,7 @@ const LOOKS := {
 	},
 	2: {
 		"kind": "bigfoot", "sprite": "res://scripts/classic_sprite.gd",
-		"assets": "res://assets/openbound/bigfoot/original", "native_animation": true,
+		"assets": "res://assets/classic/mobiles/bigfoot", "native_animation": true,
 		# Approved conservative 4× finish of the same sheets (ADR-115).
 		"smooth": "res://assets/hd/classic/mobiles_smooth_4x/bigfoot",
 		"rig": {"row": 0, "parts": 3, "hull": 49.0, "seat": Vector2(17, -20), "body_size": Vector2(60, 24),

@@ -9,9 +9,9 @@ var laser: Texture2D
 var meta: Dictionary = {}
 
 func _init() -> void:
-	ion = load("res://assets/openbound/asate/Ion.png")
-	laser = load("res://assets/openbound/mage/original/LaserEffect.png")
-	meta = JSON.parse_string(FileAccess.get_file_as_string("res://assets/openbound/asate/ion.json"))
+	ion = load("res://assets/classic/mobiles/asate/Ion.png")
+	laser = load("res://assets/classic/mobiles/mage/LaserEffect.png")
+	meta = JSON.parse_string(FileAccess.get_file_as_string("res://assets/classic/mobiles/asate/ion.json"))
 
 func draw_satellite(view: Node2D, satellite: Dictionary, offset: Vector2, fraction: float = 1.0) -> void:
 	var state := str(satellite.get("state","normal"))

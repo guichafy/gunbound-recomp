@@ -33,7 +33,7 @@ class NativeStage(unittest.TestCase):
     def test_native_column_pixels(self):
         archive=ROOT/'.tools/gunbound-client/graphics.xfs'
         toc={entry['name']:entry for entry in xfs.read_toc(archive)}
-        folder=ROOT/'assets/openbound/weather/native'
+        folder=ROOT/'assets/classic/weather'
         metadata=json.loads((folder/'column_art.json').read_text())
         self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),metadata['archive_sha256'])
         for name,data in metadata['sheets'].items():

@@ -36,7 +36,7 @@ var hd_shots
 var hd_effects
 var effect_sizes: Array[Vector2] = []
 
-func configure(folder: String, frame_size: Vector2, anchor: Vector2, animations: Dictionary, hull: float, ground_contact: float, presentation_kind: String = "") -> void:
+func configure(folder: String, frame_size: Vector2, anchor: Vector2, animations: Dictionary, hull: float, ground_contact: float, presentation_kind: String = "", pivot_folder: String = "") -> void:
 	cell = frame_size
 	pivot = anchor
 	sequences = animations
@@ -46,7 +46,7 @@ func configure(folder: String, frame_size: Vector2, anchor: Vector2, animations:
 	paint_texture = pixel_texture(texture)
 	rider_body = pixel_texture(load(LEGACY_RIDER + "RiderBody.png"))
 	rider_head = pixel_texture(load(LEGACY_RIDER + "RiderHead.png"))
-	var text := FileAccess.get_file_as_string(folder + "/RiderPivot.json").strip_edges()
+	var text := FileAccess.get_file_as_string((folder if pivot_folder.is_empty() else pivot_folder) + "/RiderPivot.json").strip_edges()
 	text = text.trim_suffix("]").strip_edges().trim_suffix(",") + "]"
 	rider_offsets = JSON.parse_string(text)
 	hd_rig = MobileRig.new(presentation_kind if not presentation_kind.is_empty() else folder.get_file())
@@ -54,10 +54,12 @@ func configure(folder: String, frame_size: Vector2, anchor: Vector2, animations:
 
 ## Shared loading step of every mobile: Shoot/Blast S1/S2/SS sounds and the
 ## Flame1..3 explosion sheets of its folder.
-func load_shot_assets(folder: String) -> void:
+func load_shot_assets(folder: String, audio_folder: String = "") -> void:
+	if audio_folder.is_empty():
+		audio_folder = folder
 	for key in SHOT_KEYS:
-		shoot_sounds.append(load("%s/Shoot%s.mp3" % [folder, key]))
-		blast_sounds.append(load("%s/Blast%s.mp3" % [folder, key]))
+		shoot_sounds.append(load("%s/Shoot%s.mp3" % [audio_folder, key]))
+		blast_sounds.append(load("%s/Blast%s.mp3" % [audio_folder, key]))
 	for number in range(1, SHOT_KEYS.size() + 1):
 		effects.append(pixel_texture(load("%s/Flame%d.png" % [folder, number])))
 
