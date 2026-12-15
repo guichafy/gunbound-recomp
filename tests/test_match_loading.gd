@@ -1,9 +1,17 @@
 extends "res://tests/support/suite.gd"
 
+const MapChoice = preload("res://scripts/map_choice.gd")
 const Loading = preload("res://scripts/match_loading.gd")
 const Maps = preload("res://scripts/maps.gd")
 const Choice = preload("res://scripts/room_choice.gd")
 const PROFILE := "res://.tools/match-loading/profile.json"
+
+class CountingProfile extends "res://scripts/profile.gd":
+	var saves := 0
+
+	func save_profile() -> bool:
+		saves += 1
+		return super.save_profile()
 
 func run() -> void:
 	var x := 148 * Loading.PREVIEW_W / 1800
@@ -22,7 +30,7 @@ func run() -> void:
 	rng.seed = 42
 	mirror.seed = 42
 	var map: Dictionary = Maps.get_map(Maps.DEFAULT)
-	var rolled: Array = Loading.roll_spawns(rng, map, 1800.0)
+	var rolled: Array = MapChoice.roll_miramo_spawns(rng, map, 1800.0)
 	var left: Array = Maps.spawn_points(map, true, 1800.0)
 	var right: Array = Maps.spawn_points(map, false, 1800.0)
 	var expect_left: Vector2 = left[mirror.randi_range(0, left.size() - 1)]
@@ -30,10 +38,15 @@ func run() -> void:
 	check(rolled[0] == expect_left and rolled[1] == expect_right and rng.state == mirror.state, "1×1 spawns use one draw per side, player then CPU")
 	check(float(rolled[0].x) < 900.0 and float(rolled[1].x) >= 900.0, "Player spawn stays on the left half and CPU on the right")
 
+	rng.seed = 42
+	var resolved := MapChoice.resolve(Maps.DEFAULT, rng)
+	check(resolved.spawns == rolled and rng.state == mirror.state, "Room consumes exactly the same two draws")
+	check(MapChoice.roll_miramo_spawns(rng, {}, 1800.0).is_empty(), "Missing spawn list fails safely")
+
 	for path in [PROFILE, PROFILE.get_basename() + "-options.json"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var scene = load("res://scenes/main.tscn").instantiate()
-	scene.profile = load("res://scripts/profile.gd").new(PROFILE)
+	scene.profile = CountingProfile.new(PROFILE)
 	root.add_child(scene)
 	scene.set_process(false)
 	scene.sound.muted = true
@@ -48,6 +61,7 @@ func run() -> void:
 	scene.opening = 0
 	scene.select_vehicle(Choice.RANDOM)
 	scene.select_cpu_vehicle(4)
+	var saves_before: int = scene.profile.saves
 	var before: int = scene.room_rng.state
 	var map_before: Texture2D = scene.menu.map_preview.texture
 	scene.menu.stage.get_node("Start").pressed.emit()
@@ -84,6 +98,7 @@ func run() -> void:
 	check(scene.screen == "loading" and view.progress < 1.0, "The screen stays up until the 5 second minimum")
 	scene._process(0.2)
 	check(scene.screen == "match", "The match starts once the minimum time has elapsed")
+	check(scene.profile.saves == saves_before + 1, "Room to loading to match saves the nickname once")
 	check(int(scene.model.actors[0].vehicle) == rolled_player and int(scene.model.actors[1].vehicle) == rolled_cpu, "Combat uses the mobiles shown on the loading screen")
 	check(is_equal_approx(float(scene.model.actors[0].pos.x), player_spawn.x) and is_equal_approx(float(scene.model.actors[1].pos.x), cpu_spawn.x), "Combat spawns are the points marked on the preview")
 	check(scene.player_random and not scene.cpu_random, "Leaving for the match does not clear the room's Random choice")

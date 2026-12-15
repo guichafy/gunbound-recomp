@@ -101,6 +101,8 @@ var movement_left := 90.0
 var difficulty := 1
 var winner := -1
 var total_turns := 0
+# Local input identity. Unlike total_turns this survives start() on the same model.
+var turn_serial := 0
 var accumulator := 0.0
 var shot_weapon := 0
 var shot_actor := 0
@@ -147,9 +149,7 @@ func start(vehicle: int, cpu_difficulty: int = 1, seed_value: int = -1, map: Str
 			assert(not context.is_empty(),"Selected map must have supported offline spawns")
 			spawns = context.spawns
 		else:
-			for index in [PLAYER, CPU]:
-				var options: Array = Maps.spawn_points(Maps.get_map(map_id), index == PLAYER, terrain.world_size().x)
-				spawns[index] = options[rng.randi_range(0, options.size() - 1)]
+			spawns = MapChoice.roll_miramo_spawns(rng, Maps.get_map(map_id), terrain.world_size().x)
 	actors.clear()
 	for index in [PLAYER, CPU]:
 		# cpu_vehicle < 0 keeps the pairing (1↔2, Nak→Mage, anyone else→Mage).
@@ -225,6 +225,7 @@ func begin_turn() -> void:
 	turn_time = TURN_TIME
 	actors[active].turns += 1
 	total_turns += 1
+	turn_serial += 1
 	MatchMode.begin_turn(self)
 	var native_climate: bool = weather.get("is_native")==true
 	if native_climate:
@@ -279,15 +280,24 @@ func can_use_special(index: int) -> bool:
 func items_locked() -> bool:
 	return weather != null and not weather.queue.is_empty() and str(weather.queue[0].type) == "ignorance"
 
+func can_act(index: int) -> bool:
+	if phase != PHASE_AIM or index != active or index < 0 or index >= actors.size():
+		return false
+	return not bool(actors[index].get("jewel_waiting", false))
+
+func flip_actor() -> void:
+	if can_act(active):
+		actors[active].facing *= -1
+
 func can_use_item(index: int, slot: int) -> bool:
-	if phase != PHASE_AIM or index != active or items_locked():
+	if not can_act(index) or items_locked():
 		return false
 	var actor: Dictionary = actors[index]
 	var items: Array = actor.get("items", [])
 	# One item per turn: the whole bar is disabled after a use.
 	if slot < 0 or slot >= items.size() or bool(items[slot].used) or not str(actor.get("turn_item", "")).is_empty():
 		return false
-	return int(actor.hp) > 0 and not bool(actor.get("jewel_waiting",false))
+	return int(actor.hp) > 0
 
 ## Mobile.UseItem plus MatchManager.ComputePlayerItem: the delay cost is
 ## charged at once; instant items act now, turn items modify this turn's shot.
@@ -305,8 +315,10 @@ func use_item(slot: int) -> bool:
 	return true
 
 func move_actor(direction: float, delta: float) -> void:
-	if phase != PHASE_AIM or bool(actors[active].get("jewel_waiting",false)) or is_zero_approx(direction):
+	if not can_act(active) or not is_finite(direction) or is_zero_approx(direction) or not is_finite(delta) or delta <= 0.0:
 		return
+	# Touch and keyboard may contribute the same direction in one frame.
+	direction = clampf(direction, -1.0, 1.0)
 	var actor: Dictionary = actors[active]
 	actor.facing = int(signf(direction))
 	if movement_left <= 0.0:
@@ -505,7 +517,9 @@ func initiative_preview(weapon: int) -> Array:
 	return TurnTable.initiative_preview(self, weapon)
 
 func fire(angle: float, power: float, weapon: int) -> bool:
-	if phase != PHASE_AIM or bool(actors[active].get("jewel_waiting",false)) or weapon < 0 or weapon >= Mobiles.weapon_count(actors[active].vehicle):
+	if not can_act(active) or not is_finite(angle) or not is_finite(power):
+		return false
+	if weapon < 0 or weapon >= Mobiles.weapon_count(actors[active].vehicle):
 		return false
 	if Mobiles.is_special(actors[active].vehicle, weapon) and not can_use_special(active):
 		return false

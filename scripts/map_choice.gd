@@ -15,11 +15,9 @@ static func resolve(id: String, rng: RandomNumberGenerator) -> Dictionary:
 	var map := Maps.get_map(id)
 	var points: Array = []
 	if id==Maps.DEFAULT:
-		# Preserve two draws and every legacy spawn, including its source Y.
-		for left in [true,false]:
-			var options := Maps.spawn_points(map,left,terrain.world_size().x)
-			if options.is_empty():return {}
-			points.append(options[rng.randi_range(0,options.size()-1)])
+		points = roll_miramo_spawns(rng, map, terrain.world_size().x)
+		if points.is_empty():
+			return {}
 	else:
 		if not candidates.has(id):
 			var sides := [[],[]]
@@ -42,3 +40,14 @@ static func resolve(id: String, rng: RandomNumberGenerator) -> Dictionary:
 			var group: Array = groups[rng.randi_range(0,groups.size()-1)]
 			points.append(group[rng.randi_range(0,group.size()-1)])
 	return {"map_id":id,"world_width":int(terrain.world_size().x),"spawns":points}
+
+## Shared by room selection and direct Match.start. The two draws are part of
+## the seeded training contract, including the original source Y on each side.
+static func roll_miramo_spawns(rng: RandomNumberGenerator, map: Dictionary, world_width: float) -> Array:
+	var points := []
+	for left in [true, false]:
+		var options := Maps.spawn_points(map, left, world_width)
+		if options.is_empty():
+			return []
+		points.append(options[rng.randi_range(0, options.size() - 1)])
+	return points
