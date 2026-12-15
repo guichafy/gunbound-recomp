@@ -1,5 +1,14 @@
 # Entregas e próximos trabalhos
 
+## Manutenção antes do online
+
+- [x] Rastrear fontes, conferir os nove arquivos movidos e testar a inclusão no PCK.
+- [x] Unificar entrada por turno, regra de spawn e executor de testes.
+- [x] Validar HUD, loading, movimento, entradas atrasadas e falhas do harness.
+- [x] Comparar filas preservando os 103 casos e registrar as limitações.
+- [ ] Medir a fila no próximo CI. Acompanhar mídia, participantes e runners em
+  [#76, #77 e #78](PRE_ONLINE.md).
+
 ## Confirmação de perfil no smoke Android 7
 
 - [x] Reproduzir a geometria deslocada e a confirmação indevida do rascunho.

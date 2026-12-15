@@ -1,5 +1,15 @@
 # Registro de decisões
 
+## Manutenção antes do online
+
+Emenda às ADR-057/081/132 e ADR-MAPS-45. Classificar dados pela origem
+verificada e separar mídia com fallbacks da migração de dados. Preservar
+avisos e licenças. Usar uma identidade de turno crescente por instância
+local, sem mudar o contador da partida nem o snapshot. A seleção de
+retorno JEWEL continua fora do bloqueio de turno. Centralizar o sorteio de
+Miramo e o inventário de suítes. Antecipar famílias longas no mesmo pool
+do CI. [Evidências, limites e critérios](PRE_ONLINE.md).
+
 ## Perfil no smoke Android 7
 
 A restauração do layout pode acontecer depois do fim da sessão de teclado.

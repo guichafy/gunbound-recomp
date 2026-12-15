@@ -1,5 +1,18 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Manutenção antes do online
+
+Dados de combate e tabelas nativas ficam em `assets/classic/combat` e
+`assets/classic/physics`. O antigo registro de clima do Miramo é fixture.
+`TurnActions` vincula ações locais ao ator e ao turno. `MapChoice` centraliza
+os dois sorteios do Miramo. Cadastre suítes em `tests/suites.txt`.
+O CI executa JEWEL primeiro. O treino segue offline.
+
+Regressão completa com 103 partidas e 93.051 assertivas. Os ajustes finais
+passaram nas suítes focais, na comparação dos 103 estados iniciais, em
+270 testes Python e no smoke do PCK macOS. A economia remota é estimada.
+[Validação e próximos passos nas issues #76–78](PRE_ONLINE.md).
+
 ## Smoke de perfil no Android 7
 
 O job `136045548775` tocou em Salvar enquanto a tela saía do layout
