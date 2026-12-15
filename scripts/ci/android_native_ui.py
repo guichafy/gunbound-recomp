@@ -36,6 +36,34 @@ def control_regions(image: Image.Image):
     if len(found)>64:raise ValueError('Too many control OCR candidate regions')
     return found
 
+def charge_marker(image: Image.Image, region: dict) -> dict | None:
+    """Find the rendered dot beside a recognized PASS control, including its state."""
+    # TouchControls.regions: PASS is 48dp wide, gap 4dp, charge 96dp.
+    # Search around the expected center. Only a measured glyph can authorize input.
+    side = max(region['width'], region['height'])
+    cx = region['left'] + side * (48 + 4 + 48) / 48
+    cy = region['top'] + region['height'] / 2
+    radius = round(side * .3)
+    left, top = round(cx) - radius, round(cy) - radius
+    right, bottom = round(cx) + radius, round(cy) + radius
+    if left < 0 or top < 0 or right > image.width or bottom > image.height:
+        return None
+    pixels = np.asarray(image.crop((left, top, right, bottom)).convert('RGB'))
+    # game.gd draws the charge glyph with UI.CREAM or UI.MUTED, including
+    # when camera mode is on. Ignore antialiased edges and background.
+    markers = []
+    for enabled, color in ((True, (237, 245, 255)), (False, (175, 200, 223))):
+        rgb = np.array(color, dtype=np.int16)
+        mask = cv2.inRange(pixels, rgb - 10, rgb + 10)
+        _, _, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+        for x, y, w, h, area in stats[1:]:
+            if side * .07 <= min(w, h) and max(w, h) <= side * .23 and area >= w*h*.5:
+                markers.append(dict(x=int(left+x+w//2), y=int(top+y+h//2), enabled=enabled))
+    if len(markers) > 1:
+        raise ValueError('Charge marker ambiguous')
+    return markers[0] if markers else None
+
+
 @lru_cache(maxsize=7)
 def templates(label):
     if label in ('CREATE','AVATAR','START'):

@@ -447,3 +447,41 @@ anterior ainda continha o botão e OCR `PAUSE`. O smoke passa a observar
 frames novos por um intervalo limitado antes do toque e confirma a abertura
 das opções em seguida. A regressão exige um único toque no alvo observado
 após a primeira leitura falhar. [Evidência do job](https://github.com/guichafy/gunbound-recomp/actions/runs/44670233215/job/136069711353).
+
+## Carga no smoke da API 24
+
+No [job 152278407682](https://github.com/guichafy/gunbound-recomp/actions/runs/49467030727/job/152278407682)
+da main em `e5bc5bfc`, a API 36 passou. A API 24 parou no SOLO antes
+do gesto. Em `solo-timer.tsv`, o texto `9,4` em (1151, 210) fica sobre
+a coluna de eletricidade, abaixo do relógio. O observador interpretou
+esse ruído como evidência de turno. Na segunda captura, PASS aparece,
+mas o OCR de tela inteira devolveu `vas}` e a leitura ampliada também
+falhou. A busca por contraste estava restrita a outros controles.
+
+Plano de correção de REQ-ANDROID-V1 em três passos.
+
+1. Reproduzir a exceção com os PNGs e TSVs de `android-evidence`.
+2. Exigir um único PASS ou PASSAR e observar o marcador de carga no
+   mesmo quadro, respeitando o estado habilitado e o limite de 25 s.
+3. Conferir os dois níveis de API, alvos ausentes, duplicados e desativados,
+   além da entrega única do gesto e da propagação de erros ADB.
+
+### Resultado local
+
+O replay com os TSVs originais reproduziu a exceção. A nova leitura por
+contraste reconheceu PASS no recorte da API 24 com 96% de confiança.
+O contorno do botão delimita a busca pelo ponto adjacente conforme
+`TouchControls.regions`. A posição do gesto vem do ponto medido.
+As cores `UI.CREAM` e `UI.MUTED` distinguem os estados em `game.gd`.
+Se a última observação mostrar o controle desabilitado ao fim da espera,
+o relatório registra `not-attempted`. Alvos ambíguos, uma última leitura
+ilegível ou uma autorização expirada falham antes do gesto.
+
+Com Tesseract local, as 11 capturas da API 24 e 24 da API 36 com controles
+visíveis coincidiram com a cor observada no centro do ponto. O mesmo
+ocorreu nas duas fixtures do repositório. Em quatro replays individuais
+(`solo-timer` e `solo-charge-anchor` da API 24, `solo-timer` e
+`jewel-timer` da API 36), o ADB simulado recebeu exatamente um gesto de
+3.500 ms em (1219, 726). A reprodução local não confirma o disparo ou
+o fluxo completo do APK em emulador. O jogo e a configuração do workflow
+permanecem inalterados.

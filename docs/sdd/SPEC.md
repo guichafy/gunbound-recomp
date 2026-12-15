@@ -1,5 +1,10 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Carga no smoke Android — REQ-ANDROID-V1
+
+O smoke do APK final só deve enviar a carga quando reconhecer, no mesmo quadro, o botão de passe e o indicador de carga habilitado. Uma leitura ambígua ou uma falha de transporte não pode causar um segundo gesto.
+[Diagnóstico e regressão](ANDROID_PR57_RECOVERY.md#carga-no-smoke-da-api-24).
+
 ## Participantes e comandos locais (#77)
 
 REQ-06/12/27–30/32/35/44/49/50, REQ-MAPS-45 e REQ-JEWEL-46.

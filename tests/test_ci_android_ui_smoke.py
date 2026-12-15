@@ -1,8 +1,85 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
+from unittest.mock import Mock, patch
 
 PATH=Path(__file__).resolve().parents[1]/'scripts/ci/android_ui_smoke.py'
+
+
+class AndroidChargeTests(unittest.TestCase):
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location('ui_charge', PATH)
+        self.ui = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.ui)
+        fixtures = Path(__file__).parent / 'fixtures/android_ui'
+        self.disabled = (fixtures / 'active_controls_api36.png').read_bytes()
+        self.enabled = (fixtures / 'busy_controls_api36.png').read_bytes()
+        self.region = dict(left=1120, top=700, width=48, height=47)
+        self.anchor = dict(text='PASSAR', region=self.region)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.device = object.__new__(self.ui.Device)
+        self.device.output = Path(folder.name)
+        self.device.actions_attempted = []
+        self.device.capture = Mock()
+        self.device.run = Mock(return_value=self.enabled)
+        sleep = patch.object(self.ui.time, 'sleep')
+        sleep.start()
+        self.addCleanup(sleep.stop)
+
+    def test_charge_observes_enabled_marker_and_pass_on_the_same_frame(self):
+        import android_native_ui
+        # Replay control OCR from job 152278407682. Full-screen OCR read "vas}".
+        header = 'level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n'
+        row = '5\t1\t1\t1\t1\t1\t37\t88\t135\t40\t96.48\tPASS\n'
+        self.device.run.side_effect = [self.disabled, self.enabled, '']
+        with patch.object(android_native_ui, 'control_regions', return_value=[self.region]), \
+                patch.object(self.ui, 'ocr_output', return_value=header+row) as ocr:
+            self.device.attempt_player_charge('solo')
+        self.assertEqual(self.device.run.call_count, 3)
+        swipe = self.device.run.call_args.args
+        self.assertEqual(swipe[:3], ('shell', 'input', 'swipe'))
+        self.assertEqual(swipe[3:5], swipe[5:7])
+        self.assertTrue(1216 <= int(swipe[3]) <= 1223 and 722 <= int(swipe[4]) <= 729)
+        self.assertEqual(swipe[-1], '3500')
+        self.assertTrue(ocr.called and all('-control' in c.args[0][1] for c in ocr.call_args_list))
+        self.assertEqual(self.device.actions_attempted[0]['shot_outcome'], 'not-proven')
+        self.device.capture.assert_called_once()
+
+    def test_charge_timeout_distinguishes_disabled_from_unreadable(self):
+        self.device.run.return_value = self.disabled
+        with patch.object(self.ui.time, 'monotonic', side_effect=[0, 1, 26]), \
+                patch.object(self.ui, 'control_targets', return_value=[self.anchor]):
+            self.device.attempt_player_charge('solo')
+        self.assertEqual(self.device.actions_attempted[0]['reason'], 'charge-control-disabled')
+        with patch.object(self.ui.time, 'monotonic', side_effect=[0, 1, 2, 26]), \
+                patch.object(self.ui, 'control_targets', side_effect=[[self.anchor], []]), \
+                self.assertRaises(self.ui.CaptureTimeout):
+            self.device.attempt_player_charge('jewel')
+        self.assertEqual(len(self.device.actions_attempted), 1)
+        self.assertTrue(all(c.args == ('exec-out', 'screencap', '-p') for c in self.device.run.call_args_list))
+
+    def test_charge_retries_only_missing_observations_and_never_failed_input(self):
+        self.device.run.side_effect = [self.enabled, self.enabled, RuntimeError('transport failed')]
+        with patch.object(self.ui, 'control_targets', side_effect=[[], [self.anchor]]), \
+                self.assertRaisesRegex(RuntimeError, 'transport failed'):
+            self.device.attempt_player_charge('jewel')
+        self.assertEqual(self.device.run.call_count, 3)
+        self.assertEqual(self.device.run.call_args.args[:3], ('shell', 'input', 'swipe'))
+        self.assertEqual(self.device.actions_attempted, [])
+        self.device.capture.assert_not_called()
+
+    def test_charge_rejects_ambiguous_and_expired_observations_before_input(self):
+        for anchors, reason in [([self.anchor]*2, 'ambiguous'), ([self.anchor], 'expired'), ([], 'locate PASS')]:
+            with self.subTest(reason=reason), patch.object(self.ui.time, 'monotonic', side_effect=[0, 1, 26]), \
+                    patch.object(self.ui, 'control_targets', return_value=anchors), \
+                    self.assertRaisesRegex(ValueError, reason):
+                self.device.attempt_player_charge('solo')
+            self.device.run.assert_called_once_with('exec-out', 'screencap', '-p', raw=True)
+            self.device.run.reset_mock()
+        self.assertEqual(self.device.actions_attempted, [])
+        self.device.capture.assert_not_called()
 
 
 class AndroidUISmokeTests(unittest.TestCase):

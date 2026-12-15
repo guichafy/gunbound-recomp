@@ -1,5 +1,16 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Smoke Android da API 24 · 15/12/2026
+
+A execução 49467030727 falhou ao localizar PASS no SOLO da API 24.
+O smoke agora verifica o botão e o estado da carga no mesmo quadro.
+[Diagnóstico e replay](ANDROID_PR57_RECOVERY.md#carga-no-smoke-da-api-24).
+
+Passaram localmente 150 testes Python de automação, 438 verificações
+Godot de smoke, toque, layout e ciclo de vida, Ruff e `git diff --check`.
+O replay usou capturas reais das APIs 24 e 36 e simulou o ADB. Falta
+validar o fluxo completo do APK nos emuladores do GitHub Actions.
+
 ## Participantes e comandos locais (#77) · 15/12/2026
 
 A sala congela uma única configuração no Start. Use `MatchConfig.resolve`

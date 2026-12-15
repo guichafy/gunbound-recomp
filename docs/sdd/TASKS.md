@@ -1,5 +1,11 @@
 # Entregas e próximos trabalhos
 
+## Carga no smoke Android — REQ-ANDROID-V1
+
+- [x] Reproduzir a falha da execução 49467030727 e validar a leitura nas capturas das APIs 24 e 36.
+- [x] Cobrir carga habilitada, desabilitada, ausente, ambígua, leitura expirada e falha de transporte.
+- [ ] Validar o APK final com a correção nos emuladores do GitHub Actions.
+
 ## Participantes e comandos locais (#77)
 
 - [x] Compartilhar a configuração resolvida entre loading e simulação.

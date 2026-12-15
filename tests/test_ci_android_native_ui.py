@@ -196,6 +196,24 @@ class NativeUITests(unittest.TestCase):
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
         return module
 
+    def test_charge_requires_one_visible_marker_relative_to_pass(self):
+        m = self.module()
+        with Image.open(FIXTURE.with_name('busy_controls_api36.png')) as image:
+            region, = [r for r in m.control_regions(image)
+                       if abs(r['left']-1120) < 4 and abs(r['top']-700) < 4]
+            marker = m.charge_marker(image, region)
+            self.assertTrue(marker['enabled'])
+            self.assertIsNone(m.charge_marker(image, region | dict(left=1250)))
+            self.assertIsNone(m.charge_marker(Image.new('RGB', image.size, '#edf5ff'), region))
+            duplicate = image.copy()
+            duplicate.paste(image.crop((1214, 720, 1225, 732)), (1204, 720))
+            with self.assertRaisesRegex(ValueError, 'ambiguous'):
+                m.charge_marker(duplicate, region)
+            shifted = image.crop((100, 100, image.width, image.height))
+            moved = region | dict(left=region['left']-100, top=region['top']-100)
+            self.assertEqual(m.charge_marker(shifted, moved),
+                             dict(x=marker['x']-100, y=marker['y']-100, enabled=True))
+
     def test_real_ci_lobby_identifies_each_button_from_pixels(self):
         m=self.module()
         with Image.open(FIXTURE) as im:
