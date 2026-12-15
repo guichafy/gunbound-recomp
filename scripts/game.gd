@@ -3,6 +3,7 @@ extends Node2D
 
 const I18n = preload("res://scripts/i18n.gd")
 const Match = preload("res://scripts/match.gd")
+const TurnActions = preload("res://scripts/turn_actions.gd")
 const CpuTurn = preload("res://scripts/cpu_turn.gd")
 const MenuScreen = preload("res://scripts/menu_screen.gd")
 const LobbyScreen = preload("res://scripts/lobby_screen.gd")
@@ -70,6 +71,7 @@ var weather_art = WeatherArt.new()
 var art = BattleArt.new()
 var ui = UIFactory.new()
 var model = Match.new()
+var player_turn: TurnActions
 var profile = null
 # PopupGameOptions values; saved next to the profile (tests isolate both).
 var options
@@ -250,13 +252,18 @@ func replace_root() -> void:
 	paused = false
 	aim.charging = false
 
+func read_room_nickname() -> bool:
+	if screen != "menu" or menu == null or not is_instance_valid(menu.nickname_input):
+		return false
+	profile.nickname = profile.clean_nickname(menu.nickname_input.text)
+	return true
+
 ## Drops the room controls after replace_root has queued them for deletion.
 func _clear_front() -> void:
 	jewel_art.glow.clear()
 	if overlays.kind=="settings":
 		overlays.close()
-	if screen == "menu" and menu != null and is_instance_valid(menu.nickname_input):
-		profile.nickname = profile.clean_nickname(menu.nickname_input.text)
+	if read_room_nickname():
 		profile.save_profile()
 	weather_art.clear_beams()
 	cpu.discard()
@@ -311,8 +318,7 @@ static func version() -> String:
 	return str(ProjectSettings.get_setting("application/config/version", ""))
 
 func show_shop() -> void:
-	if screen == "menu" and menu != null and is_instance_valid(menu.nickname_input):
-		profile.nickname = profile.clean_nickname(menu.nickname_input.text)
+	read_room_nickname()
 	if not profile.save_profile():
 		return
 	if screen == "lobby" or screen == "menu":
@@ -395,8 +401,7 @@ func begin_loading() -> void:
 	if screen != "menu" or menu == null or not is_instance_valid(menu.stage):
 		start_match()
 		return
-	if is_instance_valid(menu.nickname_input):
-		profile.nickname = profile.clean_nickname(menu.nickname_input.text)
+	if read_room_nickname():
 		profile.save_profile()
 		menu.player_name.text = profile.nickname
 	var player_id := vehicle
@@ -445,8 +450,8 @@ func start_match(resolved_player: int = -1, resolved_cpu: int = -1, spawns: Arra
 		if loading_context.is_empty():return
 		resolved_map = str(loading_context.map_id)
 		spawns = loading_context.spawns
-	if (screen == "menu" or screen == "loading") and menu != null and is_instance_valid(menu.nickname_input):
-		profile.nickname = profile.clean_nickname(menu.nickname_input.text)
+	# Loading already saved the room nickname before hiding the controls.
+	if read_room_nickname() or (screen == "loading" and not profile.last_save_ok):
 		profile.save_profile()
 	if player_random:
 		vehicle = resolved_player if resolved_player >= 0 else RoomChoice.roll(room_rng)
@@ -549,10 +554,10 @@ func animation_state(index: int) -> String:
 
 func player_can_act() -> bool:
 	if android_enabled() and effective_paused():return false
-	return screen == "match" and model.phase == Match.PHASE_AIM and model.active == Match.PLAYER and not paused and not bool(model.actors[Match.PLAYER].get("jewel_waiting",false))
+	return screen == "match" and not paused and player_turn != null and player_turn.available()
 
 func select_weapon(index: int) -> void:
-	if screen != "match" or not player_can_act():
+	if not player_can_act() or index < 0 or index >= Mobiles.weapon_count(model.actors[Match.PLAYER].vehicle):
 		return
 	if Match.SPECIAL_WEAPON == index and not model.can_use_special(Match.PLAYER):
 		return
@@ -587,7 +592,7 @@ func release_drag() -> void:
 ## HUD.UseItemAction on the own turn: the match validates and applies the item;
 ## DisableSS moves an SS selection to the second shot.
 func use_item(slot: int) -> bool:
-	if not player_can_act() or not model.use_item(slot):
+	if not player_can_act() or not player_turn.use_item(slot):
 		return false
 	if aim.weapon == Match.SPECIAL_WEAPON:
 		select_weapon(1)
@@ -596,18 +601,18 @@ func use_item(slot: int) -> bool:
 func pass_turn() -> void:
 	if player_can_act():
 		aim.charging = false
-		model.pass_turn()
+		player_turn.pass_turn()
 
 func shoot() -> void:
 	if player_can_act():
 		aim.charging = false
-		hud.previous_power = aim.power
-		hud.previous_angle = hud.hud_angle(model, aim.angle, aim.weapon)
-		model.fire(aim.angle, aim.power, aim.weapon)
+		if player_turn.fire(aim.angle, aim.power, aim.weapon):
+			hud.previous_power = aim.power
+			hud.previous_angle = hud.hud_angle(model, aim.angle, aim.weapon)
 
 func flip() -> void:
 	if player_can_act():
-		model.actors[Match.PLAYER].facing *= -1
+		player_turn.flip()
 
 func _process(delta: float) -> void:
 	if android_enabled():
@@ -639,7 +644,7 @@ func _process(delta: float) -> void:
 		if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or move_right.is_pressed():
 			direction += 1.0
 		if not is_zero_approx(direction):
-			model.move_actor(direction, frame_delta)
+			player_turn.move(direction, frame_delta)
 		update_aim_keys(frame_delta)
 		aim.tick(self, frame_delta)
 	hud.update_movement(bool(hud_state().moving))
@@ -735,6 +740,7 @@ func consume_events() -> void:
 				rig.last_impact = Vector2.INF
 				aim.charging = false
 				cpu.begin_turn()
+				player_turn = TurnActions.new(model, Match.PLAYER)
 				if event.actor == Match.PLAYER:
 					# HUD.GrantTurn resets the strength bar; the marker keeps the last shot.
 					aim.power = 0.0
@@ -1251,8 +1257,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			point = event.position
 		elif event is InputEventScreenTouch and event.pressed:
 			point = event.position
-		if point != Vector2.INF and HudArt.Layout.in_world(point,model.mode):
-			model.choose_respawn(Match.PLAYER,point.x-HudArt.Layout.WORLD.position.x+rig.position.x)
+		if point != Vector2.INF and choose_respawn_at(point):
 			dragging = false
 			return
 	# Drag mode: a left press in the world during the player's aim starts the shot.
@@ -1344,6 +1349,13 @@ func touch_regions() -> Dictionary:
 	for key in regions:result[key]=Rect2(regions[key].position*platform_pixels_per_dp,regions[key].size*platform_pixels_per_dp)
 	return result
 
+func choose_respawn_at(point: Vector2) -> bool:
+	if not HudArt.Layout.in_world(point, model.mode):
+		return false
+	# Consume the world click even if a return point was already selected.
+	model.choose_respawn(Match.PLAYER, point.x - HudArt.Layout.WORLD.position.x + rig.position.x)
+	return true
+
 func touch_context() -> Dictionary:
 	var world := HudArt.Layout.WORLD
 	return {"can_act":player_can_act(),"overlay":effective_paused() or overlays.is_open() or get_viewport().gui_get_focus_owner() is LineEdit,
@@ -1405,7 +1417,7 @@ func apply_touch_commands() -> void:
 			"pan":rig.manual=true;rig.position=clamp_camera(rig.position-command.value/presentation.x.length()*options.scroll_factor())
 			"respawn":
 				var point := PlatformLayout.to_canvas(command.value,presentation)
-				if HudArt.Layout.in_world(point,model.mode):model.choose_respawn(Match.PLAYER,point.x-HudArt.Layout.WORLD.position.x+rig.position.x)
+				choose_respawn_at(point)
 		if action.begins_with("weapon_"):select_weapon(int(action.trim_prefix("weapon_")));touch_selector=""
 		if action.begins_with("item_"):item_bar.press(self,int(action.trim_prefix("item_")));touch_selector=""
 	if is_instance_valid(touch_layer):touch_layer.queue_redraw()

@@ -26,14 +26,6 @@ static func point(spawn_x: int, world_width: int, rows: PackedInt32Array) -> Vec
 		row = int(rows[x])
 	return Vector2(x, row + LABEL_DROP)
 
-## Same two draws as Match.start: player from the left half, CPU from the right.
-static func roll_spawns(rng: RandomNumberGenerator, map: Dictionary, world_width: float) -> Array:
-	var rolled := []
-	for left_side in [true, false]:
-		var options: Array = Maps.spawn_points(map, left_side, world_width)
-		rolled.append(options[rng.randi_range(0, options.size() - 1)])
-	return rolled
-
 static func ground_rows(map_id: String = Maps.DEFAULT) -> PackedInt32Array:
 	if Maps.get_map(map_id).has("ground_rows") and map_id!=Maps.DEFAULT:
 		return PackedInt32Array(Maps.get_map(map_id).ground_rows)

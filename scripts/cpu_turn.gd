@@ -3,11 +3,13 @@ extends RefCounted
 ## worker thread over a snapshot, waits the presentation delay, then fires.
 ## The plan only appears when the search is done and the wait is over.
 
+const TurnActions = preload("res://scripts/turn_actions.gd")
 const Match = preload("res://scripts/match.gd")
 # Pause before the CPU acts on a new turn, and between choosing and firing.
 const TURN_WAIT := 1.1
 const CHARGE_WAIT := 0.75
 
+var actions: TurnActions
 var plan: Dictionary = {}
 var search: Dictionary = {}
 var task := -1
@@ -27,8 +29,10 @@ func begin_turn() -> void:
 	wait = TURN_WAIT
 
 func tick(model, delta: float) -> void:
-	if model.phase != Match.PHASE_AIM or model.active != Match.CPU or bool(model.actors[Match.CPU].get("jewel_waiting",false)):
+	if not model.can_act(Match.CPU):
 		return
+	if actions != null and not actions.available():
+		begin_turn()
 	if plan.is_empty() and search.is_empty():
 		start(model)
 	wait -= delta
@@ -42,16 +46,18 @@ func tick(model, delta: float) -> void:
 			search = {}
 			wait = CHARGE_WAIT
 	else:
-		model.fire(plan.angle, plan.power, plan.weapon)
+		actions.fire(plan.angle, plan.power, plan.weapon)
 		plan.clear()
 
 func start(model) -> void:
+	actions = TurnActions.new(model, Match.CPU)
 	search = model.begin_cpu_plan()
 	var pending := search
 	task = WorkerThreadPool.add_task(func(): Match.search_cpu_plan(pending), false, "CPU aim search")
 
 ## A running search only reads its own snapshot; wait for it before dropping it.
 func discard() -> void:
+	actions = null
 	if task >= 0:
 		WorkerThreadPool.wait_for_task_completion(task)
 		task = -1

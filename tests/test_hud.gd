@@ -68,6 +68,13 @@ func run() -> void:
 	key(scene, KEY_TAB, true)
 	check(scene.aim.weapon == 2, "Tab reaches SS on the first turn")
 	scene.model.actors[0].ss_lock = 4
+	var last_angle: int = hud.previous_angle
+	var last_power: float = hud.previous_power
+	scene.shoot()
+	check(hud.previous_angle == last_angle and hud.previous_power == last_power, "Rejected SS keeps the last successful shot")
+	scene.select_weapon(-1)
+	scene.select_weapon(3)
+	check(scene.aim.weapon == 2, "Invalid weapon input does not change selection")
 	scene.select_weapon(0)
 	scene.update_hud()
 	key(scene, KEY_TAB, true)
@@ -122,6 +129,7 @@ func run() -> void:
 		if scene.aim.angle != previous:
 			steps += 1
 	check(steps >= 6 and scene.aim.aim_limit < 0.15 and fmod(scene.aim.angle, 1.0) == 0.0, "Holding ↑ repeats faster in whole degrees")
+	up = up.duplicate()
 	up.pressed = false
 	Input.parse_input_event(up)
 	Input.flush_buffered_events()
