@@ -1,9 +1,37 @@
 # Contexto para agentes — Gunbound Recomp
 
-## Implementação dos mapas clássicos — REQ-MAPS-45 / ADR-MAPS-45 (13/11/2026)
+Leia primeiro [HANDOFF](docs/sdd/HANDOFF.md), depois [SPEC](docs/sdd/SPEC.md)
+e [DESIGN](docs/sdd/DESIGN.md). O [índice SDD](docs/sdd/README.md) explica a organização.
+Converse com o usuário em português.
 
-Pedido atual autoriza implementar e integrar os mapas; substitui o limite de
-pesquisa do PR47. Branch `codex/classic-maps-implementation`, base `a10ebf26`.
+## Guias por módulo
+
+Os guias locais complementam as regras desta raiz. Os comandos de validação
+partem da raiz do repositório.
+
+| Área | Guia |
+| --- | --- |
+| Simulação, participantes, CPU, perfil e apresentação | [scripts](scripts/AGENTS.md) |
+| Entrada do jogo e fluxo de telas | [scenes](scenes/AGENTS.md) |
+| Traduções e preferências | [locales](locales/AGENTS.md) |
+| Mídia, importações e atribuições | [assets](assets/AGENTS.md) |
+| Suítes, cenários e reprodução | [tests](tests/AGENTS.md) |
+| Harness, pacotes e smoke | [scripts/ci](scripts/ci/AGENTS.md) |
+| Workflow e checks do PR | [.github](.github/AGENTS.md) |
+| Requisitos, decisões e evidências | [docs/sdd](docs/sdd/AGENTS.md) |
+
+## Estado atual do treino offline
+
+A sala mantém um jogador e uma CPU. O modelo aceita dois controles locais
+para testes. O loading e a batalha usam a mesma configuração de partida.
+Consulte [participantes e comandos](docs/sdd/PARTICIPANTS_77.md) e
+[mídia e CI](docs/sdd/MEDIA_CI_76_78.md) antes de usar caminhos ou números
+de testes de entregas antigas. Rede, autenticação e publicação dependem
+de pedido explícito do usuário.
+
+## Histórico dos mapas clássicos — REQ-MAPS-45 / ADR-MAPS-45 (13/11/2026)
+
+A implementação dos mapas substituiu o limite de pesquisa do PR47. Branch `codex/classic-maps-implementation`, base `a10ebf26`.
 22 lados compartilham11mundos por consumo nativo comprovado. Sala seleciona
 família/lado ou Random; contexto único alimenta loading, Match e CPU.
 MiramoA permanece padrão e conserva os dois sorteios legados. Novos spawns
@@ -18,10 +46,6 @@ Harness final:381parses/125suítes/83.688checks/171Python semskips/73partidas,
 idênticos e22retomadas,1920×1080. Pacote macOS universal/assinaturaestrita/ZIPextraído:48+66tiros e smokePASS;
 override ausenteROOT/PCK, manifestSHA registrado. Release oficial peloCI;
 sem escuta/aceite visual humano ou clienteWindows inteiro executado.
-
-Leia primeiro `docs/sdd/HANDOFF.md`, depois `docs/sdd/SPEC.md` e
-`docs/sdd/DESIGN.md`. `docs/sdd/README.md` explica a organização SDD.
-Converse com o usuário em português.
 
 ## Objetivo do projeto
 
@@ -245,8 +269,8 @@ sem alterar a mecânica; paraTurtle isso foi substituído pelaADR-086. Contato A
 Dano/colisão refinada/tornado e famílias ASate/JD/Aduka/Grub/Knight não são
 paridade nativa completa; seguir `BATTLE_MOBILE_FAMILY_PLANS.md` em novo porte.
 Preservar originais/HD e perfil real. Override local de certificados não
-pode ser exportado. Rodar harness com modelos, cenas e 29 partidas previstas
-(13 seeds+16 mobiles); `--quick` omite as duas suítes de partidas.
+pode ser exportado. As 29 partidas desta etapa histórica fazem parte do
+inventário atual descrito em [tests](tests/AGENTS.md).
 
 ## Trabalho orientado por especificação
 
@@ -391,9 +415,12 @@ Teste test_aiming.gd.
 ## Arquitetura SOLID — estado atual
 
 ADR-057. `match.gd` decide turno, dano e resultado. Catálogo de regras em
-`mobiles.gd` (IDs 1, 2 e 3); apresentação por mobile em `mobile_looks.gd`. Previsão só pelos campos de `flight_snapshot.gd`. Dano em
+`mobiles.gd` (16 IDs jogáveis). Apresentação por mobile em `mobile_looks.gd`.
+Previsão só pelos campos de `flight_snapshot.gd`. Dano em
 `damage.gd`, agenda em `turn_table.gd`. Cena delega a `aim_control.gd`,
-`camera_rig.gd` e `match_overlay.gd`. Papéis `Match.PLAYER` e `Match.CPU`.
+`camera_rig.gd` e `match_overlay.gd`.
+`Match.PLAYER` e `Match.CPU` indicam os slots padrão da cena. Para decisões
+do controlador, consulte `model.is_cpu(index)`.
 `battle_art` não lê campos da cena: recebe o contexto de `actor_context`.
 Treino segue 1×1; não adicionar rede neste corte.
 
