@@ -5,13 +5,13 @@
   "method": "BICUBIC per frame; native alpha NEAREST",
   "pillow": "11.3.0",
   "frames_json": {
-    "file": "assets/openbound/bigfoot/original/frames.json",
+    "file": "assets/classic/mobiles/bigfoot/frames.json",
     "sha256": "b220778926c2af94210f927b5a1e41f032794178c22086864a88b314d1e7efd3"
   },
   "sheets": {
     "CharacterSpritesheet.png": {
       "source": {
-        "file": "assets/openbound/bigfoot/original/CharacterSpritesheet.png",
+        "file": "assets/classic/mobiles/bigfoot/CharacterSpritesheet.png",
         "sha256": "aa1471ca3e056f2ff61d45981b7d3f88315fd30fe3a7450480351520992f8f1c",
         "size": [
           1720,
@@ -33,7 +33,7 @@
     },
     "Bullet1.png": {
       "source": {
-        "file": "assets/openbound/bigfoot/original/Bullet1.png",
+        "file": "assets/classic/mobiles/bigfoot/Bullet1.png",
         "sha256": "ff9ee7544fe1887f9ce80fe6b1e35feac8e5e660b75c343c70458ad7d4172a54",
         "size": [
           144,
@@ -87,7 +87,7 @@
     },
     "Bullet1Light.png": {
       "source": {
-        "file": "assets/openbound/bigfoot/original/Bullet1Light.png",
+        "file": "assets/classic/mobiles/bigfoot/Bullet1Light.png",
         "sha256": "35cd1ddbabd45af8ef5978d4e64ad82364b51329978ba4b50e78c8f29a8e2ed3",
         "size": [
           248,
@@ -141,7 +141,7 @@
     },
     "Bullet2.png": {
       "source": {
-        "file": "assets/openbound/bigfoot/original/Bullet2.png",
+        "file": "assets/classic/mobiles/bigfoot/Bullet2.png",
         "sha256": "098ba10d0bc75c1263257ff1ebb0ad10d373b4b52f0937a3a76301249f0d6e93",
         "size": [
           96,
@@ -195,7 +195,7 @@
     },
     "Bullet3.png": {
       "source": {
-        "file": "assets/openbound/bigfoot/original/Bullet3.png",
+        "file": "assets/classic/mobiles/bigfoot/Bullet3.png",
         "sha256": "42c76c65daf77c2cd52a7ddc1272624e0e24cd010ac75e3f7c29f98a101159b7",
         "size": [
           160,
@@ -249,7 +249,7 @@
     },
     "Bullet3Light.png": {
       "source": {
-        "file": "assets/openbound/bigfoot/original/Bullet3Light.png",
+        "file": "assets/classic/mobiles/bigfoot/Bullet3Light.png",
         "sha256": "88492d9f78568bbad7630e4b6f6e99d0570adeccf7abe145f45c1af0ebc0983b",
         "size": [
           184,
@@ -303,7 +303,7 @@
     },
     "Flame1.png": {
       "source": {
-        "file": "assets/openbound/bigfoot/original/Flame1.png",
+        "file": "assets/classic/mobiles/bigfoot/Flame1.png",
         "sha256": "d192c8a9be6158257c9a02c6fa9437ca90b713a2ad9ebfa373b12a0fc4242b74",
         "size": [
           660,
@@ -385,7 +385,7 @@
     },
     "Flame2.png": {
       "source": {
-        "file": "assets/openbound/bigfoot/original/Flame2.png",
+        "file": "assets/classic/mobiles/bigfoot/Flame2.png",
         "sha256": "973fc73fff7989ad0dca15f3bed440d4584f6d684b032865cdcaf1ab2020308c",
         "size": [
           312,
@@ -467,7 +467,7 @@
     },
     "Flame3.png": {
       "source": {
-        "file": "assets/openbound/bigfoot/original/Flame3.png",
+        "file": "assets/classic/mobiles/bigfoot/Flame3.png",
         "sha256": "d871fa65074429ab430a89f15e61bb472925996d612e46bdce9860c27a65239b",
         "size": [
           768,

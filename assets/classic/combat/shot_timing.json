@@ -176,7 +176,7 @@
           "sha256": "7bf43a2d2114d8d662014184e54226b0d2eb6f650e5803ae20351ab1d02fdec1",
           "raw_size": 110608,
           "archive_offset": 4122035,
-          "resource": "res://assets/openbound/classic/21fire.wav"
+          "resource": "res://assets/classic/audio/21fire.wav"
         },
         "blast": {
           "entry": "22blast.xes",
@@ -184,7 +184,7 @@
           "sha256": "36bb1f21b84785b43a07b80a640f06aa60bf56520c088198bb09a5cef4b9b6b8",
           "raw_size": 148496,
           "archive_offset": 4232643,
-          "resource": "res://assets/openbound/classic/22blast.wav"
+          "resource": "res://assets/classic/audio/22blast.wav"
         },
         "fire_table_va": "0x56d1d4",
         "blast_table_va": "0x56d294",
@@ -380,7 +380,7 @@
           "sha256": "7bf43a2d2114d8d662014184e54226b0d2eb6f650e5803ae20351ab1d02fdec1",
           "raw_size": 110608,
           "archive_offset": 4122035,
-          "resource": "res://assets/openbound/classic/21fire.wav"
+          "resource": "res://assets/classic/audio/21fire.wav"
         },
         "blast": {
           "entry": "22blast.xes",
@@ -388,7 +388,7 @@
           "sha256": "36bb1f21b84785b43a07b80a640f06aa60bf56520c088198bb09a5cef4b9b6b8",
           "raw_size": 148496,
           "archive_offset": 4232643,
-          "resource": "res://assets/openbound/classic/22blast.wav"
+          "resource": "res://assets/classic/audio/22blast.wav"
         },
         "fire_table_va": "0x56d214",
         "blast_table_va": "0x56d2d4",
@@ -668,7 +668,7 @@
           "sha256": "7bf43a2d2114d8d662014184e54226b0d2eb6f650e5803ae20351ab1d02fdec1",
           "raw_size": 110608,
           "archive_offset": 4122035,
-          "resource": "res://assets/openbound/classic/21fire.wav"
+          "resource": "res://assets/classic/audio/21fire.wav"
         },
         "blast": {
           "entry": "22blast.xes",
@@ -676,7 +676,7 @@
           "sha256": "36bb1f21b84785b43a07b80a640f06aa60bf56520c088198bb09a5cef4b9b6b8",
           "raw_size": 148496,
           "archive_offset": 4232643,
-          "resource": "res://assets/openbound/classic/22blast.wav"
+          "resource": "res://assets/classic/audio/22blast.wav"
         },
         "fire_table_va": "0x56d254",
         "blast_table_va": "0x56d314",
@@ -930,7 +930,7 @@
           "sha256": "0a16e46aa536f3b07c3e529722e3a83ab1b57ae69240f103ff81ae27c48c9291",
           "raw_size": 137232,
           "archive_offset": 5265315,
-          "resource": "res://assets/openbound/classic/51fire.wav"
+          "resource": "res://assets/classic/audio/51fire.wav"
         },
         "blast": {
           "entry": "51blast.xes",
@@ -938,7 +938,7 @@
           "sha256": "6e1983dd7f07c7430c57a31ee2da901dae5b7b2c16d80c388f27ff23dad86d18",
           "raw_size": 123920,
           "archive_offset": 5141395,
-          "resource": "res://assets/openbound/classic/51blast.wav"
+          "resource": "res://assets/classic/audio/51blast.wav"
         },
         "fire_table_va": "0x56d1e0",
         "blast_table_va": "0x56d2a0",
@@ -1195,7 +1195,7 @@
           "sha256": "b3103883ce2d9164e962349b91b6e385796e30ec6cd0091dffb545a4373e0ad2",
           "raw_size": 27024,
           "archive_offset": 5473987,
-          "resource": "res://assets/openbound/classic/52fire.wav"
+          "resource": "res://assets/classic/audio/52fire.wav"
         },
         "blast": {
           "entry": "52blast.xes",
@@ -1203,7 +1203,7 @@
           "sha256": "61f9cee0182b201636359f10de1d20e6506a23533b40605b021a81ccc0c3600b",
           "raw_size": 71440,
           "archive_offset": 5402547,
-          "resource": "res://assets/openbound/classic/52blast.wav"
+          "resource": "res://assets/classic/audio/52blast.wav"
         },
         "fire_table_va": "0x56d220",
         "blast_table_va": "0x56d2e0",
@@ -1493,7 +1493,7 @@
           "sha256": "0a16e46aa536f3b07c3e529722e3a83ab1b57ae69240f103ff81ae27c48c9291",
           "raw_size": 137232,
           "archive_offset": 5265315,
-          "resource": "res://assets/openbound/classic/51fire.wav"
+          "resource": "res://assets/classic/audio/51fire.wav"
         },
         "blast": {
           "entry": "51blast.xes",
@@ -1501,7 +1501,7 @@
           "sha256": "6e1983dd7f07c7430c57a31ee2da901dae5b7b2c16d80c388f27ff23dad86d18",
           "raw_size": 123920,
           "archive_offset": 5141395,
-          "resource": "res://assets/openbound/classic/51blast.wav"
+          "resource": "res://assets/classic/audio/51blast.wav"
         },
         "fire_table_va": "0x56d260",
         "blast_table_va": "0x56d320",
@@ -1758,7 +1758,7 @@
           "sha256": "6697c0d5b4e6b89791e7c68d5e298116944f7cf05248ccc4ba6e6fb3d48139f1",
           "raw_size": 84752,
           "archive_offset": 4542435,
-          "resource": "res://assets/openbound/classic/31fire.wav"
+          "resource": "res://assets/classic/audio/31fire.wav"
         },
         "blast": {
           "entry": "31blast.xes",
@@ -1766,7 +1766,7 @@
           "sha256": "9756216f8bf5325877421f5cb90f67488724ddabc6f0c3939c5dc38f47143e61",
           "raw_size": 161296,
           "archive_offset": 4381139,
-          "resource": "res://assets/openbound/classic/31blast.wav"
+          "resource": "res://assets/classic/audio/31blast.wav"
         },
         "fire_table_va": "0x56d1d8",
         "blast_table_va": "0x56d298",
@@ -2006,7 +2006,7 @@
           "sha256": "9dfefaa018726643935ace66b39bf1176ebecf6c519612374fd9b2d43bad33c4",
           "raw_size": 122384,
           "archive_offset": 4768867,
-          "resource": "res://assets/openbound/classic/32fire.wav"
+          "resource": "res://assets/classic/audio/32fire.wav"
         },
         "blast": {
           "entry": "32blast.xes",
@@ -2014,7 +2014,7 @@
           "sha256": "3ee38b6ac6c84d8b6d4ee275d54d05a00228107f6615d501d1eb555eac5303ed",
           "raw_size": 141680,
           "archive_offset": 4627187,
-          "resource": "res://assets/openbound/classic/32blast.wav"
+          "resource": "res://assets/classic/audio/32blast.wav"
         },
         "fire_table_va": "0x56d218",
         "blast_table_va": "0x56d2d8",
@@ -2251,7 +2251,7 @@
           "sha256": "9dfefaa018726643935ace66b39bf1176ebecf6c519612374fd9b2d43bad33c4",
           "raw_size": 122384,
           "archive_offset": 4768867,
-          "resource": "res://assets/openbound/classic/32fire.wav"
+          "resource": "res://assets/classic/audio/32fire.wav"
         },
         "blast": {
           "entry": "31blast.xes",
@@ -2259,7 +2259,7 @@
           "sha256": "9756216f8bf5325877421f5cb90f67488724ddabc6f0c3939c5dc38f47143e61",
           "raw_size": 161296,
           "archive_offset": 4381139,
-          "resource": "res://assets/openbound/classic/31blast.wav"
+          "resource": "res://assets/classic/audio/31blast.wav"
         },
         "fire_table_va": "0x56d258",
         "blast_table_va": "0x56d318",
@@ -2480,7 +2480,7 @@
           "sha256": "c3f966d1f4ea6a0c1149a959dabec384119f9982d596445a17288f6f5aa72104",
           "raw_size": 59920,
           "archive_offset": 3812787,
-          "resource": "res://assets/openbound/classic/11fire.wav"
+          "resource": "res://assets/classic/audio/11fire.wav"
         },
         "blast": {
           "entry": "11blast.xes",
@@ -2488,7 +2488,7 @@
           "sha256": "165e82384b26f8ecc93e7b218caf52de702350a388b8b681ccfd47d4448583e4",
           "raw_size": 129040,
           "archive_offset": 3683747,
-          "resource": "res://assets/openbound/classic/11blast.wav"
+          "resource": "res://assets/classic/audio/11blast.wav"
         },
         "fire_table_va": "0x56d1d0",
         "blast_table_va": "0x56d290",
@@ -2746,7 +2746,7 @@
           "sha256": "a50c230e4022126003ef95f75a92cb9de07feabb56ef2873f2cb6267481b810f",
           "raw_size": 86800,
           "archive_offset": 4035235,
-          "resource": "res://assets/openbound/classic/12fire.wav"
+          "resource": "res://assets/classic/audio/12fire.wav"
         },
         "blast": {
           "entry": "12blast.xes",
@@ -2754,7 +2754,7 @@
           "sha256": "ccd1a94d0b98ed7317ceed515fa5192b631c9417f9c7cb44975f93d0c59034a4",
           "raw_size": 135952,
           "archive_offset": 3899283,
-          "resource": "res://assets/openbound/classic/12blast.wav"
+          "resource": "res://assets/classic/audio/12blast.wav"
         },
         "fire_table_va": "0x56d210",
         "blast_table_va": "0x56d2d0",
@@ -3170,7 +3170,7 @@
           "sha256": "a50c230e4022126003ef95f75a92cb9de07feabb56ef2873f2cb6267481b810f",
           "raw_size": 86800,
           "archive_offset": 4035235,
-          "resource": "res://assets/openbound/classic/12fire.wav"
+          "resource": "res://assets/classic/audio/12fire.wav"
         },
         "blast": {
           "entry": "12blast.xes",
@@ -3178,7 +3178,7 @@
           "sha256": "ccd1a94d0b98ed7317ceed515fa5192b631c9417f9c7cb44975f93d0c59034a4",
           "raw_size": 135952,
           "archive_offset": 3899283,
-          "resource": "res://assets/openbound/classic/12blast.wav"
+          "resource": "res://assets/classic/audio/12blast.wav"
         },
         "fire_table_va": "0x56d250",
         "blast_table_va": "0x56d310",
@@ -3422,7 +3422,7 @@
           "sha256": "28e436fc546813052799a4cb2aabaa1f7c5495214025c66ad87421c44bafc0c3",
           "raw_size": 80144,
           "archive_offset": 5061251,
-          "resource": "res://assets/openbound/classic/42fire.wav"
+          "resource": "res://assets/classic/audio/42fire.wav"
         },
         "blast": {
           "entry": "42blast.xes",
@@ -3430,7 +3430,7 @@
           "sha256": "3bd36c68d7d751f717206d094bcb9446b2abb0e4ebb87668e27be826cf6d282c",
           "raw_size": 170000,
           "archive_offset": 4891251,
-          "resource": "res://assets/openbound/classic/42blast.wav"
+          "resource": "res://assets/classic/audio/42blast.wav"
         },
         "fire_table_va": "0x56d1dc",
         "blast_table_va": "0x56d29c",
@@ -3684,7 +3684,7 @@
           "sha256": "28e436fc546813052799a4cb2aabaa1f7c5495214025c66ad87421c44bafc0c3",
           "raw_size": 80144,
           "archive_offset": 5061251,
-          "resource": "res://assets/openbound/classic/42fire.wav"
+          "resource": "res://assets/classic/audio/42fire.wav"
         },
         "blast": {
           "entry": "42blast.xes",
@@ -3692,7 +3692,7 @@
           "sha256": "3bd36c68d7d751f717206d094bcb9446b2abb0e4ebb87668e27be826cf6d282c",
           "raw_size": 170000,
           "archive_offset": 4891251,
-          "resource": "res://assets/openbound/classic/42blast.wav"
+          "resource": "res://assets/classic/audio/42blast.wav"
         },
         "fire_table_va": "0x56d21c",
         "blast_table_va": "0x56d2dc",
@@ -4000,7 +4000,7 @@
           "sha256": "28e436fc546813052799a4cb2aabaa1f7c5495214025c66ad87421c44bafc0c3",
           "raw_size": 80144,
           "archive_offset": 5061251,
-          "resource": "res://assets/openbound/classic/42fire.wav"
+          "resource": "res://assets/classic/audio/42fire.wav"
         },
         "blast": {
           "entry": "42blast.xes",
@@ -4008,7 +4008,7 @@
           "sha256": "3bd36c68d7d751f717206d094bcb9446b2abb0e4ebb87668e27be826cf6d282c",
           "raw_size": 170000,
           "archive_offset": 4891251,
-          "resource": "res://assets/openbound/classic/42blast.wav"
+          "resource": "res://assets/classic/audio/42blast.wav"
         },
         "fire_table_va": "0x56d25c",
         "blast_table_va": "0x56d31c",
@@ -4248,7 +4248,7 @@
           "sha256": "0c349e65110f68d9905393ee2ebc67616064f22f0147de23479f555d6c934f23",
           "raw_size": 66832,
           "archive_offset": 5533539,
-          "resource": "res://assets/openbound/classic/62fire.wav"
+          "resource": "res://assets/classic/audio/62fire.wav"
         },
         "blast": {
           "entry": "62blast.xes",
@@ -4256,7 +4256,7 @@
           "sha256": "656d279d05817f914cad64dd8af23370d8a43e826c34105cb978c8f6ac82348a",
           "raw_size": 32528,
           "archive_offset": 5501011,
-          "resource": "res://assets/openbound/classic/62blast.wav"
+          "resource": "res://assets/classic/audio/62blast.wav"
         },
         "fire_table_va": "0x56d1e4",
         "blast_table_va": "0x56d2a4",
@@ -4530,7 +4530,7 @@
           "sha256": "0c349e65110f68d9905393ee2ebc67616064f22f0147de23479f555d6c934f23",
           "raw_size": 66832,
           "archive_offset": 5533539,
-          "resource": "res://assets/openbound/classic/62fire.wav"
+          "resource": "res://assets/classic/audio/62fire.wav"
         },
         "blast": {
           "entry": "62blast.xes",
@@ -4538,7 +4538,7 @@
           "sha256": "656d279d05817f914cad64dd8af23370d8a43e826c34105cb978c8f6ac82348a",
           "raw_size": 32528,
           "archive_offset": 5501011,
-          "resource": "res://assets/openbound/classic/62blast.wav"
+          "resource": "res://assets/classic/audio/62blast.wav"
         },
         "fire_table_va": "0x56d224",
         "blast_table_va": "0x56d2e4",
@@ -4926,7 +4926,7 @@
           "sha256": "0c349e65110f68d9905393ee2ebc67616064f22f0147de23479f555d6c934f23",
           "raw_size": 66832,
           "archive_offset": 5533539,
-          "resource": "res://assets/openbound/classic/62fire.wav"
+          "resource": "res://assets/classic/audio/62fire.wav"
         },
         "blast": {
           "entry": "62blast.xes",
@@ -4934,7 +4934,7 @@
           "sha256": "656d279d05817f914cad64dd8af23370d8a43e826c34105cb978c8f6ac82348a",
           "raw_size": 32528,
           "archive_offset": 5501011,
-          "resource": "res://assets/openbound/classic/62blast.wav"
+          "resource": "res://assets/classic/audio/62blast.wav"
         },
         "fire_table_va": "0x56d264",
         "blast_table_va": "0x56d324",
@@ -5237,7 +5237,7 @@
           "sha256": "21fdf07a6eaf713acf3c724af3f952530d675c062f11d8abcea56a23d657601d",
           "raw_size": 105488,
           "archive_offset": 5710979,
-          "resource": "res://assets/openbound/classic/71fire.wav"
+          "resource": "res://assets/classic/audio/71fire.wav"
         },
         "blast": {
           "entry": "71blast.xes",
@@ -5245,7 +5245,7 @@
           "sha256": "7d9d54c3f9ff991dd89147174a06c84790436021a04e024b18bb6b206cb1af4a",
           "raw_size": 110608,
           "archive_offset": 5600371,
-          "resource": "res://assets/openbound/classic/71blast.wav"
+          "resource": "res://assets/classic/audio/71blast.wav"
         },
         "fire_table_va": "0x56d1e8",
         "blast_table_va": "0x56d2a8",
@@ -5501,7 +5501,7 @@
           "sha256": "47319264201d2ece55b2ef17a2f406d02831b9fd9a80e7126c78bd9fdd5e340d",
           "raw_size": 92944,
           "archive_offset": 6044595,
-          "resource": "res://assets/openbound/classic/72fire.wav"
+          "resource": "res://assets/classic/audio/72fire.wav"
         },
         "blast": {
           "entry": "72blast.xes",
@@ -5509,7 +5509,7 @@
           "sha256": "816151ec9e0970dcce778c4e9deb483b74780e97be07a999e4306607ff4223e8",
           "raw_size": 170000,
           "archive_offset": 5874595,
-          "resource": "res://assets/openbound/classic/72blast.wav"
+          "resource": "res://assets/classic/audio/72blast.wav"
         },
         "fire_table_va": "0x56d228",
         "blast_table_va": "0x56d2e8",
@@ -5789,7 +5789,7 @@
           "sha256": "47319264201d2ece55b2ef17a2f406d02831b9fd9a80e7126c78bd9fdd5e340d",
           "raw_size": 92944,
           "archive_offset": 6044595,
-          "resource": "res://assets/openbound/classic/72fire.wav"
+          "resource": "res://assets/classic/audio/72fire.wav"
         },
         "blast": {
           "entry": "72blast.xes",
@@ -5797,7 +5797,7 @@
           "sha256": "816151ec9e0970dcce778c4e9deb483b74780e97be07a999e4306607ff4223e8",
           "raw_size": 170000,
           "archive_offset": 5874595,
-          "resource": "res://assets/openbound/classic/72blast.wav"
+          "resource": "res://assets/classic/audio/72blast.wav"
         },
         "fire_table_va": "0x56d268",
         "blast_table_va": "0x56d328",
@@ -6015,7 +6015,7 @@
           "sha256": "129ad2fc9cec304e49b30e30dfec6dd86f76b5aa11fe4cbad59b877349d9be61",
           "raw_size": 60432,
           "archive_offset": 6276307,
-          "resource": "res://assets/openbound/classic/82fire.wav"
+          "resource": "res://assets/classic/audio/82fire.wav"
         },
         "blast": {
           "entry": "82blast.xes",
@@ -6023,7 +6023,7 @@
           "sha256": "806013718325c82aa1ada2af84750cfee3bebaded0a559323d8515238f5ca190",
           "raw_size": 138768,
           "archive_offset": 6137539,
-          "resource": "res://assets/openbound/classic/82blast.wav"
+          "resource": "res://assets/classic/audio/82blast.wav"
         },
         "fire_table_va": "0x56d1ec",
         "blast_table_va": "0x56d2ac",
@@ -6249,7 +6249,7 @@
           "sha256": "129ad2fc9cec304e49b30e30dfec6dd86f76b5aa11fe4cbad59b877349d9be61",
           "raw_size": 60432,
           "archive_offset": 6276307,
-          "resource": "res://assets/openbound/classic/82fire.wav"
+          "resource": "res://assets/classic/audio/82fire.wav"
         },
         "blast": {
           "entry": "82blast.xes",
@@ -6257,7 +6257,7 @@
           "sha256": "806013718325c82aa1ada2af84750cfee3bebaded0a559323d8515238f5ca190",
           "raw_size": 138768,
           "archive_offset": 6137539,
-          "resource": "res://assets/openbound/classic/82blast.wav"
+          "resource": "res://assets/classic/audio/82blast.wav"
         },
         "fire_table_va": "0x56d22c",
         "blast_table_va": "0x56d2ec",
@@ -6500,7 +6500,7 @@
           "sha256": "129ad2fc9cec304e49b30e30dfec6dd86f76b5aa11fe4cbad59b877349d9be61",
           "raw_size": 60432,
           "archive_offset": 6276307,
-          "resource": "res://assets/openbound/classic/82fire.wav"
+          "resource": "res://assets/classic/audio/82fire.wav"
         },
         "blast": {
           "entry": "82blast.xes",
@@ -6508,7 +6508,7 @@
           "sha256": "806013718325c82aa1ada2af84750cfee3bebaded0a559323d8515238f5ca190",
           "raw_size": 138768,
           "archive_offset": 6137539,
-          "resource": "res://assets/openbound/classic/82blast.wav"
+          "resource": "res://assets/classic/audio/82blast.wav"
         },
         "fire_table_va": "0x56d26c",
         "blast_table_va": "0x56d32c",
@@ -6733,7 +6733,7 @@
           "sha256": "49e9ded35804a884a0e153203780b74df5db9cf96dc3615b5b5a550d2e7aa683",
           "raw_size": 71440,
           "archive_offset": 6440179,
-          "resource": "res://assets/openbound/classic/91fire.wav"
+          "resource": "res://assets/classic/audio/91fire.wav"
         },
         "blast": {
           "entry": "91blast.xes",
@@ -6741,7 +6741,7 @@
           "sha256": "5e46ecc5a6a48cc747cc56392d7e4d918a865e86f19a8d977d245b63b057de3c",
           "raw_size": 103440,
           "archive_offset": 6336739,
-          "resource": "res://assets/openbound/classic/91blast.wav"
+          "resource": "res://assets/classic/audio/91blast.wav"
         },
         "fire_table_va": "0x56d1f0",
         "blast_table_va": "0x56d2b0",
@@ -6991,7 +6991,7 @@
           "sha256": "49e9ded35804a884a0e153203780b74df5db9cf96dc3615b5b5a550d2e7aa683",
           "raw_size": 71440,
           "archive_offset": 6440179,
-          "resource": "res://assets/openbound/classic/91fire.wav"
+          "resource": "res://assets/classic/audio/91fire.wav"
         },
         "blast": {
           "entry": "92blast.xes",
@@ -6999,7 +6999,7 @@
           "sha256": "e3233f6d0f233df53bf95f44a95184eb6b0692c314a3e42d343c663ff96150d3",
           "raw_size": 149776,
           "archive_offset": 6511619,
-          "resource": "res://assets/openbound/classic/92blast.wav"
+          "resource": "res://assets/classic/audio/92blast.wav"
         },
         "fire_table_va": "0x56d230",
         "blast_table_va": "0x56d2f0",
@@ -7321,7 +7321,7 @@
           "sha256": "49e9ded35804a884a0e153203780b74df5db9cf96dc3615b5b5a550d2e7aa683",
           "raw_size": 71440,
           "archive_offset": 6440179,
-          "resource": "res://assets/openbound/classic/91fire.wav"
+          "resource": "res://assets/classic/audio/91fire.wav"
         },
         "blast": {
           "entry": "92blast.xes",
@@ -7329,7 +7329,7 @@
           "sha256": "e3233f6d0f233df53bf95f44a95184eb6b0692c314a3e42d343c663ff96150d3",
           "raw_size": 149776,
           "archive_offset": 6511619,
-          "resource": "res://assets/openbound/classic/92blast.wav"
+          "resource": "res://assets/classic/audio/92blast.wav"
         },
         "fire_table_va": "0x56d270",
         "blast_table_va": "0x56d330",
@@ -7547,7 +7547,7 @@
           "sha256": "24fcc67862abc2f6fe37bcb7ccb7ddc9256c4882ec0d9df75c2b769504a2d128",
           "raw_size": 128784,
           "archive_offset": 6838563,
-          "resource": "res://assets/openbound/classic/102fire.wav"
+          "resource": "res://assets/classic/audio/102fire.wav"
         },
         "blast": {
           "entry": "101blast.xes",
@@ -7555,7 +7555,7 @@
           "sha256": "35680c2fe5e78f9bfff4ebfed098985242d2b17e8cd82cae76419524f977d466",
           "raw_size": 177168,
           "archive_offset": 6661395,
-          "resource": "res://assets/openbound/classic/101blast.wav"
+          "resource": "res://assets/classic/audio/101blast.wav"
         },
         "fire_table_va": "0x56d1f4",
         "blast_table_va": "0x56d2b4",
@@ -7786,7 +7786,7 @@
           "sha256": "24fcc67862abc2f6fe37bcb7ccb7ddc9256c4882ec0d9df75c2b769504a2d128",
           "raw_size": 128784,
           "archive_offset": 6838563,
-          "resource": "res://assets/openbound/classic/102fire.wav"
+          "resource": "res://assets/classic/audio/102fire.wav"
         },
         "blast": {
           "entry": "101blast.xes",
@@ -7794,7 +7794,7 @@
           "sha256": "35680c2fe5e78f9bfff4ebfed098985242d2b17e8cd82cae76419524f977d466",
           "raw_size": 177168,
           "archive_offset": 6661395,
-          "resource": "res://assets/openbound/classic/101blast.wav"
+          "resource": "res://assets/classic/audio/101blast.wav"
         },
         "fire_table_va": "0x56d234",
         "blast_table_va": "0x56d2f4",
@@ -8034,7 +8034,7 @@
           "sha256": "24fcc67862abc2f6fe37bcb7ccb7ddc9256c4882ec0d9df75c2b769504a2d128",
           "raw_size": 128784,
           "archive_offset": 6838563,
-          "resource": "res://assets/openbound/classic/102fire.wav"
+          "resource": "res://assets/classic/audio/102fire.wav"
         },
         "blast": {
           "entry": "101blast.xes",
@@ -8042,7 +8042,7 @@
           "sha256": "35680c2fe5e78f9bfff4ebfed098985242d2b17e8cd82cae76419524f977d466",
           "raw_size": 177168,
           "archive_offset": 6661395,
-          "resource": "res://assets/openbound/classic/101blast.wav"
+          "resource": "res://assets/classic/audio/101blast.wav"
         },
         "fire_table_va": "0x56d274",
         "blast_table_va": "0x56d334",
@@ -8304,7 +8304,7 @@
           "sha256": "5140309bd0df0259ec4bbc8c0d658a9c11428f23afe90170acf35326c4774647",
           "raw_size": 77456,
           "archive_offset": 7086403,
-          "resource": "res://assets/openbound/classic/111fire.wav"
+          "resource": "res://assets/classic/audio/111fire.wav"
         },
         "blast": {
           "entry": "111blast.xes",
@@ -8312,7 +8312,7 @@
           "sha256": "94ea69b640e4b56b3496c2a799c8f3f682b275f7f961331a54425b7da664b148",
           "raw_size": 119056,
           "archive_offset": 6967347,
-          "resource": "res://assets/openbound/classic/111blast.wav"
+          "resource": "res://assets/classic/audio/111blast.wav"
         },
         "fire_table_va": "0x56d1f8",
         "blast_table_va": "0x56d2b8",
@@ -8566,7 +8566,7 @@
           "sha256": "5140309bd0df0259ec4bbc8c0d658a9c11428f23afe90170acf35326c4774647",
           "raw_size": 77456,
           "archive_offset": 7086403,
-          "resource": "res://assets/openbound/classic/111fire.wav"
+          "resource": "res://assets/classic/audio/111fire.wav"
         },
         "blast": {
           "entry": "112blast.xes",
@@ -8574,7 +8574,7 @@
           "sha256": "26c8811eb2e759aadaf79de81b5d283853d81af5d10d1ba52c6a83cded5cc6d5",
           "raw_size": 168976,
           "archive_offset": 7163859,
-          "resource": "res://assets/openbound/classic/112blast.wav"
+          "resource": "res://assets/classic/audio/112blast.wav"
         },
         "fire_table_va": "0x56d238",
         "blast_table_va": "0x56d2f8",
@@ -8865,7 +8865,7 @@
           "sha256": "5140309bd0df0259ec4bbc8c0d658a9c11428f23afe90170acf35326c4774647",
           "raw_size": 77456,
           "archive_offset": 7086403,
-          "resource": "res://assets/openbound/classic/111fire.wav"
+          "resource": "res://assets/classic/audio/111fire.wav"
         },
         "blast": {
           "entry": "112blast.xes",
@@ -8873,7 +8873,7 @@
           "sha256": "26c8811eb2e759aadaf79de81b5d283853d81af5d10d1ba52c6a83cded5cc6d5",
           "raw_size": 168976,
           "archive_offset": 7163859,
-          "resource": "res://assets/openbound/classic/112blast.wav"
+          "resource": "res://assets/classic/audio/112blast.wav"
         },
         "fire_table_va": "0x56d278",
         "blast_table_va": "0x56d338",
@@ -9097,7 +9097,7 @@
           "sha256": "99582c5fdc1024f15fb5c2e669837866b8f211c0c35a568188c96fca7bbd85ee",
           "raw_size": 138768,
           "archive_offset": 9307991,
-          "resource": "res://assets/openbound/classic/121fire.wav"
+          "resource": "res://assets/classic/audio/121fire.wav"
         },
         "blast": {
           "entry": "121blast.xes",
@@ -9105,7 +9105,7 @@
           "sha256": "a4c7b83e890318f1bf152a45437287c88b22a0312647c9ba07614c94f2f88e4b",
           "raw_size": 99344,
           "archive_offset": 9208647,
-          "resource": "res://assets/openbound/classic/121blast.wav"
+          "resource": "res://assets/classic/audio/121blast.wav"
         },
         "fire_table_va": "0x56d1fc",
         "blast_table_va": "0x56d2bc",
@@ -9373,7 +9373,7 @@
           "sha256": "99582c5fdc1024f15fb5c2e669837866b8f211c0c35a568188c96fca7bbd85ee",
           "raw_size": 138768,
           "archive_offset": 9307991,
-          "resource": "res://assets/openbound/classic/121fire.wav"
+          "resource": "res://assets/classic/audio/121fire.wav"
         },
         "blast": {
           "entry": "121blast.xes",
@@ -9381,7 +9381,7 @@
           "sha256": "a4c7b83e890318f1bf152a45437287c88b22a0312647c9ba07614c94f2f88e4b",
           "raw_size": 99344,
           "archive_offset": 9208647,
-          "resource": "res://assets/openbound/classic/121blast.wav"
+          "resource": "res://assets/classic/audio/121blast.wav"
         },
         "fire_table_va": "0x56d23c",
         "blast_table_va": "0x56d2fc",
@@ -9746,7 +9746,7 @@
           "sha256": "99582c5fdc1024f15fb5c2e669837866b8f211c0c35a568188c96fca7bbd85ee",
           "raw_size": 138768,
           "archive_offset": 9307991,
-          "resource": "res://assets/openbound/classic/121fire.wav"
+          "resource": "res://assets/classic/audio/121fire.wav"
         },
         "blast": {
           "entry": "121blast.xes",
@@ -9754,7 +9754,7 @@
           "sha256": "a4c7b83e890318f1bf152a45437287c88b22a0312647c9ba07614c94f2f88e4b",
           "raw_size": 99344,
           "archive_offset": 9208647,
-          "resource": "res://assets/openbound/classic/121blast.wav"
+          "resource": "res://assets/classic/audio/121blast.wav"
         },
         "fire_table_va": "0x56d27c",
         "blast_table_va": "0x56d33c",
@@ -10042,7 +10042,7 @@
           "sha256": "962985ae65940c53e66d0b2aa28c147ffaf10bcf11ba7747179a5fc4c919dc29",
           "raw_size": 66576,
           "archive_offset": 9539955,
-          "resource": "res://assets/openbound/classic/131fire.wav"
+          "resource": "res://assets/classic/audio/131fire.wav"
         },
         "blast": {
           "entry": "132blast.xes",
@@ -10050,7 +10050,7 @@
           "sha256": "372881cef16806f64da2d6a37fffe7c6af2af3011fbcb45c4b162b87827107c0",
           "raw_size": 74256,
           "archive_offset": 9606531,
-          "resource": "res://assets/openbound/classic/132blast.wav"
+          "resource": "res://assets/classic/audio/132blast.wav"
         },
         "fire_table_va": "0x56d200",
         "blast_table_va": "0x56d2c0",
@@ -10336,7 +10336,7 @@
           "sha256": "962985ae65940c53e66d0b2aa28c147ffaf10bcf11ba7747179a5fc4c919dc29",
           "raw_size": 66576,
           "archive_offset": 9539955,
-          "resource": "res://assets/openbound/classic/131fire.wav"
+          "resource": "res://assets/classic/audio/131fire.wav"
         },
         "blast": {
           "entry": "132blast.xes",
@@ -10344,7 +10344,7 @@
           "sha256": "372881cef16806f64da2d6a37fffe7c6af2af3011fbcb45c4b162b87827107c0",
           "raw_size": 74256,
           "archive_offset": 9606531,
-          "resource": "res://assets/openbound/classic/132blast.wav"
+          "resource": "res://assets/classic/audio/132blast.wav"
         },
         "fire_table_va": "0x56d240",
         "blast_table_va": "0x56d300",
@@ -10705,7 +10705,7 @@
           "sha256": "962985ae65940c53e66d0b2aa28c147ffaf10bcf11ba7747179a5fc4c919dc29",
           "raw_size": 66576,
           "archive_offset": 9539955,
-          "resource": "res://assets/openbound/classic/131fire.wav"
+          "resource": "res://assets/classic/audio/131fire.wav"
         },
         "blast": {
           "entry": "11blast.xes",
@@ -10713,7 +10713,7 @@
           "sha256": "165e82384b26f8ecc93e7b218caf52de702350a388b8b681ccfd47d4448583e4",
           "raw_size": 129040,
           "archive_offset": 3683747,
-          "resource": "res://assets/openbound/classic/11blast.wav"
+          "resource": "res://assets/classic/audio/11blast.wav"
         },
         "fire_table_va": "0x56d280",
         "blast_table_va": "0x56d340",
@@ -10915,7 +10915,7 @@
           "sha256": "502b17af3d90126cb75236821479814bf9ee0045da0fab75ba4bf5d97cd32d1d",
           "raw_size": 88464,
           "archive_offset": 9927631,
-          "resource": "res://assets/openbound/classic/141fire.wav"
+          "resource": "res://assets/classic/audio/141fire.wav"
         },
         "blast": {
           "entry": "142blast.xes",
@@ -10923,7 +10923,7 @@
           "sha256": "63cfab880d7944640339a26ccf8055705641df83ff2bbd14f0730684ae7a9ea0",
           "raw_size": 84240,
           "archive_offset": 10016095,
-          "resource": "res://assets/openbound/classic/142blast.wav"
+          "resource": "res://assets/classic/audio/142blast.wav"
         },
         "fire_table_va": "0x56d204",
         "blast_table_va": "0x56d2c4",
@@ -11167,7 +11167,7 @@
           "sha256": "502b17af3d90126cb75236821479814bf9ee0045da0fab75ba4bf5d97cd32d1d",
           "raw_size": 88464,
           "archive_offset": 9927631,
-          "resource": "res://assets/openbound/classic/141fire.wav"
+          "resource": "res://assets/classic/audio/141fire.wav"
         },
         "blast": {
           "entry": "142blast.xes",
@@ -11175,7 +11175,7 @@
           "sha256": "63cfab880d7944640339a26ccf8055705641df83ff2bbd14f0730684ae7a9ea0",
           "raw_size": 84240,
           "archive_offset": 10016095,
-          "resource": "res://assets/openbound/classic/142blast.wav"
+          "resource": "res://assets/classic/audio/142blast.wav"
         },
         "fire_table_va": "0x56d244",
         "blast_table_va": "0x56d304",
@@ -11455,7 +11455,7 @@
           "sha256": "502b17af3d90126cb75236821479814bf9ee0045da0fab75ba4bf5d97cd32d1d",
           "raw_size": 88464,
           "archive_offset": 9927631,
-          "resource": "res://assets/openbound/classic/141fire.wav"
+          "resource": "res://assets/classic/audio/141fire.wav"
         },
         "blast": {
           "entry": "142blast.xes",
@@ -11463,7 +11463,7 @@
           "sha256": "63cfab880d7944640339a26ccf8055705641df83ff2bbd14f0730684ae7a9ea0",
           "raw_size": 84240,
           "archive_offset": 10016095,
-          "resource": "res://assets/openbound/classic/142blast.wav"
+          "resource": "res://assets/classic/audio/142blast.wav"
         },
         "fire_table_va": "0x56d284",
         "blast_table_va": "0x56d344",
@@ -11662,7 +11662,7 @@
           "sha256": "8d888c3fb920831bfe4f9293967d917a50ab224aeae599757c44d1233a49ea9c",
           "raw_size": 89416,
           "archive_offset": 10602663,
-          "resource": "res://assets/openbound/classic/151fire.wav"
+          "resource": "res://assets/classic/audio/151fire.wav"
         },
         "blast": {
           "entry": "151blast.xes",
@@ -11875,7 +11875,7 @@
           "sha256": "8d888c3fb920831bfe4f9293967d917a50ab224aeae599757c44d1233a49ea9c",
           "raw_size": 89416,
           "archive_offset": 10602663,
-          "resource": "res://assets/openbound/classic/151fire.wav"
+          "resource": "res://assets/classic/audio/151fire.wav"
         },
         "blast": {
           "entry": "151blast.xes",
@@ -12099,7 +12099,7 @@
           "sha256": "8d888c3fb920831bfe4f9293967d917a50ab224aeae599757c44d1233a49ea9c",
           "raw_size": 89416,
           "archive_offset": 10602663,
-          "resource": "res://assets/openbound/classic/151fire.wav"
+          "resource": "res://assets/classic/audio/151fire.wav"
         },
         "blast": {
           "entry": "151blast.xes",
@@ -12328,7 +12328,7 @@
           "sha256": "90e49888af0b7326a4a69ca960e0344960d9bb25fcc3f1578100bde4806f9542",
           "raw_size": 118084,
           "archive_offset": 18393589,
-          "resource": "res://assets/openbound/classic/161fire.wav"
+          "resource": "res://assets/classic/audio/161fire.wav"
         },
         "blast": {
           "entry": "91blast.xes",
@@ -12336,7 +12336,7 @@
           "sha256": "5e46ecc5a6a48cc747cc56392d7e4d918a865e86f19a8d977d245b63b057de3c",
           "raw_size": 103440,
           "archive_offset": 6336739,
-          "resource": "res://assets/openbound/classic/91blast.wav"
+          "resource": "res://assets/classic/audio/91blast.wav"
         },
         "fire_table_va": "0x56d20c",
         "blast_table_va": "0x56d2cc",
@@ -12526,7 +12526,7 @@
           "sha256": "ff5f19b14062389930c4590647c08a4d8cd2a1eb86ade86aff522391f8f43b67",
           "raw_size": 88996,
           "archive_offset": 18511673,
-          "resource": "res://assets/openbound/classic/162fire.wav"
+          "resource": "res://assets/classic/audio/162fire.wav"
         },
         "blast": {
           "entry": "22blast.xes",
@@ -12534,7 +12534,7 @@
           "sha256": "36bb1f21b84785b43a07b80a640f06aa60bf56520c088198bb09a5cef4b9b6b8",
           "raw_size": 148496,
           "archive_offset": 4232643,
-          "resource": "res://assets/openbound/classic/22blast.wav"
+          "resource": "res://assets/classic/audio/22blast.wav"
         },
         "fire_table_va": "0x56d24c",
         "blast_table_va": "0x56d30c",
@@ -12728,7 +12728,7 @@
           "sha256": "ff5f19b14062389930c4590647c08a4d8cd2a1eb86ade86aff522391f8f43b67",
           "raw_size": 88996,
           "archive_offset": 18511673,
-          "resource": "res://assets/openbound/classic/162fire.wav"
+          "resource": "res://assets/classic/audio/162fire.wav"
         },
         "blast": {
           "entry": "23blast.xes",

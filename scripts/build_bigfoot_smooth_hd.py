@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / 'skills/gunbound-classic-hd/scripts'))
 from upscale_conservative import upscale
 from validate_restoration import validate
 
-SOURCE = 'assets/openbound/bigfoot/original'
+SOURCE = 'assets/classic/mobiles/bigfoot'
 SCALE = 4
 
 

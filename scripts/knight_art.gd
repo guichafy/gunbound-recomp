@@ -6,7 +6,7 @@ extends RefCounted
 const Timing = preload("res://scripts/classic_shot_timing.gd")
 const Physics = preload("res://scripts/classic_ballistics.gd")
 const AsateArt = preload("res://scripts/asate_art.gd")
-const FOLDER := "res://assets/openbound/knight/"
+const FOLDER := "res://assets/classic/mobiles/knight/"
 var meta: Dictionary = {}
 var textures: Dictionary = {}
 

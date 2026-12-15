@@ -20,12 +20,12 @@ ARCHIVE = ROOT / '.tools/gunbound-client/graphics.xfs'
 ARCHIVE_SHA = 'a52f9f468bb1c6d772bfa0431ec436b0c515a7cebc490c6970e55c7dffb20f08'
 PE_SHA = '4af6283dfd151f5256b9bc0da8d07fff16384950c00da3b2baae825f5fc0fcde'
 TEXTURES = {
-    'FirewallTexture': ('weather', 'assets/openbound/weather/native/FirewallTexture.png', '0x471550', 'SRCALPHA/INVSRCALPHA'),
-    'LightningTexture': ('weather', 'assets/openbound/weather/native/LightningTexture.png', '0x46e020', 'SRCALPHA/ONE'),
-    'TornadoTexture': ('weather', 'assets/openbound/weather/native/TornadoTexture.png', '0x4ac760', 'SRCALPHA/INVSRCALPHA'),
-    'CrashTexture': ('weather', 'assets/openbound/mage/original/CrashTexture.png', '0x48dd80/0x481ef0', 'SRCALPHA/ONE'),
-    'Lightning': ('weather', 'assets/openbound/lightning/Lightning.png', '0x482130/0x4a6b10', 'SRCALPHA/ONE'),
-    'LaserEffect': ('thor', 'assets/openbound/aduka/ThorEffect.png', '0x4c45e4..0x4c46f3', 'SRCALPHA/ONE'),
+    'FirewallTexture': ('weather', 'assets/classic/weather/FirewallTexture.png', '0x471550', 'SRCALPHA/INVSRCALPHA'),
+    'LightningTexture': ('weather', 'assets/classic/weather/LightningTexture.png', '0x46e020', 'SRCALPHA/ONE'),
+    'TornadoTexture': ('weather', 'assets/classic/weather/TornadoTexture.png', '0x4ac760', 'SRCALPHA/INVSRCALPHA'),
+    'CrashTexture': ('weather', 'assets/classic/mobiles/mage/CrashTexture.png', '0x48dd80/0x481ef0', 'SRCALPHA/ONE'),
+    'Lightning': ('weather', 'assets/classic/mobiles/lightning/Lightning.png', '0x482130/0x4a6b10', 'SRCALPHA/ONE'),
+    'LaserEffect': ('thor', 'assets/classic/mobiles/aduka/ThorEffect.png', '0x4c45e4..0x4c46f3', 'SRCALPHA/ONE'),
 }
 
 
@@ -88,7 +88,7 @@ def import_assets(output_root=ROOT / 'assets/xfs', archive=ARCHIVE):
         if len(frames) != 56:
             raise ValueError('Unexpected Thor frame count')
         image, cell, origin = pack_frames(frames)
-        save(image, name, 'thor', 'assets/openbound/aduka/' + name + '.png', entry, raw,
+        save(image, name, 'thor', 'assets/classic/mobiles/aduka/' + name + '.png', entry, raw,
              frames=56, cell=cell, origin=origin, columns=14,
              frame_windows=[[frame['hx'], frame['hy'], frame['w'], frame['h']] for frame in frames])
         thor['sheets'][name + '.png'] = dict(entry=entry, entry_sha256=sha(raw), frames=56,
@@ -100,7 +100,7 @@ def import_assets(output_root=ROOT / 'assets/xfs', archive=ARCHIVE):
                       for state in states if state['name'] in ('normal', 'active', 'fire')}
     thor['unusable_states'] = {state['name']: 'EPA references frames beyond this56-frame source'
                               for state in states if any(frame >= 56 for frame in state['frames'])}
-    original = json.loads((ROOT / 'assets/openbound/aduka/thor_native.json').read_text())
+    original = json.loads((ROOT / 'assets/classic/mobiles/aduka/thor_native.json').read_text())
     if thor != original:
         raise ValueError('Thor EPA/layout differs from the approved native import')
     (output_root / 'thor/thor_native.json').write_text(json.dumps(thor, indent=2) + '\n')

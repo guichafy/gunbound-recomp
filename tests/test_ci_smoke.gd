@@ -19,6 +19,9 @@ func run() -> void:
 		var version: String = ProjectSettings.get_setting("application/config/version", "")
 		check(smoke.prepare(scene, PackedStringArray(["--ci-version", version, "--ci-profile", temporary])), "prepare injects isolated profile before ready")
 		check(scene.profile.path == temporary and scene.options.path == temporary + "-options.json", "profile and options are both isolated")
+		scene.sprites.clear()
+		smoke.check_media()
+		check(smoke.failures == 0 and scene.sprites.is_empty(), "Lazy media check leaves Android sprite cache untouched")
 		scene.free()
 	else:
 		check(false, "runtime smoke supplies argument validation")

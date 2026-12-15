@@ -4,7 +4,7 @@ extends "res://tests/support/suite.gd"
 const Classic = preload("res://scripts/classic_sprite.gd")
 const SmoothArt = preload("res://scripts/mobile_smooth_art.gd")
 const HD := "res://assets/hd/classic/mobiles_smooth_4x/bigfoot"
-const NATIVE := "res://assets/openbound/bigfoot/original"
+const NATIVE := "res://assets/classic/mobiles/bigfoot"
 const SHEETS := ["Bullet1.png", "Bullet1Light.png", "Bullet2.png", "Bullet3.png", "Bullet3Light.png", "Flame1.png", "Flame2.png", "Flame3.png"]
 
 func run() -> void:
@@ -73,7 +73,7 @@ func check_fallback(bigfoot) -> void:
 	check(SmoothArt.validated(HD, catalog, "bigfoot", NATIVE, meta, native).size() == 9, "Valid catalog replaces all nine sheets")
 	check(SmoothArt.load_sheets("", "bigfoot", NATIVE, meta, native).is_empty(), "No smooth root keeps native sheets")
 	check(SmoothArt.load_sheets("res://.tools/missing-smooth", "bigfoot", NATIVE, meta, native).is_empty(), "Missing catalog keeps native sheets")
-	check(SmoothArt.validated(HD, catalog, "mage", "res://assets/openbound/mage/original", meta, native).is_empty(), "Catalog of another mobile is refused")
+	check(SmoothArt.validated(HD, catalog, "mage", "res://assets/classic/mobiles/mage", meta, native).is_empty(), "Catalog of another mobile is refused")
 	var damaged: Dictionary = catalog.duplicate(true)
 	damaged.scale = 3
 	check(SmoothArt.validated(HD, damaged, "bigfoot", NATIVE, meta, native).is_empty(), "Wrong scale is refused")

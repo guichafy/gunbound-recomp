@@ -12,7 +12,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 import gunbound_xfs as xfs
 from import_lightning_combat import native_row, PE_SHA
 from import_aduka_combat import pe_bytes
-FOLDER=ROOT/'assets/openbound/lightning'
+FOLDER=ROOT/'assets/classic/mobiles/lightning'
 ARCHIVE=ROOT/'.tools/gunbound-client/graphics.xfs'
 class LightningAssets(unittest.TestCase):
     @classmethod

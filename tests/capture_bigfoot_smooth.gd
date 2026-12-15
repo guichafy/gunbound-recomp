@@ -60,7 +60,7 @@ func native_bigfoot():
 	var sprite = Classic.new()
 	sprite.setup("bigfoot")
 	# Drop the validated4x sheets: the same renderer at density 1.
-	sprite.texture = load("res://assets/openbound/bigfoot/original/CharacterSpritesheet.png")
+	sprite.texture = load("res://assets/classic/mobiles/bigfoot/CharacterSpritesheet.png")
 	sprite.paint_texture = sprite.pixel_texture(sprite.texture)
 	sprite.density = 1.0
 	sprite.sheet_density = {}

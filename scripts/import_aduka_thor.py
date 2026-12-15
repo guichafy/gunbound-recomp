@@ -27,7 +27,7 @@ def main():
         raise ValueError("unexpected native LaserEffect format")
     texture = Image.new("RGBA", (width, height))
     texture.putdata([xfs._argb4444(pixel) for pixel, in struct.iter_unpack("<H", raw[9:])])
-    folder = ROOT / "assets/openbound/aduka"
+    folder = ROOT / "assets/classic/mobiles/aduka"
     folder.mkdir(parents=True, exist_ok=True)
     image_path = folder / "ThorEffect.png"
     texture.save(image_path)

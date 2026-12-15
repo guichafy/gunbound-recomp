@@ -5,7 +5,7 @@ const Timing = preload("res://scripts/classic_shot_timing.gd")
 var water: Texture2D
 
 func _init() -> void:
-	water = load("res://assets/openbound/classic/WaterEffect.png")
+	water = load("res://assets/classic/combat/WaterEffect.png")
 
 static func water_segments(projectile: Dictionary) -> Array:
 	var history: Array = projectile.get("trail", []).duplicate()

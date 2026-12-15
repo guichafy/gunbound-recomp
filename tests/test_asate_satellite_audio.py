@@ -15,7 +15,7 @@ import gunbound_xfs as xfs
 import import_asate_satellite as importer
 
 ARCHIVE = ROOT / ".tools/gunbound-client/sound.xfs"
-OUTPUT = ROOT / "assets/openbound/asate"
+OUTPUT = ROOT / "assets/classic/audio"
 
 
 class SatelliteAudio(unittest.TestCase):

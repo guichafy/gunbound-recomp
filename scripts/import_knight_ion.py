@@ -3,7 +3,7 @@
 knightion.img/.epa and knightionl.img are the satellite (SpawnKnightIon 0x438100,
 draw 0x47dc00); knightbullet.img/.epa and knightbulletl.img are the children of
 the spawner 0x4305c0. Frames are copied pixel for pixel into fixed cells that share
-the hotspot, as for the ASate Ion; no resampling. Output: assets/openbound/knight/
+the hotspot, as for the ASate Ion; no resampling. Output: assets/classic/mobiles/knight/
 Ion.png, IonLight.png, Child.png, ChildLight.png and knight_ion.json.
 """
 import hashlib
@@ -15,7 +15,7 @@ import gunbound_xfs as xfs
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / '.tools/gunbound-client/graphics.xfs'
 ARCHIVE_SHA = 'a52f9f468bb1c6d772bfa0431ec436b0c515a7cebc490c6970e55c7dffb20f08'
-OUT = ROOT / 'assets/openbound/knight'
+OUT = ROOT / 'assets/classic/mobiles/knight'
 SHEETS = {
     'Ion.png': ('knightion.img', 'knightion.epa'),
     'IonLight.png': ('knightionl.img', 'knightion.epa'),

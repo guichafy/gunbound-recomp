@@ -134,7 +134,7 @@ por `scripts/import_nak_assets.py` com leitor próprio; formato documentado por
 `nak/Bullet2Light.png` (`bullet3sl`), `nak/Bullet3.png` (`bullet3pl`),
 `nak/Flame1/2/3.png` (`flame31`, `flame32`, `ssflame3`). Pixels intactos, só
 reposicionados em células pelo hotspot de cada quadro; `nak/frames.json` guarda
-células, origens e o `tank3.epa`. Hashes em `SOURCE_MANIFEST.json` (`nak/…`).
+células, origens e o `tank3.epa`. Hashes em `assets/classic/mobiles/nak/source.json`.
 Recursos visuais de Gunbound, atribuídos a seus titulares; uso local de protótipo.
 
 
@@ -167,3 +167,12 @@ Pivô14/23.5 de MobileFlipbook.cs, contato na última linha opaca45.
 Usado somente na prévia da sala, com avatar do perfil e piloto padrão daCPU.
 Derivado conservador4× em `assets/hd/classic/room_random_4x`; não é novo
 mobile jogável nem arte gerada. Fonte/hashes: docs/room-polish/random-source.json.
+
+## Realocação de mídia do TestClient (#76)
+
+Os caminhos acima registram a disposição histórica. As imagens e os metadados
+do cliente ficam em `assets/classic/mobiles/<nome>/`, inclusive o conteúdo de
+`mage/original/` e `bigfoot/original/`. Os MP3 e o RiderPivot do Nak continuam
+na árvore histórica. Os WAV extraídos de sound.xfs ficam em `assets/classic/audio/`,
+WaterEffect em `assets/classic/combat/` e as colunas nativas de clima em
+`assets/classic/weather/`. Créditos e licenças permanecem válidos.

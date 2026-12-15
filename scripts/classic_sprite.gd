@@ -51,11 +51,11 @@ func setup(kind: String) -> void:
 	if kind == "asate":
 		satellite_art = preload("res://scripts/asate_art.gd").new()
 		for number in range(1,4):
-			var audio_path := "res://assets/openbound/asate/Satellite%d.wav" % number
+			var audio_path := "res://assets/classic/audio/Satellite%d.wav" % number
 			satellite_sounds.append(load(audio_path) if ResourceLoader.exists(audio_path) else AudioStreamWAV.new())
 	original_art = true
 	native_animation = bool(preload("res://scripts/mobile_looks.gd").by_kind(kind).get("native_animation",false))
-	var folder := str(preload("res://scripts/mobile_looks.gd").by_kind(kind).get("assets", "res://assets/openbound/" + kind))
+	var folder := str(preload("res://scripts/mobile_looks.gd").by_kind(kind).get("assets", "res://assets/classic/mobiles/" + kind))
 	asset_folder = folder
 	meta = JSON.parse_string(FileAccess.get_file_as_string(folder + "/frames.json"))
 	var cell := Vector2(meta.cell[0], meta.cell[1])
@@ -67,7 +67,7 @@ func setup(kind: String) -> void:
 	configure(folder, cell, pivot, {
 		"idle": [0, 0, 19.0, true]
 	}, 60.0, pivot.y + feet, kind)
-	load_sounds("res://assets/openbound/" + kind)
+	load_sounds("res://assets/openbound/" + kind if kind in ["mage", "bigfoot"] else folder)
 	for name in ["Bullet1", "Bullet2", "Bullet3"]:
 		bullets.append(_optional(folder, name))
 		lights.append(_optional(folder, name + "Light"))
@@ -356,7 +356,7 @@ func _optional_cached(name: String) -> CanvasTexture:
 
 func _placed_texture(name: String) -> CanvasTexture:
 	if not placed.has(name):
-		var path := "res://assets/openbound/raon/" + name
+		var path := "res://assets/classic/mobiles/raon/" + name
 		placed[name] = pixel_texture(load(path)) if ResourceLoader.exists(path) else null
 	return placed[name]
 

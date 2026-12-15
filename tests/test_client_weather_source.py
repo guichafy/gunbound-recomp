@@ -74,7 +74,7 @@ class ClientWeatherAssets(unittest.TestCase):
                 self.assertEqual(cell.tobytes(), expected.tobytes(), f'{key} frame {index}')
                 self.assertEqual(info['frame_windows'][index], [x, y, *native.size])
         metadata = json.loads((ROOT / 'assets/xfs/thor/thor_native.json').read_text())
-        approved = json.loads((ROOT / 'assets/openbound/aduka/thor_native.json').read_text())
+        approved = json.loads((ROOT / 'assets/classic/mobiles/aduka/thor_native.json').read_text())
         self.assertEqual(metadata, approved)
         raw = xfs.read_entry(ARCHIVE, self.toc['thor.epa'])
         self.assertEqual(hashlib.sha256(raw).hexdigest(), metadata['epa_sha256'])

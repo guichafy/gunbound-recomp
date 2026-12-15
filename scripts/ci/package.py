@@ -74,6 +74,7 @@ def zip_windows(folder: Path, archive: Path) -> None:
 
 def smoke_passed(returncode: int, output: str) -> bool:
     return (returncode == 0 and 'PACKAGED SMOKE: PASS' in output
+            and 'PACKAGED MEDIA: PASS (16 mobiles, 48 combinations)' in output
             and 'PACKAGED COMBAT: PASS (48 shots)' in output and not ERRORS.search(output))
 
 

@@ -67,7 +67,7 @@ def extract(archive, output):
             stream.setsampwidth(bits // 8)
             stream.setframerate(rate)
             stream.writeframes(payload)
-        record.update({"resource": f"res://assets/openbound/asate/{destination.name}",
+        record.update({"resource": f"res://assets/classic/audio/{destination.name}",
                        "source_sha256": sha(raw), "pcm_sha256": sha(payload),
                        "wav_sha256": sha(destination.read_bytes()), "pcm_bytes": len(payload),
                        "channels": channels, "sample_rate": rate, "bits": bits,
@@ -85,7 +85,7 @@ def extract(archive, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
-    parser.add_argument("--output", type=Path, default=ROOT / "assets/openbound/asate")
+    parser.add_argument("--output", type=Path, default=ROOT / "assets/classic/audio")
     args = parser.parse_args()
     manifest = extract(args.archive, args.output)
     for record in manifest["records"]:

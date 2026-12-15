@@ -1,0 +1,42 @@
+{
+  "CharacterSpritesheet.png": {
+    "source": "TestClient/graphics.xfs:tank3.img",
+    "sha256": "affcd00f8fc936978bf57565315adcd7f72e2ba006e4f005c319b1d55966c43f"
+  },
+  "CharacterSpritesheetLight.png": {
+    "source": "TestClient/graphics.xfs:tank3l.img",
+    "sha256": "deedddef002ffb8d89c4db24de8ccdf4e46aceb090f3c9d56117ffbf6c466732"
+  },
+  "Bullet1.png": {
+    "source": "TestClient/graphics.xfs:bullet3n.img",
+    "sha256": "7b2d6f2281ab0813f450c815726f6212cb6dfe081dfff81dc853bdd459efdf64"
+  },
+  "Bullet1Light.png": {
+    "source": "TestClient/graphics.xfs:bullet3nl.img",
+    "sha256": "3c43096bcce26c5553fe9c6b671a933d248ef5f809983459930dbe9f1cb068f0"
+  },
+  "Bullet2.png": {
+    "source": "TestClient/graphics.xfs:bullet3s.img",
+    "sha256": "5f266331a957bbc07f74048123d6334b11b3907f66a6ca4f1b990ec70e12a2c7"
+  },
+  "Bullet2Light.png": {
+    "source": "TestClient/graphics.xfs:bullet3sl.img",
+    "sha256": "2d852063bc9bdcb2ac844aa2da4940536c6fb9bd4c758b5ca1c75d86cd152c89"
+  },
+  "Bullet3.png": {
+    "source": "TestClient/graphics.xfs:bullet3pl.img",
+    "sha256": "8f337e20128c08d8c5d1b4834146a77b4f41becd1d324cda1b6ceb340fa410b0"
+  },
+  "Flame1.png": {
+    "source": "TestClient/graphics.xfs:flame31.img",
+    "sha256": "ec614b307c02328820967e7cf711a4b25bf13c00568700855ed8091aca592dab"
+  },
+  "Flame2.png": {
+    "source": "TestClient/graphics.xfs:flame32.img",
+    "sha256": "ec614b307c02328820967e7cf711a4b25bf13c00568700855ed8091aca592dab"
+  },
+  "Flame3.png": {
+    "source": "TestClient/graphics.xfs:ssflame3.img",
+    "sha256": "b4bacd16d2ac3536e72ee1ab74d211b4df64a1c3142f5d266f53d165d53e5de5"
+  }
+}

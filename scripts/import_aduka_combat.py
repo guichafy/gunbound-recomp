@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PE = ROOT / '.tools/mobile-animation-port/GunBound.gme'
 SHA = '4af6283dfd151f5256b9bc0da8d07fff16384950c00da3b2baae825f5fc0fcde'
-ROSTER = [(1, 2, 'mage/original'), (2, 5, 'bigfoot/original'), (3, 3, 'nak'),
+ROSTER = [(1, 2, 'mage'), (2, 5, 'bigfoot'), (3, 3, 'nak'),
           (4, 1, 'armor'), (5, 4, 'trico'), (6, 6, 'boomer'), (7, 7, 'raon'),
           (8, 8, 'lightning'), (9, 9, 'jd'), (10, 10, 'asate'), (11, 11, 'ice'),
           (12, 12, 'turtle'), (13, 13, 'grub'), (14, 14, 'dragon'),
@@ -47,7 +47,7 @@ def main():
     catalog = {'binary_sha256': SHA, 'bodies': {}, 'tilt': {}}
     for game, native, folder in ROSTER:
         row = rows[native - 1]
-        meta = json.loads((ROOT / 'assets/openbound' / folder / 'frames.json').read_text())
+        meta = json.loads((ROOT / 'assets/classic/mobiles' / folder / 'frames.json').read_text())
         catalog['bodies'][str(game)] = dict(width=row[0], height=row[1], bottom=row[2],
             vulnerability=row[21], flags=row[35], source_type=native - 1,
             # The existing renderer places the native hotspot at24-contact.

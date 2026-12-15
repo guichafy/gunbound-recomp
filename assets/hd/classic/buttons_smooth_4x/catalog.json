@@ -3938,7 +3938,7 @@
           ],
           "frames": 5,
           "note": "Quadro 0 de CharacterSpritesheet.png (célula 81x72) sobre o fundo dos cinco quadros de b_ready_mobile01.img, sem o Armor desse botão. O XFS não tem botão de Knight nem de Aduka; mobile15 é RANDOM e não entra.",
-          "source_sheet": "assets/openbound/knight/CharacterSpritesheet.png",
+          "source_sheet": "assets/classic/mobiles/knight/CharacterSpritesheet.png",
           "source_cell": [
             81,
             72
@@ -4038,7 +4038,7 @@
           ],
           "frames": 5,
           "note": "Quadro 0 de CharacterSpritesheet.png (célula 73x62) sobre o fundo dos cinco quadros de b_ready_mobile01.img, sem o Armor desse botão. O XFS não tem botão de Knight nem de Aduka; mobile15 é RANDOM e não entra.",
-          "source_sheet": "assets/openbound/aduka/CharacterSpritesheet.png",
+          "source_sheet": "assets/classic/mobiles/aduka/CharacterSpritesheet.png",
           "source_cell": [
             73,
             62
@@ -4138,7 +4138,7 @@
           ],
           "frames": 5,
           "note": "Quadro 0 de CharacterSpritesheet.png (célula 82x76) sobre o fundo dos cinco quadros de b_ready_mobile01.img, sem o Armor desse botão. O XFS não tem botão de Knight nem de Aduka; mobile15 é RANDOM e não entra.",
-          "source_sheet": "assets/openbound/dragon/CharacterSpritesheet.png",
+          "source_sheet": "assets/classic/mobiles/dragon/CharacterSpritesheet.png",
           "source_cell": [
             82,
             76

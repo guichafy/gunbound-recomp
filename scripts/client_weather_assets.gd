@@ -5,14 +5,14 @@ extends RefCounted
 ## runtime checks the imported dimensions and resource type (also in a PCK).
 const ARCHIVE_SHA := "a52f9f468bb1c6d772bfa0431ec436b0c515a7cebc490c6970e55c7dffb20f08"
 const FILES := {
-	"FirewallTexture": ["weather/FirewallTexture.png", "weather/native/FirewallTexture.png", Vector2(256,256)],
-	"LightningTexture": ["weather/LightningTexture.png", "weather/native/LightningTexture.png", Vector2(256,256)],
-	"TornadoTexture": ["weather/TornadoTexture.png", "weather/native/TornadoTexture.png", Vector2(256,256)],
-	"CrashTexture": ["weather/CrashTexture.png", "mage/original/CrashTexture.png", Vector2(256,256)],
-	"Lightning": ["weather/Lightning.png", "lightning/Lightning.png", Vector2(256,256)],
-	"LaserEffect": ["thor/LaserEffect.png", "aduka/ThorEffect.png", Vector2(256,256)],
-	"ThorBody": ["thor/ThorBody.png", "aduka/ThorBody.png", Vector2(2198,600)],
-	"ThorLight": ["thor/ThorLight.png", "aduka/ThorLight.png", Vector2(2450,504)],
+	"FirewallTexture": ["weather/FirewallTexture.png", "weather/FirewallTexture.png", Vector2(256,256)],
+	"LightningTexture": ["weather/LightningTexture.png", "weather/LightningTexture.png", Vector2(256,256)],
+	"TornadoTexture": ["weather/TornadoTexture.png", "weather/TornadoTexture.png", Vector2(256,256)],
+	"CrashTexture": ["weather/CrashTexture.png", "mobiles/mage/CrashTexture.png", Vector2(256,256)],
+	"Lightning": ["weather/Lightning.png", "mobiles/lightning/Lightning.png", Vector2(256,256)],
+	"LaserEffect": ["thor/LaserEffect.png", "mobiles/aduka/ThorEffect.png", Vector2(256,256)],
+	"ThorBody": ["thor/ThorBody.png", "mobiles/aduka/ThorBody.png", Vector2(2198,600)],
+	"ThorLight": ["thor/ThorLight.png", "mobiles/aduka/ThorLight.png", Vector2(2450,504)],
 }
 
 static func valid_texture(path: String, size: Vector2) -> bool:
@@ -26,7 +26,7 @@ static func path(key: String, candidate: String = "") -> String:
 	var record: Array = FILES[key]
 	var primary := "res://assets/xfs/"+str(record[0]) if candidate.is_empty() else candidate
 	if valid_texture(primary,record[2]):return primary
-	var fallback := "res://assets/openbound/"+str(record[1])
+	var fallback := "res://assets/classic/"+str(record[1])
 	return fallback if valid_texture(fallback,record[2]) else ""
 
 static func texture(key: String) -> Texture2D:
@@ -34,7 +34,7 @@ static func texture(key: String) -> Texture2D:
 	return load(selected) if not selected.is_empty() else null
 
 static func thor_metadata(candidate: String = "res://assets/xfs/thor/thor_native.json") -> Dictionary:
-	for selected in [candidate,"res://assets/openbound/aduka/thor_native.json"]:
+	for selected in [candidate,"res://assets/classic/mobiles/aduka/thor_native.json"]:
 		if not FileAccess.file_exists(selected):continue
 		var meta = JSON.parse_string(FileAccess.get_file_as_string(selected))
 		if not meta is Dictionary or meta.get("archive_sha256")!=ARCHIVE_SHA:continue

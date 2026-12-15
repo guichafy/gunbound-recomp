@@ -283,9 +283,9 @@ def main():
     mobile_frames = xfs.frames(entry_bytes(archive, toc, "b_ready_mobile01.img"))
     # Room order after Grub is Aduka (b_ready_mobile14), not Dragon.
     # Dragon is tank14 and has no room button in this XFS.
-    save_composite(mobile_frames, ROOT / "assets/openbound/dragon/CharacterSpritesheet.png", (82, 76), "b_ready_mobile_dragon", manifest)
-    save_composite(mobile_frames, ROOT / "assets/openbound/knight/CharacterSpritesheet.png", (81, 72), "b_ready_mobile_knight", manifest)
-    save_composite(mobile_frames, ROOT / "assets/openbound/aduka/CharacterSpritesheet.png", (73, 62), "b_ready_mobile_aduka", manifest)
+    save_composite(mobile_frames, ROOT / "assets/classic/mobiles/dragon/CharacterSpritesheet.png", (82, 76), "b_ready_mobile_dragon", manifest)
+    save_composite(mobile_frames, ROOT / "assets/classic/mobiles/knight/CharacterSpritesheet.png", (81, 72), "b_ready_mobile_knight", manifest)
+    save_composite(mobile_frames, ROOT / "assets/classic/mobiles/aduka/CharacterSpritesheet.png", (73, 62), "b_ready_mobile_aduka", manifest)
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     print("manifest strips=%d images=%d" % (len(manifest["strips"]), len(manifest["images"])))
 
