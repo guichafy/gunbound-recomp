@@ -28,6 +28,7 @@ OPTIONS_POPUP_PATTERN = r'(?s)(?=.*(?:Configuration|SFX|Sound|Aiming|Scroll))(?=
 CAMERA_ON_PATTERN = r'CAMERA\s+ON|C[ÂA]MERA\s+ATIVA'
 SAVE_PATTERN = r'Save changes|Salvar altera[çc][õo]es'
 RESUME_PATTERN = r'Resume|Retomar|Continuar|Continue'
+PASS_PATTERN = r'PASS|PASSAR'
 CONTROL_OCR_CACHE = {}
 
 def ocr_output(args):
@@ -74,7 +75,7 @@ def bright_button_targets(path: Path,pattern: str):
 
 
 def control_targets(path: Path,pattern: str,include_camera_state=False):
-    if not any(label in pattern.upper() for label in ('CAMERA','PAUSE','WEAPON')):return []
+    if pattern != PASS_PATTERN and not any(label in pattern.upper() for label in ('CAMERA','PAUSE','WEAPON')):return []
     from PIL import Image,ImageOps
     from android_native_ui import control_regions
     found=[]
@@ -102,6 +103,8 @@ def control_targets(path: Path,pattern: str,include_camera_state=False):
             except ValueError as error:
                 if 'missing' not in str(error):raise
                 continue
+            if pattern == PASS_PATTERN:
+                target['region'] = region
             target['left']-=20;target['top']-=20;target=unscale_target(target,4)
             target['left']+=x;target['top']+=y;found.append(target)
     return found
@@ -358,11 +361,15 @@ class Device:
                 raise CaptureTimeout(f'Android UI expected {screen}: {pattern}, absent: {absent}; OCR: {text[:300]}')
             time.sleep(1)
 
-    def read_tsv(self,label='target'):
-        path=self.output/(label+'.png')
+    def landscape_frame(self, label):
+        path = self.output / (label + '.png')
         path.write_bytes(self.screenshot(label))
-        if self.size[0]<self.size[1]:
+        if self.size[0] < self.size[1]:
             raise ValueError('Cannot locate Android UI before landscape render')
+        return path
+
+    def read_tsv(self,label='target'):
+        path = self.landscape_frame(label)
         tsv=ocr_output([os.environ.get('GUNBOUND_OCR','tesseract'),str(path),'stdout','--psm','11','tsv'])
         (self.output/(label+'.tsv')).write_text(tsv)
         return tsv
@@ -496,30 +503,38 @@ class Device:
         self.actions_attempted.append(dict(action='dismiss-system-fullscreen-onboarding',
                                            signature='Viewing full screen / To exit swipe down from the top'))
 
-    def attempt_player_charge(self,label):
-        deadline=time.monotonic()+25
-        while time.monotonic()<deadline:
-            words=parse_tsv(self.read_tsv(label+'-timer'))
-            # HudArt.draw_timer emits only during PLAYER/AIM. Wind digits are
-            # centered; restrict the numeric timer oracle to the upper right.
-            timers=[word for word in words if word['left']>self.size[0]*0.7
-                    and word['top']<self.size[1]*0.35
-                    and re.fullmatch(r'\d{1,2}[.,:]\d{1,2}',word['text'])]
-            if timers:
-                target=self.locate_text(r'PASS|PASSAR',label+'-charge-anchor')
-                x=round(target['left']+target['width']+target['height']*2)
-                y=round(target['top']+target['height']/2)
-                if x>=self.size[0]:
-                    raise ValueError('Charge anchor exceeds rendered screen')
-                self.run('shell','input','swipe',str(x),str(y),str(x),str(y),'3500')
-                self.actions_attempted.append(dict(action='charge-hold',duration_ms=3500,
-                                                   player_turn_evidence='visible-native-timer',timer=timers[0],
-                                                   anchor=target,shot_outcome='not-proven'))
-                self.capture(label+'-after-charge',r'CAMERA|C[ÂA]MERA|PAUSE|PAUSA')
-                return
+    def attempt_player_charge(self, label):
+        from PIL import Image
+        from android_native_ui import charge_marker
+
+        # An effect can look like a decimal timer. Observe the actual charge
+        # control and its PASS anchor together, without a second screenshot.
+        deadline = time.monotonic() + 25
+        marker = None
+        while time.monotonic() < deadline:
+            path = self.landscape_frame(label + '-charge-anchor')
+            anchors = control_targets(path, PASS_PATTERN)
+            if len(anchors) > 1:
+                raise ValueError('PASS control ambiguous')
+            marker = None
+            if anchors:
+                with Image.open(path) as image:
+                    marker = charge_marker(image, anchors[0]['region'])
+                if marker and marker['enabled']:
+                    if time.monotonic() >= deadline:
+                        raise CaptureTimeout(f'Charge observation expired in {label}')
+                    x, y = str(marker['x']), str(marker['y'])
+                    self.run('shell', 'input', 'swipe', x, y, x, y, '3500')
+                    self.actions_attempted.append(dict(action='charge-hold', duration_ms=3500,
+                        player_turn_evidence='enabled-charge-control', marker=marker,
+                        anchor=anchors[0], shot_outcome='not-proven'))
+                    self.capture(label+'-after-charge', r'CAMERA|C[ÂA]MERA|PAUSE|PAUSA')
+                    return
             time.sleep(1)
-        self.actions_attempted.append(dict(action='charge-hold',outcome='not-attempted',
-                                           reason='player-turn-timer-not-observed',shot_outcome='not-proven'))
+        if marker is None:
+            raise CaptureTimeout(f'Android UI could not locate PASS and charge control in {label}')
+        self.actions_attempted.append(dict(action='charge-hold', outcome='not-attempted',
+            reason='charge-control-disabled', shot_outcome='not-proven'))
 
     def pan_camera(self,label):
         for attempt in range(1,4):

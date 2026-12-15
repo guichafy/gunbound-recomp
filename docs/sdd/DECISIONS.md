@@ -1,5 +1,14 @@
 # Registro de decisões
 
+## Gesto de carga no smoke Android — REQ-ANDROID-V1
+
+O estado do controle de carga substitui a leitura do relógio para decidir
+quando segurar o botão. O OCR por contraste localiza PASS ou PASSAR e a
+cor do ponto adjacente indica se a carga está habilitada. Repetir apenas
+a observação antes do gesto. A entrada ADB continua sem repetição e o
+relatório distingue tentativa de disparo confirmado.
+[Evidência da API 24](ANDROID_PR57_RECOVERY.md#carga-no-smoke-da-api-24).
+
 ## Participantes e identidade dos comandos (#77)
 
 Emenda às ADR-057/076/081 e à manutenção antes do online. A configuração

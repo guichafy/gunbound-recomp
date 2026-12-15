@@ -1,5 +1,10 @@
 # Design implementado
 
+## Carga no smoke Android — REQ-ANDROID-V1
+
+Reconhecer PASS ou PASSAR pelo contraste do controle e localizar o ponto de carga adjacente pelas cores de estado da interface. Manter as novas observações dentro do limite existente e fora da operação de entrada do ADB.
+[Diagnóstico e regressão](ANDROID_PR57_RECOVERY.md#carga-no-smoke-da-api-24).
+
 ## Participantes e comandos locais (#77)
 
 A configuração resolvida alimenta loading e simulação. O modelo distingue
