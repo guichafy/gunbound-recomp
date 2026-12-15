@@ -1,5 +1,12 @@
 # Design implementado
 
+## Manutenção antes do online
+
+As regras de turno pertencem ao modelo. A cena controla pausa, coordenadas e
+HUD. A busca da CPU mantém seu snapshot. Ações locais atrasadas precisam
+respeitar a partida, o turno e o ator que as originaram. O retorno JEWEL
+continua uma escolha possível fora do turno. [Plano](PRE_ONLINE.md).
+
 ## Elegibilidade e reação de Ice
 
 `Match` aplica o dano, o escudo e os campos tipados na simulação comum.

@@ -1,5 +1,12 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Manutenção antes do online
+
+REQ-01/04/06/27–30/32/35/44/45, REQ-MAPS-45 e REQ-JEWEL-46. Preservar o treino offline,
+a ordem do RNG, os recursos e a validação integral de cada plataforma.
+Identificar a origem dos dados de combate e isolar a entrada de ações
+por ator e turno, sem iniciar rede. [Plano e critérios](PRE_ONLINE.md).
+
 ## Confirmação de perfil no smoke Android — REQ-ANDROID-V1
 
 O smoke aguarda a posição observada do botão Salvar depois de fechar o
@@ -1171,7 +1178,7 @@ saem em θ+2 e o S2 emite **quatro** corpos no mesmo quadro (θ +1/0/−1/−2, 
 S2 detona em mobile, SS atravessa mobiles e causa dano a cada quadro, ambos ricocheteiam pela
 normal tangencial `0x4a1740` com módulo constante `[69]=1800`/`[82]=1600` e detonam quando o
 contador atinge 44 (S2) ou 40 (SS) ou ao tocar de novo com o contador no limite. Dano e cratera
-usam a linha type 12 (`combat_native.json`). Arte, EPA e sons são os do `graphics.xfs`/`sound.xfs`.
+usam a linha type 12 (`assets/classic/combat/grub.json`). Arte, EPA e sons são os do `graphics.xfs`/`sound.xfs`.
 Sem rastro (ADR-120) e espelho vertical no SS. O T1 usa o contato `0x455cc0` já portado
 (`AdukaWeather.active` inclui o ID 13). S2 e SS amostram força, tornado e eletricidade nas
 varreduras nativas e seguem o ramo do tornado do tick. A caixa de movimento é 28×24, a do PE.
