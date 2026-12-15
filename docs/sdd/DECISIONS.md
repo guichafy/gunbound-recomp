@@ -1,5 +1,18 @@
 # Registro de decisões
 
+## Mídia clássica e grupos de CI (#76 e #78)
+
+Emenda à ADR-132. O conteúdo comprovado de graphics.xfs e sound.xfs
+fica em `assets/classic` por família. As dependências de origem diferente
+continuam explícitas, inclusive o pivô e os MP3 do Nak. O teste de pacote
+confere a mídia com os mesmos carregadores de produção.
+
+A fila de 103 partidas é o padrão. A divisão experimental por custo
+reserva a faixa comum e a de cobertura ao primeiro grupo. Ambos os
+relatórios devem pertencer ao mesmo commit, plataforma, run e tentativa.
+Os checks de desktop validam as evidências antes de empacotar. A redução
+projetada exige mais minutos de runner. [Método e critérios de adoção](MEDIA_CI_76_78.md).
+
 ## Manutenção antes do online
 
 Emenda às ADR-057/081/132 e ADR-MAPS-45. Classificar dados pela origem

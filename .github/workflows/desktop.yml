@@ -104,12 +104,89 @@ jobs:
             python scripts/ci/release.py
           fi
 
+      - name: Summarize historical desktop projections
+        if: vars.DESKTOP_SPLIT_MATCHES == 'true'
+        run: python scripts/ci/compare_desktop.py --summary >> "$GITHUB_STEP_SUMMARY"
+
+  match-groups:
+    name: Desktop experiment (${{ matrix.platform }}, group ${{ matrix.group }})
+    if: vars.DESKTOP_SPLIT_MATCHES == 'true'
+    needs: [lint, version]
+    concurrency:
+      group: ${{ format('desktop-{0}-experiment-{1}-{2}', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id, matrix.platform, matrix.group) }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos, windows]
+        group: [0, 1]
+        include:
+          - platform: macos
+            runner: macos-15
+          - platform: windows
+            runner: windows-2022
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            assets
+            locales
+            scenes
+            scripts
+            tests
+            docs/sdd
+            docs/exit-restoration-preview
+            docs/jewel-implementation
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: .github/requirements-ci.txt
+      - run: python -m pip install -r .github/requirements-ci.txt
+      - name: Install verified editor and original test inputs
+        run: python scripts/ci/bootstrap.py --no-legacy-sound --skip-templates
+      - name: Apply the same version to both packages
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: python scripts/ci/release.py --apply "$RELEASE_VERSION"
+      - name: Run assigned cases
+        env:
+          RELEASE_SHA: ${{ needs.version.outputs.sha }}
+        run: python scripts/ci/match_groups.py ${{ matrix.platform }} --group ${{ matrix.group }}
+      - name: Upload successful group report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: group-${{ matrix.platform }}-${{ matrix.group }}
+          overwrite: true
+          path: .tools/check-logs/report.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save group diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-${{ matrix.platform }}-${{ matrix.group }}
+          overwrite: true
+          path: |
+            .tools/check-logs/
+            .tools/coverage.xml
+            .tools/coverage-html/
+          if-no-files-found: error
+          retention-days: 14
+
   desktop:
     name: Test, build and smoke (${{ matrix.platform }})
     concurrency:
       group: ${{ format('desktop-{0}-desktop-{1}', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id, matrix.platform) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    needs: [lint, version]
+    needs: [lint, version, match-groups]
+    # A skipped experiment is normal only when disabled. A failed experiment
+    # must fail the required desktop checks instead of skipping them.
+    if: "!cancelled() && needs.lint.result == 'success' && needs.version.result == 'success'"
     strategy:
       fail-fast: false
       matrix:
@@ -121,6 +198,11 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 150
     steps:
+      - name: Require the expected group status
+        env:
+          GROUP_STATUS: ${{ needs.match-groups.result }}
+          EXPECTED: ${{ vars.DESKTOP_SPLIT_MATCHES == 'true' && 'success' || 'skipped' }}
+        run: test "$GROUP_STATUS" = "$EXPECTED"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -154,7 +236,19 @@ jobs:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: python scripts/ci/release.py --apply "$RELEASE_VERSION"
       - name: Parse, all model/scene suites, 29 regressions + 44 map + 30 JEWEL matches and Python coverage
+        if: vars.DESKTOP_SPLIT_MATCHES != 'true'
         run: python scripts/ci/check.py
+      - name: Download both reports for this platform
+        if: vars.DESKTOP_SPLIT_MATCHES == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: group-${{ matrix.platform }}-*
+          path: .tools/groups
+      - name: Verify complete groups before importing for export
+        if: vars.DESKTOP_SPLIT_MATCHES == 'true'
+        env:
+          RELEASE_SHA: ${{ needs.version.outputs.sha }}
+        run: python scripts/ci/match_groups.py ${{ matrix.platform }} --verify .tools/groups
       - name: Build and smoke extracted package outside project
         env:
           RELEASE_SHA: ${{ needs.version.outputs.sha }}

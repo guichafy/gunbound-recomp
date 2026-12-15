@@ -1,5 +1,9 @@
 # Design implementado
 
+## Mídia clássica e CI desktop (#76 e #78)
+
+Separar a mídia nativa por família, mantendo referências explícitas ao legado. Comparar a fila atual com grupos balanceados por plataforma e validar a união antes do pacote. [Plano e evidências](MEDIA_CI_76_78.md).
+
 ## Manutenção antes do online
 
 As regras de turno pertencem ao modelo. A cena controla pausa, coordenadas e

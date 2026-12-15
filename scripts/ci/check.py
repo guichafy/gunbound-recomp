@@ -183,8 +183,17 @@ def godot_lane(godot, logs, profile, suites, parse):
     return results
 
 
+def match_label(name, shard, shards):
+    return name if shards == 1 else f'{name}-{shard + 1}-of-{shards}'
+
+
+def match_jobs():
+    return {match_label(name, shard, len(ids)): (name, shard, len(ids))
+            for name, ids in MATCH_CASES.items() for shard in range(len(ids))}
+
+
 def match_or_suite(godot, logs, profile, name, shard=0, shards=1):
-    label = name if shards == 1 else f'{name}-{shard + 1}-of-{shards}'
+    label = match_label(name, shard, shards)
     command = [godot, '--headless', '--log-file', str(logs / f'{label}-engine.log'),
                '--path', str(ROOT), '--script', f'tests/{name}.gd']
     if name in MATCH_CASES:
@@ -197,14 +206,24 @@ def match_or_suite(godot, logs, profile, name, shard=0, shards=1):
     return {label: result}
 
 
-def main():
+def import_project(godot, logs, profile):
+    result = run_logged([godot, '--headless', '--log-file', str(logs / 'import-engine.log'),
+                         '--editor', '--path', str(ROOT), '--import'],
+                        logs / 'import.log', 900, env=isolated_env(profile))
+    if not result['ok']:
+        print((logs / 'import.log').read_text(errors='replace')[-6000:])
+        raise SystemExit(1)
+    return result
+
+
+def main(argv=None, *, selection=None, identity=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--python-tests', action='store_true')
     parser.add_argument('--python-timings')
     parser.add_argument('--workers', type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument('--godot', default=os.environ.get('GODOT', '/Applications/Godot.app/Contents/MacOS/Godot'))
     parser.add_argument('--suites', nargs='*')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.workers < 1:
         parser.error('--workers must be positive')
     if args.python_tests:
@@ -213,6 +232,7 @@ def main():
     prepare_test_dirs(ROOT)
     logs = ROOT / '.tools/check-logs'
     logs.mkdir(parents=True, exist_ok=True)
+    (logs / 'report.json').unlink(missing_ok=True)
     results = {}
     started = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix='gunbound-ci-profile-') as temporary:
@@ -221,29 +241,26 @@ def main():
             path = profiles / name
             path.mkdir()
             return path
-        results['import'] = run_logged([godot, '--headless', '--log-file', str(logs / 'import-engine.log'),
-                                        '--editor', '--path', str(ROOT), '--import'],
-                                       logs / 'import.log', 900, env=isolated_env(profile('import')))
-        if not results['import']['ok']:
-            print((logs / 'import.log').read_text(errors='replace')[-6000:])
-            raise SystemExit(1)
+        results['import'] = import_project(godot, logs, profile('import'))
         suites = args.suites or godot_suites()
+        if identity and identity['group'] == 1:
+            suites = list(MATCH_CASES)
         common = [name for name in suites if name not in MATCH_CASES and name not in ISOLATED_SUITES]
         common_profile = profile('godot')
-        tasks = {'godot': lambda: godot_lane(godot, logs, common_profile, common, not args.suites)}
-        if not args.suites:
+        tasks = {}
+        if common:
+            tasks['godot'] = lambda: godot_lane(godot, logs, common_profile, common, not args.suites)
+        if not args.suites and common:
             python_profile = profile('python')
             tasks['python'] = lambda: python_lane(logs, python_profile)
-        for name in MATCH_CASES:
+        # Preserve each case's original shard identity even when scheduling
+        # only a subset on this runner. Dictionary order drives the queue.
+        jobs = match_jobs()
+        for label in jobs if selection is None else selection:
+            name, shard, count = jobs[label]
             if name in suites:
-                # Native combat can make some seeds substantially longer than
-                # others. Keep the same bounded pool and per-process timeout,
-                # but give every complete match its own budget and inventory.
-                shards = len(MATCH_CASES[name])
-                for shard in range(shards):
-                    label = f'{name}-{shard}'
-                    shard_profile = profile(label)
-                    tasks[label] = lambda n=name, s=shard, p=shard_profile, c=shards: match_or_suite(godot, logs, p, n, s, c)
+                shard_profile = profile(label)
+                tasks[label] = lambda n=name, s=shard, p=shard_profile, c=count: match_or_suite(godot, logs, p, n, s, c)
         print(f'CI workers: {args.workers}; one complete match per process', flush=True)
         results.update(run_parallel(tasks, args.workers))
         for name in suites:
@@ -252,6 +269,8 @@ def main():
     report = {'scope': 'GDScript suite results; line coverage is Python only', 'workers': args.workers,
               'seconds': round(time.perf_counter() - started, 3),
               'matches': sum(value.get('matches', 0) for value in results.values()), 'results': results}
+    if identity:
+        report['identity'] = identity
     (logs / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     failed = [name for name, value in results.items() if not value['ok']]
     print('FAILED:', failed)
