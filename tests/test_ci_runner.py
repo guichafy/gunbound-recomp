@@ -1,6 +1,8 @@
 import importlib.util
 import io
 import json
+import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -22,6 +24,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_success_requires_summary(self):
         for code, expected in [("print('CHECKS: 5 | FAILURES: 0')", True), ("print('nothing')", False),
+                               ("print('CHECKS:')", False), ("print('CHECKS: 0')", False),
                                ("print('CHECKS: 5'); print('SCRIPT ERROR: failed')", False),
                                ("print('CHECKS: 5'); raise SystemExit(2)", False)]:
             with tempfile.TemporaryDirectory() as temp:
@@ -49,6 +52,57 @@ class RunnerTests(unittest.TestCase):
         self.assertIn('test_classic_matches', suites)
         self.assertIn('test_scene', suites)
         self.assertEqual(len(suites), len(set(suites)))
+        all_godot = {p.stem for p in (self.module.ROOT / 'tests').glob('test_*.gd')}
+        self.assertEqual(set(suites), all_godot)
+
+    def test_local_quick_uses_shared_inventory_and_rejects_skips(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'scripts/ci').mkdir(parents=True)
+            (root / 'tests').mkdir()
+            launcher = root / 'scripts/check_local.py'
+            shutil.copy(PATH, root / 'scripts/ci/check.py')
+            shutil.copy(PATH.parents[1] / 'check_local.py', launcher)
+            (root / 'tests/suites.txt').write_text('test_sample test_matches')
+            env = dict(os.environ, GODOT=sys.executable)
+            command = [sys.executable, str(launcher), '--quick']
+            for statement, expected in [('pass', 0), ('self.skipTest("missing")', 1), ('self.fail()', 1)]:
+                (root / 'tests/test_sample.py').write_text(
+                    f'import unittest\nclass Simple(unittest.TestCase):\n    def test_one(self): {statement}\n')
+                run = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True)
+                self.assertEqual(run.returncode, expected, run.stdout + run.stderr)
+                self.assertIn('test_sample', run.stdout)
+            missing = subprocess.run(command + ['test_matches'], cwd=root, env=env, capture_output=True, text=True)
+            self.assertEqual(missing.returncode, 2)
+            self.assertIn('test_matches', missing.stderr)
+
+    def test_inventory_rejects_invalid_names_and_duplicates(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(self.module, 'ROOT', Path(temp)):
+            inventory = Path(temp) / 'tests/suites.txt'
+            inventory.parent.mkdir()
+            for content in ['', 'test_a test_a', '../test_other']:
+                inventory.write_text(content)
+                with self.assertRaises(ValueError):
+                    self.module.suite_names()
+
+    def test_inventory_rejects_missing_and_ambiguous_suites(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'tests').mkdir()
+            with patch.object(self.module, 'ROOT', root), patch.object(self.module, 'suite_names', return_value=['test_a']):
+                with self.assertRaisesRegex(ValueError, 'test_a'):
+                    self.module.godot_suites()
+                (root / 'tests/test_a.py').touch()
+                self.assertEqual(self.module.godot_suites(), [])
+                (root / 'tests/test_a.gd').touch()
+                with self.assertRaisesRegex(ValueError, 'test_a'):
+                    self.module.godot_suites()
+
+    def test_match_queue_is_complete_and_starts_with_long_families(self):
+        families = list(self.module.MATCH_CASES)
+        self.assertEqual(families[:2], ['test_jewel_matches', 'test_matches'])
+        self.assertEqual(sum(map(len, self.module.MATCH_CASES.values())), 103)
+        self.assertTrue(set(families).issubset(self.module.godot_suites()))
 
     def test_commands_report_time_and_match_count(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -116,10 +170,10 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(len(result.skipped), 1)
 
     def test_full_runner_keeps_29_matches_coverage_and_failing_scene(self):
-        self.verify_full_runner('ALL="test_scene test_matches test_classic_matches"\n')
+        self.verify_full_runner('test_scene test_matches test_classic_matches')
 
     def test_full_runner_preserves_matches_with_reversed_families(self):
-        self.verify_full_runner('ALL="test_scene test_classic_matches test_matches"\n')
+        self.verify_full_runner('test_scene test_classic_matches test_matches')
 
     def verify_full_runner(self, inventory):
         # Only replace the external engine: execute real processes and coverage.
@@ -130,7 +184,7 @@ class RunnerTests(unittest.TestCase):
             (root/'scripts/ci').mkdir(parents=True)
             (root/'tests').mkdir()
             (root/'scripts/pixel.py').write_text('def value():\n    return 42\n')
-            (root/'scripts/check.sh').write_text(inventory)
+            (root/'tests/suites.txt').write_text(inventory)
             for name in ['test_scene', 'test_matches', 'test_classic_matches']:
                 (root/f'tests/{name}.gd').touch()
             fixture = root/'engine.py'
@@ -206,8 +260,6 @@ print('OK')
             return {name: {'ok': True}}
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root/'scripts').mkdir()
-            (root/'scripts/check.sh').write_text('ALL="test_scene test_performance"\n')
             with patch.object(self.module, 'ROOT', root), \
                  patch.object(sys, 'argv', ['check.py', '--godot', sys.executable, '--suites', 'test_scene', 'test_performance']), \
                  patch.object(self.module, 'run_logged', lambda *a, **k: {'ok': True}), \

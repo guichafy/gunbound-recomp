@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Portable equivalent of check.sh, with durable logs and explicit coverage scope."""
+"""Shared test runner for local development and CI, with durable logs and explicit coverage scope."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
@@ -14,8 +14,15 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 ERRORS = re.compile(r'SCRIPT ERROR|Parse Error|Failed to load script|^ERROR:|^FAIL:|FAILURES: [1-9]', re.M)
-MATCH_CASES = {'test_matches': list(range(81, 94)), 'test_classic_matches': list(range(1, 17)),
-               'test_map_matches': list(range(44)), 'test_jewel_matches': list(range(1, 31))}
+# Submit expensive families first so short matches can fill idle workers near
+# the end. Within each family the shard index and denominator stay unchanged.
+# Run 44870640904, Windows and macOS. See docs/sdd/PRE_ONLINE.md.
+MATCH_CASES = {
+    'test_jewel_matches': list(range(1, 31)),
+    'test_matches': list(range(81, 94)),
+    'test_map_matches': list(range(44)),
+    'test_classic_matches': list(range(1, 17)),
+}
 # Suites that time real frames; they run alone once the parallel lanes finish.
 ISOLATED_SUITES = ('test_performance',)
 
@@ -35,16 +42,26 @@ class TimedResult(unittest.TextTestResult):
 
 
 def suite_names():
-    text = (ROOT / 'scripts/check.sh').read_text()
-    names = []
-    for line in text.splitlines():
-        if line.startswith('ALL='):
-            names += re.findall(r'\btest_\w+', line)
-    return list(dict.fromkeys(names))
+    names = (ROOT / 'tests/suites.txt').read_text(encoding='utf-8').split()
+    if not names or len(set(names)) != len(names) or any(not re.fullmatch(r'test_\w+', name) for name in names):
+        raise ValueError('Expected a non-empty list of unique test names in tests/suites.txt')
+    return names
 
 
-def godot_suites():
-    return [name for name in suite_names() if (ROOT / f'tests/{name}.gd').exists() and not (ROOT / f'tests/{name}.py').exists()]
+def godot_suites(names=None):
+    suites = []
+    if names is None:
+        names = suite_names()
+    for name in names:
+        if not re.fullmatch(r'\w+', name):
+            raise ValueError(f'Invalid suite name: {name}')
+        godot = (ROOT / f'tests/{name}.gd').is_file()
+        python = (ROOT / f'tests/{name}.py').is_file()
+        if godot == python:
+            raise ValueError(f'Expected exactly one .gd or .py suite for {name}')
+        if godot:
+            suites.append(name)
+    return suites
 
 
 def run_logged(command, log, timeout, summary=False, cwd=None, env=None):
@@ -58,7 +75,7 @@ def run_logged(command, log, timeout, summary=False, cwd=None, env=None):
             output.write('\nTIMEOUT\n')
             status = 124
     text = log.read_text(encoding='utf-8', errors='replace')
-    has_summary = bool(re.search(r'CHECKS:|MATCHES:', text))
+    has_summary = bool(re.search(r'(?:CHECKS|MATCHES):[ \t]*[1-9]\d*\b', text))
     ok = status == 0 and not ERRORS.search(text) and (not summary or has_summary)
     return {'ok': ok, 'exit': status, 'seconds': round(time.perf_counter() - started, 3),
             'matches': sum(map(int, re.findall(r'^(?:COMPLETE|CLASSIC|MAP|JEWEL) MATCHES:\s*(\d+)', text, re.M))),
@@ -217,8 +234,8 @@ def main():
         if not args.suites:
             python_profile = profile('python')
             tasks['python'] = lambda: python_lane(logs, python_profile)
-        for name in suites:
-            if name in MATCH_CASES:
+        for name in MATCH_CASES:
+            if name in suites:
                 # Native combat can make some seeds substantially longer than
                 # others. Keep the same bounded pool and per-process timeout,
                 # but give every complete match its own budget and inventory.
