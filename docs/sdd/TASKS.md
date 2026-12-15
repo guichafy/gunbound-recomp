@@ -1,5 +1,16 @@
 # Entregas e próximos trabalhos
 
+## Mídia clássica e experimento de CI (#76 e #78)
+
+- [x] Inventariar mídia, comparar RGBA, PCM e importações e separar os recursos comprovados.
+- [x] Verificar os três presets, as contingências e o ZIP macOS extraído.
+- [x] Medir os casos históricos e simular a fila única e os dois grupos por sistema.
+- [x] Testar falhas de integridade e preservar os checks obrigatórios e a fila de main.
+- [ ] Obter um terceiro par remoto de report.json e medir o experimento no GitHub antes de decidir a adoção.
+- [ ] Acompanhar o empacotamento Windows e o Android no CI da branch.
+
+[Resultados e limites locais](MEDIA_CI_76_78.md).
+
 ## Manutenção antes do online
 
 - [x] Rastrear fontes, conferir os nove arquivos movidos e testar a inclusão no PCK.

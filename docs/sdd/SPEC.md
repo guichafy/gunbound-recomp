@@ -1,5 +1,9 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Mídia clássica e CI desktop (#76 e #78)
+
+REQ-01/04/32/45/52 e ADR-132. Preservar pixels, áudio, ausências, UIDs, perfil, fallbacks e os 103 casos por plataforma. A divisão do CI será experimental e deve bloquear empacotamento e publicação se faltar evidência. [Plano e evidências](MEDIA_CI_76_78.md).
+
 ## Manutenção antes do online
 
 REQ-01/04/06/27–30/32/35/44/45, REQ-MAPS-45 e REQ-JEWEL-46. Preservar o treino offline,

@@ -1,5 +1,19 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Mídia clássica e CI desktop de 15/12/2026
+
+A mídia comprovada de 16 mobiles, áudio e clima migrou para
+`assets/classic`. O legado necessário continua em `assets/openbound`.
+O ZIP macOS extraído passou nos 16 mobiles e nas 48 combinações de mídia.
+Os 424 parses, 103 partidas e teste de desempenho passaram. A primeira
+execução registrou falhas em Python e na asserção do caminho antigo do Mage.
+Ambas passaram nas reexecuções específicas, incluindo 276 testes Python.
+
+A fila padrão continua única. A variável `DESKTOP_SPLIT_MATCHES` habilita
+o experimento com 50 e 53 casos. Projeção de 76,33 para 47,38 minutos até o
+último check, com mais minutos de runner. Pendentes medições remotas e
+validação dos pacotes Windows e Android. [Inventário, evidências e reversão](MEDIA_CI_76_78.md).
+
 ## Manutenção antes do online
 
 Dados de combate e tabelas nativas ficam em `assets/classic/combat` e

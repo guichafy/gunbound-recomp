@@ -1,5 +1,8 @@
 # Manutenção antes do online
 
+**Atualização de 15/12/2026.** A [migração de mídia e o experimento de CI](MEDIA_CI_76_78.md)
+atualizam os caminhos históricos e ampliam a análise de desempenho abaixo.
+
 Base local `117f412a`. Escopo de engenharia do treino offline. O online
 continua para a próxima etapa.
 
