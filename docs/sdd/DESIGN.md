@@ -1,5 +1,13 @@
 # Design implementado
 
+## Desbloqueio da reposição no JEWEL
+
+A [decisão da CPU](SHOT_IMPACTS.md#ci-do-pr-81) lê a resistência
+restante das joias negativas estabelecidas quando impedem nova reposição
+e nenhuma positiva está em jogo. A previsão inclui esse valor após a
+rajada e as quedas. Só nesse estado o planejador prioriza liberar uma
+vaga e, em seguida, reduzir a resistência. O placar continua real.
+
 ## Impacto dos 48 tiros
 
 [ShotImpact](SHOT_IMPACTS.md) inicializa os campos de dano na emissão

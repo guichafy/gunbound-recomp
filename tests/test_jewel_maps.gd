@@ -117,6 +117,7 @@ func shot_case(model, angle: float, power: float, weapon: int, label: String) ->
 	if closest.is_empty():closest={"position":model.muzzle(actor_index,angle,weapon),"actor":-1,"hit":false}
 	closest.jewel_scores=model.jewel_state.scores.duplicate()
 	closest.jewel_damage=Objective.progress(model.jewel_state,actor_index)
+	closest.jewel_blockage=Objective.blocked_resistance(model.jewel_state)
 	closest.jewel_winner=model.winner
 	check(prediction==closest,label+": entire predicted volley outcome equals real flight and delayed bunge")
 	check(model.jewel_state==simulation.jewel_state,label+": every objective field agrees with snapshot execution")

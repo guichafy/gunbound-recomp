@@ -12,9 +12,14 @@ O usuário pediu que a validação pesada fique no GitHub Actions. Respeite
 a [regra persistente da raiz](../../AGENTS.md#validação-local-leve-e-ci-do-github).
 Os processos foram encerrados após 32 partidas concluídas. A expectativa
 corrigida do Turtle passou no teste focal. A lista de contato em
-`test_native_weather_roster` foi alinhada ao Armor e ao Trico e aguarda
-reexecução no CI. Sem publicação, exportação ou execução integral do
-cliente Windows.
+`test_native_weather_roster` passou nos dois desktops no PR 81.
+
+[CI do PR 81](SHOT_IMPACTS.md#ci-do-pr-81). Na execução 50234085662,
+102 partidas passaram em cada desktop. A partida 21 do JEWEL excedeu
+900 s. Um impasse de escolha da CPU foi reproduzido em teste curto e
+corrigido. A suíte focal passou em 274 verificações. Consultar os logs
+de progresso na próxima execução para confirmar o comportamento real da
+seed 4621. Sem execução integral do cliente Windows.
 
 ## Smoke Android da API 24 · 15/12/2026
 

@@ -7,8 +7,11 @@
   testes de regressão. [Resultados e limites](SHOT_IMPACTS.md).
 - [x] Registrar a [regra de validação local](../../AGENTS.md#validação-local-leve-e-ci-do-github)
   e interromper os dois grupos de processos locais a pedido do usuário.
-- [ ] Conferir no GitHub Actions a bateria completa, incluindo as 103 partidas,
-  o teste de desempenho e a expectativa atualizada de `test_native_weather_roster`.
+- [x] Conferir os relatórios de macOS e Windows do PR 81. Em ambos,
+  `test_native_weather_roster` passou e 102 das 103 partidas terminaram.
+- [x] Reproduzir e corrigir a decisão diante de seis penalidades. Incluir
+  registros de progresso nas partidas JEWEL. Suíte focal com 274 verificações.
+- [ ] Conferir a partida 21 e o restante da nova execução no GitHub Actions.
 
 ## Carga no smoke Android — REQ-ANDROID-V1
 

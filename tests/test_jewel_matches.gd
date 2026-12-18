@@ -16,9 +16,16 @@ func run() -> void:
 		model.start(vehicle,2,4600+case_id,map_id,"original",null,[],[],[],0 if case_id<=8 else case_id%2,opponent,[],"jewel")
 		var shots := 0
 		var finishes := 0
+		var clearances := 0
 		for frame in 90000:
 			if model.phase==Model.PHASE_FINISHED:break
 			if model.phase==Model.PHASE_AIM and not bool(model.actors[model.active].jewel_waiting):
+				var blocked: int = model.JewelCombat.blocked_resistance(model.jewel_state)
+				if blocked > 0: clearances += 1
+				if shots % 25 == 0 or (blocked > 0 and clearances == 1):
+					print("JEWEL progress id=",case_id," map=",map_id," seed=",4600+case_id,
+						" turn=",model.total_turns," shots=",shots," scores=",model.jewel_state.scores,
+						" blocked_resistance=",blocked," blocked_turns=",clearances)
 				var plan: Dictionary=model.choose_cpu_shot()
 				check(model.fire(plan.angle,plan.power,plan.weapon),"JEWEL CPU shot accepted")
 				shots+=1

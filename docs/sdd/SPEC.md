@@ -1,5 +1,13 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## CPU no JEWEL e reposição de alvos
+
+REQ-32 e REQ-JEWEL-46. Se todas as joias em jogo forem negativas e o
+limite de joias estabelecidas impedir a reposição, a CPU deve procurar
+liberar uma vaga. Preservar o custo real, a espera pelo próximo turno,
+a simulação da rajada inteira e as regras de vitória. Fora desse estado,
+manter a escolha normal. [Plano e evidência](SHOT_IMPACTS.md#ci-do-pr-81).
+
 ## Impacto dos 48 tiros
 
 REQ-04/05/07/08/19/23–26/35–38/44/45/52 e REQ-JEWEL-46. O dano de
