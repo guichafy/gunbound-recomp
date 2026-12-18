@@ -3,8 +3,7 @@ extends RefCounted
 ## prediction copies. Rules come from the OpenBound projectile classes where
 ## that mobile exists there, and from characterdata where it does not.
 ##
-## open: Armor SS waits 2 s, pauses while the shell opens, then adds the extra
-##   damage (ProjectileArmorSSTransformTime / SSE damage). Turtle SS starts
+## open: Armor SS scales power and diameter at the end of its hold. Turtle SS starts
 ##   change at tick44; after10 EPA ticks it divides into6 and removes its parent.
 ## Trico T2/SS use their private native state in trico_flight.gd (ADR-163).
 ## Raon S1 and Turtle S2 keep their separate native integer wave schedules.
@@ -12,6 +11,9 @@ extends RefCounted
 ##   explodes inside 90 px (ProjectileRaonLauncherS2MineSquaredProximityRange).
 ## bolt: Lightning electricity added at the impact.
 
+const ShotImpact = preload("res://scripts/shot_impact.gd")
+const Shared = preload("res://scripts/aduka_combat.gd")
+const JewelCombat = preload("res://scripts/jewel_combat.gd")
 const TricoFlight = preload("res://scripts/trico_flight.gd")
 const IceEffects = preload("res://scripts/ice_effects.gd")
 const Attributes = preload("res://scripts/player_attributes.gd")
@@ -85,6 +87,11 @@ static func hold(projectile: Dictionary, travel: float) -> bool:
 	# simulation replaces it with its children. Never fly a terminal change frame.
 	if str(projectile.get("flight", "")) == "open" and bool(projectile.get("opened", false)) and not bool(projectile.get("boomer", false)):
 		if float(projectile.hold) <= 0.0:
+			# 44da30: only the resumed Armor shell has transformed power.
+			if int(projectile.get("vehicle",0)) == 4 and projectile.has("impact_dimension"):
+				projectile.damage = Physics.quot(int(projectile.damage)*200,100)
+				projectile.impact_dimension = Physics.quot(int(projectile.impact_dimension)*120,100)
+				projectile.blast_radius = float(projectile.impact_dimension)*0.5
 			projectile.ss_state = "split" if int(projectile.get("burst",0)) > 0 else "cnormal"
 			projectile.ss_state_tick = 0
 		else:
@@ -109,8 +116,6 @@ static func open_shell(projectile: Dictionary) -> void:
 	if not bool(projectile.get("boomer", false)):
 		projectile.ss_state = "change"
 		projectile.ss_state_tick = 0
-	projectile.damage = int(projectile.damage) + int(projectile.get("extra_damage", 0))
-	projectile.blast_radius = float(projectile.get("extra_radius", 0.0))
 	projectile.hold = float(projectile.get("transform_hold",0.73))
 
 static func split_open_shell(model, projectile: Dictionary) -> bool:
@@ -160,7 +165,9 @@ static func plant_mine(model, projectile: Dictionary, position: Vector2) -> void
 	if str(projectile.get("flight", "")) != "mine":
 		return
 	var owner := int(projectile.get("owner",model.shot_actor))
-	model.mines.append(RaonEffect.create_mine(projectile,position,owner,int(projectile.get("vehicle",model.actors[owner].vehicle)),float(model.actors[owner].facing)))
+	var mine := RaonEffect.create_mine(projectile,position,owner,int(projectile.get("vehicle",model.actors[owner].vehicle)),float(model.actors[owner].facing))
+	ShotImpact.prepare(mine,model.actors[owner])
+	model.mines.append(mine)
 	model.events.append({"type":"mine_plant","position":position,"actor":owner,"weapon":int(projectile.weapon),"vehicle":int(projectile.get("vehicle",7))})
 
 static func _nearest_actor(model, mine: Dictionary) -> int:
@@ -190,9 +197,18 @@ static func _detonate_mine(model, index: int) -> void:
 	var dead: Array = model.actors.map(func(actor): return int(actor.hp) <= 0)
 	var event_start: int = model.events.size()
 	var center: Vector2 = RaonEffect.blast_point(mine) if bool(mine.get("raon_mine",false)) else Vector2(mine.pos)
-	model.blast(center, float(mine.radius), float(mine.damage), 0.0, 0.0, int(mine.owner), IceEffects.attack_mask(int(mine.vehicle),int(mine.weapon)))
+	var removed: int
+	if bool(mine.get("raon_mine",false)):
+		var data := ShotImpact.parameters(mine,model.actors[int(mine.owner)])
+		var dimension := Physics.quot(int(data.dimension)*int(mine.impact_crater_percent),100)
+		mine.radius = float(data.dimension)*0.5
+		removed = model.terrain.carve_native(Shared.crater_spans(Vector2i(center),dimension,int(data.aspect)))
+		JewelCombat.native_blast(model,Vector2i(center),data,int(mine.owner))
+		Shared.apply(model.actors,model.events,Vector2i(center),data)
+	else:
+		model.blast(center, float(mine.radius), float(mine.damage), 0.0, 0.0, int(mine.owner), IceEffects.attack_mask(int(mine.vehicle),int(mine.weapon)))
+		removed = model.terrain.carve(center,float(mine.radius))
 	GoldTracker.collect_mine(model, event_start, int(mine.owner), dead)
-	var removed: int = model.terrain.carve(center,float(mine.radius))
 	model.events.append({"type": "explosion", "actor": int(mine.owner), "position": center, "radius": mine.radius, "weapon": mine.weapon, "vehicle": mine.vehicle, "raon_mine":true, "collided_actor": -1, "removed": removed, "angle": 0.0})
 
 static func walk_mines(model) -> void:
@@ -319,6 +335,7 @@ static func burst(model, projectile: Dictionary, position: Vector2, velocity: Ve
 	var flight := str(projectile.get("flight", ""))
 	if flight == DRAGON_SS:
 		for shell in dragon_children(projectile, Vector2i(position.floor()), model.weapon_rules(int(projectile.get("owner", model.shot_actor)), 2)):
+			ShotImpact.prepare(shell,model.actors[int(shell.owner)])
 			model.projectiles.append(shell)
 		return
 	# Dragon SS (ExplodeSuperShot_Bullet14) spawns five child shots at the
@@ -340,6 +357,10 @@ static func burst(model, projectile: Dictionary, position: Vector2, velocity: Ve
 		prepare(shell, {})
 		shell.child = true
 		shell.launched = true
+		shell.owner = int(projectile.get("owner",model.shot_actor))
+		shell.vehicle = int(projectile.get("vehicle",model.actors[shell.owner].vehicle))
+		shell.volley = int(projectile.get("volley",0))
+		ShotImpact.prepare(shell,model.actors[shell.owner])
 		model.projectiles.append(shell)
 
 ## 0x46ca60 -> 0x4388e0(i, x, y, theta, radius, 5, parent). theta starts at

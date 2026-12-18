@@ -42,8 +42,8 @@ func _initialize() -> void:
 	thin_terrain.cells[100 * 640 + 100] = 1
 	var corner: Dictionary = combat.trace_segment(Vector2(198.9, 201.3), Vector2(201.3, 198.9), thin_terrain, [], -1)
 	check(not corner.is_empty(), "Collision catches a short intersection at a pixel corner")
-	check(combat.damage_at(60.0, 160.0, 60.0) == 160, "Damage at the explosion radius equals the base")
-	check(combat.damage_at(30.0, 160.0, 60.0) == 320, "Closer than the radius exceeds the base")
+	check(combat.damage_at(60.0, 160.0, 60.0) == 0, "No damage at the outer boundary")
+	check(combat.damage_at(30.0, 160.0, 60.0) == 80, "Half radius gives half power")
 	var match_model = match_script.new()
 	match_model.start(1, 1, 42)
 	check(match_model.active == 0, "Player starts the match")

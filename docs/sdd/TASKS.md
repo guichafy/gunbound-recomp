@@ -1,5 +1,15 @@
 # Entregas e próximos trabalhos
 
+## Impacto dos 48 tiros
+
+- [x] Rastrear no Ghidra as 48 armas e comparar o cálculo comum com x86.
+- [x] Corrigir o dano por componente, atualizar os casos especiais e incluir
+  testes de regressão. [Resultados e limites](SHOT_IMPACTS.md).
+- [x] Registrar a [regra de validação local](../../AGENTS.md#validação-local-leve-e-ci-do-github)
+  e interromper os dois grupos de processos locais a pedido do usuário.
+- [ ] Conferir no GitHub Actions a bateria completa, incluindo as 103 partidas,
+  o teste de desempenho e a expectativa atualizada de `test_native_weather_roster`.
+
 ## Carga no smoke Android — REQ-ANDROID-V1
 
 - [x] Reproduzir a falha da execução 49467030727 e validar a leitura nas capturas das APIs 24 e 36.

@@ -1,6 +1,7 @@
 extends RefCounted
 ## ASate Ion state machine. Proven PE480310/47fad0/47fee0/42f4b0;
 ## see ASATE_CLASSIC_FIX.md for camera/damage adaptation limits.
+const ShotImpact = preload("res://scripts/shot_impact.gd")
 const Physics = preload("res://scripts/classic_ballistics.gd")
 const ShellState = preload("res://scripts/shell_state.gd")
 const OFFSETS := [200,550,400]
@@ -148,6 +149,7 @@ static func step(effect: Dictionary, model) -> bool:
 			theta += int(effect.index)-1
 		satellite.angle = theta
 		var projectile := child(effect,position,theta,int(effect.index))
+		ShotImpact.prepare(projectile,model.actors[int(projectile.owner)])
 		model.projectiles.append(projectile)
 		model.launch_projectile(projectile)
 		effect.index = int(effect.index)+1

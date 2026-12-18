@@ -84,6 +84,7 @@ test_matches
 test_classic_matches
 test_armor_t2
 test_shot_damage
+test_shot_impacts
 test_aduka_native
 test_aduka_assets
 test_aduka_combat

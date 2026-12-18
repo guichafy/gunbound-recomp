@@ -10,13 +10,15 @@ const Sprite = preload("res://scripts/classic_sprite.gd")
 func test_opening_state(vehicle: int, sprite) -> void:
 	var info: Dictionary = sprite.sheet("Bullet3.png")
 	var shot: Dictionary = Shell.create(Vector2(100,100),Vector2(80,-20),0,Mobiles.weapon(vehicle,2),2,0)
+	shot.vehicle = vehicle
+	shot.impact_dimension = 70
 	shot.age = float(shot.transform_at)-0.05
 	Flight.open_shell(shot)
 	check(not bool(shot.get("opened",false)) and info.states.normal.has(float(sprite.projectile_frame(info,shot))),"%d remains normal before existing open_shell threshold" % vehicle)
 	shot.age = float(shot.transform_at)
 	var damage_before := int(shot.damage)
 	Flight.open_shell(shot)
-	check(bool(shot.opened) and shot.hold == 0.73 and int(shot.damage) == damage_before+int(shot.extra_damage),"%d keeps existing opening damage/hold" % vehicle)
+	check(bool(shot.opened) and shot.hold == 0.73 and int(shot.damage) == damage_before,"%d holds its original power during change" % vehicle)
 	check(sprite.projectile_frame(info,shot) == int(info.states.change[0]),"%d opening starts in first EPA change frame at the machine transition" % vehicle)
 	var frozen: Vector2 = shot.pos
 	for tick in 7:
@@ -36,7 +38,7 @@ func test_opening_state(vehicle: int, sprite) -> void:
 		check(sprite.projectile_frame(info,shot) == int(info.states.cnormal[1]),"%d opened animation advances after hold" % vehicle)
 	else:
 		check(sprite.projectile_frame(info,shot) == int(info.states.change[-1]),"%d with no cnormal retains terminal EPA change frame after hold" % vehicle)
-	check(int(shot.damage) == damage_before+int(shot.extra_damage),"%d opening damage remains idempotent" % vehicle)
+	check(int(shot.damage) == damage_before*2,"%d doubles power once when flight resumes" % vehicle)
 
 func test_opening_flight(vehicle: int, sprite) -> void:
 	var model = Match.new()

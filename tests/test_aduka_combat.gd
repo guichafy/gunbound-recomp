@@ -35,11 +35,11 @@ func run() -> void:
 	bunge.use_item(0)
 	var dig_shell: Dictionary = bunge.shot_shells(0,35,60,0)[0]
 	check(normal_shell.aduka_crater_percent==100 and dig_shell.aduka_crater_percent==125,"Bunge retains its explicit offline crater effect")
-	var base := {"power":152,"dimension":64,"aspect":120,"flags":70,"percent":100}
-	check(script.amount(actor,Vector2i(100,108),base) == 132,"T1 center:152×(91−4)/100 truncates132")
+	var base: Dictionary = script.t1_parameters(normal_shell,bunge.actors[0])
+	check(script.amount(actor,Vector2i(100,108),base) == 144,"T1 center 152 × (91+4) / 100 truncates to 144")
 	check(script.amount(actor,Vector2i(100,150),base) == 0,"Strict42px boundary has zero damage")
 	actor.attributes[2] = 50
-	check(script.amount(actor,Vector2i(100,108),base) == 71,"Defense50 subtracts40 before element−4:152×47/100")
+	check(script.amount(actor,Vector2i(100,108),base) == 83,"Defense50 subtracts 40 before element +4, 152 × 55 / 100")
 	actor.attributes[2] = 0
 	var beam := {"power":100,"dimension":44,"aspect":150,"flags":4,"percent":100}
 	check(script.amount(actor,Vector2i(100,108),beam) == 91,"Thor center is91; guide has no own blast")

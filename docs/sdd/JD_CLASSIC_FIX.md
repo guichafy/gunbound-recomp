@@ -1,5 +1,7 @@
 # JD — cristais de atração T2 e repulsão/dano SS
 
+> [Revisão de 18/12/2026](SHOT_IMPACTS.md). O campo +24 identifica a ação EPA. Knight vivo recebe o dano do cristal SS.
+
 REQ-04/08/09/19/44/45. Escopo autorizado: corrigir os efeitos JD no passo
 comum da simulação e da previsão, sem trocar arte, mobiles, equipamentos,
 perfil, balística, dano primário T2 ou versão/build. Plano escrito antes do

@@ -1,5 +1,7 @@
 # Grub (ID 13, type 12) — porte pelo cliente — REQ-51 / ADR-150
 
+> [Revisão de 18/12/2026](SHOT_IMPACTS.md). O T2 usa divisor 4 para os bônus de Attack e Dig em cada um dos quatro corpos.
+
 Issue #8 (28/10/2026). Escopo: arte, animação, defesa, ataques e demais características do
 Grub no treino 1×1, pelo cliente Thor's Hammer. Fora: os outros 15 mobiles, rede, HD novo,
 OpenBound/Season 2. Cliente Windows **não** foi executado: a prova é análise estática com

@@ -1,5 +1,9 @@
 # Executor, pacotes e verificação
 
+O [limite de validação local](../../AGENTS.md#validação-local-leve-e-ci-do-github)
+também se aplica a este módulo. Os comandos de execução paralela, cobertura
+completa e desempenho abaixo são para o GitHub Actions.
+
 - `check.py` compartilha descoberta, perfis temporários, limites de tempo e
   validação de logs com `scripts/check_local.py`. Use `MATCH_CASES` e
   `match_jobs()` como fonte dos casos. Execute `test_performance` isolado.

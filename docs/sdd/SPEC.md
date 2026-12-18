@@ -1,5 +1,13 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Impacto dos 48 tiros
+
+REQ-04/05/07/08/19/23–26/35–38/44/45/52 e REQ-JEWEL-46. O dano de
+cada componente deve cair com a distância ao centro nativo. Aplicar a
+potência, a dimensão, o tipo e os divisores da fase que produz o dano,
+inclusive em minas e filhos. Preservar os efeitos sem dano direto, escudo,
+autoria e igualdade entre execução e previsão. [Plano](SHOT_IMPACTS.md).
+
 ## Carga no smoke Android — REQ-ANDROID-V1
 
 O smoke do APK final só deve enviar a carga quando reconhecer, no mesmo quadro, o botão de passe e o indicador de carga habilitado. Uma leitura ambígua ou uma falha de transporte não pode causar um segundo gesto.

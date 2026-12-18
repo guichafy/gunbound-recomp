@@ -27,5 +27,6 @@
 - Use a sessão do modelo em `Profile.award`. Preserve o resultado exibido
   em entregas repetidas e a possibilidade de repetir uma gravação falha.
 
-Execute `./scripts/check.sh test_match_sessions test_turn_actions test_battle_rules test_jewel_scene`.
-Para regras de combate, rode também as [partidas completas](../tests/AGENTS.md).
+Siga a [regra de validação local](../AGENTS.md#validação-local-leve-e-ci-do-github).
+Escolha apenas a suíte curta afetada, por exemplo `./scripts/check.sh test_turn_actions`.
+As [partidas completas](../tests/AGENTS.md) de combate ficam no GitHub Actions.

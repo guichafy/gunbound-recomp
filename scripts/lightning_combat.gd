@@ -27,14 +27,13 @@ static func prepare(projectile: Dictionary, actor: Dictionary) -> void:
 	projectile.skip_actors=int(projectile.weapon)<2
 	projectile.native_contact_stride=3 if int(projectile.weapon)==0 else 8
 
-static func parameters(projectile: Dictionary, actor: Dictionary, weapon: int = -1) -> Dictionary:
-	var slot:=int(projectile.weapon) if weapon<0 else weapon
-	var source: Dictionary=catalog.weapons[slot]
-	# SS's remote strike calls431d90 with T1, independently of the SS blast.
-	return {"power":int(projectile.damage) if slot==int(projectile.weapon) else int(source.power)+3*Attributes.points(actor,Attributes.ATTACK),
-		"dimension":int(projectile.lightning_dimension) if slot==int(projectile.weapon) else int(source.dimension)+Physics.quot(Attributes.points(actor,Attributes.DIG),2),
-		"aspect":int(source.aspect),"flags":int(source.flags),
-		"weather_bonus":int(projectile.get("native_force",0)),
+static func blast_parameters(actor: Dictionary, divisor: int = 1) -> Dictionary:
+	# 431fa9 pushes SS=1 for every 431d90 blast, even on T1/T2 rays.
+	# The parent's weapon selects the ray and shock, not its blast payload.
+	var source: Dictionary = catalog.weapons[2]
+	return {"power":Physics.quot(int(source.power)+3*Attributes.points(actor,Attributes.ATTACK),divisor),
+		"dimension":Physics.quot(int(source.dimension)+Physics.quot(Attributes.points(actor,Attributes.DIG),2),divisor),
+		"aspect":int(source.aspect),"flags":int(source.flags),"weather_bonus":0,
 		"percent":100+int(Items.attack(str(actor.get("turn_item",""))))}
 
 ## First original solid pixel, scanning downward from y0, including holes
@@ -73,7 +72,7 @@ static func queue_shock(model, projectile: Dictionary, point: Vector2i, directio
 
 static func blast(model, projectile: Dictionary, point: Vector2i, weapon: int) -> void:
 	var owner:=int(projectile.get("owner",model.shot_actor))
-	var data:=parameters(projectile,model.actors[owner],weapon)
+	var data:=blast_parameters(model.actors[owner])
 	var dimension:=Physics.quot(int(data.dimension)*int(projectile.get("lightning_crater_percent",100)),100)
 	var removed: int=model.terrain.carve_native(Shared.crater_spans(point,dimension,int(data.aspect)))
 	model.events.append({"type":"explosion","position":Vector2(point),"radius":int(data.dimension)*0.5,"weapon":weapon,"vehicle":8,"removed":removed,"angle":PI*0.5})

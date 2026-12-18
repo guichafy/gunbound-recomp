@@ -1,5 +1,7 @@
 # Auditoria do dano do Trico T2 com Tornado e do SS com Force
 
+> [Revisão de 18/12/2026](SHOT_IMPACTS.md). O dano, o acumulador de Force e a amostragem do Tornado foram revistos após esta auditoria.
+
 Base de execução `a47b715709203598b7a01173d2672c4d62a5368b`, Godot 4.7.2.
 Requisitos relacionados REQ-04, REQ-05, REQ-07, REQ-08, REQ-44 e REQ-45.
 A [ADR-163](TRICO_SPECIALS_ISSUE_30.md) documenta o porte da órbita do T2

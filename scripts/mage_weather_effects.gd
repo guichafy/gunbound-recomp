@@ -7,12 +7,7 @@ const Lightning = preload("res://scripts/lightning_combat.gd")
 const Shared = preload("res://scripts/aduka_combat.gd")
 const Thor = preload("res://scripts/aduka_effect.gd")
 const Physics = preload("res://scripts/classic_ballistics.gd")
-const Attributes = preload("res://scripts/player_attributes.gd")
 const Items = preload("res://scripts/items.gd")
-const ELECTRIC_POWER := 230
-const ELECTRIC_DIMENSION := 54
-const ELECTRIC_ASPECT := 134
-const ELECTRIC_FLAGS := 1
 const ELECTRIC_DIVISOR := 2
 const SHOCK_PRIMARY := 20
 const SHOCK_SECONDARY := 20
@@ -32,12 +27,8 @@ static func shell_divisor(projectile: Dictionary) -> int:
 ## power/dimension cells by2.17e4 is the percentage, not accumulated Force15c0;
 ## the new blast starts without the parent's Force bonus.
 ## Item percentages retain the explicitly authorized offline item bridge.
-static func parameters(projectile: Dictionary, actor: Dictionary) -> Dictionary:
-	return {"power":Physics.quot(ELECTRIC_POWER+3*Attributes.points(actor,Attributes.ATTACK),ELECTRIC_DIVISOR),
-		"dimension":Physics.quot(ELECTRIC_DIMENSION+Physics.quot(Attributes.points(actor,Attributes.DIG),2),ELECTRIC_DIVISOR),
-		"aspect":ELECTRIC_ASPECT,"flags":ELECTRIC_FLAGS,
-		"weather_bonus":0,
-		"percent":100+int(Items.attack(str(actor.get("turn_item",""))))}
+static func parameters(_projectile: Dictionary, actor: Dictionary) -> Dictionary:
+	return Lightning.blast_parameters(actor,ELECTRIC_DIVISOR)
 
 static func impact(model, projectile: Dictionary, position: Vector2) -> void:
 	if bool(projectile.get("beacon",false)) or (int(projectile.get("vehicle",0)) not in [1,2,6] and not ArmorCombat.active(projectile)):
@@ -60,7 +51,7 @@ static func impact(model, projectile: Dictionary, position: Vector2) -> void:
 			var data := parameters(projectile,actor)
 			var crater_percent := 100+int(Items.dig(str(actor.get("turn_item",""))))
 			var dimension := Physics.quot(int(data.dimension)*crater_percent,100)
-			var removed: int=model.terrain.carve_native(Shared.crater_spans(point,dimension,ELECTRIC_ASPECT))
+			var removed: int=model.terrain.carve_native(Shared.crater_spans(point,dimension,int(data.aspect)))
 			model.events.append({"type":"explosion","position":Vector2(point),"radius":float(data.dimension)*0.5,
 				"weapon":0,"vehicle":8,"owner":owner,"removed":removed,"angle":PI*0.5,
 				"native_attached":true,"source":"weather"})

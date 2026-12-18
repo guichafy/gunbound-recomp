@@ -1,5 +1,7 @@
 # Revisão Lightning — cliente Thor's Hammer
 
+> [Revisão de 18/12/2026](SHOT_IMPACTS.md). O seletor de SS em 431fa9 determina a explosão dos raios das três armas.
+
 REQ-04/05/06/07/08/09/19/20/21–26/38–41/44/45. Pedido27/10/2026:
 revisar assets, animação, força, defesa e os elementos/Tempo da batalha pelo
 cliente, com reescrita Godot. ID8 (nativo7/tank8), offline1×1; preservar
