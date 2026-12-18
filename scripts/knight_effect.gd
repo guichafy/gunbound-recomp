@@ -13,6 +13,7 @@ extends RefCounted
 ##    and back, x stepping +27 and back, each waiting i*2 ticks.
 ## Children fly (cos, -sin)*6144 with acceleration (cos, -sin)*768: no gravity,
 ## no wind (0x4305c0 floats 0x55809c/0x558098/0x558094/0x558090).
+const ShotImpact = preload("res://scripts/shot_impact.gd")
 const Physics = preload("res://scripts/classic_ballistics.gd")
 const ShellState = preload("res://scripts/shell_state.gd")
 const Asate = preload("res://scripts/asate_effect.gd")
@@ -165,6 +166,7 @@ static func step(effect: Dictionary, model) -> bool:
 		if (weapon == 2 and int(effect.tick) == 1) or (weapon != 2 and int(effect.tick) == 2):
 			var shells := rain(effect, Vector2i(ion.pos)) if weapon == 2 else fan(effect, Vector2i(ion.pos))
 			for shell in shells:
+				ShotImpact.prepare(shell,model.actors[int(shell.owner)])
 				model.projectiles.append(shell)
 		if int(effect.tick) >= FIRE_TICKS:
 			effect.stage = "return"

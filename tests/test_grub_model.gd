@@ -240,7 +240,7 @@ func test_owner_attributes() -> void:
 	check(int(shells[0].damage) == 190 + 30, "41da80 divisor 1 adds 3 x Attack 10 to power 190 (%d)" % int(shells[0].damage))
 	check(int(shells[0].grub_dimension) == 50 + 5, "41da80 divisor 1 adds Dig 10 / 2 to dimension 50 (%d)" % int(shells[0].grub_dimension))
 	var four: Array = model.projectile_parameters(0, 45.0, 50.0, 1)
-	check(four.size() == 4 and int(four[0].damage) == 94 + 30 and int(four[3].damage) == 94 + 30, "each S2 spawn keeps the full attribute addition")
+	check(four.size() == 4 and four.all(func(s): return s.damage == 101 and s.grub_dimension == 39), "471fd0 divides both T2 bonuses by four")
 
 func test_moon_and_no_turn_heal() -> void:
 	var model = fresh()

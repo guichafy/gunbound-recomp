@@ -31,13 +31,13 @@ func run() -> void:
 		finish("MAGE WEATHER EFFECTS CHECKS")
 		return
 	var model = fixture()
-	var rows := [[0,0,115,27],[1,1,116,27],[3,3,119,27],[50,50,190,39],[-3,-3,110,26]]
+	var rows := [[0,0,115,20],[1,1,116,20],[3,3,119,20],[50,50,190,32],[-3,-3,110,19]]
 	for row in rows:
 		model.actors[0].attributes[Attributes.ATTACK] = row[0]
 		model.actors[0].attributes[Attributes.DIG] = row[1]
 		var parameters: Dictionary = implementation.parameters(shell(),model.actors[0])
 		check(parameters.power==row[2] and parameters.dimension==row[3],"Independent PE divide-after-attributes fixture%s"%str(row))
-		check(parameters.aspect==134 and parameters.flags==1,"Electrical blast owns Lightning T1 aspect/flags")
+		check(parameters.aspect==143 and parameters.flags==1,"431fa9 selects Lightning SS aspect/flags")
 	model.actors[0].attributes.fill(0)
 	var shot := shell()
 	shot.native_force = 26

@@ -79,12 +79,13 @@ class Oracle:
         if self.e.unmapped or self.e.uc.reg_read(self.ice.emu.UC_X86_REG_EIP) != self.ice.emu.RET_SENTINEL:
             raise ValueError(f"PE routine at {va:#x} did not return cleanly")
 
-    def initialize(self, shooter, weapon, attack):
-        key = (shooter, weapon, attack)
+    def initialize(self, shooter, weapon, attack, divisor=None):
+        if divisor is None:
+            divisor = BIGFOOT_DIVISORS[weapon] if shooter == 2 else 1
+        key = (shooter, weapon, attack, divisor)
         row = self.initializers.get(key)
         if row is None:
             kind = NATIVE_TYPES[shooter - 1]
-            divisor = BIGFOOT_DIVISORS[weapon] if shooter == 2 else 1
             e, shell = self.e, self.shell
             e.uc.mem_write(shell, bytes(0x5000))
             e.w8(shell + 0x3C, 0)

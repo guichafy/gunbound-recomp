@@ -1,5 +1,21 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Impacto dos 48 tiros
+
+18/12/2026. [Matriz dos 16 mobiles](SHOT_IMPACTS.md). O cálculo comum
+e a divisão de HP/escudo coincidiram com x86 em 79.872 casos. Outros
+53.248 impactos diretos com divisores de emissão coincidiram em dano.
+A suíte nova passou em 153 verificações. O voo e a previsão coincidiram
+em 6.144 cenários. Os testes Python passaram (281).
+
+O usuário pediu que a validação pesada fique no GitHub Actions. Respeite
+a [regra persistente da raiz](../../AGENTS.md#validação-local-leve-e-ci-do-github).
+Os processos foram encerrados após 32 partidas concluídas. A expectativa
+corrigida do Turtle passou no teste focal. A lista de contato em
+`test_native_weather_roster` foi alinhada ao Armor e ao Trico e aguarda
+reexecução no CI. Sem publicação, exportação ou execução integral do
+cliente Windows.
+
 ## Smoke Android da API 24 · 15/12/2026
 
 A execução 49467030727 falhou ao localizar PASS no SOLO da API 24.

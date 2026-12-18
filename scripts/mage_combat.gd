@@ -32,8 +32,7 @@ static func prepare(projectile: Dictionary, actor: Dictionary) -> void:
 static func parameters(projectile: Dictionary, actor: Dictionary) -> Dictionary:
 	var source: Dictionary = catalog.weapons[int(projectile.weapon)]
 	return {"power":int(projectile.damage),"dimension":int(projectile.mage_dimension),
-		"aspect":int(source.aspect),"flags":int(source.flags),
-		"resistance_flags":IceEffects.attack_mask(1,int(projectile.weapon)),
+		"aspect":int(source.aspect),"flags":IceEffects.attack_mask(1,int(projectile.weapon)),
 		"weather_bonus":int(projectile.get("native_force",0)),
 		"percent":100+int(Items.attack(str(actor.get("turn_item",""))))}
 

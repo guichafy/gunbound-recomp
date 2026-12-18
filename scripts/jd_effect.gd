@@ -23,8 +23,8 @@ static func radius_for(effect: Dictionary, actor: Dictionary) -> int:
 	return radius
 
 static func ss_damage(actor: Dictionary) -> int:
-	# 48f7da: native type14 (Godot Knight15) does not receive this damage.
-	if int(actor.vehicle) == 15:
+	# 48f7da tests the EPA action at +24 (14 = dead), not the type at +1a2c.
+	if int(actor.get("hp",1)) <= 0 or bool(actor.get("invulnerable",false)):
 		return 0
 	var flags := int(TYPES.get(int(actor.vehicle),0))
 	# The existing model exposes combined signed defense points, not the

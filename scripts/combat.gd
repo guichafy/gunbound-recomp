@@ -68,13 +68,17 @@ static func box_gap(point: Vector2, actor: Dictionary) -> float:
 	var half: Vector2 = Vector2(spec.box) * 0.5
 	return Vector2(maxf(absf(local.x) - half.x, 0.0), maxf(absf(local.y) - half.y, 0.0)).length()
 
-## A point whose center distance equals the radius, so the inverse law returns the base damage.
-static func full_hit(actor: Dictionary, radius: float) -> Vector2:
-	return box_center(actor) + Vector2(radius, 0.0)
+## Centered control for circular effects without a DAT projectile.
+static func full_hit(actor: Dictionary, _radius: float) -> Vector2:
+	return box_center(actor)
 
-## Projectile.CalculateDamage: base * radius / center distance, floored at 1 px.
+## Circular fallback for effects with no native aspect or shell. As in
+## 45db20, quantize the factor before multiplying and exclude the boundary.
 static func blast_damage(center_distance: float, base_damage: float, radius: float) -> int:
-	return int(base_damage * radius / maxf(center_distance, 1.0))
+	if radius <= 0.0 or center_distance >= radius:
+		return 0
+	var factor := int((radius - maxf(center_distance, 0.0)) * 1000.0 / radius)
+	return Physics.quot(int(base_damage) * factor, 1000)
 
 static func damage_at(distance: float, damage: float, radius: float) -> int:
 	return blast_damage(distance, damage, radius)

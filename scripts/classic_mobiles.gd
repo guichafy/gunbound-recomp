@@ -22,7 +22,7 @@ static func definitions() -> Dictionary:
 		4: _body("Armor", "armor", 1000, 0, 0, 10, false, Vector2(30, 40), 25.0, 0.1, true,
 			[shot("Tiro 1", ArmorCombat.POWER, ArmorCombat.DIMENSION * 0.5, 770),
 			shot("Tiro 2", 236, 28, 960),
-			shot("SS", 280, 35, 1320, {"flight": "open", "transform_at": 2.0, "extra_damage": 50, "extra_radius": 25.0})],
+			shot("SS", 280, 35, 1320, {"flight": "open", "transform_at": 2.0})],
 			[Vector2(10, 55), Vector2(10, 50), Vector2(10, 50)],
 			"1000 de vida · SS abre no ar."),
 		5: _body("Trico", "trico", 1050, 0, 0, 10, true, Vector2(40, 33), 25.0, 0.7, false,
@@ -73,7 +73,7 @@ static func definitions() -> Dictionary:
 		12: _body("Turtle", "turtle", 960, 0, 0, 12, true, Vector2(38, 33), 23.0, 0.0, false,
 			[shot("Tiro 1", 230, 28, 740),
 			shot("Tiro 2", 224, 23, 890, {"flight":"turtle_wave", "shells":[{"spawn":0.0,"angle":0.0,"power":0.0,"wave_phase":0},{"spawn":0.0,"angle":0.0,"power":0.0,"wave_phase":180}]}),
-			shot("SS", 300, 23, 1290, {"flight": "open", "transform_at": 2.2, "transform_ticks": 44, "transform_hold": 0.5, "extra_damage": 0, "extra_radius": 23.0, "burst": 6, "burst_spread": 12.0})],
+			shot("SS", 300, 23, 1290, {"flight": "open", "transform_at": 2.2, "transform_ticks": 44, "transform_hold": 0.5, "burst": 6, "burst_spread": 12.0})],
 			[Vector2(25, 50), Vector2(25, 50), Vector2(25, 50)],
 			"960 de vida · o tempo gasto pesa 12."),
 		# Grub (client type 12): S1/SS fire at theta + 2; S2 is four shells with

@@ -10,7 +10,13 @@ const NativeWeather = preload("res://scripts/aduka_weather.gd")
 ## outer margin re-arms it.
 static func apply(model, projectile: Dictionary) -> void:
 	var point: Vector2 = projectile.pos
+	var separate_force: bool = model.weather.get("is_native")==true and not NativeWeather.active(projectile) and not bool(projectile.get("beacon",false))
+	# Families without a native sweep still sample Force once per tick.
+	if separate_force:
+		NativeWeather.sample(model,projectile,Vector2i(point.floor()),false,true)
 	for column in model.weather.columns.duplicate():
+		if separate_force and column.type == "force":
+			continue
 		var id := int(column.id)
 		var inner: bool = model.weather.inside_inner(column, point)
 		var inside: bool = projectile.inside.has(id)
@@ -26,7 +32,7 @@ static func interact(model, projectile: Dictionary, column: Dictionary) -> void:
 	if int(projectile.get("vehicle",0))==1 and type in ["weakness","mirror","random"]:
 		return
 	# Mage/Aduka sample these at native physical contact points.
-	if NativeWeather.active(projectile) and type in ["force","tornado","electricity"]:
+	if model.weather.get("is_native")==true and NativeWeather.active(projectile) and type in ["force","tornado","electricity"]:
 		return
 	var first: bool = type not in projectile.influenced
 	if first and type != "tornado" and type != "random":

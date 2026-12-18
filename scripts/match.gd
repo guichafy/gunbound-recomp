@@ -1,6 +1,7 @@
 extends RefCounted
 ## Owns the entire combat lifecycle. Presentation consumes events, never decides damage.
 
+const ShotImpact = preload("res://scripts/shot_impact.gd")
 const MatchMode = preload("res://scripts/match_mode.gd")
 const JewelRules = preload("res://scripts/jewel_rules.gd")
 const JewelCombat = preload("res://scripts/jewel_combat.gd")
@@ -417,6 +418,7 @@ func projectile_parameters(index: int, angle: float, power: float, weapon: int) 
 			var theta := int((selected if int(actors[index].facing)>0 else 180.0-selected)-rad_to_deg(body_rotation(index)))
 			TricoFlight.prepare(shell,entry,theta)
 		ArmorCombat.prepare(shell,actors[index])
+		ShotImpact.prepare(shell,actors[index])
 		ArmorFlight.prepare(shell)
 		BoomerFlight.prepare(shell,actors[index])
 		AdukaCombat.prepare(shell,actors[index])
@@ -717,12 +719,6 @@ func advance_projectile_tick(delta: float) -> void:
 		var hit: Dictionary
 		if ArmorFlight.active(projectile):
 			hit = ArmorFlight.contact(projectile,terrain,actors,self)
-		elif TricoFlight.active(projectile):
-			# Contact is an independent consumer; do not enable another mobile's
-			# weather physics through AdukaWeather.active just to get its mask.
-			var start_fp := Physics.position_fp(projectile.hit_pos)
-			var end_fp := Physics.position_fp(actual)
-			hit = AdukaCombat.projectile_contact(Vector2i(start_fp.x>>8,start_fp.y>>8),Vector2i(end_fp.x>>8,end_fp.y>>8),terrain,actors,{},self)
 		elif native_weather:
 			var previous_fp := Physics.position_fp(projectile.hit_pos)
 			# MageS2 samples the displaced laser, not its ballistic carrier.
@@ -774,13 +770,7 @@ func advance_projectile_tick(delta: float) -> void:
 				land_beacon(hit.position, previous, projectile)
 				projectiles.remove_at(i)
 			elif TricoFlight.active(projectile) and str(projectile.flight)==TricoFlight.SS:
-				# The carrier makes only the SS flame at contact. Attachments are
-				# consumed once here; secondary blasts never clone Thor/Thunder.
-				explode_actions(hit.position,projectile,events.size())
-				projectile.electric = false
-				projectile.thor = false
-				TricoFlight.begin_ss(projectile,hit.position)
-				events.append({"type":"trico_ss_start","position":projectile.hit_pos,"weapon":2,"vehicle":5})
+				explode(hit.position, int(hit.actor), projectile)
 			elif ClassicFlight.begin_chain(projectile, hit.position, float(actors[shot_actor].facing)):
 				explode(hit.position, int(hit.actor), projectile)
 			else:
@@ -902,6 +892,20 @@ func explode(position: Vector2, collided_actor: int = -1, projectile: Dictionary
 		if AdukaEffect.impact(self,projectile,position):
 			explode_actions(position,projectile,effect_start)
 		return
+	if str(projectile.get("flight","")) == TricoFlight.SS and not bool(projectile.get("child",false)):
+		# The carrier makes only the SS flame at contact. Attachments are
+		# consumed once here; secondary blasts never clone Thor/Thunder.
+		explode_actions(position,projectile,events.size())
+		projectile.electric = false
+		projectile.thor = false
+		TricoFlight.begin_ss(projectile,position)
+		events.append({"type":"trico_ss_start","position":projectile.hit_pos,"weapon":2,"vehicle":5})
+		return
+	# 46ca60 emits five projectiles. The guide has no crater or HP hit.
+	if str(projectile.get("flight","")) == ClassicFlight.DRAGON_SS:
+		explode_actions(position,projectile,events.size())
+		ClassicFlight.burst(self,projectile,position,projectile.velocity)
+		return
 	if KnightEffect.guide(projectile):
 		var knight_start := events.size()
 		# The guide (0x47b2f0/0x47de50) only wakes the Ion: no blast of its own.
@@ -945,6 +949,7 @@ func explode(position: Vector2, collided_actor: int = -1, projectile: Dictionary
 	var native_grub := GrubCombat.active(projectile)
 	var native_bigfoot := BigfootCombat.active(projectile)
 	var native_ice := IceEffects.active(projectile)
+	var common_impact := ShotImpact.active(projectile)
 	var native_data: Dictionary = AdukaCombat.t1_parameters(projectile,actors[shot_actor]) if native_aduka else {}
 	if native_armor:
 		native_data = ArmorCombat.parameters(projectile,actors[shot_actor])
@@ -958,6 +963,9 @@ func explode(position: Vector2, collided_actor: int = -1, projectile: Dictionary
 		native_data = BigfootCombat.parameters(projectile,actors[shot_actor])
 	elif native_ice:
 		native_data = IceEffects.parameters(projectile,actors[shot_actor])
+	elif common_impact:
+		native_data = ShotImpact.parameters(projectile, actors[shot_actor])
+		radius = float(native_data.dimension) * 0.5
 	var crater_percent := int(projectile.get("mage_crater_percent",100)) if native_mage else int(projectile.get("aduka_crater_percent",100))
 	if native_armor:
 		crater_percent = int(projectile.get("armor_crater_percent",100))
@@ -967,9 +975,13 @@ func explode(position: Vector2, collided_actor: int = -1, projectile: Dictionary
 		crater_percent = int(projectile.get("bigfoot_crater_percent",100))
 	elif native_ice:
 		crater_percent = int(projectile.get("ice_crater_percent",100))
+	elif common_impact:
+		crater_percent = int(projectile.impact_crater_percent)
 	var crater_dimension := Physics.quot(int(native_data.get("dimension",0))*crater_percent,100)
 	var removed: int
-	if native_grub:
+	if common_impact and crater_dimension <= 0:
+		removed = 0
+	elif native_grub:
 		removed = terrain.carve_native(GrubCombat.crater_spans(projectile,Vector2i(position)))
 	elif not native_data.is_empty():
 		removed = terrain.carve_native(AdukaCombat.crater_spans(Vector2i(position),crater_dimension,int(native_data.aspect)))
@@ -1003,11 +1015,11 @@ func explode(position: Vector2, collided_actor: int = -1, projectile: Dictionary
 					battle_effects.remove_at(index)
 			battle_effects.append(JDEffect.create(projectile,position,owner))
 	explode_actions(position, projectile, event_start)
-	if native_armor or native_boomer or native_bigfoot:
+	if native_armor or native_boomer or native_bigfoot or (common_impact and int(native_data.dimension)>0):
 		detonate_raon_mines(Vector2i(position), projectile, native_data)
 
 ## 450eb0 -> 499650: only the blast, not the flight scan, tests Raon mines.
-## The mine's existing blast remains the declared offline bridge. Collect the
+## The mine retains its prepared power even on ownership transfer. Collect the
 ## primary shot before this stage so mine credit cannot be counted twice.
 func detonate_raon_mines(impact: Vector2i, projectile: Dictionary, data: Dictionary) -> void:
 	var index := 0

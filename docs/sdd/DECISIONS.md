@@ -1,5 +1,19 @@
 # Registro de decisões
 
+## Impacto dos 48 tiros
+
+18/12/2026. O dano por componente segue 41da80 e 45db20, com divisores
+observados na emissão e escala da fase que acerta. Isso substitui a
+atenuação inversa do combate legado. Mantém-se o critério de auditoria
+de 19/11. O patamar de 600 serve para triagem, sem limitar golpes legítimos.
+
+A [matriz de impactos](SHOT_IMPACTS.md) substitui as leituras anteriores
+do divisor do Grub T2, da imunidade do Knight ao JD, do seletor de
+explosão do Lightning e da herança de dano por filhos e minas. Também
+atualiza o tratamento de Force e o ponto de amostragem do Trico na
+ADR-163. Mantêm-se o guia extra do Aduka no treino e o relógio de
+abertura do Armor SS até comprovar a duração da animação.
+
 ## Gesto de carga no smoke Android — REQ-ANDROID-V1
 
 O estado do controle de carga substitui a leitura do relógio para decidir

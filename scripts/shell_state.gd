@@ -25,8 +25,7 @@ static func create(position: Vector2, velocity: Vector2, spawn_at: float, rules:
 		# Grub SS (SimulateSuperShot_Bullet13) steps the terrain and never calls
 		# HitTestMobilesAndJewels, so the shell crosses mobiles.
 		"skip_actors": bool(rules.get("skip_actors", false)), "underground": false,
-		"flight": str(rules.get("flight", "")), "extra_damage": int(rules.get("extra_damage", 0)),
-		"extra_radius": float(rules.get("extra_radius", 0.0)), "transform_at": float(rules.get("transform_at", 0.0)),
+		"flight": str(rules.get("flight", "")), "transform_at": float(rules.get("transform_at", 0.0)),
 		"transform_ticks": int(rules.get("transform_ticks", 0)), "transform_hold": float(rules.get("transform_hold", 0.73)),
 		"chain": int(rules.get("chain", 0)), "chain_gap": float(rules.get("chain_gap", 0.1)),
 		"chain_step": float(rules.get("chain_step", 20.0)), "bolt": float(rules.get("bolt", 0.0)),

@@ -34,10 +34,12 @@ func run() -> void:
 	check(JD.ss_damage(actor(510,2)) == 14,"Bigfoot factor100+electric4 yields14 after truncation")
 	check(JD.ss_damage(actor(510,4)) == 12,"Armor factor84+electric4 yields12")
 	check(JD.ss_damage(actor(510,5)) == 12,"Trico factor92-electric4 yields12")
-	check(JD.ss_damage(actor(510,15)) == 0,"Native type14 Knight is immune to SS damage")
+	check(JD.ss_damage(actor(510,15)) == 12,"Living Knight receives 14 * (88+4) / 100")
 	var knight := [actor(510,15)]
 	JD.step(effect(2),knight,[],null,events)
-	check(knight[0].pos.x == 512 and knight[0].hp == 1000,"Knight immunity does not block repulsion")
+	check(knight[0].pos.x == 512 and knight[0].hp == 988,"Knight takes damage and is repelled")
+	knight[0].hp = 0
+	check(JD.ss_damage(knight[0]) == 0,"Dead action excludes the target")
 	var center := [actor(500)]
 	JD.step(effect(2),center,[],null,events)
 	check(center[0].hp == 987 and center[0].pos.x == 502,"SS damages centered actor without S2 deadzone; equality chooses right")

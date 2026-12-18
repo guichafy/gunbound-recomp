@@ -92,8 +92,7 @@ static func prepare(projectile: Dictionary, actor: Dictionary) -> void:
 
 static func t1_parameters(projectile: Dictionary, actor: Dictionary) -> Dictionary:
 	return {"power":int(projectile.damage),"dimension":int(projectile.get("aduka_dimension",64)),
-		"resistance_flags":IceEffects.attack_mask(16,0),
-		"aspect":int(catalog.t1.aspect),"flags":int(catalog.t1.flags),
+		"aspect":int(catalog.t1.aspect),"flags":IceEffects.attack_mask(16,0),
 		"weather_bonus":int(projectile.get("native_force",0)),
 		"percent":100+int(Items.attack(str(actor.get("turn_item",""))))}
 

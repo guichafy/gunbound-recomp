@@ -1,5 +1,15 @@
 # Design implementado
 
+## Impacto dos 48 tiros
+
+[ShotImpact](SHOT_IMPACTS.md) inicializa os campos de dano na emissão
+de cada componente, no plantio da mina ou na criação do filho. Match e
+FlightSnapshot passam pelo mesmo código. Os inicializadores específicos
+mantêm suas transformações, EMP, resistências e efeitos por passo. O
+consumidor em `aduka_combat.gd` calcula o dano com o centro do corpo,
+a dimensão e o aspecto do projétil. A cratera usa a dimensão de escavação.
+JEWEL mantém suas próprias regras de pontuação e dano.
+
 ## Carga no smoke Android — REQ-ANDROID-V1
 
 Reconhecer PASS ou PASSAR pelo contraste do controle e localizar o ponto de carga adjacente pelas cores de estado da interface. Manter as novas observações dentro do limite existente e fora da operação de entrada do ADB.

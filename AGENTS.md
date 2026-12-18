@@ -4,6 +4,24 @@ Leia primeiro [HANDOFF](docs/sdd/HANDOFF.md), depois [SPEC](docs/sdd/SPEC.md)
 e [DESIGN](docs/sdd/DESIGN.md). O [índice SDD](docs/sdd/README.md) explica a organização.
 Converse com o usuário em português.
 
+## Validação local leve e CI do GitHub
+
+- Deixe as validações pesadas para o GitHub Actions. Isso inclui partidas
+  completas, matrizes extensas, testes de desempenho, compilação recursiva,
+  a bateria inteira e execuções paralelas. Não rode localmente
+  `./scripts/check.sh` sem nomes de suítes, `./scripts/check.sh --quick`,
+  `scripts/ci/check.py`, grupos de partidas ou equivalentes, salvo pedido
+  explícito do usuário para essa execução local.
+- Na máquina do usuário, prefira análise estática e apenas testes curtos
+  diretamente ligados à mudança. Execute **um processo Godot por vez**,
+  em primeiro plano, com perfil isolado. Aguarde o término antes do próximo.
+  Se uma verificação ficar pesada, interrompa os processos que você iniciou
+  e reserve o restante para o CI. Preserve o editor e processos do usuário.
+- Esta regra vale também para roteiros de skills, guias de módulos e
+  instruções históricas de validação. Registre o que passou localmente e
+  o que ficou pendente no CI. Não faça push, abra PR ou dispare workflows
+  sem autorização do usuário.
+
 ## Guias por módulo
 
 Os guias locais complementam as regras desta raiz. Os comandos de validação
@@ -172,8 +190,9 @@ S2/SS ricocheteiam por `grub_flight.gd` (tick `0x49fd40`/`0x486ea0`) e `grub_sur
 (`0x4a1740`); fixtures em `tests/fixtures/grub_*_native.json` foram geradas rodando o PE num
 emulador (`tests/tools/grub_oracle`, Unicorn fora do projeto). SS fere a cada quadro; dano/cratera
 da linha type 12. Sem cura por turno; a Lua cura 8% porque os flags de defesa têm o bit 2.
-O T1 usa o contato `0x455cc0` (ID 13 em `AdukaWeather.active`). Cada spawn soma 3×Attack e Dig/2
-com divisor 1. A caixa de movimento é 28×24. S2/SS amostram força/tornado/
+O T1 usa o contato `0x455cc0` (ID 13 em `AdukaWeather.active`). Os bônus de
+3×Attack e Dig/2 usam divisores 1/4/1 nos três tiros, conforme
+[a revisão de impactos](docs/sdd/SHOT_IMPACTS.md). A caixa de movimento é 28×24. S2/SS amostram força/tornado/
 eletricidade nas varreduras (`0x4510f0/0x451030/0x4511b0`, `AdukaWeather.sample/finish`; emenda 2). A boca do tiro segue o muzzle genérico.
 Sem rastro (ADR-120). Luz: `bullet13nl/sl` e `tank13l.img` (`CharacterSpritesheetLight.png`) são
 aditivas via `grub_sprite.gd` (emenda da ADR-150); a luz do casco vale por view (`hull_view`): batalha e figuras da sala/loading. Testes test_grub_{surface,flight,model} e
@@ -298,10 +317,9 @@ inventário atual descrito em [tests](tests/AGENTS.md).
 - Preserve imagens originais, arquivos `.gd.uid` e configurações `.png.import`.
 - `.godot/`, `.tools/` e `builds/` são locais e ignorados pelo Git.
 - Prepare `.tools/` antes dos testes. Em checkout novo, importe o projeto primeiro.
-- Execute as verificações pertinentes descritas em `docs/sdd/HANDOFF.md`.
-  `./scripts/check.sh` roda todas as suites (`--quick` omite partidas longas).
-  Mudanças em regras de combate exigem os testes de modelos e partidas completas;
-  mudanças de navegação/input exigem os testes de cena.
+- Selecione verificações leves de `docs/sdd/HANDOFF.md` conforme a mudança.
+  Para combate, priorize o teste de modelo afetado. Para navegação e entrada,
+  priorize o teste de cena. As partidas completas ficam no GitHub Actions.
 - Se entregar aplicativo atualizado, reexporte com `scripts/build_macos.py` e
   confira a assinatura. Rodar o projeto não atualiza o aplicativo já exportado.
 

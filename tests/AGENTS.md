@@ -15,11 +15,11 @@
 
 ## Execução
 
-Em checkout novo, prepare as dependências e importe o projeto com Godot.
-`./scripts/check.sh test_match_sessions test_match_loading` executa suítes
-específicas. `./scripts/check.sh --quick` omite as quatro famílias longas.
-`./scripts/check.sh` inclui a compilação recursiva e as 103 partidas
-atuais de regressão (13), elenco (16), mapas (44) e JEWEL (30).
+Siga a [regra de validação local](../AGENTS.md#validação-local-leve-e-ci-do-github).
+Use uma suíte curta por vez, por exemplo `./scripts/check.sh test_match_loading`.
+Mesmo com `--quick`, a bateria continua extensa. Deixe a compilação
+recursiva, as matrizes e as 103 partidas de regressão (13), elenco (16),
+mapas (44) e JEWEL (30) para o GitHub Actions.
 
 O [executor paralelo](../scripts/ci/AGENTS.md) mantém os identificadores
 de cada caso. Ao alterar as famílias, confira também a partição, os
