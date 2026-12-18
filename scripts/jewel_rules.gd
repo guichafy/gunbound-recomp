@@ -5,6 +5,7 @@ extends RefCounted
 const Physics = preload("res://scripts/classic_ballistics.gd")
 const POINTS := [25,10,5,-5]
 const RESISTANCE := [300,200,100,100]
+const REFILL_LIMIT := 6
 const STEP := 0.05
 static var pose_data: Dictionary = {}
 
@@ -82,7 +83,7 @@ static func next_turn(state: Dictionary, terrain) -> void:
 	if bool(state.finished):
 		return
 	state.turn=int(state.turn)+1
-	if established(state)>=6:
+	if established(state)>=REFILL_LIMIT:
 		return
 	# Native replacement order is roll then X, inverse of initial pairs.
 	var roll := random_value(state)%100

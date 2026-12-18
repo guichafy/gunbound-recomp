@@ -78,6 +78,19 @@ static func shock(model, point_value: Vector2i, radius: int) -> void:
 			entity.pose_age=0.0
 			entity.pose_tick=0
 
+## When only penalties remain and the next draw is blocked, both pilots
+## can avoid losing points indefinitely. A positive drop can still land.
+static func blocked_resistance(state: Dictionary) -> int:
+	var count := 0
+	var remaining := 0
+	for entity in state.entities:
+		if bool(entity.removed): continue
+		if Rules.POINTS[int(entity.type)] > 0: return 0
+		if bool(entity.drop): continue
+		count += 1
+		remaining += maxi(0, int(entity.resistance) - int(entity.damage))
+	return remaining if count >= Rules.REFILL_LIMIT else 0
+
 ## Offline CPU values the complete volley's score delta first, then accumulated
 ## useful resistance damage. Negative jewels carry a negative utility.
 static func progress(state: Dictionary, owner: int) -> float:

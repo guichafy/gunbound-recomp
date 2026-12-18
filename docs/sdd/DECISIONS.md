@@ -1,5 +1,13 @@
 # Registro de decisões
 
+## Impasse da CPU no JEWEL — REQ-32 e REQ-JEWEL-46
+
+No [PR 81](SHOT_IMPACTS.md#ci-do-pr-81) a preferência da CPU por evitar
+penalidades passa a ter uma exceção. Quando as únicas joias são negativas
+e bloqueiam novas quedas, a CPU pode aceitar o custo de uma remoção.
+Esta escolha pertence à estratégia offline. Preserva a lógica de pontos,
+a vitória aos 100, a seed e os limites de execução do CI.
+
 ## Impacto dos 48 tiros
 
 18/12/2026. O dano por componente segue 41da80 e 45db20, com divisores

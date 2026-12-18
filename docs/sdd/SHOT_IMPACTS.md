@@ -211,3 +211,36 @@ raio do filho do Turtle passou a 13,5 e as 78 verificações passaram na
 reexecução. Em `test_native_weather_roster`, o inventário passou a incluir
 Armor e Trico. A atualização foi verificada estaticamente. A reexecução
 dessa suíte e a validação completa ficam pendentes no GitHub Actions.
+
+## CI do PR 81
+
+Na execução [50234085662](https://github.com/guichafy/gunbound-recomp/actions/runs/50234085662)
+do commit `b8c2f4f7`, somente a partida JEWEL 21 excedeu 900 s em ambos
+os desktops. O catálogo usa o índice 12 para o caso 21, Miramo Town B,
+Bigfoot contra Mage, seed 4621. Os artefatos de qualidade registraram
+apenas TIMEOUT para a partida, sem o placar ou o último turno.
+
+Plano de correção de REQ-32 e REQ-JEWEL-46
+
+1. Reproduzir a decisão da CPU com seis joias negativas e uma vaga bloqueada.
+2. Testar a prioridade de reposição, a penalidade real e a preservação do
+   plano normal com joia positiva ou vaga livre.
+3. Manter seed, pontuação, limite de 900 s e as 103 partidas no CI.
+   Registrar o andamento para distinguir um impasse de um turno caro.
+
+Os dois relatórios registraram 102 partidas concluídas e código 124 na
+partida 21. A suíte de clima atualizada e as 153 verificações de impacto
+passaram nos dois sistemas. A seed 4621 pode fornecer seis penalidades
+já entre os 15 primeiros pares de sorteios. A efetiva presença simultânea
+das seis depende de terreno, contatos e quedas. Os logs anteriores não
+demonstram que esse foi o estado no instante do timeout.
+
+O teste controlado coloca seis joias de −5 com placar 45 × 30. O planejador
+antigo mirava no piloto imune e rejeitava o tiro que reabria uma vaga.
+Duas verificações falharam antes da correção. Com o ajuste, o Mage T1
+a 30° e potência 25 libera uma vaga, o placar passa a 40 × 30 e o
+sorteio avança no turno seguinte. Cinco joias estabelecidas ou uma joia
+positiva, inclusive em queda, preservam a estratégia anterior.
+`test_jewel_integration` passou em 274 verificações. O CI recebe a
+partida completa sem trocar o cenário nem conceder pontos. Os logs
+registram a primeira ocorrência de bloqueio e o progresso a cada 25 tiros.

@@ -13,7 +13,56 @@ func fixture(vehicle: int = 2):
 	model.events.clear()
 	return model
 
+func test_blocked_replacement() -> void:
+	var model = fixture(1)
+	model.weather.queue = [{"type":"wind"}]
+	model.terrain.cells.fill(0)
+	model.terrain.native_cells.fill(0)
+	for x in 1280:
+		model.terrain.native_cells[500*1280+x] = 1
+		model.terrain.cells[250*640+(x>>1)] = 1
+	model.actors[0].pos = Vector2(300,500-model.stance_of(0))
+	model.actors[1].pos = Vector2(1100,500-model.stance_of(1))
+	var state: Dictionary = model.jewel_state
+	state.entities.clear()
+	state.scores = [45,30]
+	for x in [530,740,790,840,890,940]:
+		model.JewelRules.spawn(state,model.terrain,x,80)
+	var before_rng: int = state.rng
+	model.JewelRules.next_turn(state,model.terrain)
+	check(state.rng == before_rng, "Six established penalties block the next draw")
+	var control: Dictionary = state.duplicate(true)
+	control.entities[1].damage = 40
+	check(JewelCombat.blocked_resistance(control) == 560, "Partial damage reduces the remaining obstacle")
+	control.entities[1].drop = true
+	check(JewelCombat.blocked_resistance(control) == 0, "Five settled penalties leave a vacancy")
+	control.entities[1].drop = false
+	control.entities[1].type = 2
+	check(JewelCombat.blocked_resistance(control) == 0, "Any positive objective preserves normal scoring")
+	control.entities[1].type = 3
+	model.JewelRules.spawn(control,model.terrain,680,40,true)
+	check(JewelCombat.blocked_resistance(control) == 0, "A positive jewel already falling can restore play")
+	var plan: Dictionary = model.begin_cpu_plan()
+	plan.weapon = 0
+	plan.best_score = INF
+	check(plan.target == Vector2(530,491), "Aim at a removable penalty when no positive target can spawn")
+	# Two real Mage T1 trajectories. One frees a slot, the other hits the immune pilot.
+	model.score_cpu_shot(plan,30,60)
+	model.score_cpu_shot(plan,30,25)
+	model.score_cpu_shot(plan,30,60)
+	check(plan.best.power == 25, "Freeing a slot beats a harmless pilot hit despite the five-point cost")
+	check(state.scores == [45,30] and not state.entities[0].removed, "Search keeps the live objective untouched")
+	model.finish_cpu_plan(plan)
+	check(model.fire(30,25,0), "Natural clearance shot accepted")
+	for tick in 120:
+		if model.phase != Model.PHASE_FLIGHT: break
+		model.advance_projectiles(0.05)
+	check(state.scores == [40,30] and state.entities[0].removed, "Clearing a penalty still costs five points")
+	model.JewelRules.next_turn(state,model.terrain)
+	check(state.rng != before_rng and state.entities[0].drop, "The next turn draws a replacement normally")
+
 func run() -> void:
+	test_blocked_replacement()
 	var model = fixture()
 	model.jewel_state.entities.clear()
 	model.JewelRules.spawn(model.jewel_state,model.terrain,500,40)

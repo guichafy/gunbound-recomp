@@ -509,6 +509,7 @@ func predict_shot(index: int, angle: float, power: float, weapon: int) -> Dictio
 			simulation.advance_idle_tick(Combat.STEP)
 		closest.jewel_scores=simulation.jewel_state.scores.duplicate()
 		closest.jewel_damage=JewelCombat.progress(simulation.jewel_state,index)
+		closest.jewel_blockage=JewelCombat.blocked_resistance(simulation.jewel_state)
 		closest.jewel_winner=simulation.winner
 	return closest
 

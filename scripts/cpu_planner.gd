@@ -20,10 +20,12 @@ static func begin(model) -> Dictionary:
 	var actor: Dictionary = model.actors[index]
 	var target: Dictionary = model.actors[TurnTable.other(index)]
 	var target_position := Vector2(target.pos)
+	var clear_slot := false
 	if model.mode=="jewel":
+		clear_slot = model.JewelCombat.blocked_resistance(model.jewel_state) > 0
 		var closest := INF
 		for entity in model.jewel_state.entities:
-			if bool(entity.removed) or bool(entity.drop) or int(entity.type)==3:continue
+			if bool(entity.removed) or bool(entity.drop) or (int(entity.type)==3 and not clear_slot):continue
 			var distance := Vector2(entity.pos).distance_to(Vector2(actor.pos))
 			if distance<closest:
 				closest=distance
@@ -36,6 +38,7 @@ static func begin(model) -> Dictionary:
 	snapshot.active = index
 	model.cpu_thinking = model.is_cpu(index)
 	return {"session": model.session_id, "turn": model.total_turns,
+		"clear_slot": clear_slot, "best_blockage": INF,
 		"actor": index, "weapon": weapon, "limits": model.aim_limits(index, weapon), "min_power": model.minimum_power(index), "snapshot": snapshot,
 		"target": target_position, "jewel_baseline": model.jewel_state.scores.duplicate() if model.mode=="jewel" else [],
 		"jewel_progress": model.JewelCombat.progress(model.jewel_state,index) if model.mode=="jewel" else 0.0, "best": {"angle": 45.0, "power": 65.0, "weapon": weapon}}
@@ -60,6 +63,13 @@ static func score(plan: Dictionary, angle: int, power: float) -> void:
 	var impact: Dictionary = plan.snapshot.predict_shot(index, angle, power, plan.weapon)
 	var distance := Vector2(impact.position).distance_to(plan.target)
 	if plan.snapshot.mode=="jewel":
+		# Only break a penalty-only deadlock. Prefer reopening the draw,
+		# then partial progress. Normal scoring still breaks ties.
+		if plan.clear_slot:
+			if impact.jewel_blockage > plan.best_blockage: return
+			if impact.jewel_blockage < plan.best_blockage:
+				plan.best_blockage = impact.jewel_blockage
+				plan.best_score = INF
 		var score_delta := int(impact.jewel_scores[index])-int(plan.jewel_baseline[index])
 		var enemy_delta := int(impact.jewel_scores[TurnTable.other(index)])-int(plan.jewel_baseline[TurnTable.other(index)])
 		distance=distance*0.01-1000.0*(score_delta-enemy_delta)-10.0*(float(impact.jewel_damage)-float(plan.jewel_progress))
