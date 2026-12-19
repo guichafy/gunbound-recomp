@@ -68,8 +68,8 @@ func check_native_map() -> void:
 	var real := Probe.flight(model, 10.0, 25.0, 0, 188)
 	var prediction := Probe.flight(model, 10.0, 25.0, 0, 188, true)
 	check(real == prediction, "Miramo A actual and predicted hits agree")
-	check(real.done and real.launches == 1 and real.hp_lost == 158 and real.shield_lost == 0,
-		"Miramo A neutral impact delivers the pinned 158 HP")
+	check(real.done and real.launches == 1 and real.hp_lost == 164 and real.shield_lost == 0,
+		"Miramo A neutral impact delivers 164 HP with native Bigfoot tilt")
 	check(not real.trace.is_empty() and Vector2(real.trace[0][2][0], real.trace[0][2][1]) == Vector2(390, 1375),
 		"Miramo A matches the controlled native contact point")
 

@@ -51,7 +51,7 @@ def setup(client):
 
 
 class Oracle:
-    def __init__(self, ice, rows):
+    def __init__(self, ice, rows, *, native_tilt=False):
         self.ice = ice
         self.e, self.world = ice.machine()
         e = self.e
@@ -63,9 +63,9 @@ class Oracle:
         self.actor_vtable = e.r32(self.actor)
         self.transient_heap = e.heap
         self.amounts = []
-        # Stub terrain-tilt displacement and visual publication, matching ice_oracle.
-        e.hook_fn(0x45F300, lambda _: 0, pop=4)
-        e.hook_fn(0x45F5D0, lambda _: 0)
+        if not native_tilt:
+            e.hook_fn(0x45F300, lambda _: 0, pop=4)
+            e.hook_fn(0x45F5D0, lambda _: 0)
         e.hook_fn(0x436860, lambda _: 0, pop=8)
         e.watch[0x45E758] = lambda em: self.amounts.append(em.uc.reg_read(ice.emu.UC_X86_REG_EBX))
         e.setcell(self.world + 0x475C8, 0)  # Controlled stage index.
@@ -132,10 +132,13 @@ class Oracle:
             self.targets[key] = row
         return row
 
-    def hit(self, shot, target, force=0, dx=0, dy=0, material=0, shield=0, hp=1500, protection=False, action=None):
+    def hit(self, shot, target, force=0, dx=0, dy=0, material=0, shield=0, hp=1500, protection=False, action=None,
+            *, tilt=None):
         e, shell, actor = self.e, self.shell, self.actor
         e.uc.mem_write(shell, shot["state"])
         e.uc.mem_write(actor, target["state"])
+        if tilt is not None:
+            e.setcell(actor + 0x62F8, tilt)
         if action is not None:
             e.w32(actor + 0x24, action)
         e.set_flag(actor + 0x908, True)
@@ -203,17 +206,28 @@ def armor_contact(oracle):
         return dict(zip(DAMAGE_COLUMNS, result))
 
     # Miramo: translate the recorded segment and its box by (-100,-1200).
+    # Bigfoot hotspot (398,1391), native angle +30. Run the PE offsets
+    # before the controlled sweep and again inside the damage consumer.
+    bigfoot = oracle.body(2, 0)
+    e, actor = oracle.e, oracle.actor
+    e.uc.mem_write(actor, bigfoot["state"])
+    e.setcell(actor + 0x62F8, 30)
+    x = 298 + e.call(0x45F300, args=[actor])
+    y = 191 + e.call(0x45F5D0, ecx=actor)
     # At this height in the sweep, contact is with the target, before terrain.
     miramo = armor.contact_case([71757, 44848], [74701, 44848],
-                                floor=198, boxes=[[290, 168, 318, 192]])
+                                floor=198, boxes=[[x - 14, y - 26, x + 14, y - 2]])
     map_x, map_y = miramo["point"][0] + 100, miramo["point"][1] + 1200
+    # Supply distances from the untilted center. 45db20 adds tilt itself.
+    hit = oracle.hit(oracle.initialize(4, 0, 0), bigfoot, dx=398 - map_x,
+                     dy=1378 - map_y, hp=1100, tilt=30)
     return {
         "pe_sha256": oracle.ice.SHA, "dat_sha256": oracle.ice.DAT_SHA,
         "scope": "Godot tick segment into 455cc0 with controlled AABB, weather absent.",
         "contact": contact, "original_point": point,
         "native_consumer": damage(2, 250 - point[0], 461 - point[1]),
         "miramo": {"contact": miramo, "point": [map_x, map_y],
-                   "damage": damage(2, 404 - map_x, 1381 - map_y)},
+                   "damage": dict(zip(DAMAGE_COLUMNS, hit))},
         "knight_damage": damage(15, 250 - point[0], 464 - point[1]),
         "signed_damage": [damage(2, 13, 9, 50, -50, 20), damage(2, 13, 9, -50, 50)],
     }
@@ -266,7 +280,7 @@ def main():
     scope.add_argument("--signed-axes-only", action="store_true")
     args = parser.parse_args()
     ice, rows = setup(args.client_dir)
-    oracle = Oracle(ice, rows)
+    oracle = Oracle(ice, rows, native_tilt=args.armor_contact_only)
     if args.armor_contact_only:
         args.output.write_text(json.dumps(armor_contact(oracle), separators=(",", ":")) + "\n")
         return

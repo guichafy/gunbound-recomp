@@ -2,6 +2,8 @@
 
 ## Contato dos seis fragmentos
 
+O [replay do Armor](ARMOR_T1_COMBAT.md) usa a inclinação do PE e confirma 164 HP em Miramo A. A primeira execução do CI do PR #82 ainda esperava 158 HP.
+
 A [comparação com o PE](TURTLE_ANIMATION_FIX.md#contato-dos-seis-fragmentos)
 corrigiu o quarto fragmento no Mage de (936,1359) para (936,1360).
 Os seis pontos, alvos e passos coincidiram no disparo e na previsão.
