@@ -135,7 +135,7 @@ class NativeUITests(unittest.TestCase):
         import tempfile,shutil,yaml
         m=self.module()
         data=yaml.safe_load((ROOT/'.github/workflows/desktop.yml').read_text())
-        checkout=next(s for s in data['jobs']['lint']['steps'] if s.get('uses','').startswith('actions/checkout@'))
+        checkout=next(s for s in data['jobs']['automation']['steps'] if s.get('uses','').startswith('actions/checkout@'))
         with tempfile.TemporaryDirectory() as temp:
             sparse=Path(temp)
             for path in checkout['with']['sparse-checkout'].splitlines():

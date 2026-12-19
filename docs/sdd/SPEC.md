@@ -8,6 +8,15 @@ computador. Somente um login válido abre o lobby em tela cheia com o
 ID do jogador. Separar o progresso e as preferências por conta.
 Aplicar o novo ícone aos executáveis desktop.
 
+## CI de PR e publicação na main
+
+REQ-01/32/45/52. O PR deve validar automação, Android e a matriz desktop
+com 103 partidas por plataforma. Na main, exigir o mesmo conteúdo de um
+PR integrado com checks aprovados. Recalcular a versão e publicar os
+pacotes testados no PR quando a versão, a árvore e os checksums forem
+os mesmos; nos demais casos, gerar e verificar os pacotes sem repetir as
+suítes. [Plano](CI_RELEASE_MAIN.md).
+
 ## CPU no JEWEL e reposição de alvos
 
 REQ-32 e REQ-JEWEL-46. Se todas as joias em jogo forem negativas e o

@@ -17,14 +17,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(data['permissions'], {'contents': 'read'})
         jobs = data['jobs']
         for name in ('lint', 'version', 'desktop'):
-            policy = jobs[name]['concurrency']
+            policy = jobs['automation' if name == 'lint' else name]['concurrency']
             self.assertEqual(policy['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}")
             self.assertNotIn('queue', policy)  # single is the default; queue requires a literal.
             suffix = ', matrix.platform' if name == 'desktop' else ''
             group = 'desktop-{0}-desktop-{1}' if name == 'desktop' else 'desktop-{0}-' + name
             self.assertEqual(policy['group'], "${{ format('" + group + "', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id" + suffix + ") }}")
         self.assertEqual(jobs['release']['permissions'], {'contents': 'write','actions':'read'})
-        self.assertEqual(jobs['release']['needs'], ['version', 'desktop', 'android', 'android-acceptance'])
+        self.assertEqual(jobs['release']['needs'], ['version', 'desktop', 'promote', 'android', 'android-acceptance'])
         self.assertIn("github.event_name == 'push'", jobs['release']['if'])
         self.assertEqual({x['platform'] for x in jobs['desktop']['strategy']['matrix']['include']}, {'macos','windows'})
         for job in jobs.values():
@@ -34,6 +34,87 @@ class WorkflowTests(unittest.TestCase):
                     if step['uses'].startswith('actions/checkout@'):
                         self.assertFalse(step['with']['persist-credentials'])
         self.assertNotIn('pull_request_target', (ROOT / '.github/workflows/desktop.yml').read_text())
+
+    def test_only_pr_runs_full_validation(self):
+        jobs = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())['jobs']
+        pr = "github.event_name == 'pull_request'"
+        push = "github.event_name == 'push'"
+        self.assertEqual(jobs['automation']['if'], pr)
+        self.assertEqual(jobs['lint']['if'], 'always() && ' + pr)
+        self.assertEqual(jobs['lint']['needs'], ['automation', 'version', 'desktop', 'android'])
+        gate = jobs['lint']['steps'][0]
+        for job in jobs['lint']['needs']:
+            self.assertIn('needs.' + job + '.result', gate['env']['RESULTS'])
+        self.assertEqual(gate['run'], 'test "$RESULTS" = "success success success success"')
+        version = jobs['version']['steps']
+        guard = next(s for s in version if 'verify_merge.py' in s.get('run', ''))
+        self.assertEqual(guard['if'], push)
+        self.assertLess(version.index(guard), next(i for i, s in enumerate(version) if s.get('id') == 'release'))
+        steps = jobs['desktop']['steps']
+        for command in ['scripts/ci/check.py', 'test_asate_satellite_audio', 'match_groups.py']:
+            step = next(s for s in steps if command in s.get('run', ''))
+            self.assertTrue(step['if'].startswith(pr + ' && ') or step['if'] == pr)
+        commands = [s.get('run', '') for s in steps]
+        apply, load, package = [next(i for i, cmd in enumerate(commands) if part in cmd)
+                                for part in ['--apply', '--import', 'package.py']]
+        self.assertLess(apply, load)
+        self.assertLess(load, package)
+        self.assertEqual(steps[load]['if'], push)
+        diagnostics = [s for s in jobs['android']['steps'] if 'ANDROID_CI_TOKEN' in s.get('run', '')]
+        self.assertEqual(len(diagnostics), 3)
+        for step in diagnostics:
+            self.assertEqual(step['if'], pr + " || vars.ANDROID_PUBLICATION_ENABLED == 'true'")
+
+    def test_main_promotes_same_repo_pr_packages(self):
+        jobs = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())['jobs']
+        steps = jobs['version']['steps']
+        merge = next(s for s in steps if 'verify_merge.py' in s.get('run', ''))
+        self.assertEqual(merge['id'], 'merge')
+        self.assertEqual(jobs['version']['outputs']['source_run'], '${{ steps.reuse.outputs.source_run }}')
+        index = {s.get('id') or s.get('name'): i for i, s in enumerate(steps)}
+        plan = next(s for s in steps if 'promote.py plan' in s.get('run', ''))
+        upload = next(s for s in steps if s.get('with', {}).get('name') == 'release-plan' and 'upload' in s['uses'])
+        download = next(s for s in steps if s.get('with', {}).get('name') == 'release-plan' and 'download' in s['uses'])
+        reuse = steps[index['reuse']]
+        self.assertEqual((plan['if'], upload['if']), ("github.event_name == 'pull_request'",) * 2)
+        self.assertTrue(download['continue-on-error'])
+        self.assertEqual(download['with']['run-id'], '${{ steps.merge.outputs.source_run }}')
+        self.assertIn('promote.py decide', reuse['run'])
+        self.assertIn('steps.merge.outputs.source_run', reuse['env']['SOURCE_RUN'])
+        self.assertLess(index['release'], index['reuse'])
+        self.assertLess(steps.index(download), index['reuse'])
+        rebuild = "needs.version.outputs.source_run == ''"
+        self.assertIn("(github.event_name == 'pull_request' || " + rebuild + ')', jobs['desktop']['if'])
+        self.assertIn(rebuild, jobs['android']['if'])
+        self.assertIn("vars.ANDROID_PUBLICATION_ENABLED == 'true'", jobs['android']['if'])
+        promote = jobs['promote']
+        self.assertIn("needs.version.outputs.source_run != ''", promote['if'])
+        self.assertIn("github.event_name == 'push'", promote['if'])
+        self.assertEqual(promote['permissions'], {'contents': 'read', 'actions': 'read'})
+        downloads = [s for s in promote['steps'] if s.get('uses', '').startswith('actions/download-artifact@')]
+        self.assertEqual(len(downloads), 2)
+        for step in downloads:
+            self.assertEqual(step['with']['run-id'], '${{ needs.version.outputs.source_run }}')
+            self.assertEqual(step['with']['github-token'], '${{ github.token }}')
+        self.assertEqual(downloads[0]['with']['pattern'], 'desktop-*')
+        self.assertEqual(downloads[1]['with']['name'], 'android-test-candidates-not-for-distribution')
+        commands = [s.get('run', '') for s in promote['steps']]
+        verify = next(i for i, cmd in enumerate(commands) if 'promote.py' in cmd)
+        uploads = [i for i, s in enumerate(promote['steps']) if s.get('uses', '').startswith('actions/upload-artifact@')]
+        self.assertTrue(uploads and all(verify < i for i in uploads))
+        self.assertIn('HEAD^{tree}', commands[verify])
+        self.assertIn('promote.py packages', commands[verify])
+        android = next(promote['steps'][i] for i in uploads
+                       if promote['steps'][i]['with']['name'].startswith('android'))
+        self.assertNotIn('diagnostic', android['with']['path'])
+        self.assertNotIn('*.apk', android['with']['path'])
+        names = {promote['steps'][i]['with']['name'] for i in uploads}
+        self.assertEqual(names, {'desktop-promoted', 'android-test-candidates-not-for-distribution'})
+        release = jobs['release']['if']
+        self.assertIn("(needs.promote.result == 'success' && needs.desktop.result == 'skipped')", release)
+        self.assertIn("(needs.promote.result == 'skipped' && needs.desktop.result == 'success')", release)
+        reports = next(s for s in jobs['android']['steps'] if 'smoke-api24.json' in s.get('run', ''))
+        self.assertTrue(reports['if'].startswith("github.event_name == 'pull_request' || "))
 
     def test_desktop_sparse_checkout_covers_documentary_fixtures(self):
         data = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())
