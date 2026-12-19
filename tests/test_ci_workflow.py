@@ -51,7 +51,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(guard['if'], push)
         self.assertLess(version.index(guard), next(i for i, s in enumerate(version) if s.get('id') == 'release'))
         steps = jobs['desktop']['steps']
-        for command in ['scripts/ci/check.py', 'test_asate_satellite_audio', 'match_groups.py']:
+        for command in ['test_asate_satellite_audio', 'match_groups.py']:
             step = next(s for s in steps if command in s.get('run', ''))
             self.assertTrue(step['if'].startswith(pr + ' && ') or step['if'] == pr)
         commands = [s.get('run', '') for s in steps]
@@ -138,7 +138,12 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(jobs['lint']['name'], 'Lint and automation tests')
         self.assertEqual(jobs['version']['name'], 'Calculate release version')
         self.assertEqual(jobs['desktop']['name'], 'Test, build and smoke (${{ matrix.platform }})')
-        self.assertIn('python scripts/ci/check.py', [step.get('run') for step in jobs['desktop']['steps']])
+        # The full suite runs as four category groups, and desktop verifies their union.
+        self.assertIn('python scripts/ci/match_groups.py ${{ matrix.platform }} --group ${{ matrix.group }}',
+                      [step.get('run') for step in jobs['match-groups']['steps']])
+        self.assertIn('python scripts/ci/match_groups.py ${{ matrix.platform }} --verify .tools/groups',
+                      [step.get('run') for step in jobs['desktop']['steps']])
+        self.assertIn('match-groups', jobs['desktop']['needs'])
 
 
 if __name__ == '__main__':

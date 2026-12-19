@@ -33,20 +33,36 @@ class GroupTests(unittest.TestCase):
 
     def test_both_platforms_cover_every_case_once(self):
         for platform in ('windows', 'macos'):
-            a, b = groups.plan(platform)
-            self.assertEqual(len(a) + len(b), 103)
-            self.assertFalse(set(a) & set(b))
-            self.assertEqual(set(a + b), set(groups.cases()))
+            plan = groups.plan(platform)
+            labels = [label for group in plan for label in group]
+            self.assertEqual(len(labels), 103)
+            self.assertEqual(len(set(labels)), 103)
+            self.assertEqual(set(labels), set(groups.cases()))
             self.assertEqual(sorted(map(len, groups.check.MATCH_CASES.values())), [13, 16, 30, 44])
             self.assertGreaterEqual(len({s['run'] for s in groups.samples(platform)}), 3)
             with tempfile.TemporaryDirectory() as folder:
                 groups.verify(*self.reports(folder, platform))
+            a, b = groups.balanced_plan(platform)
+            self.assertEqual(set(a + b), set(groups.cases()))
         data = compare_desktop.compare()
         summary = compare_desktop.summary(data)
         for label in ('macOS', 'Windows', 'Último check', 'DESKTOP_SPLIT_MATCHES'):
             self.assertIn(label, summary)
         for run in data.values():
             self.assertEqual(run['last']['split'], max(run[k]['split'] for k in ('macos', 'windows')))
+
+    def test_categories_isolate_the_common_lanes_and_each_family(self):
+        plan = groups.plan()
+        self.assertEqual([name for name, _ in groups.CATEGORIES], ['common', 'jewel', 'maps', 'seeds-classic'])
+        self.assertEqual(plan[0], [])
+        families = [{groups.check.match_jobs()[label][0] for label in group} for group in plan[1:]]
+        self.assertEqual(families, [{'test_jewel_matches'}, {'test_map_matches'},
+                                    {'test_matches', 'test_classic_matches'}])
+        self.assertEqual(list(map(len, plan)), [0, 30, 44, 29])
+        self.assertEqual(plan, groups.plan('windows'))
+        with patch.object(groups, 'CATEGORIES', groups.CATEGORIES[:-1]), \
+                self.assertRaisesRegex(ValueError, 'every match'):
+            groups.plan()
 
     def test_no_incomplete_or_mismatched_evidence(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -97,18 +113,21 @@ class GroupTests(unittest.TestCase):
                     check.main(['--workers', '1'], selection=selection, identity={'group': group})
                 self.assertEqual(done.exception.code, 0)
                 self.assertEqual(commands, selection + ([] if group else ['test_performance']))
-                self.assertEqual((python.call_count, godot.call_count), (1 - group, 1 - group))
+                self.assertEqual((python.call_count, godot.call_count), (int(group == 0),) * 2)
 
     def test_failed_skipped_or_cancelled_groups_block_package_and_release(self):
         jobs = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())['jobs']
-        self.assertEqual(jobs['match-groups']['if'], "github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true'")
+        self.assertEqual(jobs['match-groups']['if'], "github.event_name == 'pull_request'")
+        self.assertEqual(jobs['match-groups']['strategy']['matrix']['group'], list(range(len(groups.CATEGORIES))))
+        self.assertNotIn('DESKTOP_SPLIT_MATCHES', (ROOT / '.github/workflows/desktop.yml').read_text())
         desktop = jobs['desktop']
         self.assertIn('match-groups', desktop['needs'])
         self.assertIn('!cancelled()', desktop['if'])
         steps = desktop['steps']
         gate = steps[0]
         self.assertIn('needs.match-groups.result', gate['env']['GROUP_STATUS'])
-        self.assertIn("&& 'success' || 'skipped'", gate['env']['EXPECTED'])
+        self.assertEqual(gate['env']['EXPECTED'], "${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}")
+        self.assertFalse(any('scripts/ci/check.py' in s.get('run', '') for s in steps))
         self.assertEqual(gate['run'], 'test "$GROUP_STATUS" = "$EXPECTED"')
         verify = next(i for i, s in enumerate(steps) if '--verify .tools/groups' in s.get('run', ''))
         package = next(i for i, s in enumerate(steps) if 'scripts/ci/package.py' in s.get('run', ''))

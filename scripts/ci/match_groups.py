@@ -1,4 +1,9 @@
-"""Opt-in desktop experiment. Plan the same case identities on both hosts."""
+"""Run the desktop tests by category on parallel runners, then verify the union.
+
+Each platform runs four jobs. Group 0 has every parse, model and scene suite,
+the Python lane, coverage and the isolated frame test; the others run one
+match family each, so the slowest family sets the wall time.
+"""
 import argparse
 import json
 import os
@@ -28,7 +33,27 @@ def timings(row):
     return times
 
 
-def plan(platform):
+# Index = matrix group. Group 0 runs no matches; it owns the common lanes.
+CATEGORIES = (
+    ('common', ()),
+    ('jewel', ('test_jewel_matches',)),
+    ('maps', ('test_map_matches',)),
+    ('seeds-classic', ('test_matches', 'test_classic_matches')),
+)
+
+
+def plan(platform=None):
+    """Same category split on both hosts; platform is kept for the callers."""
+    jobs = check.match_jobs()
+    groups = [[label for label, (name, _, _) in jobs.items() if name in families]
+              for _, families in CATEGORIES]
+    if sorted(label for group in groups for label in group) != sorted(jobs):
+        raise ValueError('Categories must cover every match exactly once')
+    return groups
+
+
+def balanced_plan(platform):
+    """Two timing-balanced groups of the #78 experiment, kept for compare_desktop."""
     rows = samples(platform)
     costs = [timings(row) for row in rows]
     weights = {label: median(cost[label] for cost in costs) for label in cases()}
@@ -59,8 +84,8 @@ def common_keys():
 
 
 def verify(paths, identity):
-    if len(paths) != 2:
-        raise ValueError('Expected two reports')
+    if len(paths) != len(CATEGORIES):
+        raise ValueError(f'Expected {len(CATEGORIES)} category reports')
     expected = cases()
     seen = set()
     groups = plan(identity['platform'])
@@ -92,7 +117,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('platform', choices=['macos', 'windows'])
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument('--group', type=int, choices=[0, 1])
+    mode.add_argument('--group', type=int, choices=range(len(CATEGORIES)))
     mode.add_argument('--verify', type=Path)
     args = parser.parse_args()
     sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()

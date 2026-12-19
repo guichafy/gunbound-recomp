@@ -14,9 +14,11 @@ mais recente desse SHA.
 - Na main, `promote` reaproveita os pacotes do run do PR do próprio
   repositório. Não relaxe a conferência de árvore, versão e SHA-256 de
   `promote.py`; forks e o APK assinado continuam construídos na main.
-- No PR, a fila desktop padrão executa todos os casos por plataforma.
-  `DESKTOP_SPLIT_MATCHES` habilita o [experimento da #78](../docs/sdd/MEDIA_CI_76_78.md).
-  O job experimental pulado é esperado quando a variável está desligada.
+- No PR, `match-groups` roda os testes desktop em quatro categorias por
+  plataforma: comuns, JEWEL, mapas e seeds com clássicas. O job desktop só
+  empacota depois de `match_groups.py --verify` aceitar a união. A antiga
+  variável `DESKTOP_SPLIT_MATCHES` da [#78](../docs/sdd/MEDIA_CI_76_78.md)
+  não é mais lida.
 - Confira o checkout parcial de lint ao mudar arquivos usados por testes
   de automação. Mantenha as ações e dependências fixadas e as permissões
   restritas ao job que as usa.

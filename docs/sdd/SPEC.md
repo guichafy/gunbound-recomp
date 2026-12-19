@@ -8,6 +8,13 @@ computador. Somente um login válido abre o lobby em tela cheia com o
 ID do jogador. Separar o progresso e as preferências por conta.
 Aplicar o novo ícone aos executáveis desktop.
 
+## Testes desktop por categoria em paralelo
+
+REQ-01/32/45/52. No PR, executar em paralelo, por plataforma, as
+categorias comuns, JEWEL, mapas e seeds com clássicas. O pacote só pode
+ser gerado se a união tiver cada parse, suíte, teste Python, cobertura,
+teste de desempenho e as 103 partidas exatamente uma vez, sem falhas.
+
 ## CI de PR e publicação na main
 
 REQ-01/32/45/52. O PR deve validar automação, Android e a matriz desktop

@@ -27,9 +27,11 @@ export GUNBOUND_SOUND_XFS="$PWD/.tools/gunbound-client/sound.xfs"
 em série. Inclui 103 partidas (13 seeds, 16 mobiles, 44 de mapas e 30 JEWEL).
 `--quick` omite as quatro suítes de partidas. Para um recorte sem a etapa
 de compilação global, use por exemplo `./scripts/check.sh test_turn_actions test_hud`.
-O comando completo do CI é `python3 scripts/ci/check.py`. Ele importa o
+O comando completo é `python3 scripts/ci/check.py`. Ele importa o
 projeto, divide as partidas entre processos e inclui as suítes de automação
 `test_ci_*.py`, cobertura e relatório em `.tools/check-logs/report.json`.
+No PR, o CI roda o mesmo executor em quatro runners por plataforma, um por
+categoria (`scripts/ci/match_groups.py`), e confere a união dos relatórios.
 Mudanças em regras de combate exigem os testes de modelos e as partidas completas. Mudanças de
 navegação ou input exigem os testes de cena.
 
@@ -80,7 +82,8 @@ O workflow `.github/workflows/desktop.yml` executa o harness em macOS e Windows,
 incluindo 29 partidas, e publica os ZIPs só após validar ambos. A preparação é
 reproduzível com `python scripts/ci/bootstrap.py --no-legacy-sound`; instalar
 antes `.github/requirements-ci.txt`. O runner multiplataforma é
-`python scripts/ci/check.py`; para exportar/empacotar usar
+`python scripts/ci/check.py`, dividido em categorias por
+`python scripts/ci/match_groups.py`; para exportar/empacotar usar
 `python scripts/ci/package.py --platform macos` ou `--platform windows` no SO
 correspondente. O editor vem de `GODOT` (caminho absoluto). O script de versão
 modifica apenas o checkout do build. Detalhes e limites em
