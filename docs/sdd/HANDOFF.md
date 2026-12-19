@@ -1,5 +1,19 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Login local no desktop
+
+[Janela e contas locais](LOCAL_LOGIN.md). No desktop, use New ID no
+primeiro acesso. O primeiro cadastro copia o progresso e as preferências
+anteriores. Game Start abre o lobby em tela cheia com o nome cadastrado.
+O perfil anterior permanece intacto. O Android mantém a entrada direta.
+
+Passaram 372 verificações isoladas. Na GPU do macOS, o login em janela
+levou à tela cheia com o ID de teste até o loading. O app e o ZIP local
+foram atualizados, com assinatura verificada. A cópia extraída carregou
+o iniciador em headless. O usuário confirmou o novo ícone no Dock e o
+login com a conta criada após atualizar o app em Aplicativos.
+Windows, emulador Android e matriz completa ficam para o CI.
+
 ## Retomada no Android
 
 No Android API 36, o OCR reconheceu OK fora da janela de opções. O teste prioriza o botão nativo no mesmo quadro. A captura e o TSV da execução 50453333419 produziram o toque em (356,676). Três testes Python e Ruff passaram. A confirmação no emulador fica no CI.

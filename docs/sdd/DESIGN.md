@@ -1,5 +1,11 @@
 # Design implementado
 
+## Entrada local no desktop
+
+O [iniciador](LOCAL_LOGIN.md) controla a janela e a autenticação local.
+A cena principal recebe o perfil antes de carregar o lobby. O ID fica
+fixo durante a sessão. A sala continua congelando os participantes no Start.
+
 ## Desbloqueio da reposição no JEWEL
 
 A [decisão da CPU](SHOT_IMPACTS.md#ci-do-pr-81) lê a resistência

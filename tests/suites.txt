@@ -1,6 +1,7 @@
 test_projectile_light
 test_runner
 test_scene
+test_local_login
 test_lobby_ui
 test_lobby_art_hd
 test_room_ui

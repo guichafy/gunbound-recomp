@@ -1,5 +1,14 @@
 # Registro de decisões
 
+## ADR-LOGIN-01 — Contas locais
+
+No desktop, a [janela de entrada](LOCAL_LOGIN.md) substitui o acesso
+direto ao lobby. O primeiro ID recebe cópias do progresso e das opções
+do perfil anterior. Cada conta tem arquivos próprios. O ID usa até 12
+caracteres para caber no nome do participante e substitui a edição do
+apelido nessa sessão. Android mantém o fluxo anterior. Não há serviço
+de recuperação de senha nem comunicação remota.
+
 ## Contato dos seis fragmentos
 
 Emenda ao contato da ADR-086 e à [caixa compartilhada](ADUKA_COMBAT_REA.md).
