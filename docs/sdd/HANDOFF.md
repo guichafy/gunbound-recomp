@@ -1,5 +1,9 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Retomada no Android
+
+No Android API 36, o OCR reconheceu OK fora da janela de opções. O teste prioriza o botão nativo no mesmo quadro. A captura e o TSV da execução 50453333419 produziram o toque em (356,676). Três testes Python e Ruff passaram. A confirmação no emulador fica no CI.
+
 ## Encerramento de test_weather_legacy
 
 No segundo CI do PR #82, o macOS registrou recursos em uso após as 68 verificações de clima legado. A suíte agora aguarda a liberação do áudio com o mesmo limite de cinco segundos do teste de mapa. Passaram 69 verificações locais sem alertas. Nova execução no CI pendente.

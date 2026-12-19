@@ -1,5 +1,9 @@
 # Entregas e próximos trabalhos
 
+## Retomada no Android
+
+- [x] Reproduzir o falso OK no emulador API 36 do PR #82 e testar a seleção do botão nativo em vez do texto espúrio.
+
 ## Encerramento de test_weather_legacy
 
 - [x] REQ-26. Verificar a liberação do áudio ao encerrar o teste de clima legado. Passaram 69 verificações locais.
