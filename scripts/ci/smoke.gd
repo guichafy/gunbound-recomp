@@ -73,7 +73,8 @@ func check_media() -> void:
 func run() -> void:
 	for forbidden in ["res://override.cfg", "res://export_credentials.cfg", "res://tests/test_runner.gd", "res://.github/workflows/desktop.yml", "res://assets/xfs/reference/avatar.xfs", "res://assets/xfs/reference/mh.dat"]:
 		check(not FileAccess.file_exists(forbidden) and not ResourceLoader.exists(forbidden), "unexpected private/source resource: " + forbidden)
-	for path in ["res://scenes/main.tscn", "res://scripts/match.gd", "res://assets/hd/pilot_side.png"]:
+	for path in ["res://scenes/main.tscn", "res://scripts/match.gd", "res://assets/hd/pilot_side.png",
+			"res://scenes/launcher.tscn", "res://assets/launcher/icon.png", "res://assets/launcher/poster.png"]:
 		check(ResourceLoader.exists(path), "missing resource: " + path)
 	for path in ["res://assets/xfs/shop/catalog.json", "res://assets/xfs/avatars/catalog.json", "res://assets/classic/manifest.json", "res://assets/xfs/result/catalog.json", "res://assets/xfs/jewel/catalog.json", "res://assets/xfs/jewel/combat.json"]:
 		check(FileAccess.file_exists(path), "missing catalog: " + path)

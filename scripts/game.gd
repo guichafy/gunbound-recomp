@@ -73,6 +73,7 @@ var ui = UIFactory.new()
 var model = Match.new()
 var player_turn: TurnActions
 var profile = null
+var account_id := ""
 # PopupGameOptions values; saved next to the profile (tests isolate both).
 var options
 var sound = null
@@ -185,6 +186,8 @@ func _ready() -> void:
 	if profile == null:
 		profile = Profile.new()
 	profile.load_profile()
+	if not account_id.is_empty():
+		profile.nickname = account_id
 	profile.grant_test_funds()
 	profile.grant_offline_avatars()
 	if options == null:
@@ -248,7 +251,8 @@ func replace_root() -> void:
 func read_room_nickname() -> bool:
 	if screen != "menu" or menu == null or not is_instance_valid(menu.nickname_input):
 		return false
-	profile.nickname = profile.clean_nickname(menu.nickname_input.text)
+	if account_id.is_empty():
+		profile.nickname = profile.clean_nickname(menu.nickname_input.text)
 	return true
 
 ## Drops the room controls after replace_root has queued them for deletion.
@@ -295,6 +299,7 @@ func show_menu() -> void:
 		"set_weather": set_weather, "set_mode": set_room_mode, "show_items": show_items, "start": begin_loading, "show_shop": show_shop,
 		"show_help": show_help, "leave": show_lobby, "commit_items": commit_items,
 		"options": options, "apply_options": apply_options, "save_settings": save_front_settings, "weather_label": weather_label})
+	menu.nickname_input.editable = account_id.is_empty()
 	menu.figures.paint = draw_room_figures
 	menu.show_vehicle(vehicle)
 	if player_random:
@@ -922,7 +927,7 @@ func apply_options() -> void:
 
 func save_front_settings(nickname: String) -> bool:
 	var previous: String = profile.nickname
-	profile.nickname = profile.clean_nickname(nickname)
+	profile.nickname = profile.clean_nickname(nickname) if account_id.is_empty() else account_id
 	if not profile.save_profile():
 		profile.nickname = previous
 		return false

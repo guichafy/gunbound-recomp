@@ -13,9 +13,11 @@ config_version=5
 config/name="Gunbound Recomp"
 config/description="Treino de artilharia 2D por turnos contra o computador."
 config/version="0.20.5"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/launcher.tscn"
+run/main_scene.android="res://scenes/main.tscn"
+boot_splash/show_image=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://assets/hd/pilot_side.png"
+config/icon="res://assets/launcher/icon.png"
 
 [display]
 

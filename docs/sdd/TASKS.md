@@ -1,5 +1,14 @@
 # Entregas e próximos trabalhos
 
+## Login local no desktop
+
+- [x] REQ-LOGIN-01. Criar [ícone, janela e cadastro](LOCAL_LOGIN.md),
+  separar os perfis, entrar em tela cheia com o ID cadastrado e conferir
+  o fluxo gráfico no macOS. Passaram 372 verificações focais e a
+  conferência da assinatura do app e da cópia extraída do ZIP.
+- [x] Confirmar com o usuário o ícone no Dock e o login após a instalação.
+- [ ] Validar a matriz de CI, incluindo o pacote Windows e o Android.
+
 ## Retomada no Android
 
 - [x] Reproduzir o falso OK no emulador API 36 do PR #82 e testar a seleção do botão nativo em vez do texto espúrio.

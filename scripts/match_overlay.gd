@@ -137,6 +137,7 @@ func show_settings(host) -> void:
 		func(): accept_settings(host), close,
 		func(index: int): settings_draft.difficulty=index,
 		func(mode: String): settings_draft.weather=mode)
+	settings_popup.nickname_input.editable = host.account_id.is_empty()
 	settings_popup.changed.connect(host.apply_options)
 	settings_popup.cancelled.connect(close)
 	layer.add_child(settings_popup)

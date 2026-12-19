@@ -1,5 +1,13 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Entrada local no desktop
+
+REQ-LOGIN-01 e REQ-01/02/27–30/49/52. Abrir o [login](LOCAL_LOGIN.md)
+em janela ajustada à área útil. New ID deve cadastrar uma conta neste
+computador. Somente um login válido abre o lobby em tela cheia com o
+ID do jogador. Separar o progresso e as preferências por conta.
+Aplicar o novo ícone aos executáveis desktop.
+
 ## CPU no JEWEL e reposição de alvos
 
 REQ-32 e REQ-JEWEL-46. Se todas as joias em jogo forem negativas e o
@@ -704,7 +712,7 @@ A entrada é o lobby do `gamelist_back.img` (gelo e torre azul), não o
 `gamelistmode.img`. Create abre a sala 1×1 do `ready_back.img`. EXIT do lobby
 encerra o jogo; EXIT da sala volta ao lobby. AVATAR abre a loja já existente
 e a saída da loja volta à tela que a abriu. Buddy não é colocado. Ranking e
-Join ficam desabilitados. Não há rede, contas nem multiplayer.
+Join ficam desabilitados. Não há rede, contas remotas nem multiplayer.
 
 O cartão mostra o apelido do perfil. Na ADR-096, Rank era `profile.level()`; essa apresentação foi substituída
 pela ADR-102: patente atribuída própria, GM20 por padrão. GP continua XP local. O chat é local: uma linha de sistema e o eco
@@ -958,7 +966,7 @@ permanecem. REQ-19/12 relacionados. Plano/limites em [HD_ASSETS_0_6.md](HD_ASSET
 
 ## Fora da entrega atual
 
-Multiplayer, salas privadas, busca de adversários, ranking, contas, reconexão,
+Multiplayer, salas privadas, busca de adversários, ranking, contas remotas, reconexão,
 2×2 e demais formatos, campanha, monetização e distribuição pública.
 O protótipo é gratuito. Mobile vem após desktop; UI/UX, controles, cross-play e
 progresso compartilhado serão discutidos nessa etapa, sem decisão antecipada.

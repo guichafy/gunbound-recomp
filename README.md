@@ -23,6 +23,18 @@ and Avatar Shop.
 
 GPU captures from the current game, 1920×1080 ([how to regenerate](docs/readme/README.md)).
 
+## Desktop sign-in
+
+Choose **New ID** and use 3–12 letters (A–Z), digits or underscores for your ID.
+Choose a unique local password of 8–128 characters and confirm it. Select
+**Create ID**, enter the password again and choose **Game Start** to open
+the full-screen lobby. **Option** changes the launcher language and lets
+you remember the ID. Password recovery is unavailable.
+
+The first account on this computer copies any previous local progress and
+settings. The original files stay in place. Each additional account starts
+with its own profile. See [Local accounts](docs/sdd/LOCAL_LOGIN.md).
+
 ## Vision
 
 1. **Fidelity.** Reproduce the **proven** behavior of the original client and server rather
@@ -58,7 +70,7 @@ The full methodology is in [docs/PORTE.md](docs/PORTE.md).
 | | |
 |---|---|
 | Source version | **0.20.5** (single source of truth: `application/config/version` in `project.godot`) |
-| Playable flow | Lobby → 1v1 room → 5-second transition showing the map and spawns → match on the selected classic map → the client's WIN/LOSE window, with OK returning to the room; shop and local profile |
+| Playable flow | Local desktop login → Lobby → 1v1 room → 5-second transition showing the map and spawns → match on the selected classic map → the client's WIN/LOSE window, with OK returning to the room; shop and local profile |
 | Validation | Results, dates, and limits for each change are recorded in [HANDOFF](docs/sdd/HANDOFF.md). The full harness includes Godot suites, Python tests, and 29 matches; `--quick` skips the long match suites. Earlier results do not validate later changes |
 | Exported application | Local build at `builds/Gunbound Recomp.app`, excluded from Git. The exported 0.20.5 build does not include all subsequent `main` changes; re-export and verify its signature as described in [Development](docs/DESENVOLVIMENTO.md) |
 
