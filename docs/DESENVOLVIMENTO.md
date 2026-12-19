@@ -30,7 +30,7 @@ de compilação global, use por exemplo `./scripts/check.sh test_turn_actions te
 O comando completo é `python3 scripts/ci/check.py`. Ele importa o
 projeto, divide as partidas entre processos e inclui as suítes de automação
 `test_ci_*.py`, cobertura e relatório em `.tools/check-logs/report.json`.
-No PR, o CI roda o mesmo executor em quatro runners por plataforma, um por
+No PR, o CI roda o mesmo executor em cinco runners por plataforma, um por
 categoria (`scripts/ci/match_groups.py`), e confere a união dos relatórios.
 Mudanças em regras de combate exigem os testes de modelos e as partidas completas. Mudanças de
 navegação ou input exigem os testes de cena.

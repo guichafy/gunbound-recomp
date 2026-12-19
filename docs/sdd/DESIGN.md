@@ -8,10 +8,11 @@ fixo durante a sessão. A sala continua congelando os participantes no Start.
 
 ## Testes desktop por categoria em paralelo
 
-O job `match-groups` roda `match_groups.py --group N` para N de 0 a 3 em
+O job `match-groups` roda `match_groups.py --group N` para N de 0 a 4 em
 macOS e Windows. O grupo 0 recebe as faixas comuns de `check.py`; os
-demais, só as partidas da sua família. O job desktop de cada plataforma
-baixa os quatro `report.json`, confere a união e importa o projeto antes
+demais, só as partidas da sua família; o JEWEL fica dividido pela paridade
+do shard entre os grupos 1 e 2. O job desktop de cada plataforma
+baixa os cinco `report.json`, confere a união e importa o projeto antes
 do pacote. Na main, os grupos não rodam.
 
 ## CI de PR e publicação na main

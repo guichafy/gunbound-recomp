@@ -47,7 +47,9 @@
 ## Testes desktop por categoria em paralelo
 
 - [x] Dividir os testes do PR em quatro categorias por plataforma e
-  conferir a união antes do pacote.
+  conferir a união antes do pacote. Run 50525866301: os oito grupos
+  passaram; o JEWEL no Windows levou 31,3 min.
+- [x] Dividir o JEWEL em dois grupos pela paridade do shard.
 - [ ] Medir no GitHub Actions o tempo até o check desktop e os minutos de
   runner das categorias.
 

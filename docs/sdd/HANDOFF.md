@@ -63,12 +63,13 @@ Falta validar o conjunto no GitHub Actions.
 
 ## Testes desktop por categoria em paralelo
 
-No PR, cada plataforma roda quatro runners: comuns, JEWEL, mapas e seeds
-com clássicas. A estimativa, a partir dos relatórios do PR 83, é de cerca
-de 30 minutos até o check desktop, contra cerca de 57, com cerca de 50% a
-mais de minutos de runner. Passaram localmente
-173 testes de automação, Ruff com as regras do CI e actionlint. A medição
-real fica para o run deste PR.
+No PR, cada plataforma roda cinco runners: comuns, JEWEL pares, JEWEL
+ímpares, mapas e seeds com clássicas. No [run 50525866301](https://github.com/guichafy/gunbound-recomp/actions/runs/50525866301),
+ainda com quatro grupos, todos passaram e o run levou 37,4 min do início
+ao último check, contra cerca de 58 no PR 83; o JEWEL inteiro levou
+31,3 min no Windows e definia o tempo. A divisão do JEWEL foi feita depois desse run e
+ainda não foi medida. Passaram localmente 173 testes de automação, Ruff
+com as regras do CI e actionlint.
 
 ## CI de PR e publicação na main
 

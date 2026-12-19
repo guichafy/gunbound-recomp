@@ -50,13 +50,20 @@ por escolha do usuário. No [run do PR 83](https://github.com/guichafy/gunbound-
 o runner macOS (3 workers) somou cerca de 153 minutos de duração de
 processos em 54 minutos de parede: a faixa de suítes já rodava ao lado
 das partidas, com os workers ocupados o tempo todo. O tempo de CPU não
-foi medido. Cada plataforma passa a usar quatro runners: comuns
-(parse, suítes, Python, cobertura e desempenho), JEWEL, mapas e seeds com
-clássicas. O inventário, a identidade dos relatórios e os bloqueios de
-`match_groups.py` são os da #78. Estimativa, não medição: cerca de 30
-minutos até o check desktop, contra cerca de 57, com cerca de 50% a mais de
-minutos de runner (cada job repete checkout, bootstrap e importação) e até
-quatro runners macOS simultâneos por PR. A variável `DESKTOP_SPLIT_MATCHES`
+foi medido. Cada plataforma passa a usar cinco runners: comuns
+(parse, suítes, Python, cobertura e desempenho), JEWEL com shards pares,
+JEWEL com shards ímpares, mapas e seeds com clássicas. O inventário, a identidade dos relatórios e os bloqueios de
+`match_groups.py` são os da #78.
+
+Emenda: o primeiro run com quatro categorias ([50525866301](https://github.com/guichafy/gunbound-recomp/actions/runs/50525866301))
+passou em 37,4 minutos do início ao último check, contra cerca de 58 no
+PR 83. Ele mediu o JEWEL inteiro em 31,3 minutos no Windows, contra 19,7
+do grupo comum: o JEWEL sozinho, com 4 workers, somou 110 minutos de processos e
+teve um caso de 8,5 minutos. Por isso ele foi dividido em dois grupos pela
+paridade do shard (59 e 51 minutos de processos nesse run). Estimativa, não
+medição: o caminho crítico passa a ser o grupo comum, perto de 20 minutos,
+com cerca de 50% a mais de minutos de runner (cada job repete checkout,
+bootstrap e importação) e até cinco runners macOS simultâneos por PR. A variável `DESKTOP_SPLIT_MATCHES`
 deixa de ser lida.
 
 ## CI de PR e publicação na main
