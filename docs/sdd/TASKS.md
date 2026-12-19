@@ -2,6 +2,8 @@
 
 ## Contato dos seis fragmentos
 
+- [x] REQ-04/05. Reproduzir no PE o dano do Armor no Bigfoot inclinado e corrigir a regressão de Miramo A.
+
 - [x] REQ-04/05/08/19/45. Emular emissão e contato, corrigir o deslocamento
   vertical compartilhado e comparar os seis impactos em Miramo Town A.
   Oráculo reproduzido, Ruff e 5.168 verificações locais aprovadas.

@@ -8,7 +8,7 @@ REQ-04/05/07/08/19/23–26/35–38/44/45/52 e REQ-JEWEL-46. Seguimento da
 | Cenário | Contato corrigido | HP perdido no Godot |
 |---|---|---:|
 | Degrau, Bigfoot, atributos zerados | `(237,452)` | 149, antes 626 |
-| Miramo Town A, Bigfoot, atributos zerados | `(390,1375)` | 158, antes 667 |
+| Miramo Town A, Bigfoot, atributos zerados | `(390,1375)` | 164, antes 158 e 667 |
 | Degrau, Bigfoot, Ataque +50, Defesa −50, Force inicial de 20 | `(237,452)` | 392 |
 | Degrau, Bigfoot, Ataque −50, Defesa +50, sem Force | `(237,452)` | 25 |
 | Degrau, Knight em ação normal, atributos zerados | `(237,452)` | 121 |
@@ -19,8 +19,11 @@ degrau retorna o mesmo pixel e preserva os atores, o terreno e os eventos
 na origem. No trecho neutro do degrau, um tick do PE executado em Unicorn
 usou o mesmo segmento, a mesma rotina de seleção de corpo e o mesmo
 consumidor de dano. No caso Miramo, a caixa e o trecho gravados foram
-transladados na sonda do PE e o centro foi fornecido com a mesma geometria
-da ponte Godot. O oráculo assinado injeta Ataque, Defesa e Force no cálculo.
+transladados na sonda do PE. No PR #82, o replay passou a executar
+`45f300` e `45f5d0` também dentro de `45db20`. Para o ponto de apoio
+(398,1391) e ângulo nativo +30°, o deslocamento é (6,0). O centro é
+(404,1378). A sonda anterior fornecia (404,1381) com as rotinas de
+inclinação desativadas. O contato permanece em (390,1375). O oráculo assinado injeta Ataque, Defesa e Force no cálculo.
 O deslocamento do cano e a trajetória completa continuam sendo do porte.
 
 ## Evidência de implementação
