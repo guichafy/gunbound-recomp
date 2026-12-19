@@ -1,6 +1,6 @@
 coverage==7.18.0
 Pillow==13.0.0
-ruff==0.17.6
+ruff==0.17.7
 PyYAML==6.0.4
 numpy==2.5.5
 opencv-python-headless==5.1.0.95
