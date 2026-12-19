@@ -14,8 +14,8 @@ mais recente desse SHA.
 - Na main, `promote` reaproveita os pacotes do run do PR do próprio
   repositório. Não relaxe a conferência de árvore, versão e SHA-256 de
   `promote.py`; forks e o APK assinado continuam construídos na main.
-- No PR, `match-groups` roda os testes desktop em quatro categorias por
-  plataforma: comuns, JEWEL, mapas e seeds com clássicas. O job desktop só
+- No PR, `match-groups` roda os testes desktop em cinco categorias por
+  plataforma: comuns, JEWEL pares, JEWEL ímpares, mapas e seeds com clássicas. O job desktop só
   empacota depois de `match_groups.py --verify` aceitar a união. A antiga
   variável `DESKTOP_SPLIT_MATCHES` da [#78](../docs/sdd/MEDIA_CI_76_78.md)
   não é mais lida.

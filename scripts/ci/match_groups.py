@@ -1,8 +1,9 @@
 """Run the desktop tests by category on parallel runners, then verify the union.
 
-Each platform runs four jobs. Group 0 has every parse, model and scene suite,
-the Python lane, coverage and the isolated frame test; the others run one
-match family each, so the slowest family sets the wall time.
+Each platform runs five jobs. Group 0 has every parse, model and scene suite,
+the Python lane, coverage and the isolated frame test; the others run match
+families. JEWEL, the slowest family, is split by alternating shards so no
+single family sets the wall time.
 """
 import argparse
 import json
@@ -33,20 +34,24 @@ def timings(row):
     return times
 
 
-# Index = matrix group. Group 0 runs no matches; it owns the common lanes.
+# Index = matrix group: (name, match families, part, parts). A family split
+# into parts keeps the shards whose index modulo parts equals part. Group 0
+# runs no matches; it owns the common lanes. Run 50525866301 measured the
+# whole JEWEL family alone at 31 min on Windows, so it takes two runners.
 CATEGORIES = (
-    ('common', ()),
-    ('jewel', ('test_jewel_matches',)),
-    ('maps', ('test_map_matches',)),
-    ('seeds-classic', ('test_matches', 'test_classic_matches')),
+    ('common', (), 0, 1),
+    ('jewel-even', ('test_jewel_matches',), 0, 2),
+    ('jewel-odd', ('test_jewel_matches',), 1, 2),
+    ('maps', ('test_map_matches',), 0, 1),
+    ('seeds-classic', ('test_matches', 'test_classic_matches'), 0, 1),
 )
 
 
 def plan(platform=None):
     """Same category split on both hosts; platform is kept for the callers."""
     jobs = check.match_jobs()
-    groups = [[label for label, (name, _, _) in jobs.items() if name in families]
-              for _, families in CATEGORIES]
+    groups = [[label for label, (name, shard, _) in jobs.items() if name in families and shard % parts == part]
+              for _, families, part, parts in CATEGORIES]
     if sorted(label for group in groups for label in group) != sorted(jobs):
         raise ValueError('Categories must cover every match exactly once')
     return groups

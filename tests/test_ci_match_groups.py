@@ -53,12 +53,15 @@ class GroupTests(unittest.TestCase):
 
     def test_categories_isolate_the_common_lanes_and_each_family(self):
         plan = groups.plan()
-        self.assertEqual([name for name, _ in groups.CATEGORIES], ['common', 'jewel', 'maps', 'seeds-classic'])
+        self.assertEqual([category[0] for category in groups.CATEGORIES],
+                         ['common', 'jewel-even', 'jewel-odd', 'maps', 'seeds-classic'])
         self.assertEqual(plan[0], [])
-        families = [{groups.check.match_jobs()[label][0] for label in group} for group in plan[1:]]
-        self.assertEqual(families, [{'test_jewel_matches'}, {'test_map_matches'},
+        jobs = groups.check.match_jobs()
+        families = [{jobs[label][0] for label in group} for group in plan[1:]]
+        self.assertEqual(families, [{'test_jewel_matches'}, {'test_jewel_matches'}, {'test_map_matches'},
                                     {'test_matches', 'test_classic_matches'}])
-        self.assertEqual(list(map(len, plan)), [0, 30, 44, 29])
+        self.assertEqual(list(map(len, plan)), [0, 15, 15, 44, 29])
+        self.assertEqual([{jobs[label][1] % 2 for label in group} for group in plan[1:3]], [{0}, {1}])
         self.assertEqual(plan, groups.plan('windows'))
         with patch.object(groups, 'CATEGORIES', groups.CATEGORIES[:-1]), \
                 self.assertRaisesRegex(ValueError, 'every match'):

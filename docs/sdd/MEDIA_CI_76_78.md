@@ -84,7 +84,7 @@ de configuração e contratos, sem exportação local nem dispositivo físico.
 
 ## Experimento da [issue 78](https://github.com/guichafy/gunbound-recomp/issues/78)
 
-> Substituído pela divisão por categoria em quatro runners, sempre ativa
+> Substituído pela divisão por categoria em cinco runners, sempre ativa
 > nos PRs (DECISIONS, “Testes desktop por categoria em paralelo”). A
 > variável deixou de ser lida; o simulador abaixo continua como histórico.
 

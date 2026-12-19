@@ -11,7 +11,7 @@ Aplicar o novo ícone aos executáveis desktop.
 ## Testes desktop por categoria em paralelo
 
 REQ-01/32/45/52. No PR, executar em paralelo, por plataforma, as
-categorias comuns, JEWEL, mapas e seeds com clássicas. O pacote só pode
+categorias comuns, JEWEL (em duas metades), mapas e seeds com clássicas. O pacote só pode
 ser gerado se a união tiver cada parse, suíte, teste Python, cobertura,
 teste de desempenho e as 103 partidas exatamente uma vez, sem falhas.
 
