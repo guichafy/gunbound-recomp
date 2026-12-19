@@ -29,6 +29,24 @@ class NativeUITests(unittest.TestCase):
                 device.screenshot('jewel')
             self.assertEqual(device.run.call_count, 3)
 
+    def test_options_tap_prefers_native_button_over_false_positive_ocr(self):
+        import tempfile
+        from unittest.mock import Mock,patch
+        spec=importlib.util.spec_from_file_location('ui_test',ROOT/'scripts/ci/android_ui_smoke.py')
+        ui=importlib.util.module_from_spec(spec);spec.loader.exec_module(ui)
+        header='level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n'
+        wrong=header+'5\t1\t69\t1\t1\t1\t561\t646\t111\t84\t32.739235\tOK\n'
+        with tempfile.TemporaryDirectory() as temp:
+            device=object.__new__(ui.Device)
+            device.output=Path(temp)
+            device.actions_attempted=[]
+            device.run=Mock(return_value=(FIXTURE.parent/'options_api36.png').read_bytes())
+            with patch.object(ui,'ocr_output',return_value=wrong):
+                device.tap_text('OK',label='foreground-unpause')
+            args=device.run.call_args.args
+            self.assertEqual(args[:3],('shell','input','tap'))
+            self.assertTrue(350<=int(args[3])<=365 and 670<=int(args[4])<=685)
+
     def test_resuming_options_waits_past_the_stale_popup_frame_before_back(self):
         import tempfile
         from unittest.mock import patch

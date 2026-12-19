@@ -375,8 +375,17 @@ class Device:
         return tsv
 
     def locate_text(self,pattern,label='target'):
+        tsv=self.read_tsv(label)
+        # OCR can label the terrain behind the options popup as a single OK.
+        # Prefer the actual button in the same frame, rejecting duplicates.
+        buttons=native_targets(self.output/(label+'.png'),pattern) if pattern=='OK' else []
+        if len(buttons)>1:raise ValueError('Native raster target ambiguous')
         try:
-            target=text_target(self.read_tsv(label),pattern)
+            if buttons:
+                target=buttons[0]
+                (self.output/(label+'-native.json')).write_text(json.dumps(target,indent=2)+'\n')
+            else:
+                target=text_target(tsv,pattern)
         except ValueError as error:
             if 'missing' not in str(error):raise
             found=native_targets(self.output/(label+'.png'),pattern)
