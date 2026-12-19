@@ -1,5 +1,11 @@
 # Entregas e próximos trabalhos
 
+## Dependências do CI — REQ-52
+
+- [x] Revisar #70, #71, #72, #74 e #75 e validar as cinco versões juntas
+  no Python 3.13 local, com 156 testes de automação aprovados.
+- [ ] Confirmar o conjunto na matriz desktop e no Android pelo GitHub Actions.
+
 ## Impacto dos 48 tiros
 
 - [x] Rastrear no Ghidra as 48 armas e comparar o cálculo comum com x86.

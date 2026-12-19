@@ -1,5 +1,12 @@
 # Registro de decisões
 
+## Dependências do CI — REQ-52
+
+REQ-52. Integrar OpenCV headless 5.1.0.95 (#70) e NumPy 2.5.5 (#72)
+juntos. O pip reproduziu o conflito do #72 isolado no Python 3.13 porque
+OpenCV 4.12.0.88 exige NumPy abaixo de 2.3. Ruff 0.17.6 (#71), coverage
+7.18.0 (#74) e PyYAML 6.0.4 (#75) também ficam fixados no mesmo arquivo.
+
 ## Impasse da CPU no JEWEL — REQ-32 e REQ-JEWEL-46
 
 No [PR 81](SHOT_IMPACTS.md#ci-do-pr-81) a preferência da CPU por evitar

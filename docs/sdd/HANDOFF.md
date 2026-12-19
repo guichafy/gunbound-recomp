@@ -1,5 +1,13 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Dependências do CI — REQ-52
+
+Os PRs #70, #71, #74 e #75 passaram individualmente no GitHub.
+O [par OpenCV e NumPy](DECISIONS.md#dependências-do-ci--req-52) resolve
+o conflito do #72. No Python 3.13, com as edições locais do workflow,
+passaram pip check, Ruff, actionlint e 156 testes de automação.
+Falta validar o conjunto no GitHub Actions.
+
 ## Impacto dos 48 tiros
 
 18/12/2026. [Matriz dos 16 mobiles](SHOT_IMPACTS.md). O cálculo comum
