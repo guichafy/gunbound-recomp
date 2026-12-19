@@ -117,6 +117,12 @@ class DesktopPackages(unittest.TestCase):
             self.assertIn('Windows/GunboundRecomp.exe', zipped.namelist())
             self.assertIn('Windows/XFS_ATTRIBUTION.md', zipped.namelist())
         self.assertIn(archive.name, archive.with_suffix('.zip.sha256').read_text())
+        self.assertNotIn('tree', manifest)
+        smoke = 'PACKAGED MEDIA: PASS (16 mobiles, 48 combinations)\nPACKAGED COMBAT: PASS (48 shots)\nPACKAGED SMOKE: PASS'
+        result = self.package.write_manifest(archive, 'windows', '0.20.6', 'a' * 40, '4.7.2.stable', smoke, 'b' * 40)
+        self.assertEqual(json.loads(result.read_text())['tree'], 'b' * 40)
+        with self.assertRaisesRegex(ValueError, 'tree'):
+            self.package.write_manifest(archive, 'windows', '0.20.6', 'a' * 40, '4.7.2.stable', smoke, 'HEAD')
 
     def test_windows_smoke_can_use_engine_log_without_stdout(self):
         engine_log = self.root / 'engine.log'

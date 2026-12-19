@@ -216,14 +216,17 @@ def prepare_client(root: Path, source: Path | None = None, legacy_sound: bool = 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', choices=['android'])
+    parser.add_argument('--skip-client', action='store_true', help='Omit TestClient fixtures for package-only builds')
     parser.add_argument('--skip-godot', action='store_true', help='Use the installed editor; prepare only test evidence')
     parser.add_argument('--skip-templates', action='store_true', help='Prepare tests without export templates')
     parser.add_argument('--client-source', type=Path, help='Copy verified TestClient inputs from a local directory')
     parser.add_argument('--no-legacy-sound', action='store_true', help='Do not prepare the historical sibling sound path')
     args = parser.parse_args()
     binary = None if args.skip_godot else prepare_godot(ROOT, not args.skip_templates, args.target)
-    prepare_client(ROOT, args.client_source, not args.no_legacy_sound)
-    values = {'GUNBOUND_SOUND_XFS': str((ROOT / '.tools/gunbound-client/sound.xfs').resolve())}
+    values = {}
+    if not args.skip_client:
+        prepare_client(ROOT, args.client_source, not args.no_legacy_sound)
+        values['GUNBOUND_SOUND_XFS'] = str((ROOT / '.tools/gunbound-client/sound.xfs').resolve())
     if binary:
         values['GODOT'] = str(binary)
     if args.target == 'android':

@@ -44,6 +44,13 @@
   no Python 3.13 local, com 156 testes de automação aprovados.
 - [ ] Confirmar o conjunto na matriz desktop e no Android pelo GitHub Actions.
 
+## CI de PR e publicação na main
+
+- [x] Separar validação e publicação e verificar o [merge do PR 81](CI_RELEASE_MAIN.md).
+- [x] Promover na main os pacotes do run do PR com árvore, versão e
+  SHA-256 conferidos (`promote.py`), com build sem suítes para forks.
+- [ ] Confirmar a matriz no próximo PR e medir o fluxo de publicação no merge.
+
 ## Impacto dos 48 tiros
 
 - [x] Rastrear no Ghidra as 48 armas e comparar o cálculo comum com x86.

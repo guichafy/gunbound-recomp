@@ -6,6 +6,15 @@ O [iniciador](LOCAL_LOGIN.md) controla a janela e a autenticação local.
 A cena principal recebe o perfil antes de carregar o lobby. O ID fica
 fixo durante a sessão. A sala continua congelando os participantes no Start.
 
+## CI de PR e publicação na main
+
+O job de versão [confere o merge](CI_RELEASE_MAIN.md) antes dos builds
+da main e informa o run do PR de origem. No PR, o check obrigatório de
+lint reúne o resultado da automação, versão, matriz desktop e Android.
+Na main, o job `promote` baixa os pacotes desse run e os confere com
+`scripts/ci/promote.py`; o desktop e o Android só rodam quando não há
+run promovível ou quando a publicação Android assinada está ligada.
+
 ## Desbloqueio da reposição no JEWEL
 
 A [decisão da CPU](SHOT_IMPACTS.md#ci-do-pr-81) lê a resistência

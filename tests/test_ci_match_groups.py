@@ -101,7 +101,7 @@ class GroupTests(unittest.TestCase):
 
     def test_failed_skipped_or_cancelled_groups_block_package_and_release(self):
         jobs = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())['jobs']
-        self.assertEqual(jobs['match-groups']['if'], "vars.DESKTOP_SPLIT_MATCHES == 'true'")
+        self.assertEqual(jobs['match-groups']['if'], "github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true'")
         desktop = jobs['desktop']
         self.assertIn('match-groups', desktop['needs'])
         self.assertIn('!cancelled()', desktop['if'])

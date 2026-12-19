@@ -61,6 +61,14 @@ o conflito do #72. No Python 3.13, com as edições locais do workflow,
 passaram pip check, Ruff, actionlint e 156 testes de automação.
 Falta validar o conjunto no GitHub Actions.
 
+## CI de PR e publicação na main
+
+[Fluxo e limites](CI_RELEASE_MAIN.md). A main promove os pacotes do run
+do PR quando o PR é do próprio repositório e a versão e a árvore batem;
+senão reconstrói sem as suítes. Passaram localmente 172 testes
+de automação, Ruff com as regras do CI e actionlint. Pendente validar no
+GitHub o primeiro PR e o merge com promoção, incluindo tempo e pacotes.
+
 ## Impacto dos 48 tiros
 
 18/12/2026. [Matriz dos 16 mobiles](SHOT_IMPACTS.md). O cálculo comum

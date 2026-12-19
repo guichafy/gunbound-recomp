@@ -28,8 +28,9 @@ env:
   SUITE_TIMEOUT: '900'
 
 jobs:
-  lint:
-    name: Lint and automation tests
+  automation:
+    name: Run lint and automation tests
+    if: github.event_name == 'pull_request'
     concurrency:
       group: ${{ format('desktop-{0}-lint', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -76,12 +77,20 @@ jobs:
     concurrency:
       group: ${{ format('desktop-{0}-version', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    needs: lint
+    needs: automation
+    if: >-
+      !cancelled() && ((github.event_name == 'pull_request' && needs.automation.result == 'success') ||
+      (github.event_name == 'push' && needs.automation.result == 'skipped'))
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       version: ${{ steps.release.outputs.version }}
       sha: ${{ steps.release.outputs.sha }}
+      source_run: ${{ steps.reuse.outputs.source_run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,6 +102,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+      - name: Verify merged PR and tested source tree
+        id: merge
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/ci/verify_merge.py
       - id: release
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -103,15 +118,50 @@ jobs:
           else
             python scripts/ci/release.py
           fi
+      - name: Record the release plan built by this PR run
+        if: github.event_name == 'pull_request'
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+        run: >-
+          python scripts/ci/promote.py plan --output release-plan/release-plan.json
+          --version "$RELEASE_VERSION" --sha "$RELEASE_SHA" --tree "$(git rev-parse 'HEAD^{tree}')"
+      - name: Upload the release plan for promotion on main
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-plan
+          path: release-plan/release-plan.json
+          if-no-files-found: error
+          retention-days: 14
+      # A missing or expired plan is not an error: main then rebuilds.
+      - name: Download the release plan of the verified PR run
+        if: github.event_name == 'push' && steps.merge.outputs.source_run != ''
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-plan
+          path: release-plan
+          run-id: ${{ steps.merge.outputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Promote only the same version and tree, otherwise rebuild
+        id: reuse
+        if: github.event_name == 'push'
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          SOURCE_RUN: ${{ steps.merge.outputs.source_run }}
+        run: >-
+          python scripts/ci/promote.py decide --plan release-plan/release-plan.json
+          --source-run "$SOURCE_RUN" --version "$RELEASE_VERSION" --tree "$(git rev-parse 'HEAD^{tree}')"
 
       - name: Summarize historical desktop projections
-        if: vars.DESKTOP_SPLIT_MATCHES == 'true'
+        if: github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true'
         run: python scripts/ci/compare_desktop.py --summary >> "$GITHUB_STEP_SUMMARY"
 
   match-groups:
     name: Desktop experiment (${{ matrix.platform }}, group ${{ matrix.group }})
-    if: vars.DESKTOP_SPLIT_MATCHES == 'true'
-    needs: [lint, version]
+    if: github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true'
+    needs: version
     concurrency:
       group: ${{ format('desktop-{0}-experiment-{1}-{2}', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id, matrix.platform, matrix.group) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -183,10 +233,13 @@ jobs:
     concurrency:
       group: ${{ format('desktop-{0}-desktop-{1}', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id, matrix.platform) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    needs: [lint, version, match-groups]
+    needs: [version, match-groups]
     # A skipped experiment is normal only when disabled. A failed experiment
     # must fail the required desktop checks instead of skipping them.
-    if: "!cancelled() && needs.lint.result == 'success' && needs.version.result == 'success'"
+    # On main, only a fork PR or a manual fallback rebuilds; same-repo PR packages are promoted.
+    if: >-
+      !cancelled() && needs.version.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.version.outputs.source_run == '')
     strategy:
       fail-fast: false
       matrix:
@@ -201,7 +254,7 @@ jobs:
       - name: Require the expected group status
         env:
           GROUP_STATUS: ${{ needs.match-groups.result }}
-          EXPECTED: ${{ vars.DESKTOP_SPLIT_MATCHES == 'true' && 'success' || 'skipped' }}
+          EXPECTED: ${{ github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true' && 'success' || 'skipped' }}
         run: test "$GROUP_STATUS" = "$EXPECTED"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -222,9 +275,10 @@ jobs:
           cache: pip
           cache-dependency-path: .github/requirements-ci.txt
       - run: python -m pip install -r .github/requirements-ci.txt
-      - name: Install verified editor, templates and original test inputs
-        run: python scripts/ci/bootstrap.py --no-legacy-sound
+      - name: Install verified editor, templates and PR test inputs
+        run: python scripts/ci/bootstrap.py --no-legacy-sound ${{ github.event_name == 'push' && '--skip-client' || '' }}
       - name: Fast cross-platform audio reproducibility checks
+        if: github.event_name == 'pull_request'
         env:
           PYTHONPATH: tests
         run: >-
@@ -236,19 +290,22 @@ jobs:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: python scripts/ci/release.py --apply "$RELEASE_VERSION"
       - name: Parse, all model/scene suites, 29 regressions + 44 map + 30 JEWEL matches and Python coverage
-        if: vars.DESKTOP_SPLIT_MATCHES != 'true'
+        if: github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES != 'true'
         run: python scripts/ci/check.py
       - name: Download both reports for this platform
-        if: vars.DESKTOP_SPLIT_MATCHES == 'true'
+        if: github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: group-${{ matrix.platform }}-*
           path: .tools/groups
       - name: Verify complete groups before importing for export
-        if: vars.DESKTOP_SPLIT_MATCHES == 'true'
+        if: github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true'
         env:
           RELEASE_SHA: ${{ needs.version.outputs.sha }}
         run: python scripts/ci/match_groups.py ${{ matrix.platform }} --verify .tools/groups
+      - name: Import versioned resources for release
+        if: github.event_name == 'push'
+        run: '"$GODOT" --headless --path . --editor --import'
       - name: Build and smoke extracted package outside project
         env:
           RELEASE_SHA: ${{ needs.version.outputs.sha }}
@@ -278,7 +335,12 @@ jobs:
 
   android:
     name: Build and smoke Android candidate
-    needs: [lint, version]
+    needs: version
+    # The signed distribution APK needs main secrets; the test APK is promoted from the PR.
+    if: >-
+      !cancelled() && needs.version.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.version.outputs.source_run == '' ||
+      vars.ANDROID_PUBLICATION_ENABLED == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
@@ -299,7 +361,7 @@ jobs:
       - name: Install locked Python dependencies before client bootstrap
         run: python -m pip install -r .github/requirements-ci.txt
       - name: Verify editor and Android templates for this target
-        run: python scripts/ci/bootstrap.py --target android --no-legacy-sound
+        run: python scripts/ci/bootstrap.py --target android --no-legacy-sound ${{ github.event_name == 'push' && '--skip-client' || '' }}
       - name: Prepare exact locked SDK JDK and emulator images in the workspace
         run: python scripts/ci/android_tools.py --emulator
       - name: Apply shared version and import resources
@@ -309,13 +371,16 @@ jobs:
           python scripts/ci/release.py --apply "$RELEASE_VERSION"
           "$GODOT" --headless --path . --editor --import
       - name: Build diagnostic with isolated profile token
+        if: github.event_name == 'pull_request' || vars.ANDROID_PUBLICATION_ENABLED == 'true'
         run: |
           python -c 'import uuid,os;open(os.environ["GITHUB_ENV"],"a").write("ANDROID_CI_TOKEN="+uuid.uuid4().hex+"\n")'
       - name: Export diagnostic APK without production credentials
+        if: github.event_name == 'pull_request' || vars.ANDROID_PUBLICATION_ENABLED == 'true'
         run: python scripts/build_android.py --mode diagnostic --token "$ANDROID_CI_TOKEN" --output builds/android/diagnostic.apk
       - name: Boot API36 disposable x86_64 emulator
         run: python scripts/ci/android_tools.py --boot-api 36
       - name: Execute diagnostic APK model scene and persistence checks
+        if: github.event_name == 'pull_request' || vars.ANDROID_PUBLICATION_ENABLED == 'true'
         env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: >-
@@ -383,7 +448,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Collect smoke reports for the GitHub release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true'
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true')
         run: |
           cp .tools/android-reports/final-api24/report.json builds/android/smoke-api24.json
           cp .tools/android-reports/final-api36/report.json builds/android/smoke-api36.json
@@ -411,9 +476,95 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  # Keep the protected context and require Android without delaying either build.
+  lint:
+    name: Lint and automation tests
+    if: always() && github.event_name == 'pull_request'
+    needs: [automation, version, desktop, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require every PR job to succeed
+        env:
+          RESULTS: ${{ needs.automation.result }} ${{ needs.version.result }} ${{ needs.desktop.result }} ${{ needs.android.result }}
+        run: test "$RESULTS" = "success success success success"
+
+  promote:
+    name: Promote tested PR packages
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.version.result == 'success' && needs.version.outputs.source_run != ''
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            scripts/ci
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Download desktop packages tested in the PR run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: promoted/desktop
+          run-id: ${{ needs.version.outputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Download Android test APK tested in the PR run
+        if: vars.ANDROID_PUBLICATION_ENABLED != 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-test-candidates-not-for-distribution
+          path: promoted/android
+          run-id: ${{ needs.version.outputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Verify version, tree and checksums before promotion
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+          RELEASE_SHA: ${{ needs.version.outputs.sha }}
+          SOURCE_RUN: ${{ needs.version.outputs.source_run }}
+          ANDROID_PUBLICATION: ${{ vars.ANDROID_PUBLICATION_ENABLED }}
+        run: |
+          android=()
+          if [[ "$ANDROID_PUBLICATION" != "true" ]]; then
+            android=(--android-test-candidate promoted/android)
+          fi
+          python scripts/ci/promote.py packages --desktop promoted/desktop "${android[@]}" \
+            --version "$RELEASE_VERSION" --sha "$RELEASE_SHA" \
+            --tree "$(git rev-parse 'HEAD^{tree}')" --source-run "$SOURCE_RUN"
+      - name: Upload promoted desktop packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-promoted
+          path: promoted/desktop/*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload promoted Android test APK
+        if: vars.ANDROID_PUBLICATION_ENABLED != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-test-candidates-not-for-distribution
+          path: |
+            promoted/android/candidate.apk
+            promoted/android/candidate.inspection.json
+            promoted/android/smoke-api*.json
+          if-no-files-found: error
+          retention-days: 14
+
   android-acceptance:
     name: Verify trusted physical ARM64 acceptance
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      vars.ANDROID_PUBLICATION_ENABLED == 'true' && needs.version.result == 'success' && needs.android.result == 'success'
     needs: [version, android]
     environment: android-device-acceptance
     runs-on: ubuntu-24.04
@@ -448,12 +599,17 @@ jobs:
 
   release:
     name: Publish verified GitHub release
+    # Desktop comes from exactly one source: promoted PR packages or a main rebuild.
     if: >-
       !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      needs.version.result == 'success' && needs.desktop.result == 'success' && needs.android.result == 'success' &&
+      needs.version.result == 'success' &&
+      ((needs.promote.result == 'success' && needs.desktop.result == 'skipped') ||
+       (needs.promote.result == 'skipped' && needs.desktop.result == 'success')) &&
+      (needs.android.result == 'success' ||
+       (vars.ANDROID_PUBLICATION_ENABLED != 'true' && needs.promote.result == 'success' && needs.android.result == 'skipped')) &&
       ((vars.ANDROID_PUBLICATION_ENABLED == 'true' && needs.android-acceptance.result == 'success') ||
        (vars.ANDROID_PUBLICATION_ENABLED != 'true' && needs.android-acceptance.result == 'skipped'))
-    needs: [version, desktop, android, android-acceptance]
+    needs: [version, desktop, promote, android, android-acceptance]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

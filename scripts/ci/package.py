@@ -79,7 +79,7 @@ def smoke_passed(returncode: int, output: str) -> bool:
 
 
 def write_manifest(archive: Path, platform: str, version: str, commit: str,
-                   godot_version: str, smoke_output: str) -> Path:
+                   godot_version: str, smoke_output: str, tree: str | None = None) -> Path:
     if not smoke_passed(0, smoke_output):
         raise ValueError('Cannot publish a package without a passing smoke')
     hasher = hashlib.sha256()
@@ -92,6 +92,11 @@ def write_manifest(archive: Path, platform: str, version: str, commit: str,
             'godot': godot_version, 'file': archive.name, 'size': archive.stat().st_size,
             'sha256': digest, 'smoke': 'passed',
             'signing': 'ad-hoc, not notarized' if platform == 'macos' else 'unsigned'}
+    if tree is not None:
+        # The main workflow promotes this package only when its tree matches.
+        if not re.fullmatch(r'[0-9a-f]{40}', tree):
+            raise ValueError('Source tree must be a full Git SHA')
+        data['tree'] = tree
     manifest = archive.with_suffix('.json')
     manifest.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
     archive.with_suffix('.zip.sha256').write_text(f'{digest}  {archive.name}\n', encoding='utf-8')
@@ -138,6 +143,7 @@ def main() -> None:
     commit = args.commit or subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('Release commit must be a full Git SHA')
+    tree = subprocess.check_output(['git', 'rev-parse', f'{commit}^{{tree}}'], cwd=ROOT, text=True).strip()
     expected_host = 'darwin' if args.platform == 'macos' else 'win32'
     if sys.platform != expected_host:
         raise ValueError(f'{args.platform} packaging/smoke requires its native runner')
@@ -186,7 +192,7 @@ def main() -> None:
             raise RuntimeError('Packaged executable did not report a passing smoke')
         if not profile.is_file():
             raise RuntimeError('Smoke did not exercise the isolated profile')
-    write_manifest(archive, args.platform, version, commit, godot_version, smoke_output)
+    write_manifest(archive, args.platform, version, commit, godot_version, smoke_output, tree)
     print('PACKAGE READY:', archive)
 
 

@@ -43,6 +43,20 @@ juntos. O pip reproduziu o conflito do #72 isolado no Python 3.13 porque
 OpenCV 4.12.0.88 exige NumPy abaixo de 2.3. Ruff 0.17.6 (#71), coverage
 7.18.0 (#74) e PyYAML 6.0.4 (#75) também ficam fixados no mesmo arquivo.
 
+## CI de PR e publicação na main
+
+REQ-01/32/45/52. A [validação completa](CI_RELEASE_MAIN.md) passa a
+ocorrer no PR. A main compara árvores Git para admitir rebase e squash
+sem aceitar arquivos diferentes. Quando o PR vem do próprio repositório,
+a main promove os ZIPs e o APK de teste já validados no run do PR, em vez
+de reconstruí-los. A promoção exige a mesma versão, a mesma árvore no
+manifesto e o mesmo SHA-256. Só o `commit` do manifesto muda para o da
+main, com `source_commit` e `source_run` registrados. Se o plano de
+release do PR faltar ou trouxer outra versão, a main reconstrói os
+pacotes, sem as suítes, em vez de falhar. PR de fork e APK de distribuição
+assinado também continuam construídos na main.
+Mantêm-se os smokes e a fila serial de releases.
+
 ## Impasse da CPU no JEWEL — REQ-32 e REQ-JEWEL-46
 
 No [PR 81](SHOT_IMPACTS.md#ci-do-pr-81) a preferência da CPU por evitar

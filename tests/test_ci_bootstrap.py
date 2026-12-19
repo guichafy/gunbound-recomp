@@ -17,6 +17,14 @@ class BootstrapTests(unittest.TestCase):
         self.bootstrap = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.bootstrap)
 
+    def test_package_only_omits_client_inputs(self):
+        with patch('sys.argv', ['bootstrap.py', '--skip-client']), patch.dict('os.environ', {}, clear=True), \
+                patch.object(self.bootstrap, 'prepare_godot', return_value='godot') as editor, \
+                patch.object(self.bootstrap, 'prepare_client') as client:
+            self.bootstrap.main()
+        editor.assert_called_once_with(self.bootstrap.ROOT, True, None)
+        client.assert_not_called()
+
     def test_checksum_rejects_corruption(self):
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp) / 'asset'

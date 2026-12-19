@@ -68,7 +68,7 @@ class AndroidWorkflowTests(unittest.TestCase):
         data=yaml.safe_load((ROOT/'.github/workflows/desktop.yml').read_text());jobs=data['jobs']
         self.assertIn('android',jobs,'Android candidate/sign/smoke job missing')
         self.assertEqual(jobs['android']['permissions'],{'contents':'read'})
-        self.assertEqual(jobs['android']['needs'],['lint','version'])
+        self.assertEqual(jobs['android']['needs'],'version')
         self.assertEqual(jobs['android-acceptance']['environment'],'android-device-acceptance')
         self.assertIn('android',jobs['release']['needs'])
         self.assertIn('android-acceptance',jobs['release']['needs'])
