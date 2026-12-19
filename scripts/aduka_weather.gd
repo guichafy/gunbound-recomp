@@ -12,7 +12,11 @@ static func active(projectile: Dictionary) -> bool:
 	# S2/SS leave the common loop in advance_grub before this flag is read.
 	if bool(projectile.get("beacon",false)):
 		return false
-	return int(projectile.get("vehicle",0)) in NATIVE_TERRAIN_VEHICLES
+	var vehicle := int(projectile.get("vehicle",0))
+	# 432abf constructs a base projectile (vtable 555c34, slot +14 = 455cc0).
+	if vehicle == 12:
+		return int(projectile.get("weapon",-1)) == 2 and bool(projectile.get("child",false))
+	return vehicle in NATIVE_TERRAIN_VEHICLES
 
 static func geometry(column: Dictionary) -> Vector2i:
 	# Bridge the existing world's displayed128px columns to native full width.

@@ -1,5 +1,16 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Fragmentos do SS do Turtle
+
+No Godot 4.7.2, Turtle em (100,700), sem vento, 50° e 65% de força,
+atingiu o Mage em (1000,700) no ponto (992,671). Dano de 67 contra
+zero antes. Com 20 de escudo, perdeu também 47 HP. Os seis impactos
+coincidiram com a previsão. Esse valor é uma regressão do porte.
+A [rotina de contato](DECISIONS.md#fragmentos-do-ss-do-turtle) foi
+conferida no binário por análise estática, sem executar o cliente Windows.
+Passaram 172 verificações de projéteis, 598 do T2 e 153 de impactos.
+Partidas completas ficam para o CI.
+
 ## Dependências do CI — REQ-52
 
 Os PRs #70, #71, #74 e #75 passaram individualmente no GitHub.

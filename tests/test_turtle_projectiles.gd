@@ -1,4 +1,5 @@
 extends "res://tests/support/suite.gd"
+const NativeWeather = preload("res://scripts/aduka_weather.gd")
 const Water = preload("res://scripts/classic_projectile_art.gd")
 const Sprite = preload("res://scripts/classic_sprite.gd")
 const Match = preload("res://scripts/match.gd")
@@ -45,6 +46,7 @@ func fresh():
 	model.weather.thor.active = false
 	model.wind = Vector2.ZERO
 	model.terrain.cells.fill(0)
+	model.terrain.native_cells.fill(0)
 	model.actors[0].pos = Vector2(100,650)
 	model.actors[1].pos = Vector2(1200,700)
 	model.actors[0].ss_lock = 0
@@ -78,15 +80,57 @@ func test_ss_division() -> void:
 	check(model.projectiles == sim.projectiles and model.events == sim.events, "Prediction and actual flight share the complete division transition")
 	# Give fragments an actual landing surface so impact-stage checks cannot
 	# pass vacuously when every fragment simply leaves an empty arena.
-	for y in range(350,model.terrain.HEIGHT):
-		for x in model.terrain.WIDTH:
-			model.terrain.cells[y*model.terrain.WIDTH+x] = 1
+	flat_ground(model.terrain)
 	for step in 200:
 		if model.phase != Match.PHASE_FLIGHT:
 			break
 		model.advance_projectiles(0.05)
 	var impacts: Array = model.events.filter(func(e): return e.type == "explosion")
 	check(not impacts.is_empty() and impacts.all(func(e): return bool(e.get("child",false))), "SS fragment impacts preserve their presentation stage")
+
+func flat_ground(terrain) -> void:
+	terrain.cells.fill(0)
+	for i in range(350 * terrain.WIDTH, terrain.cells.size()):
+		terrain.cells[i] = 1
+	terrain.native_cells.clear()
+	terrain.enable_native()
+
+func test_ss_fragment_contact() -> void:
+	for weapon in 3:
+		check(not NativeWeather.active({"vehicle":12, "weapon":weapon}), "Turtle parent contact stays unchanged")
+	check(not NativeWeather.active({"vehicle":12, "weapon":2, "child":true, "beacon":true}), "Teleport stays terrain-only")
+	for shield in [220, 20]:
+		var model = Match.new()
+		model.start(12, 1, 42, "", "original", null, [], [], [], 0, 1)
+		model.weather.columns.clear()
+		model.weather.thor.active = false
+		model.wind = Vector2.ZERO
+		flat_ground(model.terrain)
+		model.actors[0].pos = Vector2(100, 700)
+		model.actors[0].facing = 1
+		model.actors[0].ss_lock = 0
+		var target: Dictionary = model.actors[1]
+		target.pos = Vector2(1000, 700)
+		target.shield = shield
+		for actor in model.actors:
+			actor.tilt = 0
+		var hp := int(target.hp)
+		check(model.fire(50, 65, 2), "Turtle fires a legal SS")
+		model.events.clear()
+		var sim = Snapshot.capture(model)
+		Snapshot.arm(sim, 0, 2, model.projectiles.duplicate(true))
+		for step in 220:
+			if model.projectiles.is_empty() and sim.projectiles.is_empty():
+				break
+			model.advance_projectiles(0.05)
+			sim.advance_projectiles(0.05)
+		var hits: Array = model.events.filter(func(e): return e.type == "explosion" and e.child and e.collided_actor == 1)
+		# Mage's native top is y=671. Legacy contact at y=663.5 gave zero damage.
+		check(hits.size() == 1 and hits[0].position == Vector2(992, 671), "Fragment reaches the Mage body")
+		check(target.shield == maxi(0, shield - 67) and target.hp == hp - maxi(0, 67 - shield), "Fragment drains shield before HP")
+		check(sim.actors[1].hp == target.hp and sim.actors[1].shield == target.shield, "CPU predicts SS damage")
+		var predicted: Array = sim.events.filter(func(e): return e.type == "explosion")
+		check(predicted.size() == 6 and predicted == model.events.filter(func(e): return e.type == "explosion"), "All six predicted impacts match")
 
 func test_scene_impact_stage() -> void:
 	var view = load("res://scenes/main.tscn").instantiate()
@@ -144,6 +188,7 @@ func run() -> void:
 	test_water_strip()
 	test_ss_child_art()
 	test_ss_division()
+	test_ss_fragment_contact()
 	test_impact_during_opening()
 	test_frame_rates()
 	await test_scene_impact_stage()
