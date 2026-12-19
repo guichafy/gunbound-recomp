@@ -1,5 +1,11 @@
 # Entregas e próximos trabalhos
 
+## Voo dos fragmentos do SS
+
+- [x] REQ-04/08/19/45. Conferir velocidade e dispersão contra x86.
+  Validar aceleração, previsão, acerto e erro de mira em 1.050 verificações locais.
+- [ ] Conferir partidas completas no CI.
+
 ## Fragmentos do SS do Turtle
 
 - [x] REQ-04/08/19/45. Reproduzir o dano zero, confirmar a rotina no PE

@@ -1,5 +1,12 @@
 # Registro de decisões
 
+## Voo dos fragmentos do SS
+
+Emenda à ADR-086 e ao registro de contato abaixo. Substituir a aproximação
+de velocidade, dispersão e aceleração pela [emissão de 432850](TURTLE_ANIMATION_FIX.md#voo-dos-fragmentos-do-ss).
+Usar o estado fixo do pai após a aceleração e a mesma divisão no snapshot.
+Manter os dez ticks de abertura, o contato e os parâmetros de dano.
+
 ## Fragmentos do SS do Turtle
 
 Emenda à ADR-086. No PE de SHA-256

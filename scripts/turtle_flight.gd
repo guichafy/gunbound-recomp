@@ -1,5 +1,5 @@
 extends RefCounted
-## Turtle S2: Detonate0x4af7a0 + Animate0x4b1050. State uses native20Hz ticks;
+## Turtle S2 and SS. S2: Detonate0x4af7a0 + Animate0x4b1050. State uses native20Hz ticks;
 ## collision samples the old phase, render sections use post-acceleration V.
 const Physics = preload("res://scripts/classic_ballistics.gd")
 const MODE := "turtle_wave"
@@ -50,3 +50,23 @@ static func finish_tick(shell: Dictionary) -> void:
 		shell.wave_amplitude = maxi(0,int(shell.wave_amplitude)-20)
 		shell.wave_step = maxi(0,int(shell.wave_step)-1)
 	shell.wave_counter = int(shell.wave_counter)+1
+
+## 432994..4329f5. The 4f1eb0 table takes the top 15 mantissa bits
+## and exponent parity. Rebuild only the selected float32 root at split.
+static func fragment_speed(velocity: Vector2i) -> int:
+	var bits := PackedByteArray()
+	bits.resize(4)
+	bits.encode_float(0, velocity.x * velocity.x + velocity.y * velocity.y)
+	bits[0] = 0
+	bits.encode_float(0, sqrt(bits.decode_float(0)))
+	return Physics.quot(int(bits.decode_float(0)) * 3, 2)
+
+## 432a0c subtracts 3 degrees per child, 4337b2 advances by six.
+static func fragment_velocities(velocity: Vector2i, count: int) -> Array[Vector2i]:
+	var speed := fragment_speed(velocity)
+	var heading := Physics.velocity_angle(velocity) - 3 * count
+	var result: Array[Vector2i] = []
+	for index in count:
+		result.append(Vector2i(int(Physics.s(heading + 90) * speed), -int(Physics.s(heading) * speed)))
+		heading += 6
+	return result

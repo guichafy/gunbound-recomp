@@ -1,4 +1,5 @@
 extends "res://tests/support/suite.gd"
+const Flight = preload("res://scripts/classic_flight.gd")
 const NativeWeather = preload("res://scripts/aduka_weather.gd")
 const Water = preload("res://scripts/classic_projectile_art.gd")
 const Sprite = preload("res://scripts/classic_sprite.gd")
@@ -39,7 +40,7 @@ func test_ss_child_art() -> void:
 		check(sprite.effect_sheets({"weapon":2,"child":false,"ss_state":"change"}) == ["Flame3.png"], "An opening parent's impact cannot replay the closed bubble's extra flame")
 		check(sprite.effect_sheets({"weapon":2,"child":true}) == ["Flame3.png"], "A fragment impact uses flame123 without the parent's extra stage")
 
-func fresh():
+func fresh(power := 80):
 	var model = Match.new()
 	model.start(12,1,42,"","original")
 	model.weather.columns.clear()
@@ -50,12 +51,13 @@ func fresh():
 	model.actors[0].pos = Vector2(100,650)
 	model.actors[1].pos = Vector2(1200,700)
 	model.actors[0].ss_lock = 0
-	model.fire(80,80,2)
+	model.fire(50, power, 2)
 	model.events.clear()
 	return model
 
 func test_ss_division() -> void:
-	var model = fresh()
+	# At 80% the faster children leave this 1280px arena before landing.
+	var model = fresh(65)
 	var sim = Snapshot.capture(model)
 	Snapshot.arm(sim,0,2,model.projectiles.duplicate(true))
 	# Spawn is source tick6; physical tick1 is the next full native tick.
@@ -86,7 +88,7 @@ func test_ss_division() -> void:
 			break
 		model.advance_projectiles(0.05)
 	var impacts: Array = model.events.filter(func(e): return e.type == "explosion")
-	check(not impacts.is_empty() and impacts.all(func(e): return bool(e.get("child",false))), "SS fragment impacts preserve their presentation stage")
+	check(impacts.size() == 6 and impacts.all(func(e): return bool(e.get("child",false))), "SS fragment impacts preserve their presentation stage")
 
 func flat_ground(terrain) -> void:
 	terrain.cells.fill(0)
@@ -95,11 +97,31 @@ func flat_ground(terrain) -> void:
 	terrain.native_cells.clear()
 	terrain.enable_native()
 
+func test_ss_fragment_motion() -> void:
+	# x86 432994..4329f5 and 432c8f..432d0f. The fast root gives 4999, not 5000.
+	var expected := [Vector2i(2317,7131), Vector2i(3049,6849), Vector2i(3749,6493),
+		Vector2i(4407,6066), Vector2i(5017,5572), Vector2i(5572,5017)]
+	var model = fresh()
+	var parent: Dictionary = model.projectiles.pop_back()
+	parent.ss_state = "split"
+	parent.fp_ready = true
+	parent.fp_acceleration = Vector2i(-7, 103)
+	for direction in [1, -1, 0]:
+		parent.fp_velocity = Vector2i(3000,4000) * direction
+		Flight.burst(model, parent, parent.pos, Vector2(parent.fp_velocity) / 12.8)
+		check(model.projectiles.size() == 6, "SS emits all six headings")
+		for i in model.projectiles.size():
+			var child: Dictionary = model.projectiles[i]
+			check(child.fp_velocity == expected[i] * direction, "SS velocity %d direction %d" % [i, direction])
+			check(child.fp_acceleration == Vector2i(-14,206), "SS doubles both acceleration components")
+		model.projectiles.clear()
+
 func test_ss_fragment_contact() -> void:
 	for weapon in 3:
 		check(not NativeWeather.active({"vehicle":12, "weapon":weapon}), "Turtle parent contact stays unchanged")
 	check(not NativeWeather.active({"vehicle":12, "weapon":2, "child":true, "beacon":true}), "Teleport stays terrain-only")
-	for shield in [220, 20]:
+	for scenario in [{"x":1000, "shield":220}, {"x":1020, "shield":220}, {"x":1020, "shield":20}]:
+		var shield: int = scenario.shield
 		var model = Match.new()
 		model.start(12, 1, 42, "", "original", null, [], [], [], 0, 1)
 		model.weather.columns.clear()
@@ -110,7 +132,7 @@ func test_ss_fragment_contact() -> void:
 		model.actors[0].facing = 1
 		model.actors[0].ss_lock = 0
 		var target: Dictionary = model.actors[1]
-		target.pos = Vector2(1000, 700)
+		target.pos = Vector2(scenario.x, 700)
 		target.shield = shield
 		for actor in model.actors:
 			actor.tilt = 0
@@ -124,10 +146,19 @@ func test_ss_fragment_contact() -> void:
 				break
 			model.advance_projectiles(0.05)
 			sim.advance_projectiles(0.05)
+			if step == 59:
+				# Spawn 6 + flight 44 + hold 10. Parent V=(4915,5138), heading 312.
+				var velocities := [Vector2i(4337,9743), Vector2i(5332,9236), Vector2i(6268,8628),
+					Vector2i(7136,7925), Vector2i(7925,7136), Vector2i(8628,6268)]
+				check(model.projectiles.map(func(c): return c.fp_velocity) == velocities, "x86 split on tick 60")
+				check(sim.projectiles == model.projectiles, "CPU reproduces the launch vectors")
 		var hits: Array = model.events.filter(func(e): return e.type == "explosion" and e.child and e.collided_actor == 1)
-		# Mage's native top is y=671. Legacy contact at y=663.5 gave zero damage.
-		check(hits.size() == 1 and hits[0].position == Vector2(992, 671), "Fragment reaches the Mage body")
-		check(target.shield == maxi(0, shield - 67) and target.hp == hp - maxi(0, 67 - shield), "Fragment drains shield before HP")
+		# At x=1000 the old fan hit. The faster, narrower fan now lands beyond it.
+		if scenario.x == 1000:
+			check(hits.is_empty() and target.shield == shield and target.hp == hp, "No damage on a clean miss")
+		else:
+			check(hits.size() == 1 and hits[0].position == Vector2(1022, 671), "Fragment reaches the Mage body")
+			check(target.shield == maxi(0, shield - 77) and target.hp == hp - maxi(0, 77 - shield), "Fragment drains shield before HP")
 		check(sim.actors[1].hp == target.hp and sim.actors[1].shield == target.shield, "CPU predicts SS damage")
 		var predicted: Array = sim.events.filter(func(e): return e.type == "explosion")
 		check(predicted.size() == 6 and predicted == model.events.filter(func(e): return e.type == "explosion"), "All six predicted impacts match")
@@ -188,6 +219,7 @@ func run() -> void:
 	test_water_strip()
 	test_ss_child_art()
 	test_ss_division()
+	test_ss_fragment_motion()
 	test_ss_fragment_contact()
 	test_impact_during_opening()
 	test_frame_rates()

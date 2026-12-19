@@ -347,13 +347,13 @@ static func burst(model, projectile: Dictionary, position: Vector2, velocity: Ve
 	var count := int(projectile.get("burst", 0))
 	if count <= 0:
 		return
-	var speed := maxf(velocity.length() * 0.45, 80.0)
-	var base := velocity.angle()
-	var spread := deg_to_rad(float(projectile.get("burst_spread", 12.0)))
-	for index in count:
-		var angle := base + (float(index) - float(count - 1) * 0.5) * spread
-		var rules := {"damage": int(projectile.damage), "radius": float(projectile.get("blast_radius", model.weapon_rules(model.shot_actor, int(projectile.weapon)).radius))}
-		var shell := ShellState.create(position, Vector2.from_angle(angle) * speed, 0.0, rules, int(projectile.weapon), 0)
+	var motion: Vector2i = projectile.fp_velocity if projectile.fp_ready else Physics.velocity_fp(velocity)
+	var acceleration: Vector2i = projectile.fp_acceleration * 2
+	var rules := {"damage": int(projectile.damage), "radius": float(projectile.blast_radius)}
+	for fragment in TurtleFlight.fragment_velocities(motion, count):
+		var shell := ShellState.create(position, Vector2(fragment) / (256.0 * Combat.STEP), 0.0, rules, int(projectile.weapon), 0)
+		# 432d30/432de1 double the parent's frozen acceleration, including wind.
+		Physics.seed(shell, Physics.position_fp(position), fragment, acceleration)
 		prepare(shell, {})
 		shell.child = true
 		shell.launched = true

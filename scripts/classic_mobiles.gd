@@ -73,7 +73,7 @@ static func definitions() -> Dictionary:
 		12: _body("Turtle", "turtle", 960, 0, 0, 12, true, Vector2(38, 33), 23.0, 0.0, false,
 			[shot("Tiro 1", 230, 28, 740),
 			shot("Tiro 2", 224, 23, 890, {"flight":"turtle_wave", "shells":[{"spawn":0.0,"angle":0.0,"power":0.0,"wave_phase":0},{"spawn":0.0,"angle":0.0,"power":0.0,"wave_phase":180}]}),
-			shot("SS", 300, 23, 1290, {"flight": "open", "transform_at": 2.2, "transform_ticks": 44, "transform_hold": 0.5, "burst": 6, "burst_spread": 12.0})],
+			shot("SS", 300, 23, 1290, {"flight": "open", "transform_at": 2.2, "transform_ticks": 44, "transform_hold": 0.5, "burst": 6})],
 			[Vector2(25, 50), Vector2(25, 50), Vector2(25, 50)],
 			"960 de vida · o tempo gasto pesa 12."),
 		# Grub (client type 12): S1/SS fire at theta + 2; S2 is four shells with

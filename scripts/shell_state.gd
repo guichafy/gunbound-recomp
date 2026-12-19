@@ -38,7 +38,6 @@ static func create(position: Vector2, velocity: Vector2, spawn_at: float, rules:
 		"mine_damage":int(rules.get("mine_damage",rules.damage)), "mine_radius":float(rules.get("mine_radius",rules.get("radius",0.0))),
 		"mine_steps": int(rules.get("mine_steps", 0)),
 		"burst": int(rules.get("burst", 0)),
-		"burst_spread": float(rules.get("burst_spread", 12.0)),
 	}
 
 ## Latest spawn time of a salvo (0 for a single shell).
