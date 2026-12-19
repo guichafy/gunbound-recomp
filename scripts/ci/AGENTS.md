@@ -11,9 +11,12 @@ completa e desempenho abaixo são para o GitHub Actions.
   compilação, suítes, partidas e cobertura de automação Python.
   Confira `.tools/check-logs/report.json`, os casos e os logs individuais.
   A cobertura Python mede `scripts/ci`.
-- `match_groups.py` divide a carga somente no experimento da #78. A união
-  deve conter cada caso uma vez, com o mesmo SHA, plataforma, execução e
-  tentativa. Preserve os bloqueios para falhas e relatórios ausentes.
+- `match_groups.py` divide os testes do PR em `CATEGORIES`: o grupo 0 tem
+  parse, suítes, Python, cobertura e desempenho; os outros, uma família de
+  partidas cada. A união deve conter cada caso uma vez, com o mesmo SHA,
+  plataforma, execução e tentativa. Preserve os bloqueios para falhas e
+  relatórios ausentes. `balanced_plan` só serve ao simulador histórico
+  `compare_desktop.py`.
 - Em `package.py` e `smoke.gd`, teste o pacote extraído fora do checkout
   com perfil temporário. Confira o fluxo de sala, loading e JEWEL e os
   manifestos. Preserve a separação entre APK de teste e distribuição.

@@ -5,7 +5,8 @@ from math import ceil
 from pathlib import Path
 from statistics import median
 
-from match_groups import cases, plan, samples, timings, unique
+from match_groups import balanced_plan as plan
+from match_groups import cases, samples, timings, unique
 
 
 def simulate(row, labels, common):

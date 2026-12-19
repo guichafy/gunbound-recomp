@@ -6,6 +6,14 @@ O [iniciador](LOCAL_LOGIN.md) controla a janela e a autenticação local.
 A cena principal recebe o perfil antes de carregar o lobby. O ID fica
 fixo durante a sessão. A sala continua congelando os participantes no Start.
 
+## Testes desktop por categoria em paralelo
+
+O job `match-groups` roda `match_groups.py --group N` para N de 0 a 3 em
+macOS e Windows. O grupo 0 recebe as faixas comuns de `check.py`; os
+demais, só as partidas da sua família. O job desktop de cada plataforma
+baixa os quatro `report.json`, confere a união e importa o projeto antes
+do pacote. Na main, os grupos não rodam.
+
 ## CI de PR e publicação na main
 
 O job de versão [confere o merge](CI_RELEASE_MAIN.md) antes dos builds

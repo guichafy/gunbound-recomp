@@ -44,6 +44,13 @@
   no Python 3.13 local, com 156 testes de automação aprovados.
 - [ ] Confirmar o conjunto na matriz desktop e no Android pelo GitHub Actions.
 
+## Testes desktop por categoria em paralelo
+
+- [x] Dividir os testes do PR em quatro categorias por plataforma e
+  conferir a união antes do pacote.
+- [ ] Medir no GitHub Actions o tempo até o check desktop e os minutos de
+  runner das categorias.
+
 ## CI de PR e publicação na main
 
 - [x] Separar validação e publicação e verificar o [merge do PR 81](CI_RELEASE_MAIN.md).

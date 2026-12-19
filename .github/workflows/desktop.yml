@@ -154,13 +154,10 @@ jobs:
           python scripts/ci/promote.py decide --plan release-plan/release-plan.json
           --source-run "$SOURCE_RUN" --version "$RELEASE_VERSION" --tree "$(git rev-parse 'HEAD^{tree}')"
 
-      - name: Summarize historical desktop projections
-        if: github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true'
-        run: python scripts/ci/compare_desktop.py --summary >> "$GITHUB_STEP_SUMMARY"
-
+  # Four category runners per platform; see scripts/ci/match_groups.py.
   match-groups:
-    name: Desktop experiment (${{ matrix.platform }}, group ${{ matrix.group }})
-    if: github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true'
+    name: Desktop tests (${{ matrix.platform }}, group ${{ matrix.group }})
+    if: github.event_name == 'pull_request'
     needs: version
     concurrency:
       group: ${{ format('desktop-{0}-experiment-{1}-{2}', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id, matrix.platform, matrix.group) }}
@@ -169,7 +166,7 @@ jobs:
       fail-fast: false
       matrix:
         platform: [macos, windows]
-        group: [0, 1]
+        group: [0, 1, 2, 3]
         include:
           - platform: macos
             runner: macos-15
@@ -234,8 +231,8 @@ jobs:
       group: ${{ format('desktop-{0}-desktop-{1}', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id, matrix.platform) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     needs: [version, match-groups]
-    # A skipped experiment is normal only when disabled. A failed experiment
-    # must fail the required desktop checks instead of skipping them.
+    # Category groups run only on PRs. A failed group must fail the required
+    # desktop check instead of skipping it.
     # On main, only a fork PR or a manual fallback rebuilds; same-repo PR packages are promoted.
     if: >-
       !cancelled() && needs.version.result == 'success' &&
@@ -254,7 +251,7 @@ jobs:
       - name: Require the expected group status
         env:
           GROUP_STATUS: ${{ needs.match-groups.result }}
-          EXPECTED: ${{ github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true' && 'success' || 'skipped' }}
+          EXPECTED: ${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}
         run: test "$GROUP_STATUS" = "$EXPECTED"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -289,17 +286,14 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: python scripts/ci/release.py --apply "$RELEASE_VERSION"
-      - name: Parse, all model/scene suites, 29 regressions + 44 map + 30 JEWEL matches and Python coverage
-        if: github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES != 'true'
-        run: python scripts/ci/check.py
-      - name: Download both reports for this platform
-        if: github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true'
+      - name: Download the four category reports for this platform
+        if: github.event_name == 'pull_request'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: group-${{ matrix.platform }}-*
           path: .tools/groups
-      - name: Verify complete groups before importing for export
-        if: github.event_name == 'pull_request' && vars.DESKTOP_SPLIT_MATCHES == 'true'
+      - name: Verify every suite and the 103 matches before importing for export
+        if: github.event_name == 'pull_request'
         env:
           RELEASE_SHA: ${{ needs.version.outputs.sha }}
         run: python scripts/ci/match_groups.py ${{ matrix.platform }} --verify .tools/groups

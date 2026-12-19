@@ -243,7 +243,8 @@ def main(argv=None, *, selection=None, identity=None):
             return path
         results['import'] = import_project(godot, logs, profile('import'))
         suites = args.suites or godot_suites()
-        if identity and identity['group'] == 1:
+        # Only category group 0 runs the parse, suite and Python lanes.
+        if identity and identity['group'] != 0:
             suites = list(MATCH_CASES)
         common = [name for name in suites if name not in MATCH_CASES and name not in ISOLATED_SUITES]
         common_profile = profile('godot')

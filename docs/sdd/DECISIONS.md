@@ -43,6 +43,22 @@ juntos. O pip reproduziu o conflito do #72 isolado no Python 3.13 porque
 OpenCV 4.12.0.88 exige NumPy abaixo de 2.3. Ruff 0.17.6 (#71), coverage
 7.18.0 (#74) e PyYAML 6.0.4 (#75) também ficam fixados no mesmo arquivo.
 
+## Testes desktop por categoria em paralelo
+
+REQ-01/32/45/52. Substitui o [experimento de dois grupos da #78](MEDIA_CI_76_78.md)
+por escolha do usuário. No [run do PR 83](https://github.com/guichafy/gunbound-recomp/actions/runs/50509088206)
+o runner macOS (3 workers) somou cerca de 153 minutos de duração de
+processos em 54 minutos de parede: a faixa de suítes já rodava ao lado
+das partidas, com os workers ocupados o tempo todo. O tempo de CPU não
+foi medido. Cada plataforma passa a usar quatro runners: comuns
+(parse, suítes, Python, cobertura e desempenho), JEWEL, mapas e seeds com
+clássicas. O inventário, a identidade dos relatórios e os bloqueios de
+`match_groups.py` são os da #78. Estimativa, não medição: cerca de 30
+minutos até o check desktop, contra cerca de 57, com cerca de 50% a mais de
+minutos de runner (cada job repete checkout, bootstrap e importação) e até
+quatro runners macOS simultâneos por PR. A variável `DESKTOP_SPLIT_MATCHES`
+deixa de ser lida.
+
 ## CI de PR e publicação na main
 
 REQ-01/32/45/52. A [validação completa](CI_RELEASE_MAIN.md) passa a

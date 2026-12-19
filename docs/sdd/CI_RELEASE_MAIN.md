@@ -11,7 +11,7 @@ Plano para REQ-01/32/45/52, em complemento ao [experimento](MEDIA_CI_76_78.md).
    recursos após aplicar a versão e manter os smokes dos binários novos,
    manifestos, fila e condições de publicação Android.
 4. Testar os bloqueios localmente. Conferir os dois eventos no próximo
-   PR e merge, inclusive com o experimento de grupos desligado.
+   PR e merge, com os testes do PR divididos em quatro categorias.
 5. Promover os pacotes do PR na main quando o PR vier do próprio
    repositório. Detalhes na seção abaixo.
 

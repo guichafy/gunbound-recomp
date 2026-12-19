@@ -61,6 +61,15 @@ o conflito do #72. No Python 3.13, com as edições locais do workflow,
 passaram pip check, Ruff, actionlint e 156 testes de automação.
 Falta validar o conjunto no GitHub Actions.
 
+## Testes desktop por categoria em paralelo
+
+No PR, cada plataforma roda quatro runners: comuns, JEWEL, mapas e seeds
+com clássicas. A estimativa, a partir dos relatórios do PR 83, é de cerca
+de 30 minutos até o check desktop, contra cerca de 57, com cerca de 50% a
+mais de minutos de runner. Passaram localmente
+173 testes de automação, Ruff com as regras do CI e actionlint. A medição
+real fica para o run deste PR.
+
 ## CI de PR e publicação na main
 
 [Fluxo e limites](CI_RELEASE_MAIN.md). A main promove os pacotes do run
@@ -123,8 +132,9 @@ Os 424 parses, 103 partidas e teste de desempenho passaram. A primeira
 execução registrou falhas em Python e na asserção do caminho antigo do Mage.
 Ambas passaram nas reexecuções específicas, incluindo 276 testes Python.
 
-A fila padrão continua única. A variável `DESKTOP_SPLIT_MATCHES` habilita
-o experimento com 50 e 53 casos. Projeção de 76,33 para 47,38 minutos até o
+Na época, a fila padrão era única e a variável `DESKTOP_SPLIT_MATCHES`
+habilitava o experimento com 50 e 53 casos; as categorias em paralelo o
+substituíram. Projeção de 76,33 para 47,38 minutos até o
 último check, com mais minutos de runner. Pendentes medições remotas e
 validação dos pacotes Windows e Android. [Inventário, evidências e reversão](MEDIA_CI_76_78.md).
 
