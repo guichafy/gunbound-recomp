@@ -1,5 +1,16 @@
 # Registro de decisões
 
+## Fragmentos do SS do Turtle
+
+Emenda à ADR-086. No PE de SHA-256
+`4af6283dfd151f5256b9bc0da8d07fff16384950c00da3b2baae825f5fc0fcde`,
+`432abf` chama o construtor `454dc0`. Em `454e11` ele instala a tabela
+`555c34`, cujo endereço `555c48` aponta para `455cc0`. Usar essa varredura
+de terreno, corpos e clima nos filhos do SS, inclusive na previsão.
+O contato anterior em y=663,5 ficava acima da caixa do Mage e zerava
+o [dano de impacto](SHOT_IMPACTS.md). Preservar o tiro fechado, o Teleport,
+T1 e T2. A velocidade e a dispersão na divisão continuam adaptações.
+
 ## Dependências do CI — REQ-52
 
 REQ-52. Integrar OpenCV headless 5.1.0.95 (#70) e NumPy 2.5.5 (#72)

@@ -1,5 +1,11 @@
 # Entregas e próximos trabalhos
 
+## Fragmentos do SS do Turtle
+
+- [x] REQ-04/08/19/45. Reproduzir o dano zero, confirmar a rotina no PE
+  e testar contato, escudo, HP e previsão. Passaram 923 verificações locais.
+- [ ] Validar partidas completas no GitHub Actions.
+
 ## Dependências do CI — REQ-52
 
 - [x] Revisar #70, #71, #72, #74 e #75 e validar as cinco versões juntas
