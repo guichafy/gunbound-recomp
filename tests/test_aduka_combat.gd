@@ -20,15 +20,14 @@ func run() -> void:
 	check(script.hit_actor(Vector2i(86,96),actor) and script.hit_actor(Vector2i(114,120),actor),"AABB includes exact corners")
 	check(not script.hit_actor(Vector2i(85,96),actor) and not script.hit_actor(Vector2i(114,121),actor),"AABB rejects first pixels outside")
 	check(script.center(actor) == Vector2i(100,108),"Damage uses center rather than ground/box distance")
-	#45f300/45f5d0: negative branch NEG/SUB4 is asymmetric to ADD4.
-	for row in [[-5,0,0],[-6,0,0],[-13,0,0],[-14,-2,0],[-20,-2,0],[5,0,0],[6,2,0],[15,2,0],[16,4,1]]:
-		actor.tilt = deg_to_rad(-row[0])
-		check(script.tilt_offset(actor) == Vector2i(row[1],row[2]),"Native asymmetric tilt boundary%s"%str(row))
-	actor.tilt = 0.0
-	var mage: Dictionary = actor.duplicate(true)
-	mage.vehicle = 1
-	mage.tilt = deg_to_rad(-30)
-	check(script.tilt_offset(mage) == Vector2i(9,0),"Native flag1 uses large X table and suppresses Y offset")
+	# 45f300 and 45f5d0 with DAT-initialized actors, including both flag branches.
+	var offsets: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/turtle_ss_native.json")).offsets
+	for name in offsets:
+		var target := actor.duplicate(true)
+		target.vehicle = 1 if name == "mage" else 16
+		for row in offsets[name]:
+			target.tilt = deg_to_rad(-row[0])
+			check(script.tilt_offset(target) == Vector2i(row[1], row[2]), "PE tilt %s %s" % [name, row])
 	var bunge = Match.new()
 	bunge.start(16,1,42,"", "original",null,["bunge_shot"])
 	var normal_shell: Dictionary = bunge.shot_shells(0,35,60,0)[0]
