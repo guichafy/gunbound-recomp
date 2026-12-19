@@ -1,5 +1,9 @@
 # Entregas e próximos trabalhos
 
+## Encerramento de test_weather_legacy
+
+- [x] REQ-26. Verificar a liberação do áudio ao encerrar o teste de clima legado. Passaram 69 verificações locais.
+
 ## Contato dos seis fragmentos
 
 - [x] REQ-04/05. Reproduzir no PE o dano do Armor no Bigfoot inclinado e corrigir a regressão de Miramo A.

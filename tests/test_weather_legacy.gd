@@ -281,6 +281,7 @@ func run() -> void:
 	var scene = load("res://scenes/main.tscn").instantiate()
 	scene.profile = load("res://scripts/profile.gd").new("res://.tools/weather-test-profile.json")
 	root.add_child(scene)
+	var playbacks := audio_playbacks(scene.sound)
 	scene.sound.muted = true
 	scene.opening = 0
 	scene.start_match()
@@ -297,8 +298,10 @@ func run() -> void:
 	scene.close_overlay()
 	scene._process(0.2)
 	check(scene.weather_art.particles != frozen, "Particles move again after resuming")
+	playbacks.append_array(audio_playbacks(scene.sound))
 	scene.queue_free()
 	await process_frame
+	await await_audio_release(playbacks)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("res://.tools/weather-test-profile.json"))
 	finish("LEGACY WEATHER CHECKS")
 
