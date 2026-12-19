@@ -1,5 +1,14 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Contato dos seis fragmentos
+
+A [comparação com o PE](TURTLE_ANIMATION_FIX.md#contato-dos-seis-fragmentos)
+corrigiu o quarto fragmento no Mage de (936,1359) para (936,1360).
+Os seis pontos, alvos e passos coincidiram no disparo e na previsão.
+O vídeo anterior usa os contatos antigos. O oráculo mantém o terreno e
+a posição do alvo fixos. Passaram 5.168 verificações locais e Ruff.
+Partidas completas no CI e execução integral do cliente seguem pendentes.
+
 ## Voo dos fragmentos do SS
 
 O [voo corrigido](TURTLE_ANIMATION_FIX.md#voo-dos-fragmentos-do-ss) substitui

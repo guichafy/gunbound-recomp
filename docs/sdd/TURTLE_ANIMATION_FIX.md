@@ -1,5 +1,53 @@
 # Correção dos tiros do Turtle — 0.20.1
 
+## Contato dos seis fragmentos
+
+REQ-04/05/08/19/45. Base 39e8ac43. O vídeo usou contatos do próprio
+porte. Para separar a verificação, [generate.py](../../tests/tools/turtle_oracle/generate.py)
+gera a [referência](../../tests/fixtures/turtle_ss_native.json) sem importar
+o jogo nem receber posições finais. Reutiliza o PE identificado abaixo e o
+DAT conferido pelo oráculo de impactos. Com Python, Pillow e Unicorn 2.1.4
+em ambiente isolado, a partir da raiz, executar
+
+```sh
+python3 tests/tools/turtle_oracle/generate.py > .tools/turtle-ss-native.json
+cmp .tools/turtle-ss-native.json tests/fixtures/turtle_ss_native.json
+```
+
+Miramo Town A, seed 42, ângulo 50°, força 68%, sem vento ou colunas.
+Do cenário gravado vêm a boca (78659,344578), velocidade (2585,−7552)
+e aceleração (0,250) em 24.8 e o registro do Mage (919,1386) a 16°
+no instante da divisão. O gerador calcula 44 passos do pai e executa
+`4585e0`, `432850` e o passo virtual `4572b0` de cada filho. O cliente
+varre a máscara alfa original em `455cc0` e consulta o Mage por
+`450e10 → 45d640`. O desvio para `45daf8` confirma contato com o ator.
+Os campos +f54/+1178 dão o pixel. A contagem começa após a divisão.
+
+| Filho em ordem de emissão | Passo | Pixel x86 | Alvo |
+| --- | --- | --- | --- |
+| 1 | 12 | (845,1385) | terreno |
+| 2 | 13 | (881,1402) | terreno |
+| 3 | 13 | (912,1392) | terreno |
+| 4 | 13 | (936,1360) | Mage |
+| 5 | 14 | (977,1377) | terreno |
+| 6 | 14 | (1006,1360) | terreno |
+
+Antes, disparo e previsão davam Y=1359 no filho 4. `41c360` inicializou
+Mage e Aduka pelo DAT. Em 22 amostras de `45f300/45f5d0`, oito divergiam
+em Y. A 16°, o Mage desloca (7,1) e o Aduka (4,0). A correção do bit
+de seleção vale para colisão e centro de dano. O porte mantém a ordem
+inversa de processamento entre filhos do mesmo passo.
+
+O oráculo isola o primeiro contato com alvo e máscara fixos, sem simular
+quedas, crateras anteriores, dano ou serviços gráficos. O teste Godot
+mantém terreno e atores mutáveis e obteve os mesmos seis resultados.
+Não se generaliza a equivalência a outras condições ou ao cliente inteiro.
+
+Validação local com Godot 4.7.2 em perfis isolados. Passaram
+test_turtle_projectiles (266), test_aduka_combat (673), test_shot_impacts
+(153), test_classic_flight_parity (78) e test_mage_native (3.998).
+Ruff e regeneração byte a byte passaram. Partidas completas ficam no CI.
+
 ## Voo dos fragmentos do SS
 
 Emenda à ADR-086, base 169a8038. REQ-04/08/19/45. PE Thor’s Hammer

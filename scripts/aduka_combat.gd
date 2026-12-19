@@ -25,8 +25,11 @@ static func origin(actor: Dictionary) -> Vector2i:
 static func tilt_offset(actor: Dictionary) -> Vector2i:
 	var angle := -roundi(rad_to_deg(float(actor.get("tilt",0.0))))
 	var index := Physics.quot(angle+4,10) if angle>0 else Physics.quot(-angle-4,10)
-	var source: Array = catalog.tilt.x_large if (int(body(actor).flags)&1)!=0 else catalog.tilt.x_small
-	var y := 0 if (int(body(actor).flags)&1)!=0 else int(catalog.tilt.y[mini(index,5)])
+	# 45f5d0 tests +9ced via 406860 (inverted read). Only the large
+	# X table also applies the vertical offset, for contact and damage.
+	var large := (int(body(actor).flags) & 1) != 0
+	var source: Array = catalog.tilt.x_large if large else catalog.tilt.x_small
+	var y := int(catalog.tilt.y[mini(index,5)]) if large else 0
 	return Vector2i(int(source[mini(index,6)])*(1 if angle>0 else -1),y)
 
 static func center(actor: Dictionary) -> Vector2i:

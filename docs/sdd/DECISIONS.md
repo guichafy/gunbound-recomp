@@ -1,5 +1,14 @@
 # Registro de decisões
 
+## Contato dos seis fragmentos
+
+Emenda ao contato da ADR-086 e à [caixa compartilhada](ADUKA_COMBAT_REA.md).
+O deslocamento Y de `45f5d0` usa a leitura invertida `406860` do bit
+em +9ced. A tabela vertical acompanha a tabela X grande. O grupo de X
+pequeno mantém Y zero. Corrigir a origem da caixa e do centro de dano em
+`AdukaCombat.tilt_offset` para todos os consumidores. A [prova x86](TURTLE_ANIMATION_FIX.md#contato-dos-seis-fragmentos)
+substitui as expectativas anteriores de Y dos testes de Mage e Aduka.
+
 ## Voo dos fragmentos do SS
 
 Emenda à ADR-086 e ao registro de contato abaixo. Substituir a aproximação

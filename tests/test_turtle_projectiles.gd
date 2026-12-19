@@ -163,6 +163,54 @@ func test_ss_fragment_contact() -> void:
 		var predicted: Array = sim.events.filter(func(e): return e.type == "explosion")
 		check(predicted.size() == 6 and predicted == model.events.filter(func(e): return e.type == "explosion"), "All six predicted impacts match")
 
+func test_native_miramo_impacts() -> void:
+	var model = Match.new()
+	model.start(12, 1, 42, "miramo_town_a", "original", null, [], [], [], 0, 1)
+	model.weather.columns.clear()
+	model.weather.thor.active = false
+	model.wind = Vector2.ZERO
+	model.actors[0].pos = Vector2(300, 1417)
+	model.actors[0].facing = 1
+	model.actors[0].ss_lock = 0
+	model.actors[1].pos = Vector2(912, 1389)
+	model.stamp_tilt()
+	check(model.fire(50, 68, 2), "Fire the recorded Miramo shot")
+	var sim = Snapshot.capture(model)
+	Snapshot.arm(sim, 0, 2, model.projectiles.duplicate(true))
+	var expected: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/turtle_ss_native.json")).contacts
+	# JSON numbers are floats. Array equality compares element types too.
+	for row in expected:
+		for i in row.size():
+			row[i] = int(row[i])
+	for flight in [model, sim]:
+		for step in 60:
+			flight.advance_projectiles(0.05)
+		var children: Array = flight.projectiles.duplicate()
+		check(children.size() == 6, "Six children at the Miramo split")
+		var observed: Array = []
+		for tick in range(1, 16):
+			if flight.projectiles.is_empty():
+				break
+			flight.events.clear()
+			var before: Array = flight.projectiles.duplicate()
+			flight.advance_projectiles(0.05)
+			var hits: Array = flight.events.filter(func(e): return e.type == "explosion" and e.child)
+			# Match processes the live list backwards. Identify each removed
+			# shell by reference, even when three land in the same tick.
+			before.reverse()
+			for child in before:
+				if flight.projectiles.any(func(p): return is_same(p, child)):
+					continue
+				var index := children.find_custom(func(p): return is_same(p, child))
+				if hits.is_empty():
+					check(false, "Fragment %d vanished without an impact" % index)
+					continue
+				var hit: Dictionary = hits.pop_front()
+				check(hit.position == hit.position.floor(), "Fragment contact uses exact integer coordinates")
+				observed.append([tick, index, int(hit.position.x), int(hit.position.y), hit.collided_actor])
+			check(hits.is_empty(), "No duplicate fragment explosions")
+		check(observed == expected, "Miramo contacts (tick, fragment, x, y, actor) %s" % str(observed))
+
 func test_scene_impact_stage() -> void:
 	var view = load("res://scenes/main.tscn").instantiate()
 	view.profile = load("res://scripts/profile.gd").new("res://.tools/turtle-fix/isolated-profile.json")
@@ -221,6 +269,7 @@ func run() -> void:
 	test_ss_division()
 	test_ss_fragment_motion()
 	test_ss_fragment_contact()
+	test_native_miramo_impacts()
 	test_impact_during_opening()
 	test_frame_rates()
 	await test_scene_impact_stage()
