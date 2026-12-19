@@ -1,5 +1,14 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Voo dos fragmentos do SS
+
+O [voo corrigido](TURTLE_ANIMATION_FIX.md#voo-dos-fragmentos-do-ss) substitui
+o alcance do registro abaixo. A 50° e 65%, o tiro passa do Mage em x=1000.
+Em x=1020 causa 77 de dano. Com 20 de escudo chegam 57 ao HP.
+Godot 4.7.2 passou em 221 verificações de projéteis, 78 de paridade
+de voo, 153 de impacto e 598 do T2. Trechos x86 emulados, sem partida
+no cliente Windows ou captura GPU. Partidas completas ficam para o CI.
+
 ## Fragmentos do SS do Turtle
 
 No Godot 4.7.2, Turtle em (100,700), sem vento, 50° e 65% de força,

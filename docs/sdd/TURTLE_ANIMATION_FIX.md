@@ -1,5 +1,33 @@
 # Correção dos tiros do Turtle — 0.20.1
 
+## Voo dos fragmentos do SS
+
+Emenda à ADR-086, base 169a8038. REQ-04/08/19/45. PE Thor’s Hammer
+`4af6283dfd151f5256b9bc0da8d07fff16384950c00da3b2baae825f5fc0fcde`.
+Esta seção substitui a adaptação de voo dos filhos descrita abaixo.
+
+- A tabela 55661c liga 48f1c0 a 4ae3a0 pelo slot +18h. Após o passo,
+  48f1cb chama 4585e0 para publicar o rumo em +1c2c. O pai permanece
+  parado na abertura. 4ae407 passa seis filhos a 432850.
+- 432850 soma os quadrados de Vx e Vy em 24.8. A raiz rápida de
+  432994 usa a tabela de 4f1eb0. Reproduzir o índice descartando o byte
+  baixo do float32 e arredondar a raiz para float32. Truncar antes e
+  depois do fator 1,5 de 558050. Para (3000,4000) a raiz truncada
+  vale 4999 e a velocidade escalar vale 7498, sem piso artificial.
+- 432a0c subtrai 3° por filho do rumo. 4337b2 avança 6° por emissão.
+  432c8f..432d0f usa os senos de 54c240 e trunca cada componente.
+  432d30 e 432de1 chamam 40a7d0 (IMUL) com 2 sobre +af4 e +d18.
+  Cada filho recebe o dobro da aceleração congelada do pai.
+- Para reproduzir os esperados de test_turtle_projectiles, executar
+  4f1eb0..4f1f08 em Unicorn x86, colocar a soma dos quadrados em
+  [ESP+20h] e executar 432994..4329f5 e 432a8a..432a92. Fornecer os
+  rumos em [ESP+24h] e ler EAX em 432cc9 e 432d0f, omitindo as chamadas
+  de sincronização e armazenamento. Para (4915,5138), rumo 312° obtido
+  da tabela de ângulos, o módulo é 10665. Os seis vetores coincidiram
+  no Godot. Verificadas também direções opostas e velocidade zero.
+  A emulação cobre a aritmética de emissão. O dano final e o instante
+  da divisão são regressões do porte, sem execução integral do cliente.
+
 REQ-04/07/19/45, ADR-086. Pedido do usuário: T1, T2 e SS com animação
 quebrada. Correção implementada; gates independentes de especificação e
 qualidade aprovados. Este registro substitui, para Turtle, as conclusões
