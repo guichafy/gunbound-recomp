@@ -1,5 +1,9 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Encerramento de test_weather_legacy
+
+No segundo CI do PR #82, o macOS registrou recursos em uso após as 68 verificações de clima legado. A suíte agora aguarda a liberação do áudio com o mesmo limite de cinco segundos do teste de mapa. Passaram 69 verificações locais sem alertas. Nova execução no CI pendente.
+
 ## Contato dos seis fragmentos
 
 O [replay do Armor](ARMOR_T1_COMBAT.md) usa a inclinação do PE e confirma 164 HP em Miramo A. A primeira execução do CI do PR #82 ainda esperava 158 HP.
