@@ -1,0 +1,65 @@
+# CPU que anda e usa itens — REQ-08 / ADR-168 (20/12/2026)
+
+Refinamento da REQ-08 no treino offline 1×1. Substitui o limite da ADR-008
+("sem se deslocar") e o "CPU sem itens" da ADR-058/ITEMS_0_13.
+
+## Natureza da mudança
+
+**Adaptação declarada.** O cliente Thor's Hammer não tem CPU: não há rotina
+nativa para comparar. Nada aqui alega paridade. A CPU usa exatamente os
+mesmos caminhos do piloto (`TurnActions` com sessão/turno/sequência,
+`Match.move_actor`, `Match.use_item`, orçamento `movement_left`, uma
+utilização de item por turno, trava de SS por item, Ignorância).
+
+## Fluxo de um turno da CPU (`cpu_turn.gd` + `cpu_tactics.gd`)
+
+1. Primeiro quadro do turno: se a energia está em até 50% do máximo, usa o
+   Energy Up que mais cura sem desperdício (`heal_slot`).
+2. Busca de movimento no WorkerThreadPool (`begin_move` → `search_move` →
+   `finish_move`), em paralelo à espera `TURN_WAIT`. `begin_move` simula a
+   caminhada em cópias (`FlightSnapshot`) para metade e todo o orçamento em
+   cada lado, descartando pontos com queda, a menos de 18 px do vazio ou
+   repetidos. Cada ponto é pontuado com a grade grossa do S1 (10° × 8 de
+   força) pela mesma `CpuPlanner.score`. Se o ponto atual já pontua até
+   40 px, a busca para ali. Só anda se ganhar ao menos 30 px, com custo de
+   12 px pelo orçamento inteiro.
+3. Caminha quadro a quadro por `TurnActions.move` até o ponto (ou até o
+   bloqueio/fim do orçamento). O relógio do turno corre como para o piloto.
+4. Mira normal (`CpuPlanner`) a partir do ponto final, sem mudanças na ordem
+   de sorteios.
+5. Se a mira escolhida prevê acerto no oponente (`score ≤ 0`, ou seja, o tiro
+   toca o mobile) e a arma não é SS, usa um item de tiro: Dual, Dual+,
+   Power Up, Thunder e Blood (este só acima de 60% de energia).
+
+A busca de movimento e as decisões de item **não sorteiam** do RNG da partida;
+o plano de mira mantém a ordem de sorteios da ADR-053. O estado que ela vê
+muda (posição, item usado → SS travado), então partidas com a CPU tática
+divergem das antigas — por isso `choose_cpu_shot` continua sem táticas e as
+103 partidas de regressão permanecem idênticas.
+
+## Suposições (marcadas para revisão do usuário)
+
+- **S1.** A CPU leva o loadout padrão da sala (`Items.DEFAULT_LOADOUT`: Dual,
+  Teleport, Power Up, Energy Up 1). Antes ela não tinha inventário.
+- **S2.** Teleport, Team Teleport, Change Wind e Bunge Shot não são usados
+  pela CPU nesta entrega (exigem avaliação própria de destino/vento).
+- **S3.** Todas as dificuldades usam as mesmas táticas; a dificuldade continua
+  só no erro de mira.
+- **S4.** No JEWEL a CPU continua parada (a busca de joias já tem regras
+  próprias); itens de cura e de tiro funcionam nos dois modos.
+- **S5.** Limiares (50% de energia, 40/30/12 px, 18 px de borda) são
+  escolhas de jogabilidade, não números do cliente.
+
+## Validação
+
+- Nova suíte `test_cpu_tactics` (41 checks): escolha de cura/item, Ignorância,
+  um item por turno, SS sem item, itens não usados, local nunca decide pela
+  CPU, RNG e estado vivo intactos na amostragem, orçamento, sessão obsoleta,
+  JEWEL parado, cenário Miramo seed 85 em que a CPU anda ~90 px e passa de
+  ~104 px de erro para acerto, e uma partida completa repetida com resultado
+  idêntico.
+- Locais (Linux, Godot 4.7.2): test_cpu_tactics 41/0, test_items 49/0,
+  test_items_scene 49/0, test_turn_actions 12/0, test_performance 24/0,
+  test_match_sessions 55/0, test_scene 27/0.
+- Pendente no CI: bateria completa e as 103 partidas. Pendente humano: ver a
+  CPU andar e usar itens na tela.
