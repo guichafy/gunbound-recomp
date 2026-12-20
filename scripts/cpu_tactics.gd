@@ -7,10 +7,11 @@ extends RefCounted
 ## Order inside a CPU turn (never draws from the match RNG, so the aim draw
 ## order of CpuPlanner stays the same; only the state it sees changes):
 ## 1. heal_slot: an Energy Up when the CPU is low (instant, before aiming).
-## 2. begin_move/search_move/finish_move: when the shot from where it stands
-##    is poor, compare a few reachable spots on a snapshot and walk there.
+## 2. begin_move/search_move/finish_move: compare a few reachable spots on a
+##    snapshot and walk to one whose shot scores clearly better.
 ## 3. CpuPlanner aims from the final spot, as before.
-## 4. attack_slot: a shot item only when the chosen aim is predicted to hit.
+## 4. attack_slot: a shot item when the chosen aim is predicted to hit the
+##    opponent mobile.
 
 const FlightSnapshot = preload("res://scripts/flight_snapshot.gd")
 const CpuPlanner = preload("res://scripts/cpu_planner.gd")
@@ -18,12 +19,12 @@ const TurnTable = preload("res://scripts/turn_table.gd")
 const Items = preload("res://scripts/items.gd")
 const Combat = preload("res://scripts/combat.gd")
 
-# A shot that lands this close (planner score, px) needs no walk.
-const GOOD_SCORE := 40.0
-# A walk must improve the score by this much to be worth the turn time.
-const MOVE_GAIN := 30.0
+# A walk must improve the planner score by this much (px). Every spot is
+# scored each turn, so the CPU repositions whenever a nearby spot is better
+# (0.27.1: the 0.27.0 rule only walked from poor spots and rarely moved).
+const MOVE_GAIN := 3.0
 # Score penalty for spending the whole movement budget.
-const MOVE_COST := 12.0
+const MOVE_COST := 2.0
 # Fractions of the remaining budget tried on each side.
 const MOVE_FRACTIONS := [0.5, 1.0]
 # Do not end a walk this close to a fall into the void.
@@ -34,8 +35,8 @@ const MOVE_POWER_STEP := 8
 # Fixed step used to simulate and replay a walk.
 const WALK_STEP := 1.0 / 60.0
 # Heal only at or below this share of max energy, and never past the cap.
-const HEAL_BELOW := 0.5
-# Planner score of a predicted hit on the opponent (score subtracts 20).
+const HEAL_BELOW := 0.7
+# Planner score that also counts as a hit when the plan has no "hit" flag.
 const HIT_SCORE := 0.0
 # Shot items in order of preference when a hit is predicted.
 const ATTACK_ITEMS := ["dual", "dual_plus", "power_up", "thunder", "blood"]
@@ -72,7 +73,9 @@ static func heal_slot(model) -> int:
 ## Turn items lock SS, so an SS plan never takes one.
 static func attack_slot(model, plan: Dictionary) -> int:
 	var index: int = model.active
-	if plan.is_empty() or not model.is_cpu(index) or float(plan.get("score", INF)) > HIT_SCORE:
+	if plan.is_empty() or not model.is_cpu(index):
+		return -1
+	if not bool(plan.get("hit", false)) and float(plan.get("score", INF)) > HIT_SCORE:
 		return -1
 	if model.Mobiles.is_special(model.actors[index].vehicle, int(plan.weapon)):
 		return -1
@@ -127,15 +130,12 @@ static func search_move(plan: Dictionary) -> void:
 		for angle in _angles(plan.limits):
 			for power in range(maxi(4, int(ceil(float(plan.min_power)))), 101, MOVE_POWER_STEP):
 				CpuPlanner.score(probe, angle, float(power))
-		var value := float(probe.best_score) + MOVE_COST * float(candidate.moved) / maxf(1.0, float(plan.budget))
-		scores.append(value)
-		# Standing still is preferred: stop as soon as the current spot is good.
-		if scores.size() == 1 and value <= GOOD_SCORE:
-			break
+		scores.append(float(probe.best_score) + MOVE_COST * float(candidate.moved) / maxf(1.0, float(plan.budget)))
 	plan.scores = scores
 	plan.best = choose(scores)
 
 ## Index of the spot to walk to; 0 (stay) unless a walk gains MOVE_GAIN.
+## Ties keep the spot found first (nearest on the left, then the right).
 static func choose(scores: Array) -> int:
 	var best := 0
 	for i in scores.size():

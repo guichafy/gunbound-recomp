@@ -38,7 +38,9 @@ func items() -> void:
 	cpu.hp = int(cpu.max_hp * 0.45)
 	check(Tactics.heal_slot(model) == 1, "Large heal when it is not wasted")
 	cpu.hp = int(cpu.max_hp * 0.8)
-	check(Tactics.heal_slot(model) == -1, "No heal above half energy")
+	check(Tactics.heal_slot(model) == -1, "No heal above 70% energy")
+	cpu.hp = int(cpu.max_hp * 0.68)
+	check(Tactics.heal_slot(model) == 1, "At 68% the 30% heal is not wasted")
 	cpu.hp = int(cpu.max_hp * 0.5)
 	check(Tactics.heal_slot(model) == 1, "Half energy takes the 30% heal")
 	model.weather.queue[0].type = "ignorance"
@@ -54,6 +56,7 @@ func items() -> void:
 	var hit := {"angle": 45.0, "power": 60.0, "weapon": 0, "score": -15.0}
 	check(Tactics.attack_slot(model, hit) == 0, "Predicted hit takes Dual first")
 	check(Tactics.attack_slot(model, {"weapon": 0, "score": 80.0}) == -1, "A predicted miss takes no shot item")
+	check(Tactics.attack_slot(model, {"weapon": 0, "score": 25.0, "hit": true}) == 0, "A shot that touches the mobile off-centre still takes Dual")
 	check(Tactics.attack_slot(model, {"weapon": 2, "score": -20.0}) == -1, "SS plan keeps its SS: no turn item")
 	check(Tactics.attack_slot(model, {}) == -1, "Stale plan takes no item")
 	model.actors[Match.CPU].items[0].used = true
@@ -77,7 +80,8 @@ func items() -> void:
 
 func movement() -> void:
 	check(Tactics.choose([100.0, 90.0, 20.0]) == 2, "Walk when a spot gains enough")
-	check(Tactics.choose([50.0, 30.0]) == 0, "Small gains keep the CPU in place")
+	check(Tactics.choose([50.0, 48.0]) == 0, "Small gains keep the CPU in place")
+	check(Tactics.choose([-5.0, -20.0]) == 1, "A clearly better hit is worth a walk")
 	check(Tactics.choose([10.0]) == 0, "A good spot needs no walk")
 
 	var model = cpu_first([])
@@ -138,7 +142,7 @@ func matches() -> void:
 	# One short match (twice, for determinism) on Miramo with CPU tactics against a planner-only pilot.
 	var moved := 0
 	var used := 0
-	for seed_value in [81]:
+	for seed_value in [12]:
 		var results: Array = []
 		for repeat in 2:
 			var model = Match.new()
@@ -171,4 +175,5 @@ func matches() -> void:
 		check(results[0] == results[1], "Same seed gives the same CPU tactics match (seed %d)" % seed_value)
 		print("CPU TACTICS seed=", seed_value, " result=", results[0])
 	check(used > 0, "CPU used items over the matches")
+	check(moved > 0, "CPU walked in at least one turn of a regular match")
 	print("CPU TACTICS walks=", moved, " items=", used)
