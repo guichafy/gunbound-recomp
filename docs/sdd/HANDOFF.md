@@ -9,6 +9,8 @@ item de tiro com acerto previsto. A CPU recebe `Items.DEFAULT_LOADOUT` em
 não usa táticas (partidas de regressão iguais). Adaptação declarada;
 suposições S1–S5 e validação em [CPU_TACTICS.md](CPU_TACTICS.md). Teste
 `test_cpu_tactics`. Pendente: CI completo e aceite visual.
+Emenda 0.27.1: a v0.27.0 quase não mostrava a CPU andando/usando item; limiares
+revisados e nome do item da CPU na tela (seção "Emenda 0.27.1" de CPU_TACTICS.md).
 
 ## Login local no desktop
 

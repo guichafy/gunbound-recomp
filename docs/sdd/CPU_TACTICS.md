@@ -63,3 +63,21 @@ divergem das antigas — por isso `choose_cpu_shot` continua sem táticas e as
   test_match_sessions 55/0, test_scene 27/0.
 - Pendente no CI: bateria completa e as 103 partidas. Pendente humano: ver a
   CPU andar e usar itens na tela.
+
+## Emenda 0.27.1 — comportamento visível (20/12/2026)
+
+Teste do usuário na v0.27.0: "em partida a CPU não se movimentou e não usou
+itens". A lógica rodava, mas raramente: em medição com o fluxo da cena
+(seeds 11–13, Miramo) a CPU andava em ~1 de 10 turnos, o item de tiro exigia
+impacto a ≤ 20 px do centro do alvo e a cura só valia até 50%. Além disso, o
+item da CPU não aparecia em lugar nenhum além da pose UsingItem.
+
+- Todos os pontos alcançáveis são pontuados a cada turno (sem a parada em
+  40 px); anda com ganho ≥ 3 px e custo de 2 px pelo orçamento inteiro
+  (S5 revisada). Medido: 11 de 26 turnos com caminhada.
+- Item de tiro quando a mira prevista toca o mobile oponente (`hit` no plano),
+  não só perto do centro.
+- Cura até 70% da energia, sem desperdício.
+- A cena mostra o nome do item usado pela CPU (e o ganho de energia) acima do
+  mobile, pois ela não tem barra de itens na tela. Adaptação de apresentação.
+- `test_cpu_tactics` (45 checks) exige caminhada e itens numa partida comum.

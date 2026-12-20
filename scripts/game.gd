@@ -791,6 +791,14 @@ func consume_events() -> void:
 				if body != null:
 					original = Mobiles.ShotTiming.stream(vehicle_id, int(event.weapon), "blast")
 				sound.play("explosion", original)
+			"item":
+				# ADR-168 (adaptation): the CPU has no item bar on screen, so its
+				# item use is named above the mobile.
+				if model.is_cpu(int(event.actor)) and Items.has_id(str(event.item)):
+					var label: String = Items.definition(str(event.item)).name
+					if int(event.get("amount", 0)) != 0:
+						label += " %+d" % int(event.amount)
+					floating.append({"pos": Vector2(event.position) - Vector2(0, 70), "text": label, "age": 0.0, "color": Items.color(str(event.item)).lightened(0.45)})
 			"fall":
 				floating.append({"pos": Vector2(model.actors[event.actor].pos.x, minf(float(model.actors[event.actor].pos.y), model.terrain.world_size().y) - 80.0), "text": "QUEDA!", "age": 0.0, "color": Color("ffbc79")})
 			"finished":
