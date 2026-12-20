@@ -79,7 +79,7 @@ static func score(plan: Dictionary, angle: int, power: float) -> void:
 		distance += 500.0
 	if distance < float(plan.best_score):
 		plan.best_score = distance
-		plan.best = {"angle": float(angle), "power": float(power), "weapon": plan.weapon}
+		plan.best = {"angle": float(angle), "power": float(power), "weapon": plan.weapon, "score": distance}
 
 static func finish(model, plan: Dictionary) -> Dictionary:
 	if plan.session != model.session_id or plan.turn != model.total_turns or plan.actor != model.active or plan.snapshot == null:

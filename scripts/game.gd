@@ -403,7 +403,8 @@ func training_config(player_id: int, cpu_id: int, context: Dictionary = {}) -> D
 		"attributes": profile.attributes, "bonuses": profile.equipment_bonuses(equipment),
 	})
 	var opponent := MatchConfig.participant(cpu_id, MatchConfig.CPU, {
-		"name": "CPU", "equipment": profile.catalog.defaults(0),
+		# ADR-168 (adaptation): the CPU carries the room's default loadout.
+		"name": "CPU", "equipment": profile.catalog.defaults(0), "items": Items.DEFAULT_LOADOUT,
 	})
 	return MatchConfig.resolve(player, opponent, {
 		"seed": match_seed, "mode": room_mode, "weather": weather_mode,

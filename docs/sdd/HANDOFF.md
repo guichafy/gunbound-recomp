@@ -1,5 +1,15 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## CPU anda e usa itens — REQ-08 / ADR-168 (20/12/2026)
+
+`scripts/cpu_tactics.gd` (novo) e `cpu_turn.gd`: cura ≤50%, busca de
+movimento no worker durante `TURN_WAIT`, caminhada por `TurnActions.move` e
+item de tiro com acerto previsto. A CPU recebe `Items.DEFAULT_LOADOUT` em
+`game.gd`. `CpuPlanner` agora devolve `score` no plano. `choose_cpu_shot`
+não usa táticas (partidas de regressão iguais). Adaptação declarada;
+suposições S1–S5 e validação em [CPU_TACTICS.md](CPU_TACTICS.md). Teste
+`test_cpu_tactics`. Pendente: CI completo e aceite visual.
+
 ## Login local no desktop
 
 [Janela e contas locais](LOCAL_LOGIN.md). No desktop, use New ID no

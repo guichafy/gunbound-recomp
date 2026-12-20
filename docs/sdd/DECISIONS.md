@@ -2582,3 +2582,13 @@ de CharacterTexture1/2 com as mesmas âncoras e sinal por slot. Fornecer a B
 catalog.defaults(0), já usado pela CPU em batalha. Preservar A, pivôs, recursos,
 orientações, fallback legado e regras; aplicar também ao loading pelo consumidor
 compartilhado. Evidências/validação/limites em ROOM_RIDER_ISSUE_44.md.
+
+## ADR-168 — CPU anda e usa itens (REQ-08, 20/12/2026)
+
+Adaptação declarada (o cliente não tem CPU). Substitui "sem se deslocar" da
+ADR-008 e "CPU sem itens" da ADR-058. `cpu_tactics.gd` decide cura no início
+do turno, caminhada por busca em cópias no worker e item de tiro quando a mira
+prevê acerto; tudo passa por `TurnActions` e pelas regras do piloto, sem
+sorteios novos. `choose_cpu_shot` segue sem táticas para preservar as
+partidas de regressão. A CPU recebe `Items.DEFAULT_LOADOUT`. Suposições,
+limiares e validação em [CPU_TACTICS.md](CPU_TACTICS.md).

@@ -169,7 +169,7 @@ SPEC; mover histórico para seção/arquivo de arquivo. Custo baixo; não toca c
 | CPU usar itens | REQ-35, TASKS | Exige rebaselinar seeds 81–93 |
 | Mouse Speed | REQ-34, `aim_control.gd:6`, `options_popup.gd:37` | Escalar `DRAG_FULL_POWER`; slider desabilitado |
 | Team Teleport sem efeito real | ITEMS_0_13.md:43 | 1×1 sem aliado: só chamas/som, mas cobra delay |
-| CPU não se move | Limite conhecido | IA estacionária desde o baseline |
+| CPU não se move | Resolvido na ADR-168 | Anda e usa itens (CPU_TACTICS.md) |
 | Builds Windows/Linux/Android/iOS | REQ-01 | Só macOS testado |
 | Pico no primeiro frame da partida | PERF_LIMITS_0_11 | Fora do escopo 0.11 |
 | App 0.15.0 não reexportado | HANDOFF 0.15 | Aguarda pedido |

@@ -1344,3 +1344,14 @@ Ver ORIGINAL_MAGE_BIGFOOT.md e ADR-089; composição dos lasers Mage permanece a
   48 casos da sondagem coincidentes com o PE.
 - [x] Validar o desenho na GPU e registrar os limites em
   [TURTLE_T2_FIDELITY.md](TURTLE_T2_FIDELITY.md).
+
+## CPU anda e usa itens (REQ-08, ADR-168, 20/12/2026)
+
+- [x] Cura (Energy Up) no início do turno da CPU, por TurnActions.
+- [x] Busca de movimento em cópias no worker e caminhada pelo orçamento comum.
+- [x] Item de tiro (Dual/Dual+/Power Up/Thunder/Blood) só com acerto previsto e sem SS.
+- [x] CPU com o loadout padrão da sala; sem sorteios novos; regressão intacta.
+- [x] Suíte test_cpu_tactics (41 checks) e suítes vizinhas locais.
+- [ ] Bateria completa e partidas no CI.
+- [ ] Aceite do usuário: suposições S1–S5 de CPU_TACTICS.md e visual em jogo.
+- [ ] Teleport/Change Wind pela CPU (fora deste corte).
