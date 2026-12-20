@@ -3,6 +3,7 @@ extends "res://tests/support/suite.gd"
 const MapChoice = preload("res://scripts/map_choice.gd")
 const Loading = preload("res://scripts/match_loading.gd")
 const Maps = preload("res://scripts/maps.gd")
+const Items = preload("res://scripts/items.gd")
 const Choice = preload("res://scripts/room_choice.gd")
 const PROFILE := "res://.tools/match-loading/profile.json"
 
@@ -115,8 +116,8 @@ func run() -> void:
 		"Opening, seed and CPU difficulty come from the frozen room")
 	check(scene.actor_avatars[0] == equipment and scene.model.actors[0].attributes == frozen.participants[0].attributes,
 		"Profile changes during loading do not change battle equipment or stats")
-	check(scene.model.actors[0].items == [{"id":"dual","used":false}] and scene.model.actors[1].items.is_empty(),
-		"Training inventory frozen at Start")
+	check(scene.model.actors[0].items == [{"id":"dual","used":false}] and scene.model.actors[1].items.map(func(item): return item.id) == Array(Items.DEFAULT_LOADOUT),
+		"Training inventory frozen at Start (CPU carries the default loadout, ADR-168)")
 	check(PackedInt32Array(scene.model.weather.weights) == PackedInt32Array(Maps.native_weather(map)), "Map weather frozen at Start")
 	check(scene.profile.saves == saves_before + 1, "Room to loading to match saves the nickname once")
 	check(int(scene.model.actors[0].vehicle) == rolled_player and int(scene.model.actors[1].vehicle) == rolled_cpu, "Combat uses the mobiles shown on the loading screen")
