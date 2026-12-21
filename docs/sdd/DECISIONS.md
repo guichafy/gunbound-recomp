@@ -1,5 +1,14 @@
 # Registro de decisões
 
+## ADR-SS-01 — Iluminação do cenário no tiro especial
+
+REQ-19/20/44/45. Seguir a [ordem de desenho do cliente](SS_SKY.md).
+O SS escurece também o terreno e as colunas. O efeito começa na ação
+de disparo e usa uma única contagem para a rajada. A fase de voo local
+representa a cadeia de objetos do cliente. Ao terminar, contar o passo
+de remoção como o primeiro dos 20 do estado 5. A apresentação não
+altera a vez, o custo ou a previsão do tiro.
+
 ## ADR-LOGIN-01 — Contas locais
 
 No desktop, a [janela de entrada](LOCAL_LOGIN.md) substitui o acesso

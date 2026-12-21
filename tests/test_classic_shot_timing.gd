@@ -49,4 +49,48 @@ func run() -> void:
 	art.reset(model.actors)
 	art.react({"type":"fire","actor":0,"vehicle":4,"weapon":1})
 	check(is_equal_approx(float(art.motion[0].recoil), 1.25),"Armor recoil duration follows fire2 EPA")
+	check_ss_shade()
 	finish("CLASSIC SHOT TIMING CHECKS")
+
+func check_ss_shade() -> void:
+	var model = Match.new()
+	var art = Art.new()
+	# 0x4c30fd..311c, integer alpha from the native counter, before any
+	# component of Armor (tick 14) and across Bigfoot's eight emissions.
+	var expected := [0,9,19,28,38,48,57,67,76,86,96,105,115,124,134,144,153,163,172,182,192,192]
+	for actor in [Match.PLAYER, Match.CPU]:
+		model.start(4,1,42,"","original",null,[],[],[],actor,2)
+		model.weather.columns.clear()
+		model.wind = Vector2.ZERO
+		art.reset(model.actors)
+		art.tick(model,0.05,true,2,true,2)
+		check(art.ss_shade_alpha == 0, "Selecting or charging SS leaves the sky clear")
+		model.actors[actor].ss_lock = 1
+		check(not model.fire(65,88,2), "Locked SS rejected")
+		art.tick(model,0.05)
+		check(art.ss_shade_alpha == 0, "Rejected SS leaves the sky clear")
+		model.actors[actor].ss_lock = 0
+		check(model.fire(65,88,2), "SS accepted for actor %d" % actor)
+		for tick in expected.size():
+			if tick > 0:
+				model.tick(0.05)
+			art.tick(model,0.05)
+			check(art.ss_shade_alpha == expected[tick], "SS actor %d tick %d" % [actor,tick])
+		for step in 240:
+			if model.phase != Match.PHASE_FLIGHT:
+				break
+			model.tick(0.05)
+			art.tick(model,0.05)
+		check(model.phase == Match.PHASE_SETTLE and art.ss_shade_alpha == 192, "Last SS object starts hold")
+		# 0x4c1a78 increments on the removal tick itself. State 5 clears at 20.
+		for count in range(2,22):
+			model.tick(0.05)
+			art.tick(model,0.05)
+			check(art.ss_shade_alpha == (192 if count < 20 else 0), "SS hold count %d" % count)
+	for weapon in [0,1]:
+		model.start(4,1,42,"","original")
+		art.reset(model.actors)
+		check(model.fire(40,60,weapon), "Normal shot accepted")
+		model.tick(0.5)
+		art.tick(model,0.5)
+		check(art.ss_shade_alpha == 0, "No shade for weapon %d" % weapon)

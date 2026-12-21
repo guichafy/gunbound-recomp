@@ -1058,7 +1058,11 @@ func _draw() -> void:
 		draw_procedural_terrain()
 	# Weather layers draw in world space with their own offset (identity canvas).
 	draw_set_transform(Vector2.ZERO)
-	weather_art.draw_columns(self, model, offset)
+	# 0x4c3020 darkens the map and columns before riders, shots and HUD.
+	var shade := float(art.ss_shade_alpha) / 255.0
+	weather_art.draw_columns(self, model, offset, 1.0 - shade)
+	if shade > 0.0:
+		draw_rect(Rect2(0, 0, 1280, 800), Color(0, 0, 0, shade))
 	weather_art.draw_thor(self, model, offset)
 	if model.mode == "jewel":
 		jewel_art.draw(self,model.jewel_state.get("entities",[]),offset)

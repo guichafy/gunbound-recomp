@@ -15,7 +15,7 @@ func _init() -> void:
 	for kind in TEXTURES:
 		textures[kind]=Assets.texture(TEXTURES[kind])
 
-func draw(view: Node2D, columns: Array, ages: Dictionary, offset: Vector2, height: float) -> void:
+func draw(view: Node2D, columns: Array, ages: Dictionary, offset: Vector2, height: float, brightness: float = 1.0) -> void:
 	var id:=view.get_instance_id()
 	var canvas: RID
 	if canvases.has(id):canvas=canvases[id]
@@ -36,7 +36,8 @@ func draw(view: Node2D, columns: Array, ages: Dictionary, offset: Vector2, heigh
 			if str(quad.blend)=="mix":
 				view.draw_polygon(points,PackedColorArray([Color.WHITE]),quad.uv,texture)
 			else:
-				RenderingServer.canvas_item_add_triangle_array(canvas,PackedInt32Array([0,1,2,0,2,3]),points,PackedColorArray([Color.WHITE]),quad.uv,PackedInt32Array(),PackedFloat32Array(),texture.get_rid())
+				var tint := Color(1, 1, 1, brightness)
+				RenderingServer.canvas_item_add_triangle_array(canvas,PackedInt32Array([0,1,2,0,2,3]),points,PackedColorArray([tint]),quad.uv,PackedInt32Array(),PackedFloat32Array(),texture.get_rid())
 
 func clear() -> void:
 	for canvas in canvases.values():RenderingServer.canvas_item_clear(canvas)
