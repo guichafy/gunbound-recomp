@@ -32,6 +32,21 @@ func run() -> void:
 	view.sound.stop_music()
 	for fps in [30,60,120]:
 		fresh(4)
+		view.sound.muted = true
+		check(view.model.fire(65,88,2), "Armor SS accepted at %d FPS" % fps)
+		view.consume_events()
+		for frame in roundi(fps * 0.5):
+			view._process(1.0 / fps)
+		check(view.art.ss_shade_alpha == 96 and not view.model.projectiles[0].launched, "SS darkens before emission at %d FPS" % fps)
+		view.paused = true
+		view._process(0.1)
+		check(view.art.ss_shade_alpha == 96, "Pause freezes SS at %d FPS" % fps)
+		view.paused = false
+		for frame in roundi(fps * 0.5):
+			view._process(1.0 / fps)
+		check(view.art.ss_shade_alpha == 192, "SS reaches full shade after resume at %d FPS" % fps)
+		fresh(4)
+		check(view.art.ss_shade_alpha == 0, "New battle clears SS at %d FPS" % fps)
 		view.model.fire(40,60,1)
 		view.consume_events()
 		await advance(0.5,fps)

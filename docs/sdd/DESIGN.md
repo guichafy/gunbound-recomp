@@ -1,5 +1,13 @@
 # Design implementado
 
+## Escurecimento do cenário no SS
+
+[BattleArt](SS_SKY.md) lê a arma aceita e o tempo de voo do modelo.
+O relógio visual de 20 Hz continua durante a acomodação e a troca de
+turno. Game desenha o preto depois das colunas e antes dos atores.
+O brilho aditivo das colunas recebe a fração de luz restante porque
+o Godot compõe esses itens depois do desenho do nó pai.
+
 ## Entrada local no desktop
 
 O [iniciador](LOCAL_LOGIN.md) controla a janela e a autenticação local.

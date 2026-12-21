@@ -1,5 +1,12 @@
 # Entregas e próximos trabalhos
 
+## Escurecimento do cenário no SS
+
+- [x] REQ-19/20/44/45. Confirmar a [composição do SS](SS_SKY.md) com
+  Ghidra, corrigir o desenho e comparar o mesmo disparo na GPU.
+  Passaram 362 verificações locais.
+- [ ] Validar partidas completas no CI e obter aceite visual do usuário.
+
 ## Login local no desktop
 
 - [x] REQ-LOGIN-01. Criar [ícone, janela e cadastro](LOCAL_LOGIN.md),

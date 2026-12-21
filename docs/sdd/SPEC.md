@@ -1,5 +1,12 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Escurecimento do cenário no SS
+
+REQ-19/20/44/45. Ao disparar o SS, escurecer progressivamente o céu
+e o restante do cenário conforme o [cliente clássico](SS_SKY.md).
+Preservar a luz dos mobiles, tiros e HUD. Selecionar, carregar ou cancelar
+o SS e disparar T1/T2 não iniciam o efeito. Congelar na pausa.
+
 ## Entrada local no desktop
 
 REQ-LOGIN-01 e REQ-01/02/27–30/49/52. Abrir o [login](LOCAL_LOGIN.md)

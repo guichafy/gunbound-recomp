@@ -1,5 +1,15 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Escurecimento do cenário no SS
+
+[Evidência e validação](SS_SKY.md). O cenário escurece em um segundo
+até alfa 192/255. O HUD, os mobiles e os tiros mantêm suas cores.
+Ghidra 12.2 confirmou o caminho no PE. Godot 4.7.2 passou em 362
+verificações e na comparação GPU do Armor em Miramo A. O fim do voo
+local representa o fim da cadeia de objetos, inclusive nos especiais
+com filhos. Sem execução do cliente Windows ou reexportação do app.
+Partidas completas ficam para o CI.
+
 ## CPU anda e usa itens — REQ-08 / ADR-168 (20/12/2026)
 
 `scripts/cpu_tactics.gd` (novo) e `cpu_turn.gd`: cura ≤50%, busca de

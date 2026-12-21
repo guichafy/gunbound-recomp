@@ -183,11 +183,11 @@ func particle_position(particle: Dictionary) -> Vector2:
 	var t: float = particle.age
 	return Vector2(particle.origin) + Vector2(particle.speed) * t + Vector2(particle.acceleration) * t * t * 0.5
 
-func draw_columns(view: Node2D, model, offset: Vector2) -> void:
+func draw_columns(view: Node2D, model, offset: Vector2, brightness: float = 1.0) -> void:
 	RenderingServer.canvas_item_set_draw_index(column_glow.begin(view),-200)
 	var height: float = model.terrain.world_size().y
 	if model.weather.get("is_native")==true:
-		native_columns.draw(view,model.weather.columns,column_age,offset,height)
+		native_columns.draw(view,model.weather.columns,column_age,offset,height,brightness)
 		return
 	native_columns.clear()
 	for column in model.weather.columns:
@@ -209,7 +209,8 @@ func draw_columns(view: Node2D, model, offset: Vector2) -> void:
 			var frame := segment % 8 if column.type == "random" else (int(clock * 15.0) + segment) % 8
 			var source := Rect2(Vector2(frame % columns_in_sheet, frame / columns_in_sheet) * FRAME, FRAME)
 			var target := Rect2(Vector2(float(column.x) - size.x * 0.5, y) + offset, size)
-			if column.type=="electricity":column_glow.draw(view,sheet,target,source,Transform2D.IDENTITY,tint)
+			# Additive canvases render after the parent's SS rectangle.
+			if column.type=="electricity":column_glow.draw(view,sheet,target,source,Transform2D.IDENTITY,Color(tint,fade * brightness))
 			else:view.draw_texture_rect_region(sheet,target,source,tint)
 			y += size.y
 			segment += 1

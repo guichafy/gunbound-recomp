@@ -8,6 +8,10 @@ const IceEffects = preload("res://scripts/ice_effects.gd")
 
 const MobileLooks = preload("res://scripts/mobile_looks.gd")
 const USING_ITEM_TIME := MobileLooks.USING_ITEM_TIME
+const SS_SHADE_MAX := 192
+const SS_SHADE_TICKS := 20
+var ss_shade_alpha := 0
+var _ss_clear_tick := -1
 var motion: Array = []
 var sprites: Dictionary = {}
 
@@ -25,6 +29,8 @@ func source_duration(index: int, pose: String, fallback: float, weapon: int = 0)
 
 
 func reset(actors: Array) -> void:
+	ss_shade_alpha = 0
+	_ss_clear_tick = -1
 	motion.clear()
 	for actor in actors:
 		var spec: Dictionary = Mobiles.definition(actor.vehicle)
@@ -80,7 +86,26 @@ func react(event: Dictionary) -> void:
 	elif event.type == "blocked":
 		start_pose(event.actor, "unable", "unable", source_duration(event.actor,"unable",1.0))
 
+func _update_ss_shade(model) -> void:
+	# 0x4b7b26 starts the ramp with sfire, before the first projectile.
+	# The offline flight phase includes delayed shells and their children.
+	if model.shot_weapon != Match.SPECIAL_WEAPON:
+		ss_shade_alpha = 0
+		_ss_clear_tick = -1
+	elif model.phase == Match.PHASE_FLIGHT:
+		_ss_clear_tick = -1
+		var ticks := roundi(model.flight_elapsed / Mobiles.ShotTiming.STEP)
+		@warning_ignore("integer_division")
+		ss_shade_alpha = SS_SHADE_MAX * mini(ticks, SS_SHADE_TICKS) / SS_SHADE_TICKS
+	else:
+		# 0x4c1a9f: removal counts as tick 1 of state 5. At 20 the
+		# client clears the state directly, even across a turn change.
+		if _ss_clear_tick < 0:
+			_ss_clear_tick = model.spark_tick + SS_SHADE_TICKS - 1
+		ss_shade_alpha = SS_SHADE_MAX if model.spark_tick < _ss_clear_tick else 0
+
 func tick(model, delta: float, charging: bool = false, selected_weapon: int = 0, cpu_charging: bool = false, cpu_weapon: int = 0) -> void:
+	_update_ss_shade(model)
 	for index in range(motion.size()):
 		var state: Dictionary = motion[index]
 		var actor: Dictionary = model.actors[index]
