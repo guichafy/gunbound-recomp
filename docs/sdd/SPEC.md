@@ -1335,3 +1335,16 @@ avatares nativos. A conserva o equipamento do perfil e B usa o conjunto padrão
 masculino da CPU em batalha, com avatar atrás do chassis conforme `0x4d90c0`.
 Pivôs, orientação, EPA, roster, equipamentos e regras ficam preservados.
 Contrato, fila serial de integração e limites: ROOM_RIDER_ISSUE_44.md.
+
+## Mobiles HD opcionais em beta — REQ-HD-BETA (22/12/2026)
+
+REQ-19/20/45 preservados. O jogador pode ligar, em Configurações, um novo
+desenho dos mobiles para jogar em 2K. Contrato em
+[MOBILES_HD_BETA.md](MOBILES_HD_BETA.md).
+
+1. A opção vem desligada, é salva por perfil e pode ser desfeita a qualquer momento.
+2. Desligada, cada mobile usa exatamente a textura anterior. Nenhum original é alterado.
+3. Ligada, só o corpo de Dragon e Bigfoot muda. Tiros, explosões, piloto,
+   avatares e os outros 14 mobiles continuam como estão.
+4. Grade, pivôs, contato, piloto, tempos EPA, física, dano e CPU são os mesmos nos dois modos.
+5. Arquivo ausente ou divergente do catálogo mantém o desenho original do mobile.

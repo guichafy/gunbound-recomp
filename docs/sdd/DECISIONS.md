@@ -2601,3 +2601,15 @@ prevê acerto; tudo passa por `TurnActions` e pelas regras do piloto, sem
 sorteios novos. `choose_cpu_shot` segue sem táticas para preservar as
 partidas de regressão. A CPU recebe `Items.DEFAULT_LOADOUT`. Suposições,
 limiares e validação em [CPU_TACTICS.md](CPU_TACTICS.md).
+
+## ADR-HD-BETA — Redesenho opcional dos mobiles (22/12/2026)
+
+Aceita como beta. O usuário escolheu “Redesenho com IA” e pediu que os
+originais fossem preservados e o novo design pudesse ser ligado para jogar.
+As ADR-089 e ADR-115 continuam valendo com a opção desligada, que é o padrão.
+As peças HD são constantes e foram encaixadas em cada quadro nativo. O
+resultado é gravado em uma folha com a mesma grade e densidade 3×. O jogo
+troca só a textura e o recorte. Densidade 3× cobre 2560×1440 e a tela Retina
+sem o custo de memória de 4×. A folha usa filtro linear com mipmaps, porque
+é sempre reduzida na tela. Contrato, origem e limites em
+[MOBILES_HD_BETA.md](MOBILES_HD_BETA.md).

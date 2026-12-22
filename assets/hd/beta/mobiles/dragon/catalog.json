@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "kind": "dragon",
+  "scale": 3,
+  "beta": true,
+  "method": "GPT Images parts (Codex CLI) fitted to each native frame, then baked on the native grid",
+  "frames_json": {
+    "file": "assets/classic/mobiles/dragon/frames.json",
+    "sha256": "2d9bdc7edce7a9ae9d533834741b8b7ac02bf27c6ea1df4c55242bf5447b7dee"
+  },
+  "source": {
+    "file": "assets/classic/mobiles/dragon/CharacterSpritesheet.png",
+    "sha256": "20320cb40e43b6cb0a516443888715715adaa4acd84f6b8ffc40732d41f06650",
+    "size": [
+      1640,
+      2052
+    ]
+  },
+  "parts": {
+    "source/dragon_master.png": "958cb7f9e3261c9160dfa33a95c7d59d8cc515903025f9d4a787abee48ea7e43",
+    "source/dragon_heads.png": "36838b0a988d2ec21345e879396320d8914ea6fcd7a2cb0a0b2a46a357213e75",
+    "source/dragon_heads2.png": "aa1234a9af47aeccfd3d22150ac14a67f19b68d9195687bed9a8d42c253eec8c",
+    "source/dragon_body.png": "88de3b1a4ce5fcd120dbec7946596070c521a90ffac30a5ec71258aba66c07dc"
+  },
+  "sha256": "c462ea44647418bf73eb7aa2ab46179f825a824ef44eaefe6996f3a6b45f70d5",
+  "size": [
+    4920,
+    6156
+  ],
+  "cell": [
+    82,
+    76
+  ],
+  "columns": 20,
+  "rows": 27
+}

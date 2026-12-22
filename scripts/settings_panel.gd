@@ -3,7 +3,7 @@ extends Panel
 signal changed
 signal cancelled
 const I18n = preload("res://scripts/i18n.gd")
-const VALUES := ["language", "sfx", "bgm", "scroll", "aiming", "background"]
+const VALUES := ["language", "sfx", "bgm", "scroll", "aiming", "background", "hd_mobiles"]
 var options
 var ui
 var snapshot := {}
@@ -13,6 +13,7 @@ var weather_buttons: Array[Button] = []
 var language: OptionButton
 var aiming: OptionButton
 var background: CheckBox
+var hd_mobiles: CheckBox
 var sliders := {}
 var value_labels := {}
 var feedback: Label
@@ -81,13 +82,9 @@ func _init(factory, values, nickname: String, accept: Callable, cancel: Callable
 	aiming = dropdown(body,Vector2(710,216),["Drag","Slice"])
 	aiming.item_selected.connect(func(index: int): options.aiming=index; changed.emit())
 	add_slider(body,"scroll","Velocidade da câmera",282,0,100)
-	background = CheckBox.new()
-	background.text = "Exibir fundo"
-	background.add_theme_constant_override("h_separation",10)
-	background.position = Vector2(488,352)
-	background.size = Vector2(416,40)
-	style(background)
-	body.add_child(background)
+	background = check_box(body,"Exibir fundo",352)
+	hd_mobiles = check_box(body,"Dragon e Bigfoot em HD (beta)",400)
+	hd_mobiles.toggled.connect(func(value: bool): options.hd_mobiles=value; changed.emit())
 	background.toggled.connect(func(value: bool): options.background=value; changed.emit())
 	var unavailable: Label = ui.label(self,"Sniper, MIDI, qualidade 3D, Mouse Speed e skins extras indisponíveis.",Vector2(32,560),Vector2(936,40),14,ui.MUTED)
 	unavailable.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -123,6 +120,20 @@ func dropdown(parent: Control, at: Vector2, labels: Array) -> OptionButton:
 	parent.add_child(control)
 	return control
 
+func check_box(parent: Control, text: String, y: float) -> CheckBox:
+	var control := CheckBox.new()
+	control.text = text
+	control.add_theme_constant_override("h_separation",10)
+	control.position = Vector2(488,y)
+	control.size = Vector2(416,40)
+	style(control)
+	# The default theme drops the frame while checked or hovered.
+	for state in ["pressed","hover","hover_pressed"]:
+		control.add_theme_stylebox_override(state,control.get_theme_stylebox("normal"))
+	control.add_theme_color_override("font_pressed_color",ui.CREAM)
+	parent.add_child(control)
+	return control
+
 func radio(parent: Control, text: String, at: Vector2, bounds: Vector2, group: ButtonGroup) -> Button:
 	var button: Button = ui.button(parent,text,at,bounds,func(): pass)
 	button.toggle_mode = true
@@ -152,6 +163,7 @@ func begin_edit() -> void:
 	language.select(I18n.LOCALES.find(options.language))
 	aiming.select(options.aiming)
 	background.set_pressed_no_signal(options.background)
+	hd_mobiles.set_pressed_no_signal(options.hd_mobiles)
 	for key in sliders:
 		sliders[key].set_value_no_signal(options.get(key))
 	update_values()

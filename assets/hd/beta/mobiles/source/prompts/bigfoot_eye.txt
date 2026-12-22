@@ -1,0 +1,11 @@
+Use case: HD RIG PARTS atlas for 2D cutout animation of a classic Gunbound mobile.
+Image 1 is the approved HD parts sheet of the buggy: finish, outline thickness, palette and SCALE. It has ONE MISTAKE: the blue dome with a white lower half is actually the buggy's living cartoon EYE, and it was drawn without a pupil. Image 2 is the enlarged original pixel art of that eye: top left = open eye, top right = squinting eye, bottom left = closed eye, bottom right = destroyed buggy.
+The eye is one big round eyeball seen from the side, looking LEFT: a muted slate-blue upper EYELID covering the top half like a cap, white eyeball below it, and a big solid BLACK PUPIL touching the LEFT front edge of the eyeball right under the eyelid (as in the original, where the black pupil occupies the left third of the visible white).
+Draw these six parts:
+ROW 1 COL 1: EYE OPEN: slate-blue upper eyelid, white eyeball, black pupil at the left front edge with a tiny white highlight. No struts.
+ROW 1 COL 2: EYE SQUINTING: same eyeball size, upper eyelid lowered and a slate-blue lower eyelid raised, leaving only a horizontal white slit with the black pupil at its left end. No struts.
+ROW 1 COL 3: EYE CLOSED: same size, eyelids completely closed: upper slate-blue dome and darker slate-blue lower lid meeting in one dark curved seam. No white, no pupil. No struts.
+ROW 2 COL 1: STRUTS only: the two thin parallel grey metal struts, tilted exactly like those in the top right cell of image 1, with rounded ends. No ball, no dome.
+ROW 2 COL 2: WRECK: the same destroyed buggy as the bottom right cell of image 1, but its eye is CLOSED: a dark navy-blue closed eyelid dome with dark seam, no white anywhere on it. Everything else identical: scorched black knobby tires, dim hubs, fallen dark navy launcher box.
+ROW 2 COL 3: the complete intact buggy, same as the approved design, now with the correct OPEN EYE with black pupil looking left.
+The three eyes must have identical outer size, shape and position. Create ONE image 1536x1024, EXACTLY 3 columns by 2 rows of equal 512x512 cells, one part centered per cell with generous empty margin, nothing crossing cell borders, no grid lines. Background: one perfectly flat solid pure green #00FF00 everywhere (chroma key), no gradient, no shadow, no glow, no text, no labels.

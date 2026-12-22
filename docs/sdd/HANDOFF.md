@@ -1,5 +1,13 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Mobiles HD em beta
+
+[Dragon e Bigfoot redesenhados](MOBILES_HD_BETA.md) entram por uma opção de
+Configurações, desligada por padrão. Originais, regras e tempos preservados.
+O usuário aprovou o visual em 22/12/2026. Branch `claude/mobiles-hd-beta`,
+publicada sem PR para validação do usuário. Pendentes: essa validação,
+decisão sobre os outros 14 mobiles, Android e CI.
+
 ## Escurecimento do cenário no SS
 
 [Evidência e validação](SS_SKY.md). O cenário escurece em um segundo

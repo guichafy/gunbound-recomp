@@ -719,6 +719,7 @@ func actor_frame(index: int) -> int:
 func sprite_for(vehicle_id: int):
 	if not sprites.has(vehicle_id) and Mobiles.has_id(vehicle_id):
 		sprites.merge(build_sprites([vehicle_id]))
+		apply_mobile_art()
 	return sprites.get(vehicle_id)
 
 func play_mobile_shot(event: Dictionary) -> void:
@@ -928,7 +929,14 @@ func show_lobby_settings() -> void:
 func show_options() -> void:
 	overlays.show_options(self)
 
+## The optional redesign follows the saved choice (ADR-HD-BETA).
+func apply_mobile_art() -> void:
+	for sprite in sprites.values():
+		if sprite.has_method("set_beta"):
+			sprite.set_beta(options != null and options.hd_mobiles)
+
 func apply_options() -> void:
+	apply_mobile_art()
 	I18n.set_locale(options.language)
 	sound.set_volume(Options.volume_gain(options.sfx))
 	sound.set_music_volume(Options.volume_gain(options.bgm))
