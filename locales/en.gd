@@ -208,6 +208,7 @@ const MESSAGES := {
 	"Velocidade da câmera": "Camera speed",
 	"Fundo do mapa": "Map background",
 	"Exibir fundo": "Show background",
+	"Dragon e Bigfoot em HD (beta)": "HD Dragon and Bigfoot (beta)",
 	"Salvar alterações": "Save changes",
 	"As mudanças de áudio e idioma têm prévia.": "Audio and language changes are previewed.",
 	"Sniper, MIDI, qualidade 3D, Mouse Speed e skins extras indisponíveis.": "Sniper, MIDI, 3D quality, Mouse Speed and extra skins are unavailable.",

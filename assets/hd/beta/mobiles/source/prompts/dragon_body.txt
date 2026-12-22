@@ -1,0 +1,10 @@
+Use case: HD RIG PARTS atlas for 2D cutout animation of a classic Gunbound mobile.
+Image 1 is the approved HD master of the purple dragon: IDENTITY, finish and scale. Image 2 is the original pixel animation sheet, for the poses.
+Draw these six separate BODY parts, no head anywhere. Complete the hidden areas so parts overlap at the joints with rounded ends:
+ROW 1 COL 1: TORSO: purple neck and trunk with the cream yellow striped belly, the tiny curled arm, and the brown saddle strap with white spikes on the back. NO head, NO leg, NO tail, NO wing; rounded hip where the leg goes, rounded rump where the tail goes.
+ROW 1 COL 2: TAIL only: tapered, pointing right, purple top, striped cream yellow underside, rounded thick end at the left.
+ROW 1 COL 3: LEG only: big round purple thigh, short shin going down, white foot with black toe, hanging as in image 1.
+ROW 2 COL 1: small bat WING raised, open, lilac membrane, exactly as in image 1.
+ROW 2 COL 2: the same bat WING flapped down/back, foreshortened, showing its dark purple almost black back side, as seen in idle frame #4 of image 2.
+ROW 2 COL 3: defeated SITTING BODY without head and without wing: upright trunk with cream striped belly, small arm, saddle with white spikes on the back, big folded thigh, foot flat on the ground pointing left, tail curled to the right on the ground (as in the destroyed row of image 2).
+Every part keeps the identical identity, palette, outline thickness, shading and SCALE of image 1, so the parts can be reassembled exactly over it. Side view facing LEFT. Create ONE image 1536x1024, EXACTLY 3 columns by 2 rows of equal 512x512 cells, one part centered per cell with generous empty margin, nothing crossing cell borders, no grid lines. Background: one perfectly flat solid pure green #00FF00 everywhere (chroma key), no gradient, no shadow, no floor, no glow, no text, no labels.

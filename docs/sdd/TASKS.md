@@ -1362,3 +1362,14 @@ Ver ORIGINAL_MAGE_BIGFOOT.md e ADR-089; composição dos lasers Mage permanece a
 - [ ] Bateria completa e partidas no CI.
 - [ ] Aceite do usuário: suposições S1–S5 de CPU_TACTICS.md e visual em jogo.
 - [ ] Teleport/Change Wind pela CPU (fora deste corte).
+
+## Mobiles HD em beta — REQ-HD-BETA (22/12/2026)
+
+- [x] Gerar as peças de Dragon e Bigfoot e encaixar nos quadros nativos.
+- [x] Corrigir o olho do Bigfoot apontado pelo usuário.
+- [x] Ligar a opção em Configurações, com retorno ao original.
+- [x] Teste dedicado, suítes vizinhas e captura da sala e da batalha.
+- [x] Aprovação do visual pelo usuário (22/12/2026).
+- [ ] Validação do usuário na branch `claude/mobiles-hd-beta`.
+- [ ] Decidir sobre os outros 14 mobiles, tiros e piloto.
+- [ ] Android com a opção ligada e bateria completa no CI.

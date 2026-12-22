@@ -174,3 +174,4 @@ test_android_lifecycle
 test_android_smoke
 test_android_map_previews
 test_android_map_previews_assets
+test_mobiles_hd_beta

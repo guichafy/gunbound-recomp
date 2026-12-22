@@ -7,6 +7,7 @@ const SHOT_FPS := 20.0
 const Timing = preload("res://scripts/classic_shot_timing.gd")
 const ClassicProjectileArt = preload("res://scripts/classic_projectile_art.gd")
 const SmoothArt = preload("res://scripts/mobile_smooth_art.gd")
+const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 const RaonEffect = preload("res://scripts/raon_effect.gd")
 const NativeBallistics = preload("res://scripts/classic_ballistics.gd")
 const IceEffects = preload("res://scripts/ice_effects.gd")
@@ -35,6 +36,9 @@ var asset_folder := ""
 var placed: Dictionary = {}
 # Texels per native pixel of each validated4× sheet (ADR-115).
 var sheet_density: Dictionary = {}
+# True while the optional redesign replaces the body (ADR-HD-BETA).
+var beta := false
+var original_body: Dictionary = {}
 var bullets: Array = []
 var lights: Array = []
 var rear := false
@@ -91,6 +95,33 @@ func load_smooth(root: String) -> void:
 		else:
 			placed[name] = pixel_texture(sheets[name])
 			sheet_density[name] = SmoothArt.DENSITY
+
+## Swap the body for the optional redesign, or give back the exact resources
+## it replaced. The sheet loads on demand and is released when turned off.
+func set_beta(enabled: bool) -> void:
+	if enabled == beta:
+		return
+	if not enabled:
+		texture = original_body.texture
+		paint_texture = original_body.paint
+		density = original_body.density
+		original_body = {}
+		beta = false
+		return
+	var art := str(preload("res://scripts/mobile_looks.gd").by_kind(mobile_kind).get("beta", ""))
+	if art.is_empty():
+		return
+	var sheet_texture := BetaArt.load_sheet(art, mobile_kind, asset_folder, meta, load(asset_folder + "/" + BetaArt.ATLAS))
+	if sheet_texture == null:
+		return
+	original_body = {"texture": texture, "paint": paint_texture, "density": density}
+	texture = sheet_texture
+	# The sheet is always reduced on screen, unlike the nearest native pixels.
+	paint_texture = CanvasTexture.new()
+	paint_texture.diffuse_texture = sheet_texture
+	paint_texture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	density = BetaArt.DENSITY
+	beta = true
 
 func _optional(folder: String, name: String) -> CanvasTexture:
 	var path := "%s/%s.png" % [folder, name]

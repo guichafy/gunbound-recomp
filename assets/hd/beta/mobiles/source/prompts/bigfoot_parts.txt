@@ -1,0 +1,10 @@
+Use case: HD RIG PARTS atlas for 2D cutout animation of a classic Gunbound mobile.
+Image 1 is the approved HD master of the buggy: IDENTITY, finish and scale. Image 2 is the original pixel animation sheet, for the poses.
+Draw these six separate parts, completing hidden areas so parts overlap at the joints:
+ROW 1 COL 1: ONE single TIRE exactly like the front tire of image 1: perfectly round wheel, chunky dark round knobs all around, plain golden yellow hub.
+ROW 1 COL 2: CHASSIS only: the low deep-blue deck with its dark blue underside and brown axle, and the white and red tail light block at the right end. NO tires, NO dome, NO struts, NO launcher.
+ROW 1 COL 3: DOME only: the slate-blue dome with white lower half and its thin grey metal struts, including the two struts that hold the launcher. NO launcher, NO chassis.
+ROW 2 COL 1: LAUNCHER BOX only, same tilt as image 1: deep-blue box with black slot, pale blue round light and small grey spike at the right; its LEFT end is an open dark square mouth, WITHOUT the light grey lid plate.
+ROW 2 COL 2: LID only: the light grey rounded rectangular lid plate that covers the left end of the launcher, same tilt as image 1.
+ROW 2 COL 3: WRECK: the whole destroyed buggy as in the destroyed row of image 2: two scorched almost black collapsed knobby tires with dim dark hubs, launcher box fallen tilted to the right on top in dark navy blue, dome behind at the left, no fire, no smoke.
+Every part keeps the identical identity, palette, outline thickness, shading and SCALE of image 1, so the parts can be reassembled exactly over it. Side view facing LEFT. Create ONE image 1536x1024, EXACTLY 3 columns by 2 rows of equal 512x512 cells, one part centered per cell with generous empty margin, nothing crossing cell borders, no grid lines. Background: one perfectly flat solid pure green #00FF00 everywhere (chroma key), no gradient, no shadow, no floor, no glow, no text, no labels.

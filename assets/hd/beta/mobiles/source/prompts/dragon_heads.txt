@@ -1,0 +1,10 @@
+Use case: HD RIG PARTS atlas for 2D cutout animation of a classic Gunbound mobile.
+Image 1 is the approved HD master of the purple dragon: IDENTITY, finish and scale. Image 2 is the original pixel animation sheet: copy the head expressions from it (rows: idle, moving, charging_0, recoil_0, hurt, destroyed).
+Draw SIX versions of the SAME dragon HEAD ONLY (snout, eye dome, horn, cheek fins, jaw, white bridle button, red-orange rein), each ending in a short plain purple rounded neck stub with cream underside. NO body, NO wing, NO arm. Same skull size in all cells.
+ROW 1 COL 1: calm scowl exactly as in image 1, mouth closed, snout horizontal.
+ROW 1 COL 2: the same head exactly, but the round purple eyelid fully CLOSED (plain purple dome, no white visible).
+ROW 1 COL 3: charging: snout tilted slightly upward, mouth closed, puffed cream throat, eyelid half lowered with a thin sleepy white slit (as in row charging_0).
+ROW 2 COL 1: firing: mouth WIDE OPEN, long upper snout raised, cream lower jaw dropped down-left, eye wide open round white with small black pupil looking left (as in recoil_0 frame #106).
+ROW 2 COL 2: hurt: head thrown back, upper snout pointing up-left, jaw wide open to the left, HUGE bulging round white eye with small black pupil, horn pointing right, rein sagging in a curve (as in hurt frame #490).
+ROW 2 COL 3: defeated: head hanging down, snout pointing down-left, black nose tip, tired half-closed greyish eye, horn pointing up, cheek fins behind, yellow patch on the cheek (as in destroyed frame #269).
+Every part keeps the identical identity, palette, outline thickness, shading and SCALE of image 1, so the parts can be reassembled exactly over it. Side view facing LEFT. Create ONE image 1536x1024, EXACTLY 3 columns by 2 rows of equal 512x512 cells, one part centered per cell with generous empty margin, nothing crossing cell borders, no grid lines. Background: one perfectly flat solid pure green #00FF00 everywhere (chroma key), no gradient, no shadow, no floor, no glow, no text, no labels.

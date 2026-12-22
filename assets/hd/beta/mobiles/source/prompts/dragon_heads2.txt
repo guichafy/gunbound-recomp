@@ -1,0 +1,10 @@
+Use case: HD RIG PARTS atlas for 2D cutout animation of a classic Gunbound mobile.
+Image 1 is the approved HD sheet of dragon heads: IDENTITY, finish, outline and exact SCALE. Image 2 is the original pixel animation sheet with the remaining poses: copy the head expressions from it.
+Draw SIX NEW expressions of the SAME dragon HEAD ONLY (snout, eye dome, horn, cheek fins, jaw, white bridle button, red-orange rein), each ending in the same short neck stub. NO body, NO wing, NO arm. Same skull size as image 1 in all cells.
+ROW 1 COL 1: exhausted: head as in ROW 1 COL 1 of image 1 rotated to look down-left, mouth half OPEN with the cream lower jaw hanging down, eye half open white with black pupil (row idle_low #46 of image 2).
+ROW 1 COL 2: furious: mouth closed, snout pointing down-left, eye wide open tall white with a small RED pupil, angry brow (row charging_2 #452 of image 2).
+ROW 1 COL 3: scowling shout: snout horizontal, mouth OPEN with cream lower jaw dropped down-left, eyelid half lowered scowl (row recoil_1 #117 of image 2).
+ROW 2 COL 1: pain: snout horizontal, mouth slightly open, eye squeezed shut: closed round purple dome crossed by one thick black diagonal squint line, no white (row hurt_2 #514 of image 2).
+ROW 2 COL 2: weary: snout horizontal, mouth OPEN with long flat cream lower jaw pointing left, eyelid almost closed with a thin horizontal white slit (row unable #90 of image 2).
+ROW 2 COL 3: falling: snout horizontal, mouth OPEN with flat cream lower jaw pointing left, eye wide open round white with black pupil looking up-left (row falling #258 of image 2).
+Side view facing LEFT. Create ONE image 1536x1024, EXACTLY 3 columns by 2 rows of equal 512x512 cells, one head centered per cell with generous empty margin, nothing crossing cell borders, no grid lines. Background: one perfectly flat solid pure green #00FF00 everywhere (chroma key), no gradient, no shadow, no glow, no text, no labels.

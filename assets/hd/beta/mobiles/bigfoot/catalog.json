@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "kind": "bigfoot",
+  "scale": 3,
+  "beta": true,
+  "method": "GPT Images parts (Codex CLI) fitted to each native frame, then baked on the native grid",
+  "frames_json": {
+    "file": "assets/classic/mobiles/bigfoot/frames.json",
+    "sha256": "b220778926c2af94210f927b5a1e41f032794178c22086864a88b314d1e7efd3"
+  },
+  "source": {
+    "file": "assets/classic/mobiles/bigfoot/CharacterSpritesheet.png",
+    "sha256": "aa1471ca3e056f2ff61d45981b7d3f88315fd30fe3a7450480351520992f8f1c",
+    "size": [
+      1720,
+      1560
+    ]
+  },
+  "parts": {
+    "source/bigfoot_master.png": "02de23415b91e2e20ddd6e73247f2ff47e0f8eabb32968fce62ff84db8fb4ca5",
+    "source/bigfoot_parts.png": "241f1dea330588c2b6603c04c6857ec426d3652d6fc3ac9c99ed0bcedf9efc0d",
+    "source/bigfoot_eye.png": "8ee76058a8098f11f2f45431722cc091b03f095fcd87d5e7782c4f9704032eb7"
+  },
+  "sha256": "beefe10f657e6e2173033ba24de6d3fec8e4ac79a5815db8d472f79c5415e4fa",
+  "size": [
+    5160,
+    4680
+  ],
+  "cell": [
+    86,
+    65
+  ],
+  "columns": 20,
+  "rows": 24
+}

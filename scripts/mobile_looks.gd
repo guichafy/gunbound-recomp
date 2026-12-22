@@ -31,6 +31,8 @@ const LOOKS := {
 		"assets": "res://assets/classic/mobiles/bigfoot", "native_animation": true,
 		# Approved conservative 4× finish of the same sheets (ADR-115).
 		"smooth": "res://assets/hd/classic/mobiles_smooth_4x/bigfoot",
+		# Optional redesign, off by default (ADR-HD-BETA).
+		"beta": "res://assets/hd/beta/mobiles/bigfoot",
 		"rig": {"row": 0, "parts": 3, "hull": 49.0, "seat": Vector2(17, -20), "body_size": Vector2(60, 24),
 			"body_top": -31.0, "gun_pivot": Vector2(-17, -37), "gun_rect": Rect2(-13, -18, 25, 21),
 			"tip": Vector2(-12, -13), "wheels": true},
@@ -55,7 +57,7 @@ const LOOKS := {
 	11: {"kind": "ice", "sprite": "res://scripts/classic_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
 	12: {"kind": "turtle", "sprite": "res://scripts/classic_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
 	13: {"kind": "grub", "sprite": "res://scripts/grub_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
-	14: {"kind": "dragon", "sprite": "res://scripts/classic_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
+	14: {"kind": "dragon", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/dragon", "rig": {}, "projectile": {}, "using": {}},
 	15: {"kind": "knight", "sprite": "res://scripts/classic_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
 	# Room figures face inward by the rider; Aduka shoots in the opposite direction.
 	16: {"kind": "aduka", "sprite": "res://scripts/aduka_sprite.gd", "native_animation": true, "room_facing": -1, "rider_adjust": Vector2(8,0), "rig": {}, "projectile": {}, "using": {}},
