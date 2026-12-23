@@ -1,0 +1,5 @@
+Use case: HD additive spark sprites for a classic 2D artillery game: the dragon fire trail.
+Image 1 is the reference: eight small fireball frames, 4 columns by 2 rows, enlarged from low resolution.
+Redraw the eight frames in the SAME order: compact round tufts of fire, creamy yellow white hot center, golden orange curling flame tongues, deep red orange outer licks; each frame a different swirl of the same fire, all the same size and centered.
+Clearly drawn small flame tongues, polished HD game effect, no pixelation, no blur, no hard outline, no smoke.
+Create ONE image 1536x1024, exactly 4 columns by 2 rows of equal 384x512 cells, one fireball about 320 pixels wide centered per cell, nothing crossing cell borders. Background: perfectly flat solid pure black #000000 everywhere, no grid lines, no frames, no text, no numbers. The art fades cleanly into the black.

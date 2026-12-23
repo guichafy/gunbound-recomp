@@ -8,15 +8,43 @@ salva com as demais. Ela é a chave única dos novos gráficos do jogo: cada
 redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
 criar outra opção. O que não tem arte nova continua com a atual.
 
-Hoje ela cobre o corpo de Dragon e Bigfoot. Ligada, `ClassicSprite.set_beta`
-troca a textura do corpo, a densidade e o filtro. Desligada, devolve os mesmos recursos que estavam em uso.
+Hoje ela cobre o corpo de Dragon e Bigfoot e os tiros e explosões do Bigfoot.
+Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
+filtro. Desligada, devolve os mesmos recursos que estavam em uso.
 
 `MobileLooks` declara a pasta em `beta`. `mobile_beta_art.gd` valida
 catálogo, hash do `frames.json`, grade e tamanho. Qualquer divergência
 mantém o original daquele mobile.
 
-Nesta etapa não mudam: poses, tempos EPA, pivôs, contato, piloto, avatares, tiros,
-explosões, retratos da sala, física, dano e CPU. A regra não lê a apresentação.
+Não mudam: poses, tempos EPA, pivôs, contato, piloto, avatares, retratos da
+sala, física, dano e CPU. A regra não lê a apresentação.
+
+## Tiros e explosões
+
+Plano aprovado em 23/12/2026, em quatro lotes: Bigfoot e Dragon (prova);
+Armor, Trico, Boomer e Nak; Mage, ASate, Lightning, JD, Aduka e Knight;
+Ice, Turtle, Raon e Grub. Clima, tornado, raio do Thor, itens e Jewel ficam fora.
+
+O `catalog.json` do mobile lista as folhas novas em `sheets`, cada uma com
+tamanho, escala e os dados da folha nativa. `BetaArt.load_shots` valida uma a
+uma; a que divergir mantém a arte atual. `ClassicSprite.set_beta_shots` troca
+textura e densidade e, ao desligar, devolve o que havia antes (no Bigfoot, a
+suavização 4× da ADR-115). `Game.apply_mobile_art` liga os tiros só para os
+mobiles da partida.
+
+Bigfoot, as oito folhas:
+
+- Bombas: cabeças HD da versão 0.6 (`assets/hd/projectile_heads.png`), encaixadas
+  na caixa de cada quadro nativo. O entalhe da bomba 2 segue o original e a placa
+  vermelha da bomba 3 gira em torno do eixo.
+- Brilhos: imagem nova do GPT Images, com a mesma direção e área do original.
+- Explosões: seis fases HD da versão 0.6 (`assets/hd/effects.png`). Em cada
+  quadro, a silhueta, a opacidade e a cor de base seguem o original. A fonte tem
+  cerca de 100 pixels por bola, então o ganho é de desenho e suavidade, não de
+  detalhe fino. Fases em alta estão pedidas para quando houver cota de geração.
+
+Dragon: referências e pedidos prontos. O limite de uso do GPT Images foi
+atingido em 23/12/2026 e volta em 26/12/2026 às 19h09.
 
 ## Origem da arte
 
@@ -49,10 +77,22 @@ permitiu medir. A de trás acompanha a da frente.
   smoke do pacote passou. Esse app não contém mudanças ainda sem commit de outras frentes.
 - Memória de vídeo: cerca de 277 MB a mais com a opção ligada no desktop.
 
+## Validação dos tiros do Bigfoot (23/12/2026)
+
+- `test_mobiles_hd_beta` (118) e mais seis suítes vizinhas: 511 verificações, sem falhas.
+- `tests/capture_new_graphics_shots.gd`: S1, S2 e SS em 2560×1440, cada instante
+  desenhado com a opção desligada e ligada. Recortes em 100% em
+  `docs/mobiles-hd-beta/tiros-bigfoot.png` (acima, atual; abaixo, novo).
+- Ligar as oito folhas levou 105 ms e 34 MB de memória de vídeo no Mac usado.
+  A memória volta ao desligar.
+- App não reexportado nesta etapa. Bateria completa e partidas ficam para o CI.
+
 ## Limites
 
 - É uma interpretação nova, não uma versão mais nítida do mesmo desenho.
-- Piloto, avatares, tiros e os outros 14 mobiles continuam pixelados.
+- Piloto, avatares, tiros do Dragon e os outros 14 mobiles continuam pixelados.
+- As explosões do Bigfoot partem de arte de baixa resolução e ficam mais suaves
+  que nítidas.
 - O pescoço do Dragon é desenhado entre duas peças e pode mostrar uma dobra
   escura em poses extremas quando ampliado.
 - Android, Windows e Linux não foram testados com a opção ligada. As folhas

@@ -1,0 +1,7 @@
+Use case: HD additive light sprites for a classic 2D artillery game.
+Image 1 is the GEOMETRY and COLOR reference: 5 columns by 2 rows of enlarged low resolution glow frames.
+Redraw the ten frames in the SAME order, same silhouette, direction and relative size:
+ROW 1 (five animation frames): a sharp lemon yellow energy burst that opens to the RIGHT: long thin tail spike to the left, several shorter crisp spikes fanning out above and below, white hot core at the right end. Each frame has slightly different spike lengths, as in image 1.
+ROW 2 (five animation frames): a compact rounded flame, tongues trailing to the LEFT, orange and amber edges, creamy white hot core toward the right, each frame flickering a little as in image 1.
+Crisp clean energy shapes with a tight soft glow, polished HD game effect, no pixelation, no blur, no object inside, no bomb.
+Create ONE image 1536x1024, 5 equal columns by 2 equal rows, one frame centered per cell, wide empty margins, nothing crossing cell borders. Background: perfectly flat solid pure black #000000 everywhere, no grid lines, no frames, no text, no labels, no numbers. The art fades cleanly into the black.
