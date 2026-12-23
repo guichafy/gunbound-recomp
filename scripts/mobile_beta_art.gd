@@ -1,7 +1,7 @@
 extends RefCounted
-## Optional redesign of a mobile body (ADR-HD-BETA). The sheet keeps the
-## native grid at DENSITY; frames.json still owns poses, pivots and timing.
-## Any disagreement with the catalog returns null and the mobile stays original.
+## Optional redesign of a mobile body, shots and explosions (ADR-HD-BETA). Each
+## sheet keeps the native grid at DENSITY; frames.json still owns poses, pivots
+## and timing. A sheet that disagrees with the catalog stays original.
 const DENSITY := 3.0
 const ATLAS := "CharacterSpritesheet.png"
 
@@ -11,14 +11,41 @@ static func load_sheet(root: String, kind: String, folder: String, meta: Diction
 static func read_catalog(root: String) -> Dictionary:
 	return preload("res://scripts/mobile_smooth_art.gd").read_catalog(root)
 
+## The catalog belongs to this mobile and to the frames.json in use.
+static func matches(catalog: Dictionary, kind: String, folder: String) -> bool:
+	if catalog.get("version") != 1 or catalog.get("scale") != DENSITY or catalog.get("kind") != kind:
+		return false
+	var frames = catalog.get("frames_json")
+	return frames is Dictionary and frames.get("file") == folder.trim_prefix("res://") + "/frames.json" and frames.get("sha256") == FileAccess.get_sha256(folder + "/frames.json")
+
+## Shots and explosions by sheet name; anything that disagrees is left out.
+static func load_shots(root: String, kind: String, folder: String, meta: Dictionary) -> Dictionary:
+	return validated_shots(root, read_catalog(root), kind, folder, meta)
+
+static func validated_shots(root: String, catalog: Dictionary, kind: String, folder: String, meta: Dictionary) -> Dictionary:
+	var result := {}
+	if not catalog.get("sheets") is Dictionary or not matches(catalog, kind, folder):
+		return result
+	for name in catalog.sheets:
+		var entry = catalog.sheets[name]
+		var path := root + "/" + str(name)
+		var native_path := folder + "/" + str(name)
+		if not entry is Dictionary or not meta.get("sheets", {}).has(name) or entry.get("scale") != DENSITY or not ResourceLoader.exists(path) or not ResourceLoader.exists(native_path):
+			continue
+		var native: Texture2D = load(native_path)
+		var size := native.get_size()
+		if entry.get("source_size") != [size.x, size.y] or entry.get("size") != [size.x * DENSITY, size.y * DENSITY]:
+			continue
+		var sheet: Texture2D = load(path)
+		if sheet != null and sheet.get_size() == size * DENSITY:
+			result[name] = sheet
+	return result
+
 static func validated(root: String, catalog: Dictionary, kind: String, folder: String, meta: Dictionary, native: Texture2D) -> Texture2D:
-	if native == null or catalog.get("version") != 1 or catalog.get("scale") != DENSITY or catalog.get("kind") != kind:
+	if native == null or not matches(catalog, kind, folder):
 		return null
 	var source_folder := folder.trim_prefix("res://")
-	var frames = catalog.get("frames_json")
 	var source = catalog.get("source")
-	if not frames is Dictionary or frames.get("file") != source_folder + "/frames.json" or frames.get("sha256") != FileAccess.get_sha256(folder + "/frames.json"):
-		return null
 	var size := native.get_size()
 	if not source is Dictionary or source.get("file") != source_folder + "/" + ATLAS or source.get("size") != [size.x, size.y]:
 		return null

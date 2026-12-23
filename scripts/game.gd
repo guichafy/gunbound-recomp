@@ -275,6 +275,7 @@ func _clear_front() -> void:
 func show_lobby() -> void:
 	_clear_front()
 	screen = "lobby"
+	apply_mobile_art()
 	model.phase = Match.PHASE_MENU
 	sound.request_music(Sound.LOBBY_MUSIC)
 	lobby = LobbyScreen.new()
@@ -287,6 +288,7 @@ func show_menu() -> void:
 	_clear_front()
 	loading_config = {}
 	screen = "menu"
+	apply_mobile_art()
 	model.phase = Match.PHASE_MENU
 	# The room keeps ready.mp3 through its popups and the loading screen.
 	sound.request_music(Sound.ROOM_MUSIC)
@@ -478,6 +480,7 @@ func start_match() -> void:
 	# The map's stage track; the result window keeps it until OK returns to the room.
 	sound.request_music(sound.battle_music(int(Maps.get_map(model.map_id).get("client_stage", 0))))
 	prepare_sprites([int(model.actors[0].vehicle),int(model.actors[1].vehicle)])
+	apply_mobile_art()
 	art.bind_sprites(sprites)
 	art.reset(model.actors)
 	rig.manual = false
@@ -929,11 +932,15 @@ func show_lobby_settings() -> void:
 func show_options() -> void:
 	overlays.show_options(self)
 
-## The optional redesign follows the saved choice (ADR-HD-BETA).
+## The optional redesign follows the saved choice (ADR-HD-BETA). Shots and
+## explosions are large, so only the mobiles in the battle hold them.
 func apply_mobile_art() -> void:
-	for sprite in sprites.values():
-		if sprite.has_method("set_beta"):
-			sprite.set_beta(options != null and options.new_graphics)
+	var enabled: bool = options != null and options.new_graphics
+	var fighting: Array = model.actors.map(func(actor): return int(actor.vehicle)) if screen == "match" else []
+	for id in sprites:
+		if sprites[id].has_method("set_beta"):
+			sprites[id].set_beta(enabled)
+			sprites[id].set_beta_shots(enabled and id in fighting)
 
 func apply_options() -> void:
 	apply_mobile_art()

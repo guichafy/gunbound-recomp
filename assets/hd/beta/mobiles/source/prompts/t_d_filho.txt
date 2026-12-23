@@ -1,0 +1,12 @@
+Use case: HD RIG PARTS atlas for 2D cutout animation of a tiny flying dragon of a classic game.
+Image 1 is the IDENTITY and GEOMETRY reference: six enlarged pixel frames of the baby dragon flying to the RIGHT. Image 2 is the approved HD adult dragon of the same game: copy its finish only (outline, shading, eye style), NOT its color.
+The baby dragon: vivid orange red skin, golden yellow lower jaw, throat and striped belly, big orange red eyelid dome over a scowling white eye with black pupil, long squared snout pointing right, one white horn with black base pointing up left, dark maroon mane behind the head, white round bridle button at the cheek, near wing orange red with golden striped underside, far wing violet, thin leg trailing left ending in a white and black foot.
+Draw these six separate parts, all at the SAME scale, side view facing RIGHT, completing hidden areas so parts overlap at the joints:
+ROW 1 COL 1: complete BODY with head, neck, belly and horn, eye half open and scowling. NO wings and NO leg.
+ROW 1 COL 2: the same complete BODY with the eye CLOSED (orange red eyelid covering it). NO wings and NO leg. Identical position and shape as COL 1.
+ROW 1 COL 3: NEAR WING only: orange red pointed wing, tip pointing to the upper left, golden striped lower edge, root at the lower right.
+ROW 2 COL 1: FAR WING only: small violet bat wing with dark red leading edge, tip pointing up.
+ROW 2 COL 2: LEG only: thin orange red leg going down left with the white and black foot at its end.
+ROW 2 COL 3: the fully ASSEMBLED baby dragon in the pose of the first frame of image 1.
+Finish: polished HD 2D game art that belongs with the approved HD mobiles of the same game: clean confident shapes, smooth painted volumes, soft glossy highlights, light from the upper left, rich saturated color. No pixelation, no blur, no photo realism.
+Create ONE image 1536x1024, exactly 3 columns by 2 rows of equal 512x512 cells, one part centered per cell with empty margin, nothing crossing cell borders. Background: one perfectly flat solid pure green #00FF00 everywhere (chroma key), no gradient, no shadow, no green light on the subject, no grid lines, no text, no labels, no numbers.

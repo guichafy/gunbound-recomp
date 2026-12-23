@@ -1,0 +1,5 @@
+Use case: HD keyframes of a small magic projectile of a classic 2D game.
+Image 1 is the reference: enlarged pixel frames of one glowing sphere that churns, 3 columns by 2 rows.
+Redraw the sphere six times in the same grid: a perfectly round hot pink and rose energy ball with a marbled surface of white hot veins and darker magenta patches, brighter toward the center; the marbling swirls a little from cell to cell like a slowly rotating ball, while size, position, outline and light stay identical in the six cells.
+Finish: polished HD 2D game art that belongs with the approved HD mobiles of the same game: clean confident shapes, smooth painted volumes, soft glossy highlights, light from the upper left, rich saturated color. No pixelation, no blur, no photo realism.
+Create ONE image 1536x1024, exactly 3 columns by 2 rows of equal 512x512 cells, one sphere of 400 pixels diameter exactly centered per cell. No rays, no aura outside the sphere. Background: one perfectly flat solid pure green #00FF00 everywhere (chroma key), no gradient, no shadow, no green light on the subject, no grid lines, no text, no labels, no numbers.

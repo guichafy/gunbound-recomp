@@ -2618,3 +2618,9 @@ Emenda de 23/12/2026, a pedido do usuário: a opção passa de “HD Dragon and
 Bigfoot (beta)” para “New Graphics (beta)” (`Options.new_graphics`) e vale para
 os novos gráficos do jogo todo. A chave `hd_mobiles` nunca saiu em versão
 publicada e não é migrada.
+
+Emenda de 23/12/2026, tiros e explosões: o usuário aprovou o plano em quatro
+lotes. As folhas novas seguem a mesma grade, densidade 3× e filtro do corpo, e
+entram só para os mobiles da partida, porque são grandes. Cada quadro de
+explosão mantém a silhueta, a opacidade e a cor de base do original; a arte nova
+entra no desenho interno. Dano, cratera, trajetória, tempos e sons não mudam.

@@ -12,6 +12,7 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	check_options()
 	check_sprites()
+	check_shots()
 	check_catalog()
 	await check_scene()
 	finish("MOBILES HD BETA CHECKS")
@@ -71,6 +72,37 @@ func check_sprites() -> void:
 		sprite.set_beta(false)
 		check(not sprite.beta and sprite.texture == texture and sprite.paint_texture == paint and sprite.density == density, "Mobile %d returns to the same original" % id)
 
+func check_shots() -> void:
+	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites([2, 5, 14])
+	for id in [5, 14]:
+		sprites[id].set_beta_shots(true)
+		check(sprites[id].beta_shots.is_empty(), "Mobile %d has no new shots yet" % id)
+	var sprite = sprites[2]
+	var root_folder := str(Looks.look(2).beta)
+	var catalog := BetaArt.read_catalog(root_folder)
+	var before := {}
+	for name in sprite.meta.sheets:
+		before[name] = [sprite._optional_cached(name), sprite.sheet_density.get(name, 1.0), sprite.cell_frame(name, 3)]
+	check(catalog.sheets.keys().size() == sprite.meta.sheets.size(), "Every Bigfoot shot and explosion has new art")
+	sprite.set_beta_shots(true)
+	for name in sprite.meta.sheets:
+		var art: CanvasTexture = sprite._optional_cached(name)
+		check(art.diffuse_texture.resource_path == root_folder + "/" + name and art.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS and art.diffuse_texture.get_image().has_mipmaps(), "%s uses the redesign" % name)
+		var frame: Array = sprite.cell_frame(name, 3)
+		var old: Rect2 = before[name][2][0]
+		check(frame[1] == before[name][2][1] and Rect2(frame[0].position / BetaArt.DENSITY, frame[0].size / BetaArt.DENSITY).is_equal_approx(Rect2(old.position / before[name][1], old.size / before[name][1])), "%s keeps the native cell and origin" % name)
+		check(FileAccess.get_sha256(root_folder + "/" + name) == catalog.sheets[name].sha256 and FileAccess.get_sha256(sprite.asset_folder + "/" + name) == catalog.sheets[name].source_sha256, "%s records both sheets" % name)
+	sprite.set_beta_shots(false)
+	check(before.keys().all(func(name): return sprite._optional_cached(name) == before[name][0] and sprite.sheet_density.get(name, 1.0) == before[name][1]), "Turning it off returns the same shot art")
+	for change in [{"scale": 4}, {"size": [1, 1]}, {"source_size": [1, 1]}]:
+		var broken: Dictionary = catalog.duplicate(true)
+		broken.sheets["Flame1.png"].merge(change, true)
+		var loaded := BetaArt.validated_shots(root_folder, broken, "bigfoot", sprite.asset_folder, sprite.meta)
+		check(not loaded.has("Flame1.png") and loaded.size() == before.size() - 1, "Another %s keeps only that sheet original" % change.keys()[0])
+	var foreign: Dictionary = catalog.duplicate(true)
+	foreign.kind = "mage"
+	check(BetaArt.validated_shots(root_folder, foreign, "bigfoot", sprite.asset_folder, sprite.meta).is_empty() and BetaArt.validated_shots(root_folder, {}, "bigfoot", sprite.asset_folder, sprite.meta).is_empty(), "A foreign or missing catalog keeps every shot original")
+
 func check_catalog() -> void:
 	for id in BETA_IDS:
 		var look: Dictionary = Looks.look(id)
@@ -118,6 +150,19 @@ func check_scene() -> void:
 	var saved = Options.new(scene.options.path)
 	saved.load_options()
 	check(saved.new_graphics and scene.sprite_for(2).beta, "Save keeps the redesign on for the next launch")
+	check(scene.sprite_for(2).beta_shots.is_empty(), "The lobby does not load the new shots")
+	scene.vehicle = 2
+	scene.cpu_vehicle = 5
+	scene.show_menu()
+	scene.start_match()
+	check(not scene.sprite_for(2).beta_shots.is_empty(), "The battle loads the shots of its mobiles")
+	scene.options.new_graphics = false
+	scene.apply_options()
+	check(scene.sprite_for(2).beta_shots.is_empty(), "The option also turns the shots off during a battle")
+	scene.options.new_graphics = true
+	scene.apply_options()
+	scene.show_menu()
+	check(scene.sprite_for(2).beta_shots.is_empty() and scene.sprite_for(2).beta, "Back in the room the shots are released")
 	var playbacks := audio_playbacks(scene.sound)
 	scene.free()
 	await await_audio_release(playbacks)
