@@ -39,7 +39,7 @@
         432,
         36
       ],
-      "sha256": "f99a09cc882166d2826c0332c0a9152eee85e1e96e6ea34740ea2d1b9042a2b4",
+      "sha256": "c4be1be25017b0a0fbecbb7949f3d7a4c0c38e0ffcec0b48289ba75a1aa0018a",
       "source_size": [
         144,
         12
@@ -52,7 +52,7 @@
         288,
         60
       ],
-      "sha256": "67f24ab535f1c5bb10a0332a70bb84e576dea0c61fdd63cfff7f1fea46af9617",
+      "sha256": "e15bfcef460cfe4feb3ea98620f5e200ec69aa7e056bd979508c08c477f0c19f",
       "source_size": [
         96,
         20
@@ -65,7 +65,7 @@
         480,
         42
       ],
-      "sha256": "a0293513d8990daa711196a85b19c779f5d093d1aab67d255fa66aceab4c6e00",
+      "sha256": "09842c5a8340e70d71c895e38c1c9f095ae6fc5d053c1870a44c9063431df1d7",
       "source_size": [
         160,
         14
@@ -104,7 +104,7 @@
         1980,
         1284
       ],
-      "sha256": "fa75722a8b2226c8fe91b3118eba22496f1671d1742df119f350fd63b4336270",
+      "sha256": "1ae91502a2499bede1926ac1e263d1260c06c4005ba120192a0a51503c2cf5dc",
       "source_size": [
         660,
         428
@@ -117,7 +117,7 @@
         936,
         588
       ],
-      "sha256": "97c985d224a69186fe4756a468897ed2a8504102e33e81b6e35974508d571daa",
+      "sha256": "c3319f32eb9761748cf62ab218060b14b6fe24b939479fd899a4bf932b0aa5c3",
       "source_size": [
         312,
         196
@@ -130,7 +130,7 @@
         2304,
         1536
       ],
-      "sha256": "95292b05e6936a26cc2f36310d926fa2e2ee0a7eb3e4d955f3bb7630eeaf4fcf",
+      "sha256": "f75107acfe2689be8b89e5647d9349d427fb3666d707875108c64d217d1f30fa",
       "source_size": [
         768,
         512
@@ -139,8 +139,9 @@
     }
   },
   "shot_parts": {
-    "assets/hd/projectile_heads.png": "335ef48d73c8010e2bc818f0a340d5e765af08b60a9d8a8596c892597859e1ac",
-    "assets/hd/effects.png": "3bf0e405216ce139042c5e0f4f3f92fa6f265a6003d31c20cd044ce6092e4fc5",
-    "source/bigfoot_lights.png": "61fe9b1711d48c5b352166307b5f237f0c08d59fce69018141cc9e711869eb17"
+    "source/bigfoot_shots.png": "d2c9df4b686cbdc7edd536a88c69614a7e64480b713aaacd9061ea87e9bf71b8",
+    "source/bigfoot_lights.png": "61fe9b1711d48c5b352166307b5f237f0c08d59fce69018141cc9e711869eb17",
+    "source/bigfoot_blast.png": "ad7099152e8715c3d5cabc443531e7c20581e92e8a5949aad9c7c1d87f2324ac",
+    "source/bigfoot_blast_special.png": "f04b50acbd210c4c6dcd85e6072948f8643b030bd33dc548b7344cd7a3c0be47"
   }
 }

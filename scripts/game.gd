@@ -941,6 +941,8 @@ func apply_mobile_art() -> void:
 		if sprites[id].has_method("set_beta"):
 			sprites[id].set_beta(enabled)
 			sprites[id].set_beta_shots(enabled and id in fighting)
+	var dragon: bool = enabled and fighting.any(func(id): return MobileLooks.look(id).kind == "dragon")
+	weather_art.dragon_sparks.set_art(preload("res://scripts/mobile_beta_art.gd").load_sparks(MobileLooks.by_kind("dragon").beta) if dragon else null)
 
 func apply_options() -> void:
 	apply_mobile_art()

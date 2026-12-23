@@ -23,6 +23,8 @@ var tick := 0
 var particles: Array = []
 var counters: Dictionary = {}
 var texture: Texture2D
+# Optional strip of the same eight frames (ADR-HD-BETA); null keeps CrashTexture.
+var art: Texture2D
 var material := CanvasItemMaterial.new()
 var canvases: Dictionary = {}
 
@@ -98,6 +100,17 @@ static func quad(spark: Dictionary) -> Dictionary:
 		return {}
 	return Art.native_quad(Vector2i(spark.position), int(spark.angle), ((LIFETIME - age) * 16) / 10, float(age / 2) * 0.125, ROW, 255 - 16 * age)
 
+func set_art(value: Texture2D) -> void:
+	art = value
+
+## The redesign holds only this row, so v covers the whole strip.
+func shape(spark: Dictionary) -> Dictionary:
+	var result := quad(spark)
+	if art != null and not result.is_empty():
+		for index in result.uv.size():
+			result.uv[index].y = 0.0 if index < 2 else 1.0
+	return result
+
 func draw(view: Node2D, offset: Vector2) -> void:
 	if particles.is_empty() and not canvases.has(view.get_instance_id()):
 		return
@@ -115,23 +128,24 @@ func draw(view: Node2D, offset: Vector2) -> void:
 		RenderingServer.canvas_item_set_material(canvas, material.get_rid())
 		canvases[id] = canvas
 	RenderingServer.canvas_item_clear(canvas)
+	RenderingServer.canvas_item_set_default_texture_filter(canvas, RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_DEFAULT if art == null else RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
 	var points := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
 	for spark in particles:
-		var shape := quad(spark)
-		if shape.is_empty():
+		var corners := shape(spark)
+		if corners.is_empty():
 			continue
 		var base := points.size()
-		for point in shape.points:
+		for point in corners.points:
 			points.append(point + offset)
-		uv.append_array(shape.uv)
+		uv.append_array(corners.uv)
 		for vertex in 4:
-			colors.append(shape.color)
+			colors.append(corners.color)
 		indices.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
 	if not points.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(canvas, indices, points, colors, uv, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
+		RenderingServer.canvas_item_add_triangle_array(canvas, indices, points, colors, uv, PackedInt32Array(), PackedFloat32Array(), (texture if art == null else art).get_rid())
 
 func clear_canvases() -> void:
 	for canvas in canvases.values():

@@ -32,5 +32,102 @@
     76
   ],
   "columns": 20,
-  "rows": 27
+  "rows": 27,
+  "sheets": {
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        624,
+        78
+      ],
+      "sha256": "e60ed42cfdc7eb8ddbd301457b0c5d0a231d872be4389efea997705f7e2d7688",
+      "source_size": [
+        208,
+        26
+      ],
+      "source_sha256": "f6681304e4ed37d278a1e1514821a4bee18e1451cf0e2e0a87722f37ad31240c"
+    },
+    "SSChild.png": {
+      "scale": 3,
+      "size": [
+        1176,
+        504
+      ],
+      "sha256": "dca0d21b1529177b53a9979b244bb0dfffd0358bb56aa9c39c35451249114681",
+      "source_size": [
+        392,
+        168
+      ],
+      "source_sha256": "12b45b606623df2b9320d70ee0df3b7b600c9b64b75d772868987061223e2e0e"
+    },
+    "SSChildLight.png": {
+      "scale": 3,
+      "size": [
+        1440,
+        780
+      ],
+      "sha256": "087202f1db98d6358906c0f0d426508eaaf681382615fbd6e35c6ed14d06dd0b",
+      "source_size": [
+        480,
+        260
+      ],
+      "source_sha256": "b6777df5183f57d7e71ba7d0db4d53b4ecd9a831e929df38a4524dc57414a825"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1830
+      ],
+      "sha256": "3106df0d63cf518d20ea2cb84a9adb51c0b013d4fceea68f0fbf5915ff9b9ff0",
+      "source_size": [
+        768,
+        610
+      ],
+      "source_sha256": "8f843d97feb5819b25b62d30a4b99e3a4a458a867277ad0d8e3e9045605ecbda"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2250,
+        1236
+      ],
+      "sha256": "dae1ce1a05221442197d1dd239f9ce2a3a635055b862655f3f9bd4e8306cb33b",
+      "source_size": [
+        750,
+        412
+      ],
+      "source_sha256": "8c4eb81f61c1d6a192328cb22f843c24d28b9d03fa4e8d85dc5f6f713db583f0"
+    },
+    "Flame3.png": {
+      "scale": 3,
+      "size": [
+        2178,
+        1845
+      ],
+      "sha256": "ea352c219cbe2db9091616d8bc4b5e38b917b0102bf8b4dd431b52104d55b22e",
+      "source_size": [
+        726,
+        615
+      ],
+      "source_sha256": "7755954bcd5328b7cd924b3a70afd61697bf6801aef36ffbd2e84b5f58545c44"
+    }
+  },
+  "sparks": {
+    "file": "Sparks.png",
+    "size": [
+      768,
+      96
+    ],
+    "sha256": "32a4b3264f13f072e4770bfa3854867bbf6f13bc6c834d4ae26647f68b35c3de",
+    "source": "assets/xfs/weather/CrashTexture.png",
+    "source_sha256": "57a74d0f004ced3226e6febecd21e837ce423d0db7282e6f76efff12d3373955"
+  },
+  "shot_parts": {
+    "source/dragon_orb.png": "f2fdce2b9ce7bbe1d96ab0c3107d939a4d352158697276716360570bccc4a00d",
+    "source/dragon_child.png": "114216ebc516cbe5403245ecce0b322018917859310e12fe369e44c816e49b94",
+    "source/dragon_blast.png": "f9b58075e786a716e8663197326042881732ed88919f80b5eaa24bf6d41fd952",
+    "source/dragon_blast_special.png": "14ec9668b56a51917ad014c9c5d9c0b6cabfbaa610deac22215b1714d7790795",
+    "source/dragon_sparks.png": "5fb8070eb475262e7306b0b06a80fbd60973eff71d38c044223b430bf47aed7c"
+  }
 }

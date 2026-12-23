@@ -10,43 +10,15 @@ def poe(src,nat,fino=1.0):
     sx0,sy0,sx1,sy1=bbox(src[...,3]); fx=(x1-x0)*Z/(sx1-sx0); fy=(y1-y0)*Z/(sy1-sy0)
     M=np.float32([[fx,0,x0*Z-sx0*fx],[0,fy,y0*Z-sy0*fy]]); big=cv2.warpAffine(src,M,(Wd*Z,H*Z),flags=cv2.INTER_AREA if fx<1 else cv2.INTER_CUBIC,borderValue=0).clip(0,1)
     return cv2.resize(big,(Wd*D,H*D),interpolation=cv2.INTER_AREA)
-heads=Image.open(R+'assets/hd/projectile_heads.png').convert('RGBA')
-def cabeca(i,b): return heads.crop((i*512+b[0]-4,b[1]-4,i*512+b[2]+4,b[3]+4))
-H1=pre(cabeca(0,(168,218,370,358))); H2=pre(cabeca(1,(205,238,328,338))); H3=pre(cabeca(2,(142,207,362,369)))
-def reduz(p,fx): return p
-# bomba 3: apaga a placa vermelha central com as colunas vizinhas do proprio corpo
-def sem_placa(p):
-    q=p.copy(); xs=slice(86,146); ys=slice(56,108); ref=p[:,150:154].mean(1,keepdims=True); q[ys,xs]=ref[ys]; return q
-def ponta(p):
-    q=p.copy(); xs=np.arange(p.shape[1]); m=np.clip((xs-172)/3,0,1)[None,:,None]; L=p[...,:3].max(2,keepdims=True); q[...,:3]=p[...,:3]*(1-m)+m*np.where(L>.12,L*np.array([.74,.13,.05])+np.clip(p[...,1:2]-.62,0,1)*np.array([.5,.6,.6]),p[...,:3]); return q
-def rola(p,ang,x0,x1,meia,cor,z=1):
-    """placa pintada num cilindro que gira no eixo longo"""
-    q=p.copy(); h=p.shape[0]; cy=h/2; r=h/2-13
-    for a in ang:
-        a=(a+180)%360-180
-        if abs(a)>=90+meia: continue
-        s0,s1=[np.sin(np.radians(np.clip(v,-90,90))) for v in(a-meia,a+meia)]; ya,yb=cy+r*s0,cy+r*s1
-        if yb-ya<3: continue
-        yy=np.arange(h)[:,None]; xx=np.arange(p.shape[1])[None]
-        def caixa(e): return (np.clip(yy-ya-e+.5,0,1)*np.clip(yb-e-yy+.5,0,1)*np.clip(xx-x0-e+.5,0,1)*np.clip(x1-e-xx+.5,0,1))[...,None]*p[...,3:]
-        luz=(1.08-.55*np.abs(np.sin(np.radians(a)))-.25*(yy-cy)/r)[...,None]
-        borda=min(7,(yb-ya)/3); fora,dentro=caixa(0),caixa(borda)
-        q[...,:3]=q[...,:3]*(1-fora)+np.array([.03,.01,.02])*fora; c=np.clip(np.array(cor)*luz,0,1); q[...,:3]=q[...,:3]*(1-dentro)+c*dentro
-    return q
+def pecas(nome,cols,rows,fundo):
+    return [np.dstack([rgb*a[...,None],a]).astype(np.float32) for rgb,a in recorta(nome,cols,rows,fundo)]
 def bombas():
-    n1,n2,n3=[cells('bigfoot',f'Bullet{i}.png') for i in(1,2,3)]
-    b1=[poe(H1,c) for c in n1]
-    # bomba 2: corpo prateado liso com a faixa violeta e o entalhe preto que oscila no quadro nativo
-    base=H2[:,28:].copy(); b2=[]; hh,ww=base.shape[:2]
-    base[:, :7]=0; yy,xx=np.mgrid[:hh,:ww].astype(np.float32)
-    borda=((yy>12)&(yy<hh-13)&(xx<13)&(xx>=6))[...,None]; base=np.where(borda,np.array([.02,.02,.04,1],np.float32),base)
+    """a folha nova ja traz cada posicao da placa e do entalhe, na ordem de refs.py"""
+    n1,n2,n3=[cells('bigfoot',f'Bullet{i}.png') for i in(1,2,3)]; P=pecas('t_b_tiros',4,2,'verde'); b2=[]
     for c in n2:
         a=np.asarray(c).astype(float); esc=(a[...,:3].sum(2)<150)&(a[...,3]>200); x0,y0,x1,y1=bbox(a[...,3]/255); sub=esc[y0+1:y1-1,x0+5:x0+8]; ys=np.where(sub.any(1))[0]; y=(np.average(ys,weights=sub.sum(1)[ys])+.5)/(y1-y0-2) if len(ys) else .5
-        cy=13+y*(hh-26); lim=66-np.abs(yy-cy)*.0; d=(np.abs(yy-cy)*1.05+(xx-46)*-1)  # triangulo apontando para a esquerda
-        ent=np.clip(-(d)+.5,0,1)*(xx<64)*(np.abs(yy-cy)<17)*(yy>11)*(yy<hh-12); q=base.copy(); q[...,:3]=q[...,:3]*(1-ent[...,None])+np.array([.03,.03,.06])*ent[...,None]*q[...,3:]; b2.append(poe(q,c))
-    liso=ponta(sem_placa(H3)); b3=[]
-    for i,c in enumerate(n3): f=((i-4)%5)*36; b3.append(poe(rola(liso,(f,f-180),86,142,24,(.93,.10,.04)),c))
-    return (n1,b1),(n2,b2),(n3,b3)
+        b2.append(poe(P[1] if y>=.5 else P[2],c))
+    return (n1,[poe(P[0],c) for c in n1]),(n2,b2),(n3,[poe(P[7-i],c) for i,c in enumerate(n3)])
 def brilhos():
     im=np.array(Image.open(W+'../gen/t_b_luzes.png').convert('RGB')).astype(np.float32)/255; o=[]
     for li,n in enumerate(('Bullet1Light.png','Bullet3Light.png')):
@@ -67,25 +39,19 @@ def brilhos():
             en=(na[...,:3]*na[...,3:]).sum()*D*D; eh=q[...,:3].sum(); g=np.clip(en/eh,.6,1.25); q=np.clip(q*g,0,1); L.append(q); print(round(float(en/eh),2),end=' ')
         o.append((nat,L)); print()
     return o
-def fases(linha):
-    e=np.asarray(Image.open(R+'assets/hd/effects.png').convert('RGBA')).astype(np.float32)/255; o=[]
-    for c in range(6):
-        q=e[linha*209:(linha+1)*209,c*209:(c+1)*209]; a=np.clip((q[...,3]-.04)/.96,0,1); m,l,s,_=cv2.connectedComponentsWithStats((a>.12).astype(np.uint8))
-        for j in range(1,m):
-            if s[j,4]<8: a[l==j]=0
-        o.append((q[...,:3].copy(),a))
-    return o
 if __name__=='__main__':
     (n1,b1),(n2,b2),(n3,b3)=bombas(); (l1,h1),(l3,h3)=brilhos()
     res={'Bullet1.png':(n1,[sai(x) for x in b1]),'Bullet2.png':(n2,[sai(x) for x in b2]),'Bullet3.png':(n3,[sai(x) for x in b3]),'Bullet1Light.png':(l1,[sai(x) for x in h1]),'Bullet3Light.png':(l3,[sai(x) for x in h3])}
-    for li,n,q in((0,'Flame1.png',(0,3,7,10,13,17)),(1,'Flame2.png',(0,3,7,10,13,17)),(2,'Flame3.png',(0,2,5,9,14,21))):
-        hd,nat=monta('bigfoot',n,fases(li),q,D); res[n]=(nat,hd)
+    F1=recorta('t_b_exp1',3,2,'verde'); F3=recorta('t_b_exp3',3,2,'preto')
+    F2=[(c[::-1,::-1].copy(),a[::-1,::-1].copy()) for c,a in F1]  # a do S2 nativa e a do S1 girada
+    for ch,n,q in((F1,'Flame1.png',(1,3,5,8,11,14)),(F2,'Flame2.png',(1,3,5,8,11,14)),(F3,'Flame3.png',(0,2,4,8,13,20))):
+        hd,nat=monta('bigfoot',n,ch,q,D,suave=ch is F3,casco=True); res[n]=(nat,hd)
     import hashlib,shutil
     dest=R+'assets/hd/beta/mobiles/bigfoot/'; cat=json.load(open(dest+'catalog.json')); sha=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest(); cat['sheets']={}
     for n,(nat,hd) in res.items():
         inf=info('bigfoot',n); src=Image.open(C+'bigfoot/'+n); rows=src.size[1]//inf['cell'][1]; im=folha(hd,inf['columns'],rows); assert im.size==(src.size[0]*D,src.size[1]*D),(n,im.size,src.size)
         im.save(dest+n,optimize=True); cat['sheets'][n]={'scale':D,'size':list(im.size),'sha256':sha(dest+n),'source_size':list(src.size),'source_sha256':sha(C+'bigfoot/'+n)}
-    cat['shot_parts']={p:sha(R+p) for p in('assets/hd/projectile_heads.png','assets/hd/effects.png')}; cat['shot_parts']['source/bigfoot_lights.png']=sha(W+'../gen/t_b_luzes.png')
+    cat['shot_parts']={'source/'+b:sha(W+'../gen/'+a+'.png') for a,b in(('t_b_tiros','bigfoot_shots.png'),('t_b_luzes','bigfoot_lights.png'),('t_b_exp1','bigfoot_blast.png'),('t_b_exp3','bigfoot_blast_special.png'))}
     json.dump(cat,open(dest+'catalog.json','w'),indent=2); open(dest+'catalog.json','a').write('\n')
     pickle.dump({n:v[1] for n,v in res.items()},open(W+'out/bigfoot.pkl','wb'))
     z=6; rows=['Bullet1.png','Bullet2.png','Bullet3.png','Bullet1Light.png','Bullet3Light.png']; o=Image.new('RGB',(1500,1500),(70,95,130)); y=0

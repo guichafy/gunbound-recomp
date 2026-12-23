@@ -74,34 +74,59 @@ func check_sprites() -> void:
 
 func check_shots() -> void:
 	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites([2, 5, 14])
-	for id in [5, 14]:
-		sprites[id].set_beta_shots(true)
-		check(sprites[id].beta_shots.is_empty(), "Mobile %d has no new shots yet" % id)
-	var sprite = sprites[2]
-	var root_folder := str(Looks.look(2).beta)
+	sprites[5].set_beta_shots(true)
+	check(sprites[5].beta_shots.is_empty(), "Mobile 5 has no new shots yet")
+	for id in BETA_IDS:
+		check_mobile_shots(id, sprites[id])
+	check_sparks()
+
+func check_mobile_shots(id: int, sprite) -> void:
+	var kind := str(Looks.look(id).kind)
+	var root_folder := str(Looks.look(id).beta)
 	var catalog := BetaArt.read_catalog(root_folder)
 	var before := {}
 	for name in sprite.meta.sheets:
 		before[name] = [sprite._optional_cached(name), sprite.sheet_density.get(name, 1.0), sprite.cell_frame(name, 3)]
-	check(catalog.sheets.keys().size() == sprite.meta.sheets.size(), "Every Bigfoot shot and explosion has new art")
+	check(catalog.sheets.keys().size() == sprite.meta.sheets.size(), "Every %s shot and explosion has new art" % kind)
 	sprite.set_beta_shots(true)
 	for name in sprite.meta.sheets:
 		var art: CanvasTexture = sprite._optional_cached(name)
-		check(art.diffuse_texture.resource_path == root_folder + "/" + name and art.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS and art.diffuse_texture.get_image().has_mipmaps(), "%s uses the redesign" % name)
+		check(art.diffuse_texture.resource_path == root_folder + "/" + name and art.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS and art.diffuse_texture.get_image().has_mipmaps(), "%s %s uses the redesign" % [kind, name])
 		var frame: Array = sprite.cell_frame(name, 3)
 		var old: Rect2 = before[name][2][0]
-		check(frame[1] == before[name][2][1] and Rect2(frame[0].position / BetaArt.DENSITY, frame[0].size / BetaArt.DENSITY).is_equal_approx(Rect2(old.position / before[name][1], old.size / before[name][1])), "%s keeps the native cell and origin" % name)
-		check(FileAccess.get_sha256(root_folder + "/" + name) == catalog.sheets[name].sha256 and FileAccess.get_sha256(sprite.asset_folder + "/" + name) == catalog.sheets[name].source_sha256, "%s records both sheets" % name)
+		check(frame[1] == before[name][2][1] and Rect2(frame[0].position / BetaArt.DENSITY, frame[0].size / BetaArt.DENSITY).is_equal_approx(Rect2(old.position / before[name][1], old.size / before[name][1])), "%s %s keeps the native cell and origin" % [kind, name])
+		check(FileAccess.get_sha256(root_folder + "/" + name) == catalog.sheets[name].sha256 and FileAccess.get_sha256(sprite.asset_folder + "/" + name) == catalog.sheets[name].source_sha256, "%s %s records both sheets" % [kind, name])
 	sprite.set_beta_shots(false)
 	check(before.keys().all(func(name): return sprite._optional_cached(name) == before[name][0] and sprite.sheet_density.get(name, 1.0) == before[name][1]), "Turning it off returns the same shot art")
 	for change in [{"scale": 4}, {"size": [1, 1]}, {"source_size": [1, 1]}]:
 		var broken: Dictionary = catalog.duplicate(true)
 		broken.sheets["Flame1.png"].merge(change, true)
-		var loaded := BetaArt.validated_shots(root_folder, broken, "bigfoot", sprite.asset_folder, sprite.meta)
+		var loaded := BetaArt.validated_shots(root_folder, broken, kind, sprite.asset_folder, sprite.meta)
 		check(not loaded.has("Flame1.png") and loaded.size() == before.size() - 1, "Another %s keeps only that sheet original" % change.keys()[0])
 	var foreign: Dictionary = catalog.duplicate(true)
 	foreign.kind = "mage"
-	check(BetaArt.validated_shots(root_folder, foreign, "bigfoot", sprite.asset_folder, sprite.meta).is_empty() and BetaArt.validated_shots(root_folder, {}, "bigfoot", sprite.asset_folder, sprite.meta).is_empty(), "A foreign or missing catalog keeps every shot original")
+	check(BetaArt.validated_shots(root_folder, foreign, kind, sprite.asset_folder, sprite.meta).is_empty() and BetaArt.validated_shots(root_folder, {}, kind, sprite.asset_folder, sprite.meta).is_empty(), "A foreign or missing catalog keeps every shot original")
+
+func check_sparks() -> void:
+	var sparks = load("res://scripts/dragon_sparks.gd").new()
+	var root_folder := str(Looks.look(14).beta)
+	var catalog := BetaArt.read_catalog(root_folder)
+	var spark := {"position": Vector2i(40, 50), "angle": 30, "age": 5}
+	var native: Dictionary = sparks.quad(spark)
+	check(sparks.shape(spark) == native, "The sparks start with the client texture")
+	sparks.set_art(BetaArt.load_sparks(root_folder))
+	var changed: Dictionary = sparks.shape(spark)
+	check(sparks.art != null and sparks.art.get_size() == Vector2(768, 96) and sparks.art.get_image().has_mipmaps(), "The new sparks are a strip of eight frames")
+	check(changed.points == native.points and changed.color == native.color, "The new sparks keep position, size, turn and fading")
+	check(changed.uv == PackedVector2Array([Vector2(0.25, 0), Vector2(0.375, 0), Vector2(0.375, 1), Vector2(0.25, 1)]), "The new sparks keep the frame order")
+	check(FileAccess.get_sha256(root_folder + "/Sparks.png") == catalog.sparks.sha256 and FileAccess.get_sha256("res://" + str(catalog.sparks.source)) == catalog.sparks.source_sha256, "The catalog records both spark textures")
+	sparks.set_art(null)
+	check(sparks.shape(spark) == native, "Turning it off returns the client sparks")
+	for change in [{"size": [1, 1]}, {"file": "Missing.png"}]:
+		var broken: Dictionary = catalog.duplicate(true)
+		broken.sparks.merge(change, true)
+		check(BetaArt.validated_sparks(root_folder, broken) == null, "Sparks with another %s stay original" % change.keys()[0])
+	check(BetaArt.validated_sparks(root_folder, {}) == null, "No catalog keeps the client sparks")
 
 func check_catalog() -> void:
 	for id in BETA_IDS:
@@ -152,13 +177,15 @@ func check_scene() -> void:
 	check(saved.new_graphics and scene.sprite_for(2).beta, "Save keeps the redesign on for the next launch")
 	check(scene.sprite_for(2).beta_shots.is_empty(), "The lobby does not load the new shots")
 	scene.vehicle = 2
-	scene.cpu_vehicle = 5
+	scene.cpu_vehicle = 14
 	scene.show_menu()
 	scene.start_match()
 	check(not scene.sprite_for(2).beta_shots.is_empty(), "The battle loads the shots of its mobiles")
+	check(not scene.sprite_for(14).beta_shots.is_empty() and scene.weather_art.dragon_sparks.art != null, "The Dragon in the battle brings its sparks")
 	scene.options.new_graphics = false
 	scene.apply_options()
 	check(scene.sprite_for(2).beta_shots.is_empty(), "The option also turns the shots off during a battle")
+	check(scene.weather_art.dragon_sparks.art == null, "The option also returns the client sparks")
 	scene.options.new_graphics = true
 	scene.apply_options()
 	scene.show_menu()
