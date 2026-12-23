@@ -41,6 +41,20 @@ static func validated_shots(root: String, catalog: Dictionary, kind: String, fol
 			result[name] = sheet
 	return result
 
+## Dragon S1/S2 sparks: a strip with the eight frames of the CrashTexture row.
+static func load_sparks(root: String) -> Texture2D:
+	return validated_sparks(root, read_catalog(root))
+
+static func validated_sparks(root: String, catalog: Dictionary) -> Texture2D:
+	var entry = catalog.get("sparks")
+	if catalog.get("version") != 1 or not entry is Dictionary:
+		return null
+	var path := root + "/" + str(entry.get("file"))
+	if not ResourceLoader.exists(path):
+		return null
+	var strip: Texture2D = load(path)
+	return strip if strip != null and entry.get("size") == [strip.get_size().x, strip.get_size().y] else null
+
 static func validated(root: String, catalog: Dictionary, kind: String, folder: String, meta: Dictionary, native: Texture2D) -> Texture2D:
 	if native == null or not matches(catalog, kind, folder):
 		return null

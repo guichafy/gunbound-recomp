@@ -8,7 +8,7 @@ salva com as demais. Ela é a chave única dos novos gráficos do jogo: cada
 redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
 criar outra opção. O que não tem arte nova continua com a atual.
 
-Hoje ela cobre o corpo de Dragon e Bigfoot e os tiros e explosões do Bigfoot.
+Hoje ela cobre o corpo, os tiros e as explosões de Dragon e Bigfoot.
 Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
 filtro. Desligada, devolve os mesmos recursos que estavam em uso.
 
@@ -32,19 +32,28 @@ textura e densidade e, ao desligar, devolve o que havia antes (no Bigfoot, a
 suavização 4× da ADR-115). `Game.apply_mobile_art` liga os tiros só para os
 mobiles da partida.
 
-Bigfoot, as oito folhas:
+Toda a arte é do GPT Images (nove imagens, em `source/`). O montador está em
+`source/tools/tiros/`.
 
-- Bombas: cabeças HD da versão 0.6 (`assets/hd/projectile_heads.png`), encaixadas
-  na caixa de cada quadro nativo. O entalhe da bomba 2 segue o original e a placa
-  vermelha da bomba 3 gira em torno do eixo.
-- Brilhos: imagem nova do GPT Images, com a mesma direção e área do original.
-- Explosões: seis fases HD da versão 0.6 (`assets/hd/effects.png`). Em cada
-  quadro, a silhueta, a opacidade e a cor de base seguem o original. A fonte tem
-  cerca de 100 pixels por bola, então o ganho é de desenho e suavidade, não de
-  detalhe fino. Fases em alta estão pedidas para quando houver cota de geração.
+Bigfoot, oito folhas:
 
-Dragon: referências e pedidos prontos. O limite de uso do GPT Images foi
-atingido em 23/12/2026 e volta em 26/12/2026 às 19h09.
+- Bombas: uma imagem para cada posição do entalhe e da placa, encaixada na caixa
+  do quadro nativo.
+- Brilhos: mesma direção, área e energia somada do original.
+
+Dragon, seis folhas e uma tira:
+
+- S1 e S2 não têm corpo: são as faíscas de `dragon_sparks.gd`. `Sparks.png` traz
+  os mesmos oito quadros da linha usada em `CrashTexture`. `set_art` troca só a
+  textura; posição, giro, tamanho e sorteio são os mesmos. O Mage não muda.
+- Orbe do SS: cinco quadros, com a cor média aproximada da original.
+- Filhotes: seis peças constantes (corpo, olho fechado, duas asas, perna)
+  encaixadas nos 41 quadros. Nos 18 primeiros, a saída do portal usa a mesma
+  linha de corte e a mesma transparência do original.
+- Portal (`SSChildLight`): ampliação suave do original, sem redesenho.
+
+Explosões dos dois: seis fases por explosão. Nos quadros entre elas, uma fase se
+deforma na outra. A silhueta, a opacidade e a cor de base seguem cada quadro nativo.
 
 ## Origem da arte
 
@@ -77,22 +86,23 @@ permitiu medir. A de trás acompanha a da frente.
   smoke do pacote passou. Esse app não contém mudanças ainda sem commit de outras frentes.
 - Memória de vídeo: cerca de 277 MB a mais com a opção ligada no desktop.
 
-## Validação dos tiros do Bigfoot (23/12/2026)
+## Validação dos tiros (23/12/2026)
 
-- `test_mobiles_hd_beta` (118) e mais seis suítes vizinhas: 511 verificações, sem falhas.
-- `tests/capture_new_graphics_shots.gd`: S1, S2 e SS em 2560×1440, cada instante
-  desenhado com a opção desligada e ligada. Recortes em 100% em
-  `docs/mobiles-hd-beta/tiros-bigfoot.png` (acima, atual; abaixo, novo).
-- Ligar as oito folhas levou 105 ms e 34 MB de memória de vídeo no Mac usado.
-  A memória volta ao desligar.
+- `test_mobiles_hd_beta` (152), `test_dragon_shots` (61) e as suítes vizinhas: 827
+  verificações em dez suítes, sem falhas.
+- `tests/capture_new_graphics_shots.gd -- <2|14>`: S1, S2 e SS em 2560×1440, cada
+  instante desenhado com a opção desligada e ligada. Recortes em 100% em
+  `docs/mobiles-hd-beta/tiros-bigfoot.png` e `tiros-dragon.png` (acima, atual;
+  abaixo, novo).
+- No Mac usado, ligar os tiros levou 109 ms e 34 MB no Bigfoot e 169 ms e 66 MB no
+  Dragon. Ao voltar para a sala, a memória é liberada.
 - App não reexportado nesta etapa. Bateria completa e partidas ficam para o CI.
 
 ## Limites
 
 - É uma interpretação nova, não uma versão mais nítida do mesmo desenho.
-- Piloto, avatares, tiros do Dragon e os outros 14 mobiles continuam pixelados.
-- As explosões do Bigfoot partem de arte de baixa resolução e ficam mais suaves
-  que nítidas.
+- Piloto, avatares e os outros 14 mobiles continuam pixelados.
+- O chifre do filhote é sempre branco; no original ele é preto e amarelo ao sair do portal.
 - O pescoço do Dragon é desenhado entre duas peças e pode mostrar uma dobra
   escura em poses extremas quando ampliado.
 - Android, Windows e Linux não foram testados com a opção ligada. As folhas

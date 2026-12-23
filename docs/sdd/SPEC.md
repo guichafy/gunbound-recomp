@@ -1346,9 +1346,9 @@ para o jogo todo, não só para Dragon e Bigfoot.
 1. A opção vem desligada, é salva por perfil e pode ser desfeita a qualquer momento.
 2. Desligada, o jogo usa exatamente a arte anterior. Nenhum original é alterado.
 3. Uma única opção liga toda arte nova que existir. O que ainda não foi
-   redesenhado continua com a arte atual. Hoje mudam o corpo de Dragon e
-   Bigfoot e os tiros e explosões do Bigfoot. Piloto, avatares, tiros do
-   Dragon e os outros 14 mobiles continuam como estão.
+   redesenhado continua com a arte atual. Hoje mudam o corpo, os
+   tiros e as explosões de Dragon e Bigfoot. Piloto, avatares e os outros 14
+   mobiles continuam como estão.
 4. Grade, pivôs, contato, piloto, tempos EPA, física, dano e CPU são os mesmos nos dois modos.
 5. Arquivo ausente ou divergente do catálogo mantém o desenho original do mobile.
 6. Tiros e explosões novos usam a mesma grade, os mesmos quadros e a mesma
