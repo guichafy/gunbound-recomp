@@ -933,7 +933,7 @@ func show_options() -> void:
 func apply_mobile_art() -> void:
 	for sprite in sprites.values():
 		if sprite.has_method("set_beta"):
-			sprite.set_beta(options != null and options.hd_mobiles)
+			sprite.set_beta(options != null and options.new_graphics)
 
 func apply_options() -> void:
 	apply_mobile_art()

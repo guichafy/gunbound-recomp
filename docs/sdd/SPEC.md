@@ -1336,15 +1336,18 @@ masculino da CPU em batalha, com avatar atrás do chassis conforme `0x4d90c0`.
 Pivôs, orientação, EPA, roster, equipamentos e regras ficam preservados.
 Contrato, fila serial de integração e limites: ROOM_RIDER_ISSUE_44.md.
 
-## Mobiles HD opcionais em beta — REQ-HD-BETA (22/12/2026)
+## Novos gráficos opcionais em beta — REQ-HD-BETA (22/12/2026)
 
-REQ-19/20/45 preservados. O jogador pode ligar, em Configurações, um novo
-desenho dos mobiles para jogar em 2K. Contrato em
-[MOBILES_HD_BETA.md](MOBILES_HD_BETA.md).
+REQ-19/20/45 preservados. O jogador pode ligar, em Configurações, “New
+Graphics (beta)”, os novos gráficos do jogo para 2K. Contrato em
+[MOBILES_HD_BETA.md](MOBILES_HD_BETA.md). Emenda de 23/12/2026: a opção vale
+para o jogo todo, não só para Dragon e Bigfoot.
 
 1. A opção vem desligada, é salva por perfil e pode ser desfeita a qualquer momento.
-2. Desligada, cada mobile usa exatamente a textura anterior. Nenhum original é alterado.
-3. Ligada, só o corpo de Dragon e Bigfoot muda. Tiros, explosões, piloto,
+2. Desligada, o jogo usa exatamente a arte anterior. Nenhum original é alterado.
+3. Uma única opção liga toda arte nova que existir. O que ainda não foi
+   redesenhado continua com a arte atual. Hoje só o corpo de Dragon e Bigfoot
+   muda. Tiros, explosões, piloto,
    avatares e os outros 14 mobiles continuam como estão.
 4. Grade, pivôs, contato, piloto, tempos EPA, física, dano e CPU são os mesmos nos dois modos.
 5. Arquivo ausente ou divergente do catálogo mantém o desenho original do mobile.

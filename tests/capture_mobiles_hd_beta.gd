@@ -20,7 +20,7 @@ func shot(name: String) -> void:
 
 func both(name: String) -> void:
 	for enabled in [false, true]:
-		scene.options.hd_mobiles = enabled
+		scene.options.new_graphics = enabled
 		scene.apply_options()
 		await shot(name + ("-beta" if enabled else "-original"))
 
