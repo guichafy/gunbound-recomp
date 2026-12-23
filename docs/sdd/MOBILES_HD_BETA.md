@@ -1,17 +1,21 @@
-# Mobiles HD em beta — REQ-HD-BETA / ADR-HD-BETA
+# Novos gráficos em beta — REQ-HD-BETA / ADR-HD-BETA
 
 ## Contrato
 
-Configurações do lobby e da sala ganham “Dragon e Bigfoot em HD (beta)”.
-A opção (`Options.hd_mobiles`) vem desligada e é salva com as demais.
-Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
-filtro. Desligada, devolve os mesmos recursos que estavam em uso.
+Configurações do lobby e da sala ganham “New Graphics (beta)”, em português
+“Novos gráficos (beta)”. A opção (`Options.new_graphics`) vem desligada e é
+salva com as demais. Ela é a chave única dos novos gráficos do jogo: cada
+redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
+criar outra opção. O que não tem arte nova continua com a atual.
+
+Hoje ela cobre o corpo de Dragon e Bigfoot. Ligada, `ClassicSprite.set_beta`
+troca a textura do corpo, a densidade e o filtro. Desligada, devolve os mesmos recursos que estavam em uso.
 
 `MobileLooks` declara a pasta em `beta`. `mobile_beta_art.gd` valida
 catálogo, hash do `frames.json`, grade e tamanho. Qualquer divergência
 mantém o original daquele mobile.
 
-Não mudam: poses, tempos EPA, pivôs, contato, piloto, avatares, tiros,
+Nesta etapa não mudam: poses, tempos EPA, pivôs, contato, piloto, avatares, tiros,
 explosões, retratos da sala, física, dano e CPU. A regra não lê a apresentação.
 
 ## Origem da arte

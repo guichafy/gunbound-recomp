@@ -2613,3 +2613,8 @@ troca só a textura e o recorte. Densidade 3× cobre 2560×1440 e a tela Retina
 sem o custo de memória de 4×. A folha usa filtro linear com mipmaps, porque
 é sempre reduzida na tela. Contrato, origem e limites em
 [MOBILES_HD_BETA.md](MOBILES_HD_BETA.md).
+
+Emenda de 23/12/2026, a pedido do usuário: a opção passa de “HD Dragon and
+Bigfoot (beta)” para “New Graphics (beta)” (`Options.new_graphics`) e vale para
+os novos gráficos do jogo todo. A chave `hd_mobiles` nunca saiu em versão
+publicada e não é migrada.

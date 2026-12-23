@@ -1,11 +1,13 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
-## Mobiles HD em beta
+## Novos gráficos em beta
 
-[Dragon e Bigfoot redesenhados](MOBILES_HD_BETA.md) entram por uma opção de
-Configurações, desligada por padrão. Originais, regras e tempos preservados.
+“New Graphics (beta)”, em Configurações, liga os
+[novos gráficos](MOBILES_HD_BETA.md) do jogo todo. Vem desligada. Hoje cobre
+Dragon e Bigfoot; redesenhos futuros devem seguir a mesma opção. Originais,
+regras e tempos preservados.
 O usuário aprovou o visual em 22/12/2026. Branch `claude/mobiles-hd-beta`,
-publicada sem PR para validação do usuário. Pendentes: essa validação,
+PR 89 aberto e CI aprovado em `a2c38dcc`. Pendentes: validação do usuário,
 decisão sobre os outros 14 mobiles, Android e CI.
 
 ## Escurecimento do cenário no SS

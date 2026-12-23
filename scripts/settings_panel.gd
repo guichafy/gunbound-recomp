@@ -3,7 +3,7 @@ extends Panel
 signal changed
 signal cancelled
 const I18n = preload("res://scripts/i18n.gd")
-const VALUES := ["language", "sfx", "bgm", "scroll", "aiming", "background", "hd_mobiles"]
+const VALUES := ["language", "sfx", "bgm", "scroll", "aiming", "background", "new_graphics"]
 var options
 var ui
 var snapshot := {}
@@ -13,7 +13,7 @@ var weather_buttons: Array[Button] = []
 var language: OptionButton
 var aiming: OptionButton
 var background: CheckBox
-var hd_mobiles: CheckBox
+var new_graphics: CheckBox
 var sliders := {}
 var value_labels := {}
 var feedback: Label
@@ -83,8 +83,8 @@ func _init(factory, values, nickname: String, accept: Callable, cancel: Callable
 	aiming.item_selected.connect(func(index: int): options.aiming=index; changed.emit())
 	add_slider(body,"scroll","Velocidade da câmera",282,0,100)
 	background = check_box(body,"Exibir fundo",352)
-	hd_mobiles = check_box(body,"Dragon e Bigfoot em HD (beta)",400)
-	hd_mobiles.toggled.connect(func(value: bool): options.hd_mobiles=value; changed.emit())
+	new_graphics = check_box(body,"Novos gráficos (beta)",400)
+	new_graphics.toggled.connect(func(value: bool): options.new_graphics=value; changed.emit())
 	background.toggled.connect(func(value: bool): options.background=value; changed.emit())
 	var unavailable: Label = ui.label(self,"Sniper, MIDI, qualidade 3D, Mouse Speed e skins extras indisponíveis.",Vector2(32,560),Vector2(936,40),14,ui.MUTED)
 	unavailable.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -163,7 +163,7 @@ func begin_edit() -> void:
 	language.select(I18n.LOCALES.find(options.language))
 	aiming.select(options.aiming)
 	background.set_pressed_no_signal(options.background)
-	hd_mobiles.set_pressed_no_signal(options.hd_mobiles)
+	new_graphics.set_pressed_no_signal(options.new_graphics)
 	for key in sliders:
 		sliders[key].set_value_no_signal(options.get(key))
 	update_values()

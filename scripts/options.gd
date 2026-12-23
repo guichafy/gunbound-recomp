@@ -15,8 +15,8 @@ var scroll := 50
 # Aiming Mode radio (GameClientSettingsInformation.AimType): 0 Drag, 1 Slice (default).
 var aiming := 1
 var background := true
-# Optional redesign of some mobiles (ADR-HD-BETA). The original art is the default.
-var hd_mobiles := false
+# Single switch for every redesigned graphic (ADR-HD-BETA). The original art is the default.
+var new_graphics := false
 # PlayerInformation.SelectedItemTypeList: stable item ids, 6 slots at most.
 var items: Array = Items.DEFAULT_LOADOUT.duplicate()
 var last_save_ok := true
@@ -48,11 +48,11 @@ func load_options() -> void:
 	aiming = JsonStore.read_int(data, "aiming", 0, 1, aiming)
 	if data.get("background") is bool:
 		background = data.background
-	if data.get("hd_mobiles") is bool:
-		hd_mobiles = data.hd_mobiles
+	if data.get("new_graphics") is bool:
+		new_graphics = data.new_graphics
 	if data.get("items") is Array:
 		items = Items.sanitize(data.items)
 
 func save_options() -> bool:
-	last_save_ok = JsonStore.write_atomic(path, {"version": 1, "language": I18n.normalize(language), "sfx": sfx, "bgm": bgm, "scroll": scroll, "aiming": aiming, "background": background, "hd_mobiles": hd_mobiles, "items": items})
+	last_save_ok = JsonStore.write_atomic(path, {"version": 1, "language": I18n.normalize(language), "sfx": sfx, "bgm": bgm, "scroll": scroll, "aiming": aiming, "background": background, "new_graphics": new_graphics, "items": items})
 	return last_save_ok
