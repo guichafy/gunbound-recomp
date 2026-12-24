@@ -9,8 +9,7 @@ futuros devem seguir a mesma opção. Originais, regras e tempos preservados.
 O usuário aprovou o visual em 22/12/2026. Branch `claude/mobiles-hd-beta`,
 PR 89 aberto e CI aprovado em `a2c38dcc`. Pendentes: validação do usuário,
 decisão sobre o corpo dos outros 14 mobiles, Android e CI dos lotes 3 e
-4 de tiros. Os lotes 1 a 3 foram aprovados. O lote 4 (Ice, Turtle, Raon e Grub), o
-último, está pronto e espera a aprovação do usuário.
+4 de tiros. Os quatro lotes foram aprovados pelo usuário em 23/12/2026.
 
 ## Escurecimento do cenário no SS
 
