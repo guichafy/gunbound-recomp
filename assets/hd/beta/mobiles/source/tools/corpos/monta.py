@@ -23,13 +23,16 @@ def segue(alvo,chave,s=0,it=2):
     return f
 def amp(f,z): h,w=f.shape[:2]; return cv2.resize(f,(w*z//T,h*z//T),interpolation=cv2.INTER_CUBIC)*(z/T)
 def ini(k,fl=99):
-    global M,W0,H0,C,CS,Q,HD,NK,X0,Y0,X1,Y1,FU
-    M,W0,H0,C=celulas(k); FU=FUNDO.get(k,VER); u=unicos(C); a=np.max([C[i][...,3] for i in u],0); ys,xs=np.where(a>8); X0,Y0,X1,Y1=0,0,W0,H0
+    global M,W0,H0,C,CR,CS,Q,HD,NK,X0,Y0,X1,Y1,FU
+    M,W0,H0,C=celulas(k); CR=celulas(k,True)[3]; FU=FUNDO.get(k,VER); u=unicos(C); a=np.max([C[i][...,3] for i in u],0); ys,xs=np.where(a>8); X0,Y0,X1,Y1=0,0,W0,H0
     global PEN,NOME; NOME=k; Q,R_=pickle.load(open(f'out/{k}_chaves.pkl','rb')); HD=[];NK=[]
     m=chroma(f'../gen/c_{k}_m.png',FU); b=caixa(C[Q[0]]); f=870/max(b[2]-b[0],b[3]-b[1])*m.shape[1]/1024; L=[(m,m.shape[1]/2,m.shape[0]/2,(b[0]+b[2])/2,(b[1]+b[3])/2,f)]
     for s,r in enumerate(R_[:fl]):
         g=chroma(f'../gen/c_{k}_{s}.png',FU); q=g.shape[1]/1536; cw,ch=g.shape[1]//4,g.shape[0]//3
         for j,(i,cx,cy,f) in enumerate(r): x,y=j%4*cw,j//4*ch; L.append((g[y:y+ch,x:x+cw],cw/2,ch/2,cx,cy,f*q))
+    if k=='grub':
+        global PARAF,MIOLO
+        PARAF=pickle.load(open('out/grub_parafuso.pkl','rb')); f=L[0][5]; MIOLO=miolo(m,(50.4+.5-L[0][3])*f+L[0][1],(34.1+.5-L[0][4])*f+L[0][2],f)
     Q=Q[:1+12*fl]
     PEN=np.array([9. if j==0 and Q[0] in Q[1:] else 0. for j in range(len(Q))])
     for i,(g,ox,oy,cx,cy,f) in zip(Q,L):
@@ -59,10 +62,40 @@ def caminho(us,E):
     for i in range(len(us)-2,-1,-1): j=int(B[i][j]); J[us[i]]=j
     return J
 _fum=fumaca
+def esfera(i,nat,full,r):
+    """Nak: a bola da carga e translucida e recebe a luz somada; fica a original ampliada, por tras das petalas novas"""
+    a=nat[...,3]; m=((a>20)&(a<250)).astype(np.uint8); m[:,:34]=0; m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((2,2),np.uint8)); _,l,st,_=cv2.connectedComponentsWithStats(m,connectivity=4); e=1+st[1:,4].argmax(); q=10.6; cx=st[e,0]+st[e,2]-q-.5; cy=st[e,1]+q-.5; Y,X=np.mgrid[:H0*S,:W0*S].astype(np.float32); d=np.hypot(X/S-.5+.5/S-cx,Y/S-.5+.5/S-cy); disco=np.clip((q+1.6-d)*2,0,1)
+    c=r[...,:3]/np.maximum(r[...,3:],1e-3); lar=((c[...,0]-c[...,2]>.38)&(c[...,1]-c[...,2]>.12)&(r[...,3]>.5)).astype(np.uint8); lar=cv2.morphologyEx(lar,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)); lar=cv2.morphologyEx(lar,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)); p=cv2.GaussianBlur(cv2.dilate(lar,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(1.7*S)|1,)*2)).astype(np.float32),(0,0),1.)
+    z=(disco*(1-p))[...,None]; return r*(1-z)+full*z
+def luzinhas(r,cru,antes):
+    """Mage: as duas luzinhas foram desenhadas em rosa; cada uma recebe a cor que a original tem naquele quadro"""
+    c=antes[...,:3]/np.maximum(antes[...,3:],1e-3); m=((c[...,0]>.45)&(c[...,0]-c[...,1]>.3)&(c[...,2]-c[...,1]>.14)&(antes[...,3]>.6)).astype(np.uint8); n,l,st,_=cv2.connectedComponentsWithStats(cv2.dilate(m,np.ones((3,3),np.uint8))); o=r.copy(); q=cru.astype(np.float32)/255
+    for j in range(1,n):
+        if st[j,4]<S*S*.8 : continue
+        z=l==j; w=cv2.resize(z.astype(np.float32),(W0,H0),interpolation=cv2.INTER_AREA); w=cv2.dilate(w,np.ones((3,3)))>.15; v=q[w&(q[...,3]>.6)][:,:3]
+        if len(v)<2: continue
+        # pixels mais vivos da regiao: os escuros sao contorno e os alaranjados sao o casco
+        viva=v.max(1)-(np.abs(v-np.float32([.75,.42,.05])).max(1)<.22)*1.; k=np.argsort(-viva)[:3]; cor=v[k].mean(0); y=c[z].max(1); g=(y/max(np.percentile(y,80),.2)).clip(.35,1.25)[:,None]; branco=np.clip((c[z].min(1)-.45)/.4,0,1)[:,None]; f=cv2.GaussianBlur(m.astype(np.float32),(0,0),.7)[z][:,None]
+        nova=(cor*g*(1-branco)+branco).clip(0,1)*r[z][:,3:]; o[z,:3]=o[z,:3]*(1-f)+nova*f
+    return o
+def miolo(m,x,y,f):
+    """parafuso do desenho-mestre do Grub: recorte, centro, escala e angulo da fenda"""
+    g=(m[...,:3].mean(2)*255).astype(np.uint8); q=int(9*f); a,b=int(y)-q,int(x)-q; c=cv2.HoughCircles(cv2.GaussianBlur(g[a:a+2*q,b:b+2*q],(0,0),2),cv2.HOUGH_GRADIENT,1,q,param1=90,param2=25,minRadius=int(3.2*f),maxRadius=int(4.8*f))[0][0]; cx,cy,R=c[0]+b,c[1]+a,c[2]
+    Y,X=np.mgrid[:g.shape[0],:g.shape[1]]; X=X-cx; Y=Y-cy; k=np.hypot(X,Y)<R*.86; w=np.clip(110.-g[k],0,255); x,y=X[k],Y[k]; return m,cx,cy,R,.5*np.degrees(np.arctan2(2*(w*x*y).sum(),(w*(x*x-y*y)).sum()))
+def parafuso(i,r):
+    """o parafuso gira 9 graus por quadro; levado por fluxo a fenda entortava"""
+    if i not in PARAF or i==145: return r
+    cx,cy,g=PARAF[i][:3]; m,mx,my,R,g0=MIOLO; ry=.92 if 100<=i<=144 else 1.; e=3.75/R; t=np.radians(g-g0); A=np.float32([[np.cos(t),-np.sin(t)],[np.sin(t)*ry,np.cos(t)*ry]])*e*S; c=np.float32([(cx+.5)*S-.5,(cy+.5)*S-.5]); M=np.column_stack([A,c-A@np.float32([mx,my])])
+    p=cv2.warpAffine(cv2.GaussianBlur(m,(0,0),max(.01,.35/(e*S))),M,(W0*S,H0*S),flags=cv2.INTER_LINEAR); Y,X=np.mgrid[:H0*S,:W0*S]; d=np.hypot((X-c[0])/S,(Y-c[1])/S/ry); z=np.clip((4.15-d)*S*.6,0,1)[...,None]; return r*(1-z)+p*z
+def translucido(cru,opaco,r):
+    """faixas da barriga do Grub: a transparencia do original, estendida ate o contorno novo; o contorno fica opaco"""
+    m=(opaco[...,3]>cru[...,3].astype(int)+3).astype(np.float32); t=cru[...,3].astype(np.float32)/255; n=cv2.GaussianBlur(m,(0,0),.9); t=np.where(m>0,t,np.where(n>.05,cv2.GaussianBlur(m*t,(0,0),.9)/np.maximum(n,1e-3),1.))
+    t=cv2.resize(t.astype(np.float32),(W0*S,H0*S),interpolation=cv2.INTER_CUBIC).clip(.15,1); c=r[...,:3]/np.maximum(r[...,3:],1e-3); tinta=np.clip((c[...,1]-.16)/.14,0,1)*np.clip((np.minimum(c[...,0],c[...,1])-c[...,2]-.08)/.12,0,1); tinta=cv2.GaussianBlur(tinta.astype(np.float32),(0,0),.8)
+    return 1-(1-t)*tinta
 # mobiles sem fumaca no corpo: a borda macia do original nao e efeito
-LIMPO=('turtle','boomer','asate','raon','jd','lightning','aduka')
+LIMPO=('turtle','boomer','asate','raon','jd','lightning','aduka','mage','grub')
 # trechos com brilho dourado, tinta laranja da carga ou destroco escuro
-COR=dict(knight=[(248,288)],asate=[(175,185),(330,350)],boomer=[(180,190)],turtle=[(184,189)],
+COR=dict(grub=[(145,146)],mage=[(0,420)],knight=[(248,288)],asate=[(175,185),(330,350)],boomer=[(180,190)],turtle=[(184,189)],
     raon=[(186,191),(320,330)],jd=[(91,111),(171,191),(191,211),(271,281)],lightning=[(175,195)],aduka=[(210,230)])
 # esferas translucidas que nenhuma pose do jogo usa: o original ampliado, sem redesenho
 ORIG=dict(jd=(423,448),lightning=(420,445))
@@ -94,9 +127,13 @@ def quadro(a):
     z=cv2.GaussianBlur(z,(0,0),S*.3)[...,None]; r=o+full*z*(1-o[...,3:])
     if fumaca(nat)>.12 and not any(a<=i<b for a,b in COR.get(NOME,[])):
         t=cv2.GaussianBlur(cv2.resize(((nat[...,3]>8)&(nat[...,3]<150)).astype(np.float32),(W0*S,H0*S),interpolation=cv2.INTER_LINEAR),(0,0),S*.6)[...,None]; r=r*(1-t)+full*t
+    if NOME=='grub': r=parafuso(i,r)
+    if NOME=='mage': r=luzinhas(r,CR[i],r) # antes da cor suave, senao o rosa que sai deixa um tom verde em volta
     if any(a<=i<b for a,b in COR.get(NOME,[])):
         # brilho e cor que mudam aos poucos: a parte suave da luz vem do original
-        g=lambda q:cv2.GaussianBlur(q,(0,0),S*1.6); w=np.maximum(g(o[...,3:]),.15); w=w[...,None] if w.ndim==2 else w; d=(g(full[...,:3])-g(r[...,:3]))/w; r=r.copy(); r[...,:3]=np.clip(r[...,:3]+d*r[...,3:],0,r[...,3:])
+        g=lambda q:cv2.GaussianBlur(q,(0,0),S*1.6); w=np.maximum(g(o[...,3:]),.15); w=w[...,None] if w.ndim==2 else w; d=(g(pre(CR[i],S,.75)[...,:3] if NOME=='mage' else full[...,:3])-g(r[...,:3]))/w; r=r.copy(); r[...,:3]=np.clip(r[...,:3]+d*r[...,3:],0,r[...,3:])
+    if NOME=='nak' and (243<=i<=250 or 374<=i<=381): r=esfera(i,nat,full,r)
+    if NOME=='grub': r=r*translucido(CR[i],nat,r)[...,None]
     return i,cv2.resize(r,(W0*D3,H0*D3),interpolation=cv2.INTER_AREA).clip(0,1),(float(r0.max()),[q for q,_ in L])
 # marrom da esteira do Lightning: o GPT o fez avermelhado; volta ao tom medido no original
 TOM=dict(lightning=(66/92,43/45,33/26))
@@ -106,7 +143,7 @@ def tom(k,b):
 def desmul(o): al=o[...,3:]; return (np.dstack([np.where(al>1/512,o[...,:3]/np.maximum(al,1e-6),0),al]).clip(0,1)*255+.5).astype(np.uint8)
 # saltos com fumaca: a pose vem de um vizinho limpo
 # poses do GPT que divergem do original (olho, arma ou viseira): nao entram em nenhum quadro
-VETO=dict(boomer=[2,3,37,38,39],turtle=[22,37,41],trico=[5,13,35],ice=[14,15,16,17,18,33,41],armor=[3,4,20,22,35],aduka=[52,53],jd=[3,9,10,11,12,18,34,35,36,41,42,65,67,69,70,71,72],lightning=[*range(61,73)],raon=[*range(15,30),*range(42,50),73,74])
+VETO=dict(grub=[4,27,32,33,34],nak=[24,25,26,41],mage=[87,89,91,93,95,96],boomer=[2,3,37,38,39],turtle=[22,37,41],trico=[5,13,35],ice=[14,15,16,17,18,33,41],armor=[3,4,20,22,35],aduka=[52,53],jd=[3,9,10,11,12,18,34,35,36,41,42,65,67,69,70,71,72],lightning=[*range(61,73)],raon=[*range(15,30),*range(42,50),73,74])
 # pose que so vale em um trecho (boca vermelha do SS) e quadros sem mosaico (respingo que virava mancha)
 TRECHO=dict(armor={24:(440,450)})
 SEM=dict(boomer=[240,241],armor=[423])

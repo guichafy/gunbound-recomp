@@ -1347,8 +1347,7 @@ para o jogo todo, não só para Dragon e Bigfoot.
 2. Desligada, o jogo usa exatamente a arte anterior. Nenhum original é alterado.
 3. Uma única opção liga toda arte nova que existir. O que ainda não foi
    redesenhado continua com a arte atual. Hoje mudam os tiros e as explosões dos
-   16 mobiles e o corpo de 13: todos, menos Mage, Nak e Grub. Piloto, avatares e o corpo
-   desses três continuam como estão.
+   16 mobiles e o corpo dos 16. Piloto e avatares continuam como estão.
 4. Grade, pivôs, contato, piloto, tempos EPA, física, dano e CPU são os mesmos nos dois modos.
 5. Arquivo ausente ou divergente do catálogo mantém o desenho original do mobile.
 6. Tiros e explosões novos usam a mesma grade, os mesmos quadros e a mesma
@@ -1362,3 +1361,5 @@ para o jogo todo, não só para Dragon e Bigfoot.
 9. O corpo novo é carregado só para os mobiles que a tela desenha: os da
    partida, os do loading e as duas figuras da sala. Nas outras telas nenhum
    fica na memória de vídeo.
+10. A luz do casco de Nak e Grub (`CharacterSpritesheetLight.png`) acompanha o corpo
+   novo, na mesma grade e com a mesma soma. Sem ela, a luz original continua em uso.

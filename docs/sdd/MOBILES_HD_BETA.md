@@ -8,12 +8,14 @@ salva com as demais. Ela é a chave única dos novos gráficos do jogo: cada
 redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
 criar outra opção. O que não tem arte nova continua com a atual.
 
-Hoje ela cobre os tiros e as explosões dos 16 mobiles e o corpo de 13:
-todos, menos Mage, Nak e Grub, que mantêm o corpo original.
+Hoje ela cobre o corpo, os tiros e as explosões dos 16 mobiles.
 Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
 filtro. Desligada, devolve os mesmos recursos que estavam em uso.
+O Nak não herda de `ClassicSprite` e tem `set_beta` próprio. Em Nak e Grub, a
+luz do casco (`CharacterSpritesheetLight.png`, campo `light` do catálogo) troca
+junto com o corpo.
 
-Cada corpo novo ocupa de 49 a 247 MB de memória de vídeo. Por isso
+Cada corpo novo ocupa de 49 a 268 MB de memória de vídeo. Por isso
 `Game.shown_mobiles` diz quais mobiles a tela desenha (os atores da partida, os do
 loading ou as duas figuras da sala) e `Game.apply_mobile_bodies` liga o corpo só
 neles. Lobby e loja não carregam nenhum. A carta Random não tem corpo novo.
@@ -171,6 +173,22 @@ do fundo do Aduka. Novidades do montador:
 Mudança entre quadros vizinhos, novo contra original: Raon 0,092 e 0,090; Lightning 0,063
 e 0,066; JD 0,077 e 0,077; Aduka 0,107 e 0,110.
 
+Lote 4, o último: Mage (96 poses), Nak (120) e Grub (108). Novidades do montador:
+
+- Mage: o original recolore as duas luzinhas a cada fase da animação. As poses foram
+  desenhadas em rosa (`rosa`) e `luzinhas` devolve a cor de cada quadro.
+- Nak: a esfera da carga (243–250 e 374–381) é translúcida. `esfera` a mantém como original
+  ampliado, atrás das pétalas novas.
+- Grub: as faixas da barriga são translúcidas no original. As poses foram desenhadas opacas
+  (`opaco`) e `translucido` devolve a transparência de cada quadro.
+- Grub: `parafuso.py` mede o centro e o ângulo da fenda do mostrador em cada quadro. A
+  fenda vem do desenho-mestre, girada nesse ângulo.
+- `luz.py` amplia a luz do casco de Nak e Grub na grade nativa. No Grub, ela é recortada
+  pelas listras do corpo novo. `luzpar.py` compara as duas versões com a luz somada.
+
+Mudança entre quadros vizinhos, novo contra original: Mage 0,056 e 0,059; Nak 0,094 e
+0,090; Grub 0,089 e 0,090.
+
 ## Origem da arte
 
 O usuário autorizou o envio dos sprites nativos de Dragon e Bigfoot e da
@@ -277,10 +295,22 @@ Corpos, lote 3 (Raon, Lightning, JD e Aduka), em 24/12/2026:
 - Carga e memória do corpo: Raon 157 ms e 78 MB; Lightning 288 ms e 193 MB; JD 231 ms
   e 153 MB; Aduka 133 ms e 70 MB.
 
+Corpos, lote 4 (Mage, Nak e Grub), no mesmo dia:
+
+- 31 suítes curtas, 26086 verificações, sem falhas; 964 em `test_mobiles_hd_beta`. Os 30
+  testes Python do manifesto e dos assets de Mage, Grub e mobiles originais também passaram.
+- Sala e batalha com a janela pedida em 2560×1440 e quadro útil de 2304×1440. Recortes em
+  `corpo-mage.png`, `corpo-nak.png` e `corpo-grub.png`.
+- Carga e memória do corpo: Mage 223 ms e 111 MB; Nak 336 ms e 268 MB; Grub 377 ms e
+  262 MB. Nak e Grub somam a luz do casco, uma folha maior que a do corpo.
+- Na batalha Grub contra Mage, a opção ligada somou 616 MB, com corpos e tiros.
+
 ## Limites
 
 - É uma interpretação nova, não uma versão mais nítida do mesmo desenho.
-- Piloto, avatares, retratos da sala e o corpo de Mage, Nak e Grub continuam pixelados.
+- Piloto, avatares e retratos da sala continuam pixelados.
+- Grub: em poucos quadros com pouca vida, a borda da última faixa mostra um vão estreito.
+- Raios e partículas da luz do casco são o original ampliado, sem redesenho.
 - Boomer: em dois quadros do uso de item a lâmina sai levemente curva.
 - Raon e Lightning: peças que voam no dano podem mudar um pouco de forma entre quadros.
 - Nos saltos com fumaça do Armor, a fumaça passa menos sobre o casco que no original.

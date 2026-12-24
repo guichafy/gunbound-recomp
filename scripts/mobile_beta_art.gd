@@ -4,6 +4,7 @@ extends RefCounted
 ## and timing. A sheet that disagrees with the catalog stays original.
 const DENSITY := 3.0
 const ATLAS := "CharacterSpritesheet.png"
+const LIGHT := "CharacterSpritesheetLight.png"
 
 static func load_sheet(root: String, kind: String, folder: String, meta: Dictionary, native: Texture2D) -> Texture2D:
 	return validated(root, read_catalog(root), kind, folder, meta, native)
@@ -14,6 +15,26 @@ static func has_body(root: String) -> bool:
 
 static func read_catalog(root: String) -> Dictionary:
 	return preload("res://scripts/mobile_smooth_art.gd").read_catalog(root)
+
+## Hull light of Nak and Grub (tank3l/tank13l) on the grid of the new body. It
+## belongs to the body, so it is not one of the shot sheets.
+static func load_light(root: String, kind: String, folder: String, meta: Dictionary) -> Texture2D:
+	return validated_light(root, read_catalog(root), kind, folder, meta)
+
+static func validated_light(root: String, catalog: Dictionary, kind: String, folder: String, meta: Dictionary) -> Texture2D:
+	var entry = catalog.get("light")
+	if not entry is Dictionary or not matches(catalog, kind, folder) or entry.get("scale") != DENSITY:
+		return null
+	var native_path := folder + "/" + LIGHT
+	var path := root + "/" + LIGHT
+	if entry.get("source") != native_path.trim_prefix("res://") or not ResourceLoader.exists(native_path) or not ResourceLoader.exists(path):
+		return null
+	var info: Dictionary = meta.get("hull_light", meta.get("sheets", {}).get(LIGHT, {}))
+	var size: Vector2 = load(native_path).get_size()
+	if entry.get("cell") != info.get("cell") or entry.get("source_size") != [size.x, size.y] or entry.get("size") != [size.x * DENSITY, size.y * DENSITY]:
+		return null
+	var light: Texture2D = load(path)
+	return light if light != null and light.get_size() == size * DENSITY else null
 
 ## Redesigned sheets are always reduced on screen, unlike the nearest native pixels.
 static func canvas(source: Texture2D) -> CanvasTexture:

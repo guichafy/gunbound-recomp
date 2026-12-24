@@ -1,5 +1,5 @@
 from comum import *
-k=sys.argv[1]; m,w,h,C=celulas(k); g=cv2.cvtColor(cv2.imread(f'out/{k}.png',-1),cv2.COLOR_BGRA2RGBA); J=pickle.load(open(f'out/{k}_caminho.pkl','rb'))
+k=sys.argv[1]; m,w,h,C=celulas(k,True); g=cv2.cvtColor(cv2.imread(f'out/{k}.png',-1),cv2.COLOR_BGRA2RGBA); J=pickle.load(open(f'out/{k}_caminho.pkl','rb'))
 f=lambda q:cv2.GaussianBlur((q[...,:3].astype(np.float32)*(q[...,3:]/255.)/255+.5*(1-q[...,3:]/255.)),(0,0),.8)
 N=[f(c) for c in C]; H=[f(cv2.resize(g[i//20*h*3:(i//20+1)*h*3,i%20*w*3:(i%20+1)*w*3],(w,h),interpolation=cv2.INTER_AREA)) for i in range(len(C))]; ar=[max((c[...,3]>150).sum(),1) for c in C]; L=[]
 for p,q in m['poses'].items():
