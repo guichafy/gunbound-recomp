@@ -6,7 +6,7 @@ const Options = preload("res://scripts/options.gd")
 const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 const Looks = preload("res://scripts/mobile_looks.gd")
 const FOLDER := "res://.tools/hd-beta"
-const BETA_IDS := [2, 14]
+const BETA_IDS := [2, 4, 5, 11, 14]
 # Mobiles whose shots and explosions already have new art, with or without a new body.
 const SHOT_IDS := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 # Effects drawn by code that also have new art.
@@ -220,6 +220,41 @@ func check_catalog() -> void:
 		check(BetaArt.validated("res://assets/hd/beta/missing", catalog, look.kind, folder, meta, native) == null, "%s without the sheet stays original" % look.kind)
 		check(BetaArt.validated(look.beta, {}, look.kind, folder, meta, native) == null, "%s without a catalog stays original" % look.kind)
 
+func bodies(scene) -> Array:
+	var held: Array = scene.sprites.keys().filter(func(id): return scene.sprites[id].get("beta") == true)
+	held.sort()
+	return held
+
+func no_body(scene) -> bool:
+	return bodies(scene).is_empty()
+
+## The room holds only the two figures it draws, whoever was picked before.
+func check_room(scene) -> void:
+	scene.vehicle = 4
+	scene.cpu_vehicle = 5
+	scene.show_menu()
+	check(no_body(scene), "The room keeps the original bodies with the option off")
+	scene.options.new_graphics = true
+	scene.apply_options()
+	check(bodies(scene) == [4, 5], "Turning the option on in the room previews both figures")
+	scene.select_vehicle(11)
+	scene.menu.figures.queue_redraw()
+	await process_frame
+	await process_frame
+	check(bodies(scene) == [5, 11], "Another pick loads its body and releases the previous one")
+	scene.sprites.erase(11)
+	check(scene.sprite_for(11).beta, "A sprite built later follows the option")
+	scene.select_cpu_vehicle(scene.RoomChoice.RANDOM)
+	scene.apply_mobile_bodies()
+	check(bodies(scene) == [11], "The Random card needs no body")
+	scene.select_cpu_vehicle(14)
+	scene.begin_loading()
+	check(scene.screen == "loading" and bodies(scene) == [11, 14], "The loading keeps both figures")
+	scene.show_lobby()
+	check(no_body(scene), "The lobby releases the bodies")
+	scene.options.new_graphics = false
+	scene.apply_options()
+
 func check_scene() -> void:
 	var path := clean(FOLDER + "/profile.json")
 	clean(FOLDER + "/profile-options.json")
@@ -236,12 +271,11 @@ func check_scene() -> void:
 	check(panel.new_graphics.button_pressed == false, "The panel shows the beta off")
 	check(panel.new_graphics.text == "Novos gráficos (beta)" and I18n.text(panel.new_graphics.text) == "New Graphics (beta)", "One option names every new graphic")
 	panel.new_graphics.button_pressed = true
-	check(BETA_IDS.all(func(id): return scene.sprite_for(id).beta), "Checking the box previews the redesign")
-	scene.sprites.erase(14)
-	check(scene.sprite_for(14).beta, "A sprite built later follows the option")
+	check(scene.options.new_graphics and no_body(scene), "The lobby draws no mobile and loads no new body")
 	panel.cancel_button.pressed.emit()
 	await process_frame
-	check(scene.options.new_graphics == false and BETA_IDS.all(func(id): return not scene.sprite_for(id).beta), "Cancel restores the original art")
+	check(scene.options.new_graphics == false and no_body(scene), "Cancel restores the original art")
+	await check_room(scene)
 	scene.show_lobby_settings()
 	await process_frame
 	panel = scene.overlays.settings_popup
@@ -250,12 +284,13 @@ func check_scene() -> void:
 	await process_frame
 	var saved = Options.new(scene.options.path)
 	saved.load_options()
-	check(saved.new_graphics and scene.sprite_for(2).beta, "Save keeps the redesign on for the next launch")
+	check(saved.new_graphics, "Save keeps the redesign on for the next launch")
 	check(scene.sprite_for(2).beta_shots.is_empty(), "The lobby does not load the new shots")
 	scene.vehicle = 2
 	scene.cpu_vehicle = 14
 	scene.show_menu()
 	scene.start_match()
+	check(bodies(scene) == [2, 14], "The battle loads the bodies of its mobiles")
 	check(not scene.sprite_for(2).beta_shots.is_empty(), "The battle loads the shots of its mobiles")
 	check(not scene.sprite_for(14).beta_shots.is_empty() and scene.weather_art.dragon_sparks.art != null, "The Dragon in the battle brings its sparks")
 	scene.options.new_graphics = false

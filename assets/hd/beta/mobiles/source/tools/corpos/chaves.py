@@ -1,0 +1,37 @@
+"""chaves.py <mobile> [n]: escolhe poses-chave (alem do mestre) e monta as folhas de referencia 4x3"""
+from ref import *
+from mestre import FUNDO,VER,D
+def solido(q,mini=14):
+    """tira fumaca translucida e respingos: a IA desenha so o corpo e os objetos"""
+    m=(q[...,3]>150).astype(np.uint8); n,l,st,_=cv2.connectedComponentsWithStats(m,connectivity=8); ok=np.isin(l,[i for i in range(1,n) if st[i,4]>=mini]); o=q.copy(); o[~ok]=0; return o
+def fumaca(q): a=q[...,3]; return ((a>12)&(a<150)).sum()/max((a>=150).sum(),1)
+def escolhe(k,n,c):
+    t=pickle.load(open(f'out/{k}_cob.pkl','rb')); U,K,E=t if len(t)==3 else (t[0],t[0],t[1]); E=E+np.array([9. if fumaca(c[j])>.12 and j!=U[0] else 0. for j in K])[None]; ch=[0]; best=E[:,K.index(U[0])].copy()
+    while len(ch)<n+1:
+        g=np.maximum(best[:,None]-E,0); g=(g+2*np.maximum(best[:,None]-.12,0)*(g>0.02)*g).sum(0); j=int(np.argmax(g)); ch.append(K[j]); best=np.minimum(best,E[:,j])
+    return [U[0]]+sorted(ch[1:]),best,U
+def folha(k,q,c,arq,cols=4,lin=3,W=1536,H=1024):
+    """todas as poses na mesma escala; devolve onde cada celula nativa caiu"""
+    bx=[caixa(c[i]) for i in q]; cw,chh=W//cols,H//lin; fs=[min((cw-34)/(b[2]-b[0]),(chh-30)/(b[3]-b[1])) for b in bx]; f0=min(fs); im=np.zeros((H,W,3),np.uint8); im[:]=FUNDO.get(k,VER); L=[]
+    for j,(i,b) in enumerate(zip(q,bx)):
+        f=min(fs[j],f0*1.3)
+        cx,cy=(b[0]+b[2])/2,(b[1]+b[3])/2; x,y=j%cols*cw,j//cols*chh; im[y:y+chh,x:x+cw]=amplia(c[i],cw,chh,f,FUNDO.get(k,VER),cx,cy); L.append((i,cx,cy,f))
+    poe(arq,im); return L
+NOTA=dict(
+trico=['Notes: in some frames the barrel opens into a wide red and yellow trumpet; in one the triceratops sits upright with closed eyes, without leaf and barrel. Keep each barrel exactly as shown.','Notes: one frame has a small striped bee flying at the left of the barrel. In the falling frames the legs hang and the tail is straight.'],
+ice=['Notes: in one frame the mammoth lies with closed eye and the cannon parts float apart from the bowl. Keep each trunk direction exactly as shown.','Notes: in two frames the cannon opens into a wide orange-brown trumpet or a round bell; in one the trunk holds a tiny blue drop. Keep each trunk direction exactly as shown.'],
+armor=['Notes: cell 2 is a scorched dark tilted wreck holding a small white flag on a pole; some cells show grey steel balls in the air, a small blue hand net at the left, or a tiny red bolt; in cell 10 the helmet is white with a dark eye; in cells 11 and 12 the thin grey exhaust pipe is longer and bent.','Notes: some cells show grey steel balls in the air or a tiny red bolt; the cannon can be short, turned up, or a longer grey tube with a red tip. The helmet visor band changes between cells.'])
+if __name__=='__main__':
+    n=int(sys.argv[2]) if len(sys.argv)>2 else 24; k=sys.argv[1]; m,w,h,c=celulas(k); q,b,U=escolhe(k,n,c); c=[solido(x) for x in c]; inv=[(p,min(v),max(v)) for p,v in (m.get('poses') or {}).items()]
+    print(k,'media',b.mean().round(3),'p95',np.percentile(b,95).round(3),'max',b.max().round(2)); r=[]
+    for s in range(0,n,12): r.append(folha(k,q[1+s:13+s],c,f'ref/{k}_{s//12}.png')); print([(i,[p for p,a,z in inv if a<=i<=z][:2]) for i in q[1+s:13+s]])
+    fu=FUNDO.get(k,VER); cor='green #00FF00' if fu==VER else 'magenta #FF00FF'
+    for s in range(len(r)): open(f'../gen/c_{k}_{s}.txt','w').write(f"""Use case: HD animation pose sheet of ONE mobile of a classic 2D game (Gunbound 2004 style).
+Image 1 is the POSE and GEOMETRY reference: twelve original pixel frames, enlarged, 4 columns by 3 rows. Image 2 is the approved HD master of the same mobile: IDENTITY, colors, outline thickness, shading and finish.
+Redraw the twelve frames of image 1 in the exact finish of image 2. Each cell keeps EXACTLY the pose, silhouette, tilt, proportions, position and size of the same cell of image 1: same head angle, same cannon angle and shape, same legs or wheels, same expression (open, half closed or closed eye, mouth), same extra objects. Do not make the cells alike: every small difference between frames matters. Do not add anything that image 1 does not show.
+The mobile: {D[k]}. NO rider.
+{NOTA.get(k,['',''])[s]}
+Create ONE image 1536x1024, EXACTLY 4 columns by 3 rows of equal 384x341 cells, in the same reading order as image 1, nothing crossing cell borders, no grid lines.
+Background: one perfectly flat solid pure {cor} everywhere (chroma key), no gradient, no shadow, no floor, no glow, no smoke, no text, no labels, no numbers.
+""")
+    pickle.dump((q,r),open(f'out/{k}_chaves.pkl','wb'))

@@ -2645,3 +2645,13 @@ do cristal também são por código, para piscar e balançar como no original. A
 do Turtle entra em `effects`. O cristal do JD é desenhado pelo sprite do Raon; para
 não carregar todos os tiros do Raon, `set_beta_shots` aceita a lista das folhas
 necessárias.
+
+Emenda de 23/12/2026, corpos, lote 1 (Armor, Trico e Ice): o usuário pediu o corpo
+dos 14 mobiles restantes em lotes pequenos. Em vez de peças encaixadas à mão, como
+em Dragon e Bigfoot, o GPT Images redesenha 60 poses-chave por mobile, tiradas dos
+quadros nativos. Cada quadro nativo recebe a pose mais parecida, deformada pelo
+movimento medido entre os dois desenhos originais; onde uma parte difere (olho,
+canhão, cauda), ela vem de outra pose. Fumaça e respingos que nenhuma pose tem são
+o original ampliado. Grade, densidade e filtro são os mesmos. Com mais corpos, manter
+todos carregados custaria centenas de megabytes: `Game.apply_mobile_art` passa a
+ligar o corpo só nos mobiles que a tela desenha.

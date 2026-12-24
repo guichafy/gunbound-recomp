@@ -1,8 +1,11 @@
 extends SceneTree
 ## In-game QA of the optional redesign (ADR-HD-BETA) at 2560x1440: the same
 ## paused battle and the room with the option off and on. Isolated profile.
-##   Godot --path . --script tests/capture_mobiles_hd_beta.gd
-const OUT := "res://docs/mobiles-hd-beta/"
+## Optional pair of vehicle IDs and output folder (default: Bigfoot, Dragon).
+##   Godot --path . --script tests/capture_mobiles_hd_beta.gd [-- 4 5 res://.tools/hd-beta/corpos/]
+const Looks = preload("res://scripts/mobile_looks.gd")
+var out := "res://docs/mobiles-hd-beta/"
+var pair := [2, 14]
 const PATH := "res://.tools/hd-beta/capture-profile.json"
 var scene
 
@@ -15,7 +18,7 @@ func shot(name: String) -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()
-	image.save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
+	image.save_png(ProjectSettings.globalize_path(out + name + ".png"))
 	print(name, " ", image.get_size(), " vram MB ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0))
 
 func both(name: String) -> void:
@@ -25,6 +28,12 @@ func both(name: String) -> void:
 		await shot(name + ("-beta" if enabled else "-original"))
 
 func run() -> void:
+	var arguments := OS.get_cmdline_user_args()
+	if arguments.size() >= 2:
+		pair = [int(arguments[0]), int(arguments[1])]
+	if arguments.size() >= 3:
+		out = arguments[2]
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.tools/hd-beta"))
 	for path in [PATH, PATH.get_basename() + "-options.json"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -39,8 +48,8 @@ func run() -> void:
 	scene.show_lobby_settings()
 	await shot("settings")
 	scene.close_overlay()
-	scene.vehicle = 2
-	scene.cpu_vehicle = 14
+	scene.vehicle = pair[0]
+	scene.cpu_vehicle = pair[1]
 	scene.show_menu()
 	await both("room")
 	scene.start_match()
@@ -50,6 +59,6 @@ func run() -> void:
 	for index in 2:
 		scene.rig.manual = true
 		scene.rig.position = scene.clamp_camera(scene.model.actors[index].pos - Vector2(640, 400))
-		await both("battle-%s" % ["bigfoot", "dragon"][index])
+		await both("battle-%s" % Looks.look(pair[index]).kind)
 	scene.free()
 	quit()
