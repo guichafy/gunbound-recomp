@@ -70,6 +70,47 @@ func check_media() -> void:
 					and stream is AudioStreamWAV and present == (stream.get_length() > 0), "%d/%d %s" % [id, weapon, role])
 	print("PACKAGED MEDIA: ", "PASS" if failures == 0 else "FAIL", " (16 mobiles, 48 combinations)")
 
+## New Graphics (beta) on: lobby, room, shop and a battle draw with the new art,
+## and turning it off restores the original one (REQ-DS-1/REQ-DS-3).
+func check_new_graphics() -> void:
+	const Art = preload("res://scripts/design/art.gd")
+	var tree: SceneTree = view.get_tree()
+	view.show_menu()
+	var native: Vector2 = view.hud.textures.values()[0].get_size()
+	view.options.new_graphics = true
+	view.show_lobby()
+	view.apply_mobile_art()
+	check(Art.enabled, "new graphics turn on")
+	var folders := {}
+	for path in Art.assets():
+		check(not Art.entry(path).is_empty(), "new art missing: " + path)
+		var folder: String = str(path).get_base_dir()
+		if not folders.has(folder):
+			folders[folder] = true
+			check(Art.texture("res://" + path) is CanvasTexture, "new art does not load: " + path)
+	check(folders.size() > 20, "new art catalog packaged")
+	check(FileAccess.file_exists("res://assets/hd/avatars/xfs/motion.json"), "avatar motion packaged")
+	for screen in ["show_lobby", "show_menu", "show_shop"]:
+		view.call(screen)
+		for _frame in 3:
+			await tree.process_frame
+	view.show_menu()
+	view.select_map("metropolis_a")
+	view.set_room_mode("solo")
+	view.begin_loading()
+	await tree.process_frame
+	view._tick_loading(10.0)
+	for _frame in 5:
+		await tree.process_frame
+	check(view.screen == "match" and view.model.terrain.visual.get_width() > view.model.terrain.visual_rect.size.x, "battle draws the new ground")
+	check(view.hud.textures.values()[0].get_size() == native, "new HUD keeps the logical size")
+	view.show_menu()
+	view.options.new_graphics = false
+	view.apply_mobile_art()
+	view.show_menu()
+	check(not Art.enabled, "new graphics turn off")
+	print("PACKAGED NEW GRAPHICS: ", "PASS" if failures == 0 else "FAIL")
+
 func run() -> void:
 	for forbidden in ["res://override.cfg", "res://export_credentials.cfg", "res://tests/test_runner.gd", "res://.github/workflows/desktop.yml", "res://assets/xfs/reference/avatar.xfs", "res://assets/xfs/reference/mh.dat"]:
 		check(not FileAccess.file_exists(forbidden) and not ResourceLoader.exists(forbidden), "unexpected private/source resource: " + forbidden)
@@ -115,6 +156,8 @@ func run() -> void:
 		view._tick_loading(10.0)
 		check(view.screen=="match" and view.model.mode=="jewel" and view.model.map_id=="meta_mine_b","packaged JEWEL selector/map/context")
 		print("PACKAGED JEWEL: ","PASS" if failures==0 else "FAIL")
+	if failures == 0:
+		await check_new_graphics()
 	view.queue_free()
 	await get_tree().process_frame
 	print("PACKAGED SMOKE: ", "PASS" if failures == 0 else "FAIL")
