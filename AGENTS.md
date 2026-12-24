@@ -38,6 +38,15 @@ partem da raiz do repositório.
 | Workflow e checks do PR | [.github](.github/AGENTS.md) |
 | Requisitos, decisões e evidências | [docs/sdd](docs/sdd/AGENTS.md) |
 
+## Novos gráficos e design system
+
+Toda arte ou janela nova segue “New Graphics (beta)” e a skill
+`skills/gunbound-design-system/SKILL.md`. A tela mantém composição e posições;
+só a arte muda. Peça texturas por `Art.texture` e valores por `Tokens`. Imagem
+nova do jogo precisa de versão em `assets/hd/beta/art.json` ou de motivo em
+`tests/test_new_graphics_assets.py`. Leia
+[DESIGN_SYSTEM](docs/sdd/DESIGN_SYSTEM.md) e ADR-170 a ADR-173.
+
 ## Estado atual do treino offline
 
 A sala mantém um jogador e uma CPU. O modelo aceita dois controles locais
@@ -132,7 +141,8 @@ Ler docs/sdd/AVATAR_SHOP_ORIGINAL.md. Loja desenhada com os frames do
 `assets/hd/classic/shop_smooth_4x`); regras de card/preço/status do cliente
 0x44a000/0x44c460. `AvatarArt` usa peças nativas por padrão em loja, sala e
 batalha: isso substitui o uso ativo do HD de avatares (0.17/0.18), preservado
-em disco. Não reintroduzir busca, rótulos PT ou arte GPT na loja.
+em disco. Não reintroduzir busca ou rótulos PT na loja. Arte nova, só com
+“New Graphics (beta)” ligada (ADR-173).
 Teste test_shop_original; captura tests/capture_shop_original.gd.
 
 ## Estado e escopo

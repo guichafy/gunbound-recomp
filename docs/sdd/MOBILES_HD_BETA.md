@@ -8,7 +8,8 @@ salva com as demais. Ela é a chave única dos novos gráficos do jogo: cada
 redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
 criar outra opção. O que não tem arte nova continua com a atual.
 
-Hoje ela cobre o corpo, os tiros e as explosões dos 16 mobiles.
+Este documento trata do corpo, dos tiros e das explosões dos 16 mobiles. As
+telas, os mapas e os avatares estão em [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
 Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
 filtro. Desligada, devolve os mesmos recursos que estavam em uso.
 O Nak não herda de `ClassicSprite` e tem `set_beta` próprio. Em Nak e Grub, a

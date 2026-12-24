@@ -2684,3 +2684,37 @@ motor oficial e os modelos de exportação. Rejeitadas: aumentar a espera do
 smoke, porque a tela não volta sozinha, e manter um motor próprio, pelo custo.
 Remover o vigia quando o motor corrigir a corrida.
 Evidência em [ANDROID_SURFACE_GUARD.md](ANDROID_SURFACE_GUARD.md).
+
+## ADR-170 — Mesma tela, arte refeita (24/12/2026)
+
+O usuário recusou a prévia da sala em tela larga e pediu o padrão dos mobiles:
+manter a imagem e melhorar a arte. O design system foi aprovado. `Art` troca só a
+textura e conserva o tamanho lógico, então nenhuma tela muda contas de desenho.
+O chão novo é visual; a colisão lê o mapa original. Rejeitado: telas novas
+em paralelo, que mudariam a composição e duplicariam a lógica.
+
+## ADR-171 — Geração alinhada ao original (24/12/2026)
+
+O GPT Images refaz recortes ampliados, já aprovado para os mobiles. Cada folha
+é alinhada por fluxo óptico, recebe a cor de baixa frequência e a transparência
+do original. Dígitos, letras miúdas e molduras retas usam a ampliação suavizada,
+porque a geração troca números e ondula linhas. O WebP guarda a arte com pouca
+perda; os originais em PNG não mudam.
+Preto puro virou transparência no cliente: em ícones de item e no eclipse, os
+furos internos voltam a ser pretos só na arte nova.
+
+## ADR-172 — Cobertura verificada por teste (24/12/2026)
+
+`test_new_graphics_assets` percorre as pastas de arte e falha se uma imagem não
+tiver versão nova nem motivo declarado. Ficam de fora reservas usadas só quando a
+imagem do cliente falha, telas antigas sem uso e enfeites de mapa desligados.
+O pôster do login já é arte própria em alta definição.
+
+## ADR-173 — Avatares HD com o balanço do cliente (24/12/2026)
+
+Com a opção ligada, sala, loja e batalha usam as peças HD já existentes no
+projeto. Isso não reverte a ADR-130: desligada, valem as peças nativas. As peças
+HD são imagens únicas; `motion.json` guarda deslocamento, giro e escala por
+quadro, medidos no original. Rejeitado: redesenhar cada quadro, pois a geração
+muda o desenho entre quadros e causa tremor. Vinte e oito retratos sem HD foram
+refeitos.

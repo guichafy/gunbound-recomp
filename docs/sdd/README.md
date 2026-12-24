@@ -27,6 +27,7 @@ externo nem confundimos SDD com desenvolvimento conduzido por subagentes.
 | [BATTLE_SHOT_MATRIX.md](BATTLE_SHOT_MATRIX.md) | Pesquisa48tiros/44classes; fontes, confiança e lacunas |
 | [BATTLE_MOBILE_FAMILY_PLANS.md](BATTLE_MOBILE_FAMILY_PLANS.md) | Próximos portes mecânicos, não entregues pela pesquisa |
 | [BATTLE_FIDELITY_HANDOFF.md](BATTLE_FIDELITY_HANDOFF.md) | Investigação histórica de batalha com correções da revisão atual |
+| [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Novos gráficos: regra de composição, tokens, componentes, arte e cobertura |
 | [SPEC.md](SPEC.md) | Objetivo, escopo, requisitos identificados e critérios de aceitação |
 | [DESIGN.md](DESIGN.md) | Arquitetura implementada, estados, contratos e invariantes |
 | [DECISIONS.md](DECISIONS.md) | Decisões, motivos e consequências |

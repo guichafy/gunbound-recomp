@@ -78,3 +78,10 @@ Novo pilot_side.png1254×1254 RGBA, pixels/alpha copiados intactos. Fonte anteri
 preservada; metadados conservam registro para não mover assento/mãos.
 Prompt/origem em assets/hd/SIDE_PILOT_PROMPT.md. Scarab/tortoise são históricos
 inativos e excluídos do aplicativo; apenas Bigfoot/Mage estão no jogo.
+
+## Novos gráficos (24/12/2026)
+
+As imagens em `assets/hd/beta` são derivadas das originais do cliente, refeitas com
+GPT Images e alinhadas a elas. Os pedidos e as folhas geradas estão em
+`assets/design/source/folhas`. A fonte Rubik usa a licença OFL em
+`assets/licenses/RUBIK_OFL.txt`. Método em [DESIGN_SYSTEM](sdd/DESIGN_SYSTEM.md).
