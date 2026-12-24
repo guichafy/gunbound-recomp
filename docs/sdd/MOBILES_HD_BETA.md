@@ -9,8 +9,7 @@ redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
 criar outra opção. O que não tem arte nova continua com a atual.
 
 Hoje ela cobre o corpo, os tiros e as explosões de Dragon e Bigfoot, e os tiros
-e as explosões de Armor, Trico, Boomer, Nak, Mage, ASate, Lightning, JD, Aduka
-e Knight, que mantêm o corpo original.
+e as explosões dos outros 14 mobiles, que mantêm o corpo original.
 Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
 filtro. Desligada, devolve os mesmos recursos que estavam em uso.
 
@@ -34,7 +33,7 @@ textura e densidade e, ao desligar, devolve o que havia antes (no Bigfoot, a
 suavização 4× da ADR-115). `Game.apply_mobile_art` liga os tiros só para os
 mobiles da partida.
 
-A arte é do GPT Images (nove imagens no lote 1, 22 no lote 2 e 23 no lote 3, em `source/`),
+A arte é do GPT Images (nove imagens no lote 1, 22 no lote 2, 23 no lote 3 e 24 no lote 4, em `source/`),
 salvo onde está dito abaixo. O montador está em `source/tools/tiros/`.
 
 Bigfoot, oito folhas:
@@ -96,6 +95,26 @@ Lightning) troca a textura e devolve a do cliente ao desligar.
 
 Brilhos simples (ASate 1 e 2, Knight 1 e 2) e restos quase transparentes de
 explosão são ampliação suave do original.
+
+Lote 4, 34 folhas e uma textura de efeito. `lote4.py` monta; `refs4.py` guarda
+referências e pedidos; `gelo.py` desenha o círculo do SS do Ice:
+
+- Ice, oito: pedras de gelo e floco do SS, duas explosões e o círculo de letras.
+  O disco do S2 é por código.
+- Turtle, sete: bolha do SS, filhotes e quatro explosões, e a água dos tiros 1 e 2
+  (`WaterEffect.png`), em `effects`.
+  A `Bullet1.png`, coberta pela água no jogo, é só ampliação suave.
+- Raon, dez: bombas giratórias, robô, minas, três explosões e o baú, que o jogo usa
+  como cristal do JD. A antena das minas e as luzes do baú são por código, para
+  piscar e balançar como no original.
+- Grub, nove: esferas de vidro com as luzes somadas, galáxia do SS e quatro
+  explosões.
+
+O cristal do JD é desenhado pelo sprite do Raon. Em partida com JD e sem Raon,
+`set_beta_shots(true, ["crystal.png"])` carrega só essa folha.
+
+O círculo do Ice soma os quadros mais legíveis do original, cada um desfeito do
+próprio giro. O desenho limpo volta a cada quadro no ângulo dele.
 
 Explosões do lote 1: seis fases por explosão. Nos quadros entre elas, uma fase se
 deforma na outra. A silhueta, a opacidade e a cor de base seguem cada quadro nativo.
@@ -166,11 +185,20 @@ Lote 3, no mesmo dia:
   121 ms e 50 MB; ASate 90 ms e 39 MB; Knight 36 ms e 16 MB; Aduka 27 ms e 13 MB.
   Ao desligar, sobraram até 12 MB no Mage, no mesmo quadro.
 
+Lote 4, no mesmo dia:
+
+- 21 suítes curtas, 21479 verificações, sem falhas; 684 em `test_mobiles_hd_beta`.
+  Os 14 testes Python de manifesto e do Grub também passaram.
+- S1, S2 e SS dos quatro em 2560×1440, do disparo ao fim da explosão, e o JD de novo
+  por causa do cristal. Recortes em 100% em `tiros-ice.png`, `tiros-turtle.png`,
+  `tiros-raon.png`, `tiros-grub.png` e `tiros-jd.png`.
+- Carga e memória dos tiros: Ice 208 ms e 130 MB; Turtle 139 ms e 85 MB; Raon 134 ms
+  e 58 MB; Grub 274 ms e 137 MB. Ao desligar, sobraram até 10 MB no Ice, no mesmo quadro.
+
 ## Limites
 
 - É uma interpretação nova, não uma versão mais nítida do mesmo desenho.
-- Piloto, avatares e o corpo dos outros 14 mobiles continuam pixelados. Ice, Turtle,
-  Raon e Grub ainda usam também os tiros originais.
+- Piloto, avatares e o corpo dos outros 14 mobiles continuam pixelados.
 - As runas do círculo do Mage são uma leitura aproximada: o original não tem
   pixels suficientes para definir cada símbolo.
 - O chifre do filhote é sempre branco; no original ele é preto e amarelo ao sair do portal.

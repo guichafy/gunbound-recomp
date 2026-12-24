@@ -1,0 +1,8 @@
+Use case: HD remaster of a small walking robot mine. Image 1 is the GEOMETRY and COLOR reference: enlarged pixel frames of a tiny projectile sprite of a classic 2D artillery game (Gunbound 2004 style). Image 2 is a FINISH reference only: match its line weight, shading and gloss, not its subject.
+Redraw fourteen frames of ONE robot mine seen from the side: a yellow barrel body with soft vertical highlights and a thin red band at the bottom, a round glossy red helmet head at the upper left, and thin brown jointed insect legs.
+Cell 1: standing, the red helmet closed (no visor), legs spread wide, one leg in front.
+Cell 2: standing taller and smaller, a round white visor under the red helmet, legs folded straight down.
+Cells 3 to 14: twelve walk frames with the white visor; only the brown legs move, copy them from image 1. The body is painted orange or red in some cells of image 1: IGNORE that and keep the same yellow in all fourteen cells.
+There is NO antenna and nothing on top of the body.
+Finish: polished HD 2D game art that belongs with the approved HD mobiles of the same game: clean confident shapes, thick clean dark outline, smooth painted volumes, soft glossy highlights, light from the upper left, rich saturated color. No pixelation, no blur, no photo realism.
+Create ONE image 1536x1024, exactly 4 columns by 4 rows of equal 384x256 cells, one item centered per cell in the SAME reading order and at the SAME relative scale as image 1, nothing crossing cell borders. Background: one perfectly flat solid pure magenta #FF00FF everywhere (chroma key), no gradient, no shadow, no magenta light on the subject. No grid lines, no frames, no text, no labels, no numbers. The last 2 cell(s) stay empty background.

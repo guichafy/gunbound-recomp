@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "grub",
+  "frames_json": {
+    "file": "assets/classic/mobiles/grub/frames.json",
+    "sha256": "faaf1aa690c048a92e32cdf9b2250d9edd6e1bcb74dbdc8ab2cd172a26363371"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        432,
+        162
+      ],
+      "sha256": "a249aa4edd72979f999dc9a2fe3776c9b13b9b7637a611e0785b894d3577c001",
+      "source_size": [
+        144,
+        54
+      ],
+      "source_sha256": "899cb2ad01cfd4d65d9b169fc94e38bb30b934da930b76c57d7caed77c1b7e2b"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        432,
+        162
+      ],
+      "sha256": "f8b381718ccf5fa35803f53ceac493c41f563f488163dd03822eac59f05fe54a",
+      "source_size": [
+        144,
+        54
+      ],
+      "source_sha256": "5613b4da4dae66b6308fee489cc08c78901004d74fced1c9b76e6e4445131f73"
+    },
+    "Bullet1Light.png": {
+      "scale": 3,
+      "size": [
+        648,
+        243
+      ],
+      "sha256": "de63a67c3d64558ed1f034dab69a0c0466756fc75cb0987ff6d8f1ddc89326bf",
+      "source_size": [
+        216,
+        81
+      ],
+      "source_sha256": "daf322ec675e9000a02fd5140c62a8923031fe431f0c7aade60da95260b48fc2"
+    },
+    "Bullet2Light.png": {
+      "scale": 3,
+      "size": [
+        648,
+        243
+      ],
+      "sha256": "de63a67c3d64558ed1f034dab69a0c0466756fc75cb0987ff6d8f1ddc89326bf",
+      "source_size": [
+        216,
+        81
+      ],
+      "source_sha256": "daf322ec675e9000a02fd5140c62a8923031fe431f0c7aade60da95260b48fc2"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        960,
+        423
+      ],
+      "sha256": "0f0e7f8d3f9cb5b3d116691d61525d0c2a5fc109ffa3ee5745d760680207dc62",
+      "source_size": [
+        320,
+        141
+      ],
+      "source_sha256": "d9b95c4e9e286fa69b993baeb3f20f655eac8a18ab08842901f988ed7ddbd6fe"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2250,
+        1536
+      ],
+      "sha256": "6cdc5765fbbe9dc7cec11503a05a08cc33375a04fe5158cb3fa23e2595fcc1c5",
+      "source_size": [
+        750,
+        512
+      ],
+      "source_sha256": "f510dcf3877ddf6f5bd68ac43659b5d3aeffa7087ac02f3f75aabf1f36295e61"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2070,
+        1098
+      ],
+      "sha256": "75c4014055f6c35e727b82aab15b5e20349ae5be4a494386728ceb65142dd9aa",
+      "source_size": [
+        690,
+        366
+      ],
+      "source_sha256": "78aea6954ccf4832b553a2dacbca7b8bc69a638ee0defa8b5509e5f5b567fe23"
+    },
+    "Flame3.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1080
+      ],
+      "sha256": "eacb8c2ea6cba33aed40137b74d8636ccc0cb573076578238bae302ef1128166",
+      "source_size": [
+        768,
+        360
+      ],
+      "source_sha256": "ad75e16a50f8e64c431623c44054a7eadb12882518226954d77c4fc2212d047a"
+    },
+    "SSFlame.png": {
+      "scale": 3,
+      "size": [
+        4410,
+        3630
+      ],
+      "sha256": "66a73a7f0fb8dd3ee4be09697380473a112b8c032b17f2079fe2a0eeeabe1418",
+      "source_size": [
+        1470,
+        1210
+      ],
+      "source_sha256": "cfd2ecc4ac522c98b1d4dafd7bbc23c6dd1f06e99a0d0f9741d26d3d8380047e"
+    }
+  },
+  "shot_parts": {
+    "source/grub_ball_blue.png": "901028c5b150d51608dea03696b2b06280e8ff1790e008085b6d17658e9f00ce",
+    "source/grub_ball_magenta.png": "1a444ea35bb01542c1ee9aaa8a3fc7b13f2caeb6aedced7f9037da953f02e6ee",
+    "source/grub_arcs.png": "55b7ef6a12db3489eb137d1f495a5f6831c7428b7bb258fe016f14622ff3c089",
+    "source/grub_galaxy.png": "08e34fc200f56ca5fb97d7c916f234ff675c4acb41b70c24a4b85b819c8da38f",
+    "source/grub_blast.png": "9abd4cb4ea26f8f3ff44aa160ade06a9a8b0f707f30aede965821c7a2fe93340",
+    "source/grub_blast_special.png": "371a67e21b24d120447b134c8aa6f0dbd0aefa141175b73ec4d1525b43aec762",
+    "source/grub_pinwheel.png": "2f63ea793be93d2f109c207f3eb016ec3dfdf67a7014d5c29ade5d6b57b0aaf6"
+  }
+}

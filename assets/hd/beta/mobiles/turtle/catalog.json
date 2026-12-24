@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "turtle",
+  "frames_json": {
+    "file": "assets/classic/mobiles/turtle/frames.json",
+    "sha256": "a354b4fa14571d79dd691c2a2aa547b3e8a60f288c07d3bc580d00647ba14f58"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        576,
+        42
+      ],
+      "sha256": "dac64a6a80a921576e9b959f5830c556fadaf78f7156117d05831caae97262d9",
+      "source_size": [
+        192,
+        14
+      ],
+      "source_sha256": "ad0ad6dd65bb12c2fdb1fdbad2cb3bc86ba284bf3b02c3ad5f0e87f12f82b359"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        2544,
+        1044
+      ],
+      "sha256": "cd0908f4b8887350e614a4563d521d7e0150234c21398eb226e7a952ad7afbf5",
+      "source_size": [
+        848,
+        348
+      ],
+      "source_sha256": "933df96f32fc559a486f3e3b8148056d7377aa220445b7c853bf467a8b540fc5"
+    },
+    "SSChild.png": {
+      "scale": 3,
+      "size": [
+        432,
+        108
+      ],
+      "sha256": "5a9c3a00a71bca87ba424a88cac68dd8540aed96072141ebf8ccef5e7ba61e90",
+      "source_size": [
+        144,
+        36
+      ],
+      "source_sha256": "176286911c207b88d3efba333dd5fa80c94cb240fb28402d13b992937eab7035"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2664,
+        1278
+      ],
+      "sha256": "d11442d89ef283199acc3bc3e8ce9899f7358f64fdc0bb002a9aca23f226dad9",
+      "source_size": [
+        888,
+        426
+      ],
+      "source_sha256": "9fe3bbf2b084ad0fd7b95b8a122a598a9bcf7f16f8b4ff0e1a9b61ec449acca6"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1098
+      ],
+      "sha256": "4fc678564e2b42230fc28e492db208e2d49ed5b468362167151e3d22ef9f54bd",
+      "source_size": [
+        768,
+        366
+      ],
+      "source_sha256": "a435e9687531e882fd757d65e13085957ae9c69a3b6da9c26896b7ca0ebce650"
+    },
+    "Flame3.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1134
+      ],
+      "sha256": "da8e07edcda46ca45cb97e1fe0065b25a222b93e056234403467bb7f042c3be3",
+      "source_size": [
+        768,
+        378
+      ],
+      "source_sha256": "bb91d718fe1ec0de0cc476fe859471d22bfd54908472155a6e57e580b1563027"
+    },
+    "SSFlame.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1860
+      ],
+      "sha256": "19862b7c09b7e1963c43f19de4246001ca5e533559578919773c8ebe72a9a6c4",
+      "source_size": [
+        768,
+        620
+      ],
+      "source_sha256": "0a0e6804bdf528198b6756b2e585404dc10df1e6ce0c66659b2033e01880186d"
+    }
+  },
+  "shot_parts": {
+    "source/turtle_drop.png": "033d0e13c4dfcb781ff478c4a186873e7fe9d1ca28154f8f8b16506df3855259",
+    "source/turtle_drop_burst.png": "b68634f8b7f2ef3d6f3344d4e01a1c4442583da68de560375581986178517e46",
+    "source/turtle_blast.png": "823c9c5045f8f2462dd5a9bd5b58fdcf2d13f3aba8cb97c0208c2bbf5b48f90d",
+    "source/turtle_blast_violet.png": "778d837dfcb24ad8cbf144f97ffa9223e09326a7712b4fb90de1f9457b2b1cc5",
+    "source/turtle_blast_special.png": "c33085659bedb5dc8d7f785e0d510c322d7b32fbd5c5db20e3ee3059386a0d87"
+  },
+  "effects": {
+    "WaterEffect.png": {
+      "scale": 3,
+      "size": [
+        768,
+        768
+      ],
+      "sha256": "11b19f19ef900dd45894a073b3afe0be2c53e15edb02756c0ff469ee356a090c",
+      "source": "assets/classic/combat/WaterEffect.png",
+      "source_size": [
+        256,
+        256
+      ],
+      "source_sha256": "f782a293d66f7671bb24b113d31610de2f000eb381620d695685f7ef37bcfd22"
+    }
+  }
+}

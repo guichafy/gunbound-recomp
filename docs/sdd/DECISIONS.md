@@ -2636,3 +2636,12 @@ no mesmo catálogo, em `effects`, com densidade 3× e a origem registrada.
 Os círculos com símbolos do SS de Mage e Lightning foram refeitos por código, a
 partir das medidas do original, porque a geração de imagens troca os símbolos.
 A `SSFlame` do JD fica de fora: o jogo não a desenha.
+
+Emenda de 23/12/2026, lote 4: Ice, Turtle, Raon e Grub completam os tiros e
+explosões dos 16 mobiles. O círculo de letras do SS do Ice é por código: a soma
+dos 20 quadros mais legíveis do original, cada um desfeito do próprio giro, dá um
+desenho limpo que volta a cada quadro no ângulo dele. A antena das minas e as luzes
+do cristal também são por código, para piscar e balançar como no original. A água
+do Turtle entra em `effects`. O cristal do JD é desenhado pelo sprite do Raon; para
+não carregar todos os tiros do Raon, `set_beta_shots` aceita a lista das folhas
+necessárias.

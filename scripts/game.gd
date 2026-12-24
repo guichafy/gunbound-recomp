@@ -941,7 +941,11 @@ func apply_mobile_art() -> void:
 		if sprites[id].has_method("set_beta"):
 			sprites[id].set_beta(enabled)
 		if sprites[id].has_method("set_beta_shots"):
-			sprites[id].set_beta_shots(enabled and id in fighting)
+			# The JD crystal is a sheet of the Raon (draw_mines).
+			if id == 7 and 9 in fighting and 7 not in fighting:
+				sprites[id].set_beta_shots(enabled, ["crystal.png"])
+			else:
+				sprites[id].set_beta_shots(enabled and id in fighting)
 	const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 	var kinds: Array = fighting.map(func(id): return MobileLooks.look(id).kind) if enabled else []
 	weather_art.dragon_sparks.set_art(BetaArt.load_sparks(MobileLooks.by_kind("dragon").beta) if "dragon" in kinds else null)
