@@ -2629,3 +2629,10 @@ Emenda de 23/12/2026, lote 2: um mobile pode ter tiros novos antes de ter corpo
 novo. A pasta sem `CharacterSpritesheet.png` muda só tiros e explosões. O Nak,
 que tem sprite próprio, usa o mesmo carregador (`BetaArt`). A linha de um pixel
 no rodapé de algumas células nativas não é copiada; os originais ficam intactos.
+
+Emenda de 23/12/2026, lote 3: efeitos que não usam folha de `frames.json` entram
+no mesmo catálogo, em `effects`, com densidade 3× e a origem registrada.
+`BetaArt.load_effects` valida cada um e `set_art` troca só a textura e o recorte.
+Os círculos com símbolos do SS de Mage e Lightning foram refeitos por código, a
+partir das medidas do original, porque a geração de imagens troca os símbolos.
+A `SSFlame` do JD fica de fora: o jogo não a desenha.

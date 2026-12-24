@@ -6,14 +6,20 @@ extends RefCounted
 const Timing = preload("res://scripts/classic_shot_timing.gd")
 const Physics = preload("res://scripts/classic_ballistics.gd")
 const AsateArt = preload("res://scripts/asate_art.gd")
+const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 const FOLDER := "res://assets/classic/mobiles/knight/"
 var meta: Dictionary = {}
 var textures: Dictionary = {}
+# Optional redesign of the same sheets, by name (ADR-HD-BETA).
+var art: Dictionary = {}
 
 func _init() -> void:
 	meta = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + "knight_ion.json"))
 	for name in meta.sheets:
 		textures[name] = load(FOLDER + name)
+
+func set_art(value: Dictionary) -> void:
+	art = value
 
 func sheet(name: String) -> Dictionary:
 	return meta.sheets.get(name, {})
@@ -25,7 +31,8 @@ func cell(name: String, index: int) -> Array:
 		return []
 	var size := Vector2(info.cell[0], info.cell[1])
 	var columns := int(meta.columns)
-	return [Rect2(Vector2(index % columns, index / columns) * size, size), Rect2(-Vector2(info.origin[0], info.origin[1]), size)]
+	var texels := size * (BetaArt.DENSITY if art.has(name) else 1.0)
+	return [Rect2(Vector2(index % columns, index / columns) * texels, texels), Rect2(-Vector2(info.origin[0], info.origin[1]), size)]
 
 static func ion_frame(info: Dictionary, ion: Dictionary) -> int:
 	var state := str(ion.get("state", "normal"))
@@ -38,7 +45,7 @@ func layers(body: String, index: int, transform: Transform2D) -> Array:
 	for name in [body, body.replace(".png", "Light.png")]:
 		var parts := cell(name, index)
 		if not parts.is_empty():
-			result.append({"texture": textures[name], "source": parts[0], "target": parts[1], "additive": name.ends_with("Light.png"), "transform": transform})
+			result.append({"texture": art.get(name, textures[name]), "source": parts[0], "target": parts[1], "additive": name.ends_with("Light.png"), "transform": transform})
 	return result
 
 func ion_layers(ion: Dictionary, offset: Vector2, fraction: float = 1.0) -> Array:

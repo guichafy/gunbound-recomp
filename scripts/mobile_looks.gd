@@ -18,6 +18,7 @@ const LOOKS := {
 	1: {
 		"kind": "mage", "sprite": "res://scripts/classic_mage_sprite.gd",
 		"assets": "res://assets/classic/mobiles/mage", "native_animation": true,
+		"beta": "res://assets/hd/beta/mobiles/mage",
 		# COMPOSITION_FIX_0_6_3: seat, body, staff and tip on the 60 px layout.
 		"rig": {"row": 1, "parts": 2, "hull": 46.0, "seat": Vector2(18, -28), "body_size": Vector2(60, 36),
 			"body_top": -36.0, "gun_pivot": Vector2(-19, -34), "gun_rect": Rect2(-17, -23, 29, 23),
@@ -53,16 +54,16 @@ const LOOKS := {
 	5: {"kind": "trico", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/trico", "rig": {}, "projectile": {}, "using": {}},
 	6: {"kind": "boomer", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/boomer", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
 	7: {"kind": "raon", "sprite": "res://scripts/classic_sprite.gd", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
-	8: {"kind": "lightning", "sprite": "res://scripts/lightning_sprite.gd", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
-	9: {"kind": "jd", "sprite": "res://scripts/classic_sprite.gd", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
-	10: {"kind": "asate", "sprite": "res://scripts/classic_sprite.gd", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
+	8: {"kind": "lightning", "sprite": "res://scripts/lightning_sprite.gd", "beta": "res://assets/hd/beta/mobiles/lightning", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
+	9: {"kind": "jd", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/jd", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
+	10: {"kind": "asate", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/asate", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
 	11: {"kind": "ice", "sprite": "res://scripts/classic_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
 	12: {"kind": "turtle", "sprite": "res://scripts/classic_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
 	13: {"kind": "grub", "sprite": "res://scripts/grub_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
 	14: {"kind": "dragon", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/dragon", "rig": {}, "projectile": {}, "using": {}},
-	15: {"kind": "knight", "sprite": "res://scripts/classic_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
+	15: {"kind": "knight", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/knight", "rig": {}, "projectile": {}, "using": {}},
 	# Room figures face inward by the rider; Aduka shoots in the opposite direction.
-	16: {"kind": "aduka", "sprite": "res://scripts/aduka_sprite.gd", "native_animation": true, "room_facing": -1, "rider_adjust": Vector2(8,0), "rig": {}, "projectile": {}, "using": {}},
+	16: {"kind": "aduka", "sprite": "res://scripts/aduka_sprite.gd", "beta": "res://assets/hd/beta/mobiles/aduka", "native_animation": true, "room_facing": -1, "rider_adjust": Vector2(8,0), "rig": {}, "projectile": {}, "using": {}},
 }
 
 static func ids() -> Array:

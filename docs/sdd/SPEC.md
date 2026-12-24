@@ -1348,10 +1348,13 @@ para o jogo todo, não só para Dragon e Bigfoot.
 3. Uma única opção liga toda arte nova que existir. O que ainda não foi
    redesenhado continua com a arte atual. Hoje mudam o corpo, os
    tiros e as explosões de Dragon e Bigfoot, e só os tiros e as explosões de
-   Armor, Trico, Boomer e Nak. Piloto, avatares e os demais mobiles continuam
-   como estão.
+   Armor, Trico, Boomer, Nak, Mage, ASate, Lightning, JD, Aduka e Knight.
+   Piloto, avatares e os demais mobiles continuam como estão.
 4. Grade, pivôs, contato, piloto, tempos EPA, física, dano e CPU são os mesmos nos dois modos.
 5. Arquivo ausente ou divergente do catálogo mantém o desenho original do mobile.
 6. Tiros e explosões novos usam a mesma grade, os mesmos quadros e a mesma
    ordem de desenho (corpo e luz somada). São carregados só para os mobiles
    da partida e liberados ao voltar para a sala.
+7. Efeitos desenhados por código (feixe do Mage e dos filhos do ASate,
+   satélites do ASate e do Knight, raio do Lightning) trocam só a textura.
+   Posição, forma, cor, giro e duração continuam as mesmas.

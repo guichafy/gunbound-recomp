@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "knight",
+  "frames_json": {
+    "file": "assets/classic/mobiles/knight/frames.json",
+    "sha256": "a415bb8d8f6a988953eecc35e99055acb8d2c766fa1f949db752bdc10b174100"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        1488,
+        576
+      ],
+      "sha256": "b087954d32f298ba7bc189d1e35f471cb047b43fe58182279935c76605b67a60",
+      "source_size": [
+        496,
+        192
+      ],
+      "source_sha256": "b261d784bcc6054062ac9c42f28ca2595851285f63decf4066ff880afa577315"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        1488,
+        576
+      ],
+      "sha256": "b087954d32f298ba7bc189d1e35f471cb047b43fe58182279935c76605b67a60",
+      "source_size": [
+        496,
+        192
+      ],
+      "source_sha256": "b261d784bcc6054062ac9c42f28ca2595851285f63decf4066ff880afa577315"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        552,
+        207
+      ],
+      "sha256": "50315256d84a6a264f69834b32bf06c666f0d2eb86b18ef0472457c5533e0ea1",
+      "source_size": [
+        184,
+        69
+      ],
+      "source_sha256": "96e456641bbda1ac372a3753aa9540a64dab8035aa9065a5cde188f109de992c"
+    },
+    "Bullet3Light.png": {
+      "scale": 3,
+      "size": [
+        552,
+        207
+      ],
+      "sha256": "50315256d84a6a264f69834b32bf06c666f0d2eb86b18ef0472457c5533e0ea1",
+      "source_size": [
+        184,
+        69
+      ],
+      "source_sha256": "96e456641bbda1ac372a3753aa9540a64dab8035aa9065a5cde188f109de992c"
+    }
+  },
+  "shot_parts": {
+    "source/knight_cross.png": "c17b783b8d433d40ce667bbc8c67805ac03b80a32ed770eac95710c1b601bcb6",
+    "source/knight_sword.png": "1f87e9dad91f000b5e31fd69e61a29e8a5b8b8fd448e6099012485162a070ad4",
+    "source/knight_comet.png": "03f9582c9176a3ab86175d2e6e6825bc691a86d0dc4a0013856f9dd3189643bb",
+    "source/knight_arcs.png": "8262062bc5025e3295f70813a60742057ecf6fb9958c1d732362ecf39c81340f"
+  },
+  "effects": {
+    "Ion.png": {
+      "scale": 3,
+      "size": [
+        960,
+        192
+      ],
+      "sha256": "b55fd63ca54c840ae59796caa1c7e64d210e9171cb8fa6f6e3c1ea9758b0e13e",
+      "source": "assets/classic/mobiles/knight/Ion.png",
+      "source_size": [
+        320,
+        64
+      ],
+      "source_sha256": "de8d437287ad9dc1388ccfc9081000e6864118607030b473c685e42cf453dfaa"
+    },
+    "Child.png": {
+      "scale": 3,
+      "size": [
+        960,
+        96
+      ],
+      "sha256": "b4050dc93b58b63649f3d274927b34dd464101f49b156263a4cedeb1bb6cfdef",
+      "source": "assets/classic/mobiles/knight/Child.png",
+      "source_size": [
+        320,
+        32
+      ],
+      "source_sha256": "f0aaa2e8091ea208cbf42e3862c0d2e116529a45e699c2047a1928ab06bc3de3"
+    },
+    "IonLight.png": {
+      "scale": 3,
+      "size": [
+        840,
+        132
+      ],
+      "sha256": "03268e678d45fee9a5f98a1748e7ccced214e96e4e9b3968d4a7621d8c343425",
+      "source": "assets/classic/mobiles/knight/IonLight.png",
+      "source_size": [
+        280,
+        44
+      ],
+      "source_sha256": "ce8456e01b376000c3d286108993e27a832bf4f6872be8e6f7445083441d5da2"
+    },
+    "ChildLight.png": {
+      "scale": 3,
+      "size": [
+        2700,
+        288
+      ],
+      "sha256": "bfc14d4eaa1be625fe0a26287126abe960554e3e1b7c906828694072ea017161",
+      "source": "assets/classic/mobiles/knight/ChildLight.png",
+      "source_size": [
+        900,
+        96
+      ],
+      "source_sha256": "2de646320611ca1d921233e31d70fa82605728a9989550db0fa0a27787ea59f3"
+    }
+  }
+}

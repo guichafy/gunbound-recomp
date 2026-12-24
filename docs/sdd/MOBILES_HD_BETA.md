@@ -9,7 +9,8 @@ redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
 criar outra opção. O que não tem arte nova continua com a atual.
 
 Hoje ela cobre o corpo, os tiros e as explosões de Dragon e Bigfoot, e os tiros
-e as explosões de Armor, Trico, Boomer e Nak, que mantêm o corpo original.
+e as explosões de Armor, Trico, Boomer, Nak, Mage, ASate, Lightning, JD, Aduka
+e Knight, que mantêm o corpo original.
 Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
 filtro. Desligada, devolve os mesmos recursos que estavam em uso.
 
@@ -33,7 +34,7 @@ textura e densidade e, ao desligar, devolve o que havia antes (no Bigfoot, a
 suavização 4× da ADR-115). `Game.apply_mobile_art` liga os tiros só para os
 mobiles da partida.
 
-A arte é do GPT Images (nove imagens no lote 1 e 22 no lote 2, em `source/`),
+A arte é do GPT Images (nove imagens no lote 1, 22 no lote 2 e 23 no lote 3, em `source/`),
 salvo onde está dito abaixo. O montador está em `source/tools/tiros/`.
 
 Bigfoot, oito folhas:
@@ -66,6 +67,35 @@ Lote 2, 33 folhas. `lote2.py` monta e `refs2.py` guarda referências e pedidos:
 
 Algumas células nativas (SS do Armor, do Trico e do Boomer) têm uma linha branca
 de um pixel no rodapé, visível no céu escuro. A arte nova não copia essa linha.
+
+Lote 3, 33 folhas e oito texturas de efeito. `lote3.py` monta; `refs3.py` guarda
+referências e pedidos; `circulos.py` e `selo.py` desenham os círculos do SS:
+
+- Mage, quatro: orbe do SS, duas explosões e o círculo do SS. O feixe dos tiros 1
+  e 2 é a mesma textura com contorno mais nítido.
+- ASate, seis: brilho, átomo e três explosões. O satélite (verde, e vermelho ao
+  atirar) é novo; o feixe dos filhos usa a mesma textura do Mage.
+- Lightning, seis: esfera, pássaro, explosões e o selo do SS, mais o raio que
+  desce do céu.
+- JD, sete: esferas, prisma com halo e três explosões. A `SSFlame` fica de fora
+  porque o jogo não a desenha.
+- Aduka, seis: bola, faísca, criatura dos tiros 2 e SS e a explosão. O raio do
+  Thor continua original.
+- Knight, quatro: brilho e cruz da guia. Espadas, arcos e cometas dos satélites
+  são novos.
+
+Círculos do SS por código: no Mage, a roda, os anéis e o giro das runas foram
+medidos nos 30 quadros; os 14 símbolos foram redesenhados em traço simples a
+partir da soma das repetições, porque têm cerca de 9 pixels e não são legíveis no
+original. No Lightning, o selo parado foi reconstruído do quadro mais limpo e os
+raios seguem os do original.
+
+`effects`, no catálogo, lista as texturas que não estão em `frames.json`.
+`BetaArt.load_effects` as valida; `set_art` (Mage, ASate, Knight e raio do
+Lightning) troca a textura e devolve a do cliente ao desligar.
+
+Brilhos simples (ASate 1 e 2, Knight 1 e 2) e restos quase transparentes de
+explosão são ampliação suave do original.
 
 Explosões do lote 1: seis fases por explosão. Nos quadros entre elas, uma fase se
 deforma na outra. A silhueta, a opacidade e a cor de base seguem cada quadro nativo.
@@ -123,11 +153,26 @@ Lote 2, no mesmo dia:
   Boomer 99 ms e 62 MB; Nak 158 ms e 59 MB. A medição devolveu quase tudo ao
   desligar (até 9 MB restantes no Trico, no mesmo quadro).
 
+Lote 3, no mesmo dia:
+
+- 19 suítes curtas, 8338 verificações, sem falhas; 529 em `test_mobiles_hd_beta`.
+  Os seis testes do manifesto de assets também passaram.
+- S1, S2 e SS dos seis em 2560×1440, do disparo ao fim da explosão. Recortes em
+  100% em `tiros-mage.png`, `tiros-asate.png`, `tiros-lightning.png`,
+  `tiros-jd.png`, `tiros-aduka.png` e `tiros-knight.png`.
+- A captura agora espera os satélites atirarem, sorteia de novo até o alvo caber
+  no recorte sem coluna de clima e usa um adversário de corpo original.
+- Carga e memória dos tiros: Mage 366 ms e 128 MB; Lightning 212 ms e 109 MB; JD
+  121 ms e 50 MB; ASate 90 ms e 39 MB; Knight 36 ms e 16 MB; Aduka 27 ms e 13 MB.
+  Ao desligar, sobraram até 12 MB no Mage, no mesmo quadro.
+
 ## Limites
 
 - É uma interpretação nova, não uma versão mais nítida do mesmo desenho.
-- Piloto, avatares e o corpo dos outros 14 mobiles continuam pixelados. Dez deles
-  ainda usam também os tiros originais.
+- Piloto, avatares e o corpo dos outros 14 mobiles continuam pixelados. Ice, Turtle,
+  Raon e Grub ainda usam também os tiros originais.
+- As runas do círculo do Mage são uma leitura aproximada: o original não tem
+  pixels suficientes para definir cada símbolo.
 - O chifre do filhote é sempre branco; no original ele é preto e amarelo ao sair do portal.
 - O pescoço do Dragon é desenhado entre duas peças e pode mostrar uma dobra
   escura em poses extremas quando ampliado.
