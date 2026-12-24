@@ -5,11 +5,14 @@ const Art = preload("res://scripts/design/art.gd")
 const Tokens = preload("res://scripts/design/tokens.gd")
 const Maps = preload("res://scripts/maps.gd")
 const Terrain = preload("res://scripts/terrain.gd")
+const Scenery = preload("res://scripts/design/scenery.gd")
 const AvatarArt = preload("res://scripts/avatar_art.gd")
 const PROFILE := "res://.tools/new-graphics/test.json"
 
 func run() -> void:
 	check_loader()
+	check_corners()
+	check_scenery()
 	check_terrain()
 	check_avatars()
 	await check_scene()
@@ -45,6 +48,53 @@ func check_loader() -> void:
 	var kept: Texture2D = load("res://assets/art/background.png")
 	check(Art.texture("res://assets/art/background.png", kept) == kept, "An image without redesign keeps the native one")
 	Art.enabled = false
+
+## REQ-DS-6: a rounded piece ends in transparency, not in leftovers of the
+## screen it was cut from, and the lobby has no hole behind the buttons.
+func check_corners() -> void:
+	Art.enabled = true
+	var lobby := "assets/classic/lobby/b_gamelist_%s.png"
+	var pieces := {"assets/classic/room/settings/room_footer_shell_clear.png": 107}
+	for name in ["exit", "ranking", "avatar", "create", "join"]:
+		pieces[lobby % name] = 107
+	for name in ["exit", "changeteam", "startgame"]:
+		pieces["assets/classic/room/b_ready_%s.png" % name] = 107
+	for name in ["prev", "next"]:
+		pieces["assets/classic/room/b_ready_map%s.png" % name] = 28
+	for name in ["exit", "buddygame", "cashcharge", "up", "down"]:
+		for frame in 4:
+			pieces["assets/xfs/shop/b_store_%s/%03d.png" % [name, frame]] = 0
+	for path in pieces:
+		var image: Image = Art.image(path)
+		var scale := int(Art.entry(path).scale)
+		var wide: int = pieces[path] * scale if pieces[path] > 0 else image.get_width()
+		var clean := true
+		for left in range(0, image.get_width(), wide):
+			for x in [left, left + 1, left + wide - 2, left + wide - 1]:
+				for y in [0, 1, image.get_height() - 2, image.get_height() - 1]:
+					clean = clean and image.get_pixel(x, y).a < 0.05
+		check(clean, "Transparent corners: " + path)
+	var back: Image = Art.image("assets/classic/lobby/back.png")
+	var solid := true
+	for x in range(0, back.get_width(), 6):
+		for y in range(0, back.get_height(), 6):
+			solid = solid and back.get_pixel(x, y).a > 0.99
+	check(solid, "The lobby scenery continues behind the rounded buttons")
+	Art.enabled = false
+
+## REQ-DS-5: the scenery goes on beyond the 800×600 stage.
+func check_scenery() -> void:
+	Art.enabled = false
+	check(not Scenery.available(), "The classic screen keeps its flat sides")
+	Art.enabled = true
+	check(Scenery.available(), "Both sides of the scenery load")
+	for file in Scenery.FILES:
+		check(Art.side(file, Vector2i(int(Scenery.SIDE), 600)).get_size() == Vector2(Scenery.SIDE, 600), "Side strip covers the stage height: " + file)
+	check((800.0 + 2.0 * Scenery.SIDE) / 600.0 >= 20.0 / 9.0, "The strips reach a 20:9 screen")
+	check(Art.side("res://assets/nothing.webp", Vector2i(268, 600)) == null, "A missing strip falls back to the flat sides")
+	check(Scenery.wide(Vector2(1920, 1080)) and not Scenery.wide(Vector2(1280, 800)) and not Scenery.wide(Vector2(1024, 768)), "Only a window wider than the stage opens the sides")
+	Art.enabled = false
+	check(not Scenery.available(), "Turning it off lets the strips go")
 
 func check_terrain() -> void:
 	for id in ["miramo_town_a", "cave_a"]:
@@ -109,11 +159,34 @@ func check_scene() -> void:
 	await process_frame
 	check(Art.enabled, "Choosing New Graphics takes effect in the room")
 	check(layout(scene) == before, "The room keeps every control in place")
+	var window: Window = root
+	var opened := window.size
+	var keep := window.content_scale_aspect
+	for shape in [Vector2i(1920, 1080), Vector2i(2400, 1080), Vector2i(1280, 800)]:
+		window.size = shape
+		scene.fit_front()
+		scene.fit_front()
+		if window.size != shape:
+			continue # Sem janela de verdade a regra já foi conferida acima.
+		var area: Rect2 = scene.visible_rect()
+		var wide := Scenery.wide(Vector2(shape))
+		check((window.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND) == wide, "The room uses the whole window: %s" % shape)
+		check(area.grow(0.6).encloses(Rect2(0, 0, 1280, 800)) and absf(area.get_center().x - 640.0) < 1.0, "The stage stays whole and centred: %s" % shape)
+	window.size = opened
 	check(sizes(scene.hud.textures) == hud, "HUD images keep their logical size")
 	check(sizes(scene.item_art.textures) == items, "Item images keep their logical size")
 	scene.opening = 0
 	scene.start_match()
 	check(scene.model.terrain != null, "A match starts")
+	scene.fit_front()
+	check(window.content_scale_aspect == keep and scene.transform == Transform2D.IDENTITY, "The battle keeps its frame")
+	var shot: Control = scene.weapon_buttons[1]
+	var note: Control = shot.get_meta("dica")
+	shot.mouse_entered.emit()
+	var footer: float = scene.HudArt.Layout.FOOTER.position.y
+	check(note.visible and note.position.y + note.size.y <= footer and shot.tooltip_text.is_empty(), "The weapon hint stays above the bar")
+	shot.mouse_exited.emit()
+	check(not note.visible, "The hint leaves with the mouse")
 	scene.options.new_graphics = false
 	scene.sync_art()
 	check(Art.enabled, "The art never changes during a match")

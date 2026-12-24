@@ -9,7 +9,11 @@
 - [x] Teste que impede imagem ativa sem versão nova e skill do projeto.
 - [x] Bateria completa e partidas no CI, com a opção desligada nas partidas.
 - [x] Pacotes do macOS, do Windows e do emulador API 36 com a opção ligada.
-- [ ] Emulador API 24 no CI, Android físico e Linux.
+- [x] Emulador API 24 no CI (PR 93).
+- [x] REQ-DS-5/6. Corrigir cantos pretos, linhas tortas e telas sem tela cheia
+  apontados pelo usuário nas capturas de 24/12/2026.
+- [ ] Bateria completa e pacotes no CI com os ajustes.
+- [ ] Android físico e Linux.
 - [ ] Aceite visual do usuário.
 
 ## Escurecimento do cenário no SS

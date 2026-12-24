@@ -1372,7 +1372,7 @@ para o jogo todo, não só para Dragon e Bigfoot.
 10. A luz do casco de Nak e Grub (`CharacterSpritesheetLight.png`) acompanha o corpo
    novo, na mesma grade e com a mesma soma. Sem ela, a luz original continua em uso.
 
-## Design system e arte nova do jogo todo — REQ-DS-1 a REQ-DS-4 (24/12/2026)
+## Design system e arte nova do jogo todo — REQ-DS-1 a REQ-DS-6 (24/12/2026)
 
 Contrato em [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Vale com “New Graphics (beta)”.
 
@@ -1385,3 +1385,8 @@ Contrato em [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Vale com “New Graphics (beta
   Os originais não mudam. A troca não ocorre no meio da partida.
 - **REQ-DS-4.** Colisão, física, CPU, perfil, preços e tempos são iguais nos dois
   modos. Os avatares balançam no ritmo medido no cliente.
+- **REQ-DS-5.** Lobby, sala, loading e loja ocupam a janela inteira, até 20:9. O
+  cenário continua pelas laterais; painéis e botões não mudam de lugar nem de
+  proporção. A batalha mantém o quadro 16:10.
+- **REQ-DS-6.** Peça arredondada termina em transparência, sem resto do fundo de
+  onde foi recortada. Linha reta do original continua reta.

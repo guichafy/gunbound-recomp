@@ -1,5 +1,18 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Ajustes dos novos gráficos — REQ-DS-5 e REQ-DS-6 (24/12/2026)
+
+O usuário apontou, em seis capturas, cantos pretos, telas sem tela cheia e linhas
+tortas. Lobby, sala, loading e loja agora ocupam a janela inteira, até 20:9
+(ADR-175). Botões, placas, setas e barras foram redesenhados com as medidas do
+original (ADR-176). Branch `claude/design-system-ajustes`, a partir da `main` com
+o PR 93. [Imagens](DESIGN_SYSTEM.md#tela-inteira).
+Local, no macOS: 24 suítes curtas com 4.538 verificações e 6 testes Python, sem
+falhas. Capturas em 16:10, 16:9 e 20:9. Com a opção desligada, nove telas
+comparadas com a versão anterior ficaram iguais, exceto o cursor de texto.
+Pendentes: CI, Android com a opção ligada em tela larga, Linux e aceite visual.
+O app instalado não foi atualizado. A batalha mantém faixas pretas em 16:9.
+
 ## Design system e arte nova do jogo todo — REQ-DS-1 a REQ-DS-4
 
 “New Graphics (beta)” agora troca a arte de todas as telas, dos mapas e dos
@@ -13,8 +26,8 @@ No CI do PR 93 (`eb14cd99`), a bateria completa e as partidas passaram no macOS
 e no Windows. O smoke dos pacotes ligou a opção e passou no macOS, no Windows e
 no emulador API 36. As partidas do CI usam a opção desligada. O roteiro da API 24
 parou porque a conexão com o emulador caiu em uma leitura; essa leitura agora
-repete uma vez, sem repetir toques.
-Pendentes: API 24 no CI, Android físico, Linux, atualização do app do macOS e
+repete uma vez, sem repetir toques. Depois disso, a API 24 passou.
+Pendentes: Android físico, Linux, atualização do app do macOS e
 aceite visual.
 
 ## Novos gráficos em beta

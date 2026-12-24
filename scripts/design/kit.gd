@@ -484,6 +484,24 @@ func aviso(text: String) -> PanelContainer:
 	return node
 
 ## Team strip with the diagonal stripes of the identity. `team`: "A" or "B".
+## Dica fora da barra: acima do botão (ou abaixo, no alto da tela), para não
+## cobrir o ângulo e a força como a dica padrão, que segue o mouse.
+func dica(node: Control, text: String, left: float = 8.0) -> void:
+	var note := aviso(text)
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.z_index = 5
+	note.hide()
+	node.get_parent().add_child(note)
+	node.set_meta("dica", note)
+	node.mouse_exited.connect(note.hide)
+	node.mouse_entered.connect(func():
+		var space := note.get_combined_minimum_size()
+		note.size = space
+		var middle := node.position.x + (node.size.x * node.scale.x - space.x) * 0.5
+		var above := node.position.y - space.y - 18.0
+		note.position = Vector2(clampf(middle, left, 1272.0 - space.x), above if above > 8.0 else node.position.y + node.size.y * node.scale.y + 18.0)
+		note.show())
+
 func faixa(team: String, text: String) -> PanelContainer:
 	var node := painel("Faixa" + team)
 	var stripes := Control.new()

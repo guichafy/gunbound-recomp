@@ -67,12 +67,26 @@ static func remade(path: String) -> Texture2D:
 	var kept = _live[key].get_ref() if _live.has(key) else null
 	if kept != null:
 		return kept
-	var source := image_of(info)
-	if source != null and phone and float(info.scale) > 2.0 and source.get_width() * source.get_height() > PHONE_PIXELS:
-		source = source.duplicate()
-		source.clear_mipmaps()
-		source.shrink_x2()
-	var result := dense(source, Vector2i(int(info["size"][0]), int(info["size"][1])))
+	return keep(key, lighten(image_of(info), float(info.scale)), Vector2i(int(info["size"][0]), int(info["size"][1])))
+
+## Arte nova sem par no cliente (as laterais do cenário), em 3×.
+static func side(file: String, logical: Vector2i) -> Texture2D:
+	var kept = _live[file].get_ref() if _live.has(file) else null
+	if kept != null:
+		return kept
+	var source = load(file) if ResourceLoader.exists(file) else null
+	return keep(file, lighten(source, 3.0), logical) if source is Image and source.get_size() == logical * 3 else null
+
+static func lighten(source: Image, scale: float) -> Image:
+	if source == null or not phone or scale <= 2.0 or source.get_width() * source.get_height() <= PHONE_PIXELS:
+		return source
+	var half: Image = source.duplicate()
+	half.clear_mipmaps()
+	half.shrink_x2()
+	return half
+
+static func keep(key: String, source: Image, logical: Vector2i) -> Texture2D:
+	var result := dense(source, logical)
 	if result != null:
 		_live[key] = weakref(result)
 	return result
