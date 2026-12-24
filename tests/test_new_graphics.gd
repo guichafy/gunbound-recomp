@@ -33,6 +33,14 @@ func check_loader() -> void:
 		check(fresh is CanvasTexture and fresh.get_size() == native.get_size(), "Same logical size: " + path)
 		check(Art.image(path) != null and Vector2(Art.image(path).get_size()) == native.get_size() * float(Art.entry(path).scale), "More pixels: " + path)
 	Art.enabled = true
+	check(not Art.phone, "The desktop keeps the full density")
+	Art.phone = true
+	var thor := "res://assets/xfs/thor/ThorBody.png"
+	var light := Art.texture(thor) as CanvasTexture
+	check(light != null and light.get_size() == load(thor).get_size(), "A phone keeps the logical size")
+	check(light != null and light.diffuse_texture.get_image().get_width() == Art.image(thor).get_width() / 2, "A phone uses half the density in large sheets")
+	Art.phone = false
+	light = null
 	check(Art.texture("res://assets/nothing.png", null) == null, "A missing image stays missing")
 	var kept: Texture2D = load("res://assets/art/background.png")
 	check(Art.texture("res://assets/art/background.png", kept) == kept, "An image without redesign keeps the native one")

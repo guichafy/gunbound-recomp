@@ -6,7 +6,11 @@ extends RefCounted
 const CATALOG := "res://assets/hd/beta/art.json"
 const SCALES := [2.0, 3.0, 4.0]
 
+## Folhas maiores que isto usam metade da densidade no celular (ADR-174).
+const PHONE_PIXELS := 1_000_000
+
 static var enabled := false
+static var phone := OS.has_feature("mobile")
 static var _assets: Dictionary = {}
 static var _loaded := false
 # Fraco de propósito: a memória volta quando a última tela solta a textura.
@@ -63,7 +67,12 @@ static func remade(path: String) -> Texture2D:
 	var kept = _live[key].get_ref() if _live.has(key) else null
 	if kept != null:
 		return kept
-	var result := dense(image_of(info), Vector2i(int(info["size"][0]), int(info["size"][1])))
+	var source := image_of(info)
+	if source != null and phone and float(info.scale) > 2.0 and source.get_width() * source.get_height() > PHONE_PIXELS:
+		source = source.duplicate()
+		source.clear_mipmaps()
+		source.shrink_x2()
+	var result := dense(source, Vector2i(int(info["size"][0]), int(info["size"][1])))
 	if result != null:
 		_live[key] = weakref(result)
 	return result
