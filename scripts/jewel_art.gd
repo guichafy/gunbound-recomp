@@ -2,6 +2,7 @@ extends RefCounted
 ## Thor JewelTexture publication: registered sprites clipped into a64px cell.
 ## 0x4784a0 caps right/bottom at63exclusive. Body and light use one EPA index;
 ## an absent light frame stays absent, as native resource lookup does.
+const Art = preload("res://scripts/design/art.gd")
 const Timing = preload("res://scripts/classic_shot_timing.gd")
 const Additive = preload("res://scripts/additive_sprite_art.gd")
 const FOLDER := "res://assets/xfs/jewel/"
@@ -15,7 +16,7 @@ func _init() -> void:
 	if parsed is Dictionary:
 		meta = parsed
 	for name in meta.get("sheets", {}):
-		textures[name] = load(FOLDER + str(name) + ".png")
+		textures[name] = Art.texture(FOLDER + str(name) + ".png")
 
 static func kind(entity: Dictionary) -> int:
 	return int(entity.get("type", entity.get("kind", 0)))

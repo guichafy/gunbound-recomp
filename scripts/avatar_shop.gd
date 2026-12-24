@@ -5,6 +5,7 @@ const I18n = preload("res://scripts/i18n.gd")
 ## the client draw routine 0x44a000; the rest is measured on gb-avatar.png.
 const ShopArt = preload("res://scripts/classic_shop_art.gd")
 const XfsStyle = preload("res://scripts/xfs_shop_style.gd")
+const Art = preload("res://scripts/design/art.gd")
 const AvatarArt = preload("res://scripts/avatar_art.gd")
 const Attributes = preload("res://scripts/player_attributes.gd")
 const Ranks = preload("res://scripts/classic_ranks.gd")
@@ -324,8 +325,34 @@ func portrait_for(item: Dictionary) -> Texture2D:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
 	if not portrait_cache.has(path):
-		portrait_cache[path] = load(path)
+		portrait_cache[path] = redrawn_portrait(item,path) if Art.enabled else load(path)
 	return portrait_cache[path]
+
+## "Novos gráficos": the HD thumbnail fills the same pixels as the native one,
+## so card layout and pivots stay put.
+func redrawn_portrait(item: Dictionary, path: String) -> Texture2D:
+	var native: Texture2D = load(path)
+	var master: Texture2D = avatar_art.xfs_hd.portrait(str(item.key))
+	if master == null:
+		return Art.texture(path)
+	var original := native.get_image()
+	if original.is_compressed():
+		original.decompress()
+	original.convert(Image.FORMAT_RGBA8)
+	var used := original.get_used_rect()
+	var drawing := master.get_image()
+	if not used.has_area() or drawing == null:
+		return native
+	if drawing.is_compressed():
+		drawing.decompress()
+	drawing.convert(Image.FORMAT_RGBA8)
+	const DENSITY := 4
+	var room := Vector2(used.size*DENSITY)
+	var fit := Vector2(drawing.get_size())*minf(room.x/drawing.get_width(),room.y/drawing.get_height())
+	drawing.resize(maxi(1,roundi(fit.x)),maxi(1,roundi(fit.y)),Image.INTERPOLATE_LANCZOS)
+	var sheet := Image.create_empty(original.get_width()*DENSITY,original.get_height()*DENSITY,false,Image.FORMAT_RGBA8)
+	sheet.blit_rect(drawing,Rect2i(Vector2i.ZERO,drawing.get_size()),used.position*DENSITY+Vector2i((room-fit)*0.5))
+	return Art.dense(sheet,original.get_size())
 
 ## Thumbnail at native size: anchor + pivot for XFS records; legacy
 ## OpenBound portraits (no pivot) are centered on the same anchor.

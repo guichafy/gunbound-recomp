@@ -2,6 +2,7 @@ extends RefCounted
 ## Original Avatar Shop frames (ADR-130). The native catalog owns size and
 ## pivot; the approved BICUBIC4× derivative only adds texels and falls back
 ## to the native PNG whenever its record does not match the source frame.
+const Art = preload("res://scripts/design/art.gd")
 const NATIVE := "res://assets/xfs/shop/catalog.json"
 const HD_ROOT := "res://assets/hd/classic/shop_smooth_4x/"
 const DENSITY := 4.0
@@ -13,6 +14,8 @@ var hd_frames: Dictionary = {}
 var hd_root := HD_ROOT
 var use_hd := true
 var _cache: Dictionary = {}
+# Strong references while this window is open; Art only keeps weak ones.
+var _fresh: Dictionary = {}
 
 func _init(native_path: String = NATIVE, hd_directory: String = HD_ROOT) -> void:
 	hd_root = hd_directory
@@ -68,11 +71,17 @@ func hd_texture(key: String) -> Texture2D:
 	return result if result != null and result.get_size() == expected else null
 
 func texture(key: String) -> Texture2D:
+	var path := str(frames.get(key,{}).get("file",""))
+	if Art.has(path):
+		if not _fresh.has(path):
+			_fresh[path] = Art.remade(path)
+		if _fresh[path] != null:
+			return _fresh[path]
 	var derived := hd_texture(key) if use_hd else null
 	return derived if derived != null else native_texture(key)
 
 func density(key: String) -> float:
-	return DENSITY if use_hd and hd_texture(key) != null else 1.0
+	return DENSITY if not Art.has(str(frames.get(key,{}).get("file",""))) and use_hd and hd_texture(key) != null else 1.0
 
 ## Draws a frame at its native registration: anchor + IMG pivot, native size.
 func draw(item: CanvasItem, key: String, at: Vector2, modulate: Color = Color.WHITE) -> void:

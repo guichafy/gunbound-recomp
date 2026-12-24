@@ -22,6 +22,7 @@ const BEACON_FPS := 20.0
 # TeleportFlame1/2: 19 frames of 190×192, pivot (95, 100), 30 fps, random rotation.
 const FLAME_CELL := Vector2(190, 192)
 const FLAME_PIVOT := Vector2(95, 100)
+const Art = preload("res://scripts/design/art.gd")
 const FLAME_FRAMES := 19
 const FLAME_FPS := 30.0
 # Keyframes kept in the HD sheet (build_items_hd.py FLAME_KEYS).
@@ -34,6 +35,7 @@ const USING_COLUMNS := 5
 
 var textures := {}
 var originals := {}
+var native_faces := {}
 var shoot_sound: AudioStream
 var blast_sound: AudioStream
 var flames: Array = []
@@ -46,9 +48,9 @@ func _init(client_root: String = CLIENT) -> void:
 		names.append(button_file(id))
 	for name in names:
 		originals[name] = load(ORIGINALS + name)
-		textures[name] = client_texture(client_root + name, originals[name].get_size(), originals[name])
+		textures[name] = drawn(client_root + name, originals[name].get_size(), name)
 	# Native ITEM LOCKED is 217×38; its full raster fits the existing 217×35 box.
-	textures["MatchStatus.png"] = client_texture(client_root + "MatchStatus.png", Vector2(217, 38), originals["MatchStatus.png"])
+	textures["MatchStatus.png"] = drawn(client_root + "MatchStatus.png", Vector2(217, 38), "MatchStatus.png")
 	shoot_sound = load(ORIGINALS + "ShootTeleport.mp3")
 	blast_sound = load(ORIGINALS + "BlastTeleport.mp3")
 	for vehicle_id in MobileLooks.ids():
@@ -56,6 +58,13 @@ func _init(client_root: String = CLIENT) -> void:
 		if not look.using.is_empty():
 			_load_using(look.kind, look.using.file)
 	rng.randomize()
+
+## Client image when valid, else the adapter; redesigned when enabled (ADR-170).
+## `native_faces` remembers which one: their crops differ.
+func drawn(path: String, expected: Vector2, name: String) -> Texture2D:
+	var source := client_texture(path, expected, originals[name])
+	native_faces[name] = source != originals[name]
+	return Art.texture(path if native_faces[name] else ORIGINALS + name, source)
 
 static func client_texture(path: String, expected: Vector2, fallback: Texture2D) -> Texture2D:
 	if ResourceLoader.exists(path):
@@ -67,7 +76,10 @@ static func client_texture(path: String, expected: Vector2, fallback: Texture2D)
 func _load_using(kind: String, file_name: String) -> void:
 	# No client equivalent proved for this decorative aura. Retained adaptation.
 	var original_path := ORIGINALS + file_name
-	if ResourceLoader.exists(original_path):
+	var fresh := Art.remade(original_path)
+	if fresh != null:
+		using_textures[kind] = fresh
+	elif ResourceLoader.exists(original_path):
 		var canvas := CanvasTexture.new()
 		canvas.diffuse_texture = load(original_path)
 		canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -88,7 +100,7 @@ func region(name: String, source: Rect2) -> AtlasTexture:
 	var texture := AtlasTexture.new()
 	texture.atlas = textures[name]
 	var d := density(name)
-	texture.region = Rect2(Vector2.ZERO, textures[name].get_size()) if name == "MatchStatus.png" and textures[name] != originals[name] else Rect2(source.position * d, source.size * d)
+	texture.region = Rect2(Vector2.ZERO, textures[name].get_size()) if name == "MatchStatus.png" and native_faces.get(name, false) else Rect2(source.position * d, source.size * d)
 	return texture
 
 func button_frame(id: String, frame: int) -> AtlasTexture:
@@ -98,7 +110,7 @@ func button_frame(id: String, frame: int) -> AtlasTexture:
 ## Button.ChangeButtonState: activated keeps the clicked face, also on hover.
 func battle_frame(id: String, frame: int) -> AtlasTexture:
 	var texture := button_frame(id,frame)
-	if textures[button_file(id)] != originals[button_file(id)]:
+	if native_faces.get(button_file(id), false):
 		texture.region = Rect2(texture.region.position+Vector2.ONE,Vector2(button_width(id)-2,31))
 	return texture
 

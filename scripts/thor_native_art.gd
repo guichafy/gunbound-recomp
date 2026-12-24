@@ -11,8 +11,13 @@ func _init() -> void:
 	meta = Assets.thor_metadata()
 	if meta.is_empty():return
 	for name in meta.sheets:
+		var source := Assets.texture(str(name).get_basename())
+		if source is CanvasTexture:
+			# The redesign already carries its own filter (ADR-170).
+			textures[name] = source
+			continue
 		var paint := CanvasTexture.new()
-		paint.diffuse_texture = Assets.texture(str(name).get_basename())
+		paint.diffuse_texture = source
 		if paint.diffuse_texture==null:continue
 		paint.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		textures[name] = paint

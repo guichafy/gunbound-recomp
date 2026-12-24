@@ -1,18 +1,29 @@
 extends RefCounted
 ## Thor's Hammer header/footer and compatibility HUD atlases (REQ-27/48).
 ## Catalog validation is per texture; gaps/failures keep the preserved 1x art.
+const Art = preload("res://scripts/design/art.gd")
 const CATALOG := "res://assets/xfs/hud/catalog.json"
 const ROOT := "res://assets/xfs/hud/"
 const ARCHIVE_SHA := "a52f9f468bb1c6d772bfa0431ec436b0c515a7cebc490c6970e55c7dffb20f08"
 var files: Dictionary = {}
 var _cache: Dictionary = {}
+var _drawn: Dictionary = {}
 
 func _init(path: String = CATALOG) -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	if parsed is Dictionary and parsed.get("version") == 1 and parsed.get("archive_sha256") == ARCHIVE_SHA and parsed.get("files") is Dictionary:
 		files = parsed.files
 
+## What the screen draws: the redesign over a valid native image (ADR-170).
 func texture(name: String, fallback: Texture2D = null) -> Texture2D:
+	var source := native(name)
+	if source == null:
+		return fallback
+	if not _drawn.has(name):
+		_drawn[name] = Art.texture(ROOT + name.get_basename() + ".png", source)
+	return _drawn[name]
+
+func native(name: String, fallback: Texture2D = null) -> Texture2D:
 	if _cache.has(name):
 		return _cache[name] if _cache[name] != null else fallback
 	var info = files.get(name)

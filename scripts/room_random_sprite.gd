@@ -12,6 +12,10 @@ func _init() -> void:
 	refresh_art()
 func refresh_art() -> void:
 	density = 1.0
+	var fresh := preload("res://scripts/design/art.gd").remade(SOURCE+str(RECORD.file))
+	if fresh != null:
+		paint_texture = fresh
+		return
 	paint_texture = pixel_texture(texture)
 	var hd: Texture2D = art.texture("room_random_mobile",RECORD)
 	if hd!=null:

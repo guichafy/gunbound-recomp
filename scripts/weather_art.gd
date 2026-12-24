@@ -4,6 +4,7 @@ extends RefCounted
 ## Historical calendar/layout adapters remain explicit. Never decides combat: it only
 ## reads match.gd state and events. Pause freezes it because game.gd stops ticking.
 
+const Art = preload("res://scripts/design/art.gd")
 const Weather = preload("res://scripts/weather.gd")
 const Maps = preload("res://scripts/maps.gd")
 const Assets = preload("res://scripts/client_weather_assets.gd")
@@ -67,7 +68,7 @@ func _init() -> void:
 	noise.seed = 4242
 	for type in COLUMN_SHEETS:
 		# Weakness/Mirror/Random have no category in this build (ADR-128).
-		sheets[type] = Assets.texture(CLIENT_COLUMNS[type]) if CLIENT_COLUMNS.has(type) else load("res://assets/openbound/weather/%s.png" % COLUMN_SHEETS[type][0])
+		sheets[type] = Assets.texture(CLIENT_COLUMNS[type]) if CLIENT_COLUMNS.has(type) else Art.texture("res://assets/openbound/weather/%s.png" % COLUMN_SHEETS[type][0])
 	thor_sheet = Assets.texture("ThorBody")
 	thor_light = Assets.texture("ThorLight")
 	thor_meta = Assets.thor_metadata()
@@ -94,7 +95,7 @@ func reset(map: Dictionary) -> void:
 	thor_position = Vector2.INF
 	ground = null
 	if not map.is_empty() and ResourceLoader.exists(Maps.path(map, "particle")):
-		ground = load(Maps.path(map, "particle"))
+		ground = Art.texture(Maps.path(map, "particle"))
 		ground_frames = int(map.particle_frames)
 		ground_pivot = map.particle_pivot
 

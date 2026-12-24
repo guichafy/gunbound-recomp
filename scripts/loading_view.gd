@@ -2,6 +2,7 @@ extends Control
 ## Bottom band of the original loading screen: load_back under the room,
 ## the selected stage, and the two names on the ground mask.
 
+const Art = preload("res://scripts/design/art.gd")
 const Maps = preload("res://scripts/maps.gd")
 const Loading = preload("res://scripts/match_loading.gd")
 const NAME_FONT = preload("res://assets/classic/room/settings/room_text.fnt")
@@ -21,6 +22,9 @@ const NAME_OFFSET := 5.0
 const TEAM_A := Color("f4f7ff")
 const TEAM_B := Color("ff4e3c")
 
+static func name_font() -> Font:
+	return preload("res://scripts/design/kit.gd").shared().font if Art.enabled else NAME_FONT
+
 var progress := 0.0
 var _panel: Texture2D
 var _stage: Texture2D
@@ -34,9 +38,9 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	z_index = 5
 	size = Vector2(800, 600)
-	_panel = load("res://assets/classic/loading/load_back.png")
-	_stage = load("res://assets/classic/loading/miramo_town.png")
-	_bar = load("res://assets/classic/loading/load_bar.png")
+	_panel = Art.texture("res://assets/classic/loading/load_back.png")
+	_stage = Art.texture("res://assets/classic/loading/miramo_town.png")
+	_bar = Art.texture("res://assets/classic/loading/load_bar.png")
 	_rows = Loading.ground_rows()
 	var hole := Control.new()
 	hole.name = "MapHole"
@@ -59,7 +63,7 @@ func _init() -> void:
 func configure(map: Dictionary) -> bool:
 	if map.is_empty() or not Maps.is_available(str(map.id)):
 		return false
-	_stage = load(str(map.preview))
+	_stage = Art.texture(str(map.preview))
 	_picture.texture = _stage
 	_rows = Loading.ground_rows(str(map.id))
 	return _stage!=null
@@ -70,7 +74,7 @@ func show_marks(world_width: int, points: Array, names: PackedStringArray) -> vo
 		var spawn := Vector2(points[index])
 		var local := Loading.point(int(spawn.x), world_width, _rows)
 		var text := names[index]
-		var text_size := NAME_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+		var text_size := name_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 		var origin := STAGE_ORIGIN + local + Vector2(-text_size.x * 0.5, NAME_OFFSET - Loading.LABEL_DROP)
 		var mark := ColorRect.new()
 		mark.color = colors[index]
@@ -87,7 +91,7 @@ func show_marks(world_width: int, points: Array, names: PackedStringArray) -> vo
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		label.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		label.add_theme_font_override("font", NAME_FONT)
+		label.add_theme_font_override("font", name_font())
 		label.add_theme_font_size_override("font_size", 12)
 		label.add_theme_color_override("font_color", colors[index])
 		label.add_theme_constant_override("outline_size", 2)

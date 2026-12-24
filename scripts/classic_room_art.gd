@@ -1,5 +1,6 @@
 extends RefCounted
 ## Room-only conservative artwork. No changes to battle item presentation.
+const Art = preload("res://scripts/design/art.gd")
 const Conservative = preload("res://scripts/classic_lobby_art.gd")
 const Items = preload("res://scripts/items.gd")
 const ROOT := "res://assets/hd/classic/room_smooth_4x/"
@@ -51,6 +52,9 @@ func _init() -> void:
 	records["room_back"] = manifest.images.room_back
 
 func image(key: String) -> Texture2D:
+	var fresh := Art.remade("res://assets/classic/" + str(records.get(key,{}).get("file","")))
+	if fresh != null:
+		return fresh
 	# Android must never load the11968px strip, including fallback paths.
 	if android_mode and key=="room_maps":return load("res://assets/classic/room/details/maps.png")
 	var record: Dictionary = records.get(key,{})
@@ -65,7 +69,7 @@ func image(key: String) -> Texture2D:
 	return hd if hd != null else load("res://assets/classic/" + str(record.file))
 
 func frame(key: String, index: int) -> AtlasTexture:
-	if android_mode and key=="room_maps":
+	if android_mode and key=="room_maps" and not Art.has("res://assets/classic/room/details/maps.png"):
 		var preview := android_map_frame(index)
 		if preview!=null:return preview
 	var record: Dictionary = records.get(key,{})

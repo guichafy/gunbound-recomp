@@ -3,6 +3,7 @@ extends RefCounted
 ## imports with identical RGBA, never substitutes from another game version.
 ## PNG provenance/pixel equality is checked by test_client_weather_source.py;
 ## runtime checks the imported dimensions and resource type (also in a PCK).
+const Art = preload("res://scripts/design/art.gd")
 const ARCHIVE_SHA := "a52f9f468bb1c6d772bfa0431ec436b0c515a7cebc490c6970e55c7dffb20f08"
 const FILES := {
 	"FirewallTexture": ["weather/FirewallTexture.png", "weather/FirewallTexture.png", Vector2(256,256)],
@@ -31,7 +32,7 @@ static func path(key: String, candidate: String = "") -> String:
 
 static func texture(key: String) -> Texture2D:
 	var selected := path(key)
-	return load(selected) if not selected.is_empty() else null
+	return Art.texture(selected) if not selected.is_empty() else null
 
 static func thor_metadata(candidate: String = "res://assets/xfs/thor/thor_native.json") -> Dictionary:
 	for selected in [candidate,"res://assets/classic/mobiles/aduka/thor_native.json"]:
