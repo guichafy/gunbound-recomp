@@ -59,12 +59,19 @@ func run() -> void:
 	scene.set_process(false)
 	await process_frame
 	scene.vehicle = vehicle
-	scene.cpu_vehicle = 14 if vehicle == 2 else 2
+	# Nak keeps its original body, so only the shots differ between the halves.
+	scene.cpu_vehicle = 14 if vehicle in [2, 3] else 3
 	scene.room_map_id = "miramo_a" if scene.room_map_id == "random" else scene.room_map_id
 	var angle := float(arguments[3]) if arguments.size() > 3 else 62.0
 	for weapon in ([int(arguments[2])] if arguments.size() > 2 else [0, 1, 2]):
-		scene.show_menu()
-		scene.start_match()
+		# Redraw the start until the target fits the cropped view and no weather
+		# column hides the shot: the explosion is what this capture is for.
+		for attempt in 40:
+			scene.show_menu()
+			scene.start_match()
+			var target: float = scene.model.actors[1].pos.x
+			if target > 600.0 and target < 1300.0 and scene.model.weather.columns.is_empty():
+				break
 		scene.model.active = 0
 		scene.model.phase = scene.model.PHASE_AIM
 		scene.model.actors[0].ss_lock = 0
@@ -85,9 +92,11 @@ func run() -> void:
 		var fired: bool = scene.model.fire(aim.x, aim.y, weapon)
 		var quiet := 0
 		var frame := 0
-		while frame < 170 and quiet < 12:
+		while frame < 260 and quiet < 12:
 			scene._process(STEP)
-			quiet = quiet + 1 if scene.effects.is_empty() and scene.model.projectiles.is_empty() else 0
+			# A satellite fires after its guide is gone, still inside the flight phase.
+			var idle: bool = scene.effects.is_empty() and scene.model.projectiles.is_empty()
+			quiet = quiet + 1 if idle and scene.model.phase != scene.model.PHASE_FLIGHT else 0
 			for enabled in [false, true]:
 				variant(enabled)
 				await shot("%s-%03d-%s" % [["S1", "S2", "SS"][weapon], frame, "on" if enabled else "off"])

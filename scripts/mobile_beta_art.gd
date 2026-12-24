@@ -52,6 +52,26 @@ static func validated_shots(root: String, catalog: Dictionary, kind: String, fol
 			result[name] = sheet
 	return result
 
+## Effects drawn by code (Mage ribbon, satellites, Lightning bolt): the whole
+## texture on the same grid, ready to draw. Anything that disagrees is left out.
+static func load_effects(root: String) -> Dictionary:
+	return validated_effects(root, read_catalog(root))
+
+static func validated_effects(root: String, catalog: Dictionary) -> Dictionary:
+	var result := {}
+	if catalog.get("version") != 1 or not catalog.get("effects") is Dictionary:
+		return result
+	for name in catalog.effects:
+		var entry = catalog.effects[name]
+		var path := root + "/" + str(name)
+		if not entry is Dictionary or entry.get("scale") != DENSITY or not ResourceLoader.exists(path) or not ResourceLoader.exists("res://" + str(entry.get("source"))):
+			continue
+		var size: Vector2 = load("res://" + str(entry.source)).get_size()
+		var art: Texture2D = load(path)
+		if entry.get("source_size") == [size.x, size.y] and entry.get("size") == [size.x * DENSITY, size.y * DENSITY] and art != null and art.get_size() == size * DENSITY:
+			result[name] = canvas(art)
+	return result
+
 ## Dragon S1/S2 sparks: a strip with the eight frames of the CrashTexture row.
 static func load_sparks(root: String) -> Texture2D:
 	return validated_sparks(root, read_catalog(root))

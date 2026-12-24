@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "lightning",
+  "frames_json": {
+    "file": "assets/classic/mobiles/lightning/frames.json",
+    "sha256": "a98aeea31348ea5f1ae4dca79dc74042188b66219b8e298c99e1d412fb21149e"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        960,
+        276
+      ],
+      "sha256": "d78b290d5a78cb6929d3f8de91d773294b972e50fd8e8e23b0686c90d0e39d74",
+      "source_size": [
+        320,
+        92
+      ],
+      "source_sha256": "84c7283fc2a15e98d66b1bcb4383b3c68c08a275867d19a82c090a76901742b1"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        960,
+        276
+      ],
+      "sha256": "d78b290d5a78cb6929d3f8de91d773294b972e50fd8e8e23b0686c90d0e39d74",
+      "source_size": [
+        320,
+        92
+      ],
+      "source_sha256": "84c7283fc2a15e98d66b1bcb4383b3c68c08a275867d19a82c090a76901742b1"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        1440,
+        228
+      ],
+      "sha256": "d4e80f48a98556cd137d76f1c7c31793e378861f12222fd4944c0a4effd34d60",
+      "source_size": [
+        480,
+        76
+      ],
+      "source_sha256": "fcc5d296038887611017f7c5b84d758b2dcfeec60af4880bad0d8ccabec20766"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2250,
+        1125
+      ],
+      "sha256": "48c12885effed16aeb5b381de06a62e588cdd06bb985023d88533e456667e842",
+      "source_size": [
+        750,
+        375
+      ],
+      "source_sha256": "810b57f81066cecf435df774bd5d23e90dc4804113b7bf01682f608ea17ad16b"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2250,
+        1125
+      ],
+      "sha256": "48c12885effed16aeb5b381de06a62e588cdd06bb985023d88533e456667e842",
+      "source_size": [
+        750,
+        375
+      ],
+      "source_sha256": "810b57f81066cecf435df774bd5d23e90dc4804113b7bf01682f608ea17ad16b"
+    },
+    "SSFlame.png": {
+      "scale": 3,
+      "size": [
+        4608,
+        3024
+      ],
+      "sha256": "215392fadbbe3eeef6d1ac8114a3a64d614de4d538b0f5bcaa16a14c39398d38",
+      "source_size": [
+        1536,
+        1008
+      ],
+      "source_sha256": "99e1c910e26f526a2bf6cd558934aa53848ffcc8fdb4f36d08b00979df14fe1b"
+    }
+  },
+  "shot_parts": {
+    "source/lightning_ball.png": "0eec974a925a25bd4538751f8bf17ccfab2162a59dbecbb2dd169ab5e284d35b",
+    "source/lightning_bird.png": "be6aa5c5b89505acae5845d2334720957ff79e04c3e99b955baa87884fd10add",
+    "source/lightning_jd_blast.png": "49b3625cf92db3bf565613656d1105c67102627c7a1fe7042a2bdadafd77d7c0"
+  },
+  "effects": {
+    "Lightning.png": {
+      "scale": 3,
+      "size": [
+        768,
+        768
+      ],
+      "sha256": "0e714dc550a339bece9bdb2edd07443dd378db507c285ad80ff4e8e5c44f4b74",
+      "source": "assets/xfs/weather/Lightning.png",
+      "source_size": [
+        256,
+        256
+      ],
+      "source_sha256": "c0d9da4e6ffdd9e20f78681e9563bf7cc19cad28b181bb922adb8674434fee45"
+    }
+  }
+}

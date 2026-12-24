@@ -132,6 +132,7 @@ func set_beta_shots(enabled: bool) -> void:
 			placed[name] = beta_shots[name].texture
 			sheet_density[name] = beta_shots[name].density
 		beta_shots = {}
+		set_beta_effects({})
 		return
 	var art := str(preload("res://scripts/mobile_looks.gd").by_kind(mobile_kind).get("beta", ""))
 	if art.is_empty():
@@ -141,6 +142,15 @@ func set_beta_shots(enabled: bool) -> void:
 		beta_shots[name] = {"texture": _optional_cached(name), "density": sheet_density.get(name, 1.0)}
 		placed[name] = BetaArt.canvas(sheets[name])
 		sheet_density[name] = BetaArt.DENSITY
+	set_beta_effects(BetaArt.load_effects(art))
+
+## Textures of the satellites and ribbons this mobile draws by code; an empty
+## dictionary returns the client ones.
+func set_beta_effects(art: Dictionary) -> void:
+	if ion_art != null:
+		ion_art.set_art(art)
+	if satellite_art != null:
+		satellite_art.set_art(art)
 
 func _optional(folder: String, name: String) -> CanvasTexture:
 	var path := "%s/%s.png" % [folder, name]

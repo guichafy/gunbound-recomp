@@ -3,6 +3,8 @@ extends RefCounted
 ## presentation-local RNG; they do not consume the simulation's random stream.
 const Assets = preload("res://scripts/client_weather_assets.gd")
 var texture: Texture2D
+# Optional redesign on the same four columns (ADR-HD-BETA); null keeps the client's.
+var art: Texture2D
 var material:=CanvasItemMaterial.new()
 var canvases: Dictionary={}
 
@@ -10,6 +12,9 @@ func _init() -> void:
 	texture=Assets.texture("Lightning")
 	material.blend_mode=CanvasItemMaterial.BLEND_MODE_ADD
 	material.light_mode=CanvasItemMaterial.LIGHT_MODE_UNSHADED
+
+func set_art(value: Texture2D) -> void:
+	art=value
 
 static func quads(effect: Dictionary, tick: int) -> Array:
 	if tick<0 or tick>=10:return []
@@ -59,7 +64,7 @@ func draw(view: Node2D, effects: Array, offset: Vector2) -> void:
 			for vertex in 4:colors.append(Color(1,1,1,quad.alpha))
 			indices.append_array(PackedInt32Array([base,base+1,base+2,base,base+2,base+3]))
 	if texture!=null and not points.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(canvas,indices,points,colors,uv,PackedInt32Array(),PackedFloat32Array(),texture.get_rid())
+		RenderingServer.canvas_item_add_triangle_array(canvas,indices,points,colors,uv,PackedInt32Array(),PackedFloat32Array(),(texture if art==null else art).get_rid())
 
 func clear() -> void:
 	for canvas in canvases.values():RenderingServer.canvas_item_clear(canvas)

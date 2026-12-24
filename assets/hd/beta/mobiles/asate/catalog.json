@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "asate",
+  "frames_json": {
+    "file": "assets/classic/mobiles/asate/frames.json",
+    "sha256": "08bc9a53d4c669d0b7da839532ed9198ccd3b585b2a2353979de424fa61ca682"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        384,
+        48
+      ],
+      "sha256": "bec8bf3e477aceb43f1a17fefc0d8329b3d79c64a12be929cd524aa25eb04aa2",
+      "source_size": [
+        128,
+        16
+      ],
+      "source_sha256": "382f354e0a0d0878e37f9e9c8f80264e2fb00668347063a7661207c6f5161f4d"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        384,
+        48
+      ],
+      "sha256": "bec8bf3e477aceb43f1a17fefc0d8329b3d79c64a12be929cd524aa25eb04aa2",
+      "source_size": [
+        128,
+        16
+      ],
+      "source_sha256": "382f354e0a0d0878e37f9e9c8f80264e2fb00668347063a7661207c6f5161f4d"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        696,
+        168
+      ],
+      "sha256": "cb884722d5a6c933c70cdb80a3818b36cd5b5c47b456eadf83502e00757e8d2b",
+      "source_size": [
+        232,
+        56
+      ],
+      "source_sha256": "24a3a05a84363425473e76baccfaf4e91e5afc221a9851b91715476ab476c569"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1152
+      ],
+      "sha256": "5df01143979c08d710f8159a1d3cb68610faaac81ecfac28c34d6bafbda8364b",
+      "source_size": [
+        768,
+        384
+      ],
+      "source_sha256": "42a69e59300540099fcc9553223d1854502c7306a2519a4f089e32ab015c7cee"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        1764,
+        882
+      ],
+      "sha256": "ebd08f12edcbab36915494f5b88af6e5f0225a3def3ffb5eaa32d7eb0a1b64c2",
+      "source_size": [
+        588,
+        294
+      ],
+      "source_sha256": "0a899034c3e32a90ffc46ec8e1bf3c427f66261ebd321d630a72773eed4f26f4"
+    },
+    "Flame3.png": {
+      "scale": 3,
+      "size": [
+        2052,
+        1176
+      ],
+      "sha256": "bb4849df99aff4e53e7b42c1ab815c518ec7e09250e84897377429a4842a6e21",
+      "source_size": [
+        684,
+        392
+      ],
+      "source_sha256": "a085ad05fa6f788460ee3be64d555931e6b6680b75ca1d0c937f4cbf7d2ca1f0"
+    }
+  },
+  "shot_parts": {
+    "source/asate_atom.png": "785aa7e1892042e09765537384f770de97b449c1442107a91df42a445167347f",
+    "source/asate_satellite_green.png": "39170b55f41494c959d3e9519811be079d52032dbc639f422947be4594e45c6a",
+    "source/asate_satellite_red.png": "4e690c797c07693ce34df01edbe1fd5311a6a97bde51822d0e35efdb81929e1e",
+    "source/mage_asate_blast.png": "b2ddf7918474f06582319b18f53ae7cd91dd2675f3de1e8c42c4e7f00978f86e",
+    "source/mage_asate_blast_blue.png": "f954161da85e934c81c5aefc1399b4639749030ea011871a88f76a6414bfd98a",
+    "source/asate_blast_special.png": "924dfe82d19839310cfca1698a683e02e79b2cc4cd8bd93bd024cdbcb4907e27"
+  },
+  "effects": {
+    "LaserEffect.png": {
+      "scale": 3,
+      "size": [
+        768,
+        768
+      ],
+      "sha256": "71cda8ecb2e32484a03abe56066d3c8752619c42c4283300b3c386854e2ffa83",
+      "source": "assets/classic/mobiles/mage/LaserEffect.png",
+      "source_size": [
+        256,
+        256
+      ],
+      "source_sha256": "71ebc386de15aea7f34b6707083837c4cf4d181abd1d2c6543390561dfd204cd"
+    },
+    "Ion.png": {
+      "scale": 3,
+      "size": [
+        1920,
+        180
+      ],
+      "sha256": "61f8675a5ee12a70a9789eb2a4b5678804ffa01ecf8485a549d218d747e60938",
+      "source": "assets/classic/mobiles/asate/Ion.png",
+      "source_size": [
+        640,
+        60
+      ],
+      "source_sha256": "b8ad9a678b1903da8be2828c5cacf06db30eb2b54d670aca5c802e494b5dfcf4"
+    }
+  }
+}

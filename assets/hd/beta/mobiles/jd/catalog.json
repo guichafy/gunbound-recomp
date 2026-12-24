@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "jd",
+  "frames_json": {
+    "file": "assets/classic/mobiles/jd/frames.json",
+    "sha256": "b017eed9988d5a71d9c417180c4d38529ccb3a9583760127885c5b37f1a00e0f"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        480,
+        60
+      ],
+      "sha256": "46d9756eb71875a1d8d209c805959816996920d22b85804fc6d1cbf2fea3a651",
+      "source_size": [
+        160,
+        20
+      ],
+      "source_sha256": "8d3b73afedbecb0c071dd77cc369532998159e55aaad7a1860ed11614b8982c4"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        744,
+        99
+      ],
+      "sha256": "a1ca28e95cd8cf65b44989b36fa4903a7e34320e02828098cad22dd7a28a6812",
+      "source_size": [
+        248,
+        33
+      ],
+      "source_sha256": "a5899ab85fc9f6754c8bca8be7ecf688275c608f4af68ab13730f1eb38a1b1df"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        432,
+        51
+      ],
+      "sha256": "0909ec9972474a005e27a4d81549b51df8612d71ef2f0a6016a08ff25acdc3fe",
+      "source_size": [
+        144,
+        17
+      ],
+      "source_sha256": "fef969c3661e62eb42a1d15bea6c32e317cfd89e7d65566a30ff7b07d4d5a1c2"
+    },
+    "Bullet3Light.png": {
+      "scale": 3,
+      "size": [
+        888,
+        117
+      ],
+      "sha256": "b4c2915a4b1f8e0ded7d309560b70c0d2b15342c76ff3978a0bbe96527fe9f7d",
+      "source_size": [
+        296,
+        39
+      ],
+      "source_sha256": "c71b4bcb079c0d9c6aa192a036c3350e211f8540b55a2b77c8b20bc126f9c6fd"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2250,
+        1125
+      ],
+      "sha256": "48c12885effed16aeb5b381de06a62e588cdd06bb985023d88533e456667e842",
+      "source_size": [
+        750,
+        375
+      ],
+      "source_sha256": "810b57f81066cecf435df774bd5d23e90dc4804113b7bf01682f608ea17ad16b"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1536
+      ],
+      "sha256": "703e425cfb36ffdc631d6708b44e17bae09961c28e5451ddef9623fdd6ccba7e",
+      "source_size": [
+        768,
+        512
+      ],
+      "source_sha256": "3a0b2fcbd4903e59216d76dc3b06164dcff61c440b86621e0c256e0527b34880"
+    },
+    "Flame3.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1536
+      ],
+      "sha256": "666ae51ece4f71a9b3810ca8caa9f856119ee4a21c4ee5b856d8a8d8ceacee4c",
+      "source_size": [
+        768,
+        512
+      ],
+      "source_sha256": "40c5f55b62442ab339fe23b962a0f70888b69249a5216b0d6222d2b7a0f68bba"
+    }
+  },
+  "shot_parts": {
+    "source/jd_balls.png": "4527340e3a7e67c38c24c8e379e557ef2bf42062bf38c82393564208bd11d78c",
+    "source/jd_halo.png": "24de23e3cff08243262e376502839079275b4139db7998bacbf28289c120597e",
+    "source/jd_prism.png": "c8b32beeb515afbc4ec6f900822114b89d9cfb6997b29f45f57f4822f2aa4dd9",
+    "source/lightning_jd_blast.png": "49b3625cf92db3bf565613656d1105c67102627c7a1fe7042a2bdadafd77d7c0",
+    "source/jd_blast.png": "92522adc1fec3ab91f4a229c6057206723cf217dceee53c5c0aa92689c02991c",
+    "source/jd_blast_special.png": "a091226a83dc33bf9edb1ab8bd6817090c2184e249aa4cf0fce91d9b474feb46"
+  }
+}

@@ -942,8 +942,10 @@ func apply_mobile_art() -> void:
 			sprites[id].set_beta(enabled)
 		if sprites[id].has_method("set_beta_shots"):
 			sprites[id].set_beta_shots(enabled and id in fighting)
-	var dragon: bool = enabled and fighting.any(func(id): return MobileLooks.look(id).kind == "dragon")
-	weather_art.dragon_sparks.set_art(preload("res://scripts/mobile_beta_art.gd").load_sparks(MobileLooks.by_kind("dragon").beta) if dragon else null)
+	const BetaArt = preload("res://scripts/mobile_beta_art.gd")
+	var kinds: Array = fighting.map(func(id): return MobileLooks.look(id).kind) if enabled else []
+	weather_art.dragon_sparks.set_art(BetaArt.load_sparks(MobileLooks.by_kind("dragon").beta) if "dragon" in kinds else null)
+	weather_art.lightning_beam_art.set_art(BetaArt.load_effects(MobileLooks.by_kind("lightning").beta).get("Lightning.png") if "lightning" in kinds else null)
 
 func apply_options() -> void:
 	apply_mobile_art()

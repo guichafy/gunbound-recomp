@@ -4,14 +4,25 @@ const Timing = preload("res://scripts/classic_shot_timing.gd")
 const Physics = preload("res://scripts/classic_ballistics.gd")
 const BOB := [-5,-5,-5,-4,-4,-3,-2,0,2,3,4,5,5,5,4,3,2,0,-2,-3,-4,-4]
 const MageArt = preload("res://scripts/mage_projectile_art.gd")
+const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 var ion: Texture2D
 var laser: Texture2D
 var meta: Dictionary = {}
+# Optional redesign of both textures, by name (ADR-HD-BETA).
+var art: Dictionary = {}
 
 func _init() -> void:
 	ion = load("res://assets/classic/mobiles/asate/Ion.png")
 	laser = load("res://assets/classic/mobiles/mage/LaserEffect.png")
 	meta = JSON.parse_string(FileAccess.get_file_as_string("res://assets/classic/mobiles/asate/ion.json"))
+
+func set_art(value: Dictionary) -> void:
+	art = value
+
+## Source cell in the texels of the texture in use.
+func ion_source(index: int) -> Rect2:
+	var cell := Vector2(meta.cell[0],meta.cell[1])*(BetaArt.DENSITY if art.has("Ion.png") else 1.0)
+	return Rect2(Vector2(index%int(meta.columns),index/int(meta.columns))*cell,cell)
 
 func draw_satellite(view: Node2D, satellite: Dictionary, offset: Vector2, fraction: float = 1.0) -> void:
 	var state := str(satellite.get("state","normal"))
@@ -24,7 +35,7 @@ func draw_satellite(view: Node2D, satellite: Dictionary, offset: Vector2, fracti
 	if state == "normal":
 		position.y += BOB[posmod(int(satellite.get("idle_tick",0)),22)]
 	view.draw_set_transform(position+offset,-deg_to_rad(float(satellite.get("angle",270))))
-	view.draw_texture_rect_region(ion,Rect2(-origin,cell),Rect2(Vector2(index%int(meta.columns),index/int(meta.columns))*cell,cell))
+	view.draw_texture_rect_region(art.get("Ion.png",ion),Rect2(-origin,cell),ion_source(index))
 	view.draw_set_transform(Vector2.ZERO)
 
 static func triangle_data(projectile: Dictionary, weapon: int) -> Dictionary:
@@ -53,5 +64,5 @@ func draw_child(view: Node2D, projectile: Dictionary, weapon: int, offset: Vecto
 	if data.points.is_empty():
 		return
 	view.draw_set_transform(offset)
-	RenderingServer.canvas_item_add_triangle_array(view.get_canvas_item(),data.indices,data.points,data.colors,data.uv,PackedInt32Array(),PackedFloat32Array(),laser.get_rid())
+	RenderingServer.canvas_item_add_triangle_array(view.get_canvas_item(),data.indices,data.points,data.colors,data.uv,PackedInt32Array(),PackedFloat32Array(),art.get("LaserEffect.png",laser).get_rid())
 	view.draw_set_transform(Vector2.ZERO)

@@ -2,9 +2,14 @@ extends RefCounted
 ## Mage native LaserEffect ribbon: PE4c45e4/4c47aa/4c490c. Normal alpha blend,
 ## 16 UV columns, shared cross-sections, two explicit triangles per quad.
 var texture: Texture2D
+# Optional redesign on the same UV grid (ADR-HD-BETA); null keeps the client's.
+var art: Texture2D
 
 func _init() -> void:
 	texture = load("res://assets/classic/mobiles/mage/LaserEffect.png")
+
+func set_art(value: Texture2D) -> void:
+	art = value
 
 static func segments(shot: Dictionary, weapon: int) -> Array:
 	var history: Array = shot.get("trail",[]).slice(-16).duplicate()
@@ -56,5 +61,5 @@ func draw(view: Node2D, shot: Dictionary, weapon: int, offset: Vector2) -> void:
 	if data.points.is_empty():
 		return
 	view.draw_set_transform(offset)
-	RenderingServer.canvas_item_add_triangle_array(view.get_canvas_item(),data.indices,data.points,data.colors,data.uv,PackedInt32Array(),PackedFloat32Array(),texture.get_rid())
+	RenderingServer.canvas_item_add_triangle_array(view.get_canvas_item(),data.indices,data.points,data.colors,data.uv,PackedInt32Array(),PackedFloat32Array(),(texture if art == null else art).get_rid())
 	view.draw_set_transform(Vector2.ZERO)

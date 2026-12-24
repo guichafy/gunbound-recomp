@@ -1,0 +1,4 @@
+Use case: HD additive light sprites. Image 1 is the GEOMETRY and COLOR reference: enlarged pixel frames of a tiny projectile sprite of a classic 2D artillery game (Gunbound 2004 style).
+Redraw twelve frames of ONE crimson comet flame flying to the RIGHT: a sharp white hot tip at the right, a coral red body made of clean flame tongues, fading into dark red smoke wisps trailing to the LEFT. The tail gets longer from cell to cell and flickers, exactly as in image 1. The tip stays at the same place in every cell.
+Polished HD game effect, crisp clean shapes, no pixelation, no banding, no hard outline.
+Create ONE image 1536x1024, exactly 3 columns by 4 rows of equal 512x256 cells, one item centered per cell in the SAME reading order and at the SAME relative scale as image 1, nothing crossing cell borders. Background: perfectly flat solid pure black #000000 everywhere. The art fades cleanly into the black. No grid lines, no frames, no text, no labels, no numbers.

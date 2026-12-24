@@ -1,0 +1,6 @@
+Use case: HD remaster of magnetic energy balls. Image 1 is the GEOMETRY and COLOR reference: enlarged pixel frames of a tiny projectile sprite of a classic 2D artillery game (Gunbound 2004 style).
+ROWS 1 and 2, eight frames of the first ball: a flat glowing cornflower blue disc with clean round edge, a small solid white hot center, and thin pale blue electric veins running from the center to the rim.
+ROWS 3 and 4, eight frames of the second ball: the same blue disc and white center, plus many short thin lavender blue sparks sticking out all around the rim.
+In every cell copy the vein and spark directions of image 1. All discs perfectly round, same disc diameter within each ball type.
+Polished HD game effect, crisp clean shapes, no pixelation, no banding, no hard outline.
+Create ONE image 1536x1024, exactly 4 columns by 4 rows of equal 384x256 cells, one item centered per cell in the SAME reading order and at the SAME relative scale as image 1, nothing crossing cell borders. Background: perfectly flat solid pure black #000000 everywhere. The art fades cleanly into the black. No grid lines, no frames, no text, no labels, no numbers.

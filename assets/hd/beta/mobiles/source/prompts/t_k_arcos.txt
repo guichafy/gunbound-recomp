@@ -1,0 +1,4 @@
+Use case: HD additive light sprites. Image 1 is the GEOMETRY and COLOR reference: enlarged pixel frames of a tiny projectile sprite of a classic 2D artillery game (Gunbound 2004 style).
+Redraw fifteen frames of short branching electric arcs, white pink filaments with a thin red glow, crackling around an invisible object. Copy the position and shape of the arcs of each cell of image 1; they become fewer and smaller until only one tiny spark is left in the last cell.
+Polished HD game effect, crisp clean shapes, no pixelation, no banding, no hard outline.
+Create ONE image 1536x1024, exactly 4 columns by 4 rows of equal 384x256 cells, one item centered per cell in the SAME reading order and at the SAME relative scale as image 1, nothing crossing cell borders. Background: perfectly flat solid pure black #000000 everywhere. The art fades cleanly into the black. No grid lines, no frames, no text, no labels, no numbers. The last 1 cell(s) stay empty background.

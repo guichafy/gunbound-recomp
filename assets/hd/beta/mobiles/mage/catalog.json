@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "mage",
+  "frames_json": {
+    "file": "assets/classic/mobiles/mage/frames.json",
+    "sha256": "e649b5b60ef922ed9508c435cb3133d63879a775b5fc20b06041a6de36e8b27e"
+  },
+  "sheets": {
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        864,
+        222
+      ],
+      "sha256": "d26f354216e81a764516a41060b90ce37934d0558e56199a677000b1a4919d75",
+      "source_size": [
+        288,
+        74
+      ],
+      "source_sha256": "2f4987ca445df8f34e4a4d0cf7fb1725c29058f3163f2767d912832ebfcd8539"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1152
+      ],
+      "sha256": "509fc60676b64255e64e3604517a44fc442d07dace58754920bb87890ee9dc04",
+      "source_size": [
+        768,
+        384
+      ],
+      "source_sha256": "871401fc5a919abb67be0d852ea5c35c964c8099a5f67b4e7b6d3b6873a91933"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        1764,
+        882
+      ],
+      "sha256": "ebd08f12edcbab36915494f5b88af6e5f0225a3def3ffb5eaa32d7eb0a1b64c2",
+      "source_size": [
+        588,
+        294
+      ],
+      "source_sha256": "0a899034c3e32a90ffc46ec8e1bf3c427f66261ebd321d630a72773eed4f26f4"
+    },
+    "SSFlame.png": {
+      "scale": 3,
+      "size": [
+        4608,
+        3840
+      ],
+      "sha256": "638e07f8bf815a34b711355a2a2c19f338b0902ad21383e9074d34ec4ccd4c8c",
+      "source_size": [
+        1536,
+        1280
+      ],
+      "source_sha256": "2c9c4a63e6e36ca4f417ce87c8b82150845ff0da2df23b9b1bea2525d2b66609"
+    }
+  },
+  "shot_parts": {
+    "source/mage_orb.png": "9700576714c72fcaa9db18a818301d212c096d923c03fbff6d5f32969954a170",
+    "source/mage_asate_blast.png": "b2ddf7918474f06582319b18f53ae7cd91dd2675f3de1e8c42c4e7f00978f86e",
+    "source/mage_asate_blast_blue.png": "f954161da85e934c81c5aefc1399b4639749030ea011871a88f76a6414bfd98a"
+  },
+  "effects": {
+    "LaserEffect.png": {
+      "scale": 3,
+      "size": [
+        768,
+        768
+      ],
+      "sha256": "71cda8ecb2e32484a03abe56066d3c8752619c42c4283300b3c386854e2ffa83",
+      "source": "assets/classic/mobiles/mage/LaserEffect.png",
+      "source_size": [
+        256,
+        256
+      ],
+      "source_sha256": "71ebc386de15aea7f34b6707083837c4cf4d181abd1d2c6543390561dfd204cd"
+    }
+  }
+}

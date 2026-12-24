@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "aduka",
+  "frames_json": {
+    "file": "assets/classic/mobiles/aduka/frames.json",
+    "sha256": "5c02797ab331dfb9bdbf907560c9237803249a87f868d54bd1dc08b99240e03d"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        360,
+        90
+      ],
+      "sha256": "dab70e567dd0f63b2af3e8e64e6ce65b86708132d1d884abcc5b60d4ac0fb18a",
+      "source_size": [
+        120,
+        30
+      ],
+      "source_sha256": "3c8421802fa1b06bb619c83e7f8ff47e70150c7b4dff22eb10556a4441d8eb92"
+    },
+    "Bullet1Light.png": {
+      "scale": 3,
+      "size": [
+        888,
+        228
+      ],
+      "sha256": "29c8937bcdbc642e47d21706a67e8e25d3afedc8f0a305f2cf701dd48851d4ef",
+      "source_size": [
+        296,
+        76
+      ],
+      "source_sha256": "3add82a258b470e4a37e35625e0ca870ab979eefa5e77548435dafa19bbdf00a"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        816,
+        81
+      ],
+      "sha256": "de70aad184d185e02095b9c1660d7de3272f72374520ff23d494ead6aff109a2",
+      "source_size": [
+        272,
+        27
+      ],
+      "source_sha256": "b98c1e07254208db96902f4927207d84a5d57d3fadaf3df60511a0213981ca89"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        1080,
+        111
+      ],
+      "sha256": "a028edae9169ed28ebea18fce21fb7dfd473f0cc3e6b3c1a60628f6297e8cda4",
+      "source_size": [
+        360,
+        37
+      ],
+      "source_sha256": "f62e5d7df3cd5218743314f81db324b4ea6763ebd0e62995eb24659c448ced0e"
+    },
+    "Bullet3Light.png": {
+      "scale": 3,
+      "size": [
+        1080,
+        111
+      ],
+      "sha256": "a028edae9169ed28ebea18fce21fb7dfd473f0cc3e6b3c1a60628f6297e8cda4",
+      "source_size": [
+        360,
+        37
+      ],
+      "source_sha256": "f62e5d7df3cd5218743314f81db324b4ea6763ebd0e62995eb24659c448ced0e"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2394,
+        873
+      ],
+      "sha256": "28a8f0be3956b41a48171d1bfdf0c59f284602f0de21610013f547452b782b5d",
+      "source_size": [
+        798,
+        291
+      ],
+      "source_sha256": "72cf7fb591dd74e170c96bf4c145ad536423c4d1986dfb13e5aa8cc9f3142f4a"
+    }
+  },
+  "shot_parts": {
+    "source/aduka_ball.png": "08ab5d4ca341ea146f264b62043d3198059b4c4bed99b7e29506016e28c5e480",
+    "source/aduka_spark.png": "d71180fdfae1bf1e4869c97072f58fa46e1b6b5b59474f9492bff07562ee961e",
+    "source/aduka_beast.png": "ce486fbb4595c006a485bd8924109ceefab0578d8a40900c8f48a386a158795b",
+    "source/aduka_blast.png": "0fd5c6b810332608397ba4bc01ca29362c7249598e0671cf70d71b5df795efe3"
+  }
+}
