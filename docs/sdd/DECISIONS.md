@@ -2670,4 +2670,5 @@ pelo usuário. O Nak não herda `ClassicSprite` e ganha `set_beta` próprio, com
 contrato. A luz do casco de Nak e Grub também passa a 3×, registrada em `light` no
 catálogo, fora de `sheets`, porque pertence ao corpo e não aos tiros. Ela não vem do
 GPT: é a luz original ampliada e, no Grub, recortada pelas listras do corpo novo. As
-faixas translúcidas do Grub conservam a transparência do original.
+faixas translúcidas do Grub conservam a transparência do original. O usuário aprovou
+o lote 4 em 24/12/2026, o que completa o corpo dos 16 mobiles.

@@ -6,10 +6,10 @@
 [novos gráficos](MOBILES_HD_BETA.md) do jogo todo. Vem desligada. Hoje cobre o
 corpo, os tiros e as explosões dos 16 mobiles; redesenhos futuros devem seguir a mesma opção. Originais, regras e tempos preservados.
 O usuário aprovou o visual em 22/12/2026. Branch `claude/mobiles-hd-beta`,
-PR 89 aberto e CI aprovado em `49291a24`. Os quatro lotes de tiros foram aprovados
+PR 89 aberto e CI aprovado em `b0860564`. Os quatro lotes de tiros foram aprovados
 pelo usuário em 23/12/2026. Corpos: lotes 1 (Armor, Trico e Ice),
-2 (Boomer, ASate, Turtle e Knight) e 3 (Raon, Lightning, JD e Aduka) aprovados;
-lote 4, o último (Mage, Nak e Grub), entregue, com aprovação pendente. O corpo novo só carrega para os mobiles que a
+2 (Boomer, ASate, Turtle e Knight), 3 (Raon, Lightning, JD e Aduka)
+e 4, o último (Mage, Nak e Grub), aprovados até 24/12/2026. O corpo novo só carrega para os mobiles que a
 tela desenha (`Game.shown_mobiles`). Pendentes: Android e CI deste lote.
 
 ## Escurecimento do cenário no SS
