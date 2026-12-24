@@ -8,9 +8,8 @@ salva com as demais. Ela é a chave única dos novos gráficos do jogo: cada
 redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
 criar outra opção. O que não tem arte nova continua com a atual.
 
-Hoje ela cobre os tiros e as explosões dos 16 mobiles e o corpo de nove:
-Dragon, Bigfoot, Armor, Trico, Ice, Boomer, ASate, Turtle e Knight. Os outros sete
-mantêm o corpo original.
+Hoje ela cobre os tiros e as explosões dos 16 mobiles e o corpo de 13:
+todos, menos Mage, Nak e Grub, que mantêm o corpo original.
 Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
 filtro. Desligada, devolve os mesmos recursos que estavam em uso.
 
@@ -159,6 +158,19 @@ bumerangue em voo e do capacete quase fechado com pouca vida). Novidades do mont
 Mudança entre quadros vizinhos, novo contra original: Boomer 0,091 e 0,089; ASate 0,092
 e 0,092; Turtle 0,050 e 0,052; Knight 0,061 e 0,066.
 
+Lote 3: Raon (108 poses), Lightning (84), JD (96) e Aduka (96). Precisam de mais poses
+porque se desmontam ao levar dano. Folhas escolhidas à mão refizeram o bocal quebrado do
+Raon, o garfo partido do Lightning, o bauzinho azul que o JD solta ao usar item e as patas
+do fundo do Aduka. Novidades do montador:
+
+- `TOM`: a esteira do Lightning volta ao marrom medido no original.
+- `ORIG`: as esferas verdes translúcidas (quadros 423–447 do JD e 420–444 do Lightning)
+  são o original ampliado. Nenhuma pose do jogo usa esses quadros.
+- `pares.py` põe nativo e novo lado a lado, no mesmo enquadramento.
+
+Mudança entre quadros vizinhos, novo contra original: Raon 0,092 e 0,090; Lightning 0,063
+e 0,066; JD 0,077 e 0,077; Aduka 0,107 e 0,110.
+
 ## Origem da arte
 
 O usuário autorizou o envio dos sprites nativos de Dragon e Bigfoot e da
@@ -256,11 +268,21 @@ Corpos, lote 2 (Boomer, ASate, Turtle e Knight), no mesmo dia:
 - Carga e memória do corpo: Boomer 155 ms e 84 MB; ASate 107 ms e 49 MB; Turtle 198 ms
   e 71 MB; Knight 210 ms e 101 MB.
 
+Corpos, lote 3 (Raon, Lightning, JD e Aduka), em 24/12/2026:
+
+- 27 suítes curtas, 5651 verificações, sem falhas; 889 em `test_mobiles_hd_beta`. Os
+  testes Python do manifesto e dos assets de Raon, Lightning e Aduka também passaram.
+- Sala e batalha em 2560×1440. Recortes em `corpo-raon.png`, `corpo-lightning.png`,
+  `corpo-jd.png` e `corpo-aduka.png`.
+- Carga e memória do corpo: Raon 157 ms e 78 MB; Lightning 288 ms e 193 MB; JD 231 ms
+  e 153 MB; Aduka 133 ms e 70 MB.
+
 ## Limites
 
 - É uma interpretação nova, não uma versão mais nítida do mesmo desenho.
-- Piloto, avatares, retratos da sala e o corpo dos outros sete mobiles continuam pixelados.
+- Piloto, avatares, retratos da sala e o corpo de Mage, Nak e Grub continuam pixelados.
 - Boomer: em dois quadros do uso de item a lâmina sai levemente curva.
+- Raon e Lightning: peças que voam no dano podem mudar um pouco de forma entre quadros.
 - Nos saltos com fumaça do Armor, a fumaça passa menos sobre o casco que no original.
 - O escapamento do Armor fica levemente torto em alguns quadros de dano e do SS.
 - As runas do círculo do Mage são uma leitura aproximada: o original não tem

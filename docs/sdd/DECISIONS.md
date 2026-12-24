@@ -2659,3 +2659,7 @@ Emenda de 23/12/2026, corpos, lote 2 (Boomer, ASate, Turtle e Knight): lote 1
 aprovado pelo usuário; mesmo método. Brilho e cor que mudam aos poucos (luz dourada
 do Knight ao usar item, carga laranja do ASate, destroços queimados) seguem o
 original: a parte suave da luz de cada quadro nativo é somada ao desenho novo.
+Emenda de 24/12/2026, corpos, lote 3 (Raon, Lightning, JD e Aduka): lote 2 aprovado
+pelo usuário; mesmo método, com 84 a 108 poses por mobile, porque estes se desmontam
+ao levar dano. As esferas verdes translúcidas da folha do JD e do Lightning não
+pertencem a nenhuma pose do jogo e ficam com o original ampliado.
