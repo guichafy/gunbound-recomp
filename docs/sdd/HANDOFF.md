@@ -9,8 +9,13 @@ Na GPU do macOS, 40 telas e 11 efeitos foram capturados nos dois modos em
 24/12/2026. Resultados locais: 26.762 verificações em
 69 suítes curtas e 27 testes Python, sem falhas. Um pacote de teste do macOS
 carregou as 662 imagens novas.
-Pendentes: bateria completa e partidas no CI, Android físico, Windows e Linux com
-a opção ligada, atualização do app do macOS e aceite visual.
+No CI do PR 93 (`eb14cd99`), a bateria completa e as partidas passaram no macOS
+e no Windows. O smoke dos pacotes ligou a opção e passou no macOS, no Windows e
+no emulador API 36. As partidas do CI usam a opção desligada. O roteiro da API 24
+parou porque a conexão com o emulador caiu em uma leitura; essa leitura agora
+repete uma vez, sem repetir toques.
+Pendentes: API 24 no CI, Android físico, Linux, atualização do app do macOS e
+aceite visual.
 
 ## Novos gráficos em beta
 

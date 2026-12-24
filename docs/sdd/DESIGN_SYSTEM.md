@@ -96,6 +96,6 @@ partida no macOS, no Windows e no emulador Android do CI. Os resultados estão n
 
 - Os originais ocupam memória junto com a arte nova em algumas telas. No
   computador, a opção soma cerca de 300 MB de textura no lobby e 700 MB na partida.
-- Android físico, Windows e Linux com a opção ligada não foram verificados.
+- Android físico e Linux com a opção ligada não foram verificados.
 - O movimento dos avatares é por peça inteira. Dobras de tecido dentro da peça
   não são reproduzidas.

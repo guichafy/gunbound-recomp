@@ -7,8 +7,9 @@
 - [x] HUD, itens, clima, Thor, Jewel, patentes, partículas e 11 mapas.
 - [x] Avatares HD com o balanço do cliente e 28 retratos que faltavam.
 - [x] Teste que impede imagem ativa sem versão nova e skill do projeto.
-- [ ] Bateria completa e partidas no CI.
-- [ ] Android físico, Windows e Linux com a opção ligada.
+- [x] Bateria completa e partidas no CI, com a opção desligada nas partidas.
+- [x] Pacotes do macOS, do Windows e do emulador API 36 com a opção ligada.
+- [ ] Emulador API 24 no CI, Android físico e Linux.
 - [ ] Aceite visual do usuário.
 
 ## Escurecimento do cenário no SS

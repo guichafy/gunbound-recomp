@@ -257,6 +257,10 @@ def keyboard_visible(dump: str) -> bool:
     return states=={'true'}
 
 
+class AdbDisconnected(RuntimeError):
+    """The emulator transport dropped; only read-only commands may repeat."""
+
+
 class Device:
     def __init__(self,adb,serial,output):
         if not re.fullmatch(r'emulator-\d+',serial):
@@ -279,7 +283,9 @@ class Device:
                 output=output.decode('utf-8',errors='replace')
             # Never retry input: a failed transport may still have delivered
             # the event, and a second Back could navigate twice.
-            raise RuntimeError(f'adb {self.serial} failed ({error.returncode}):\n{output[-4000:]}') from None
+            # adb exits 255 without a message when the emulator transport drops.
+            kind=AdbDisconnected if error.returncode==255 and not output.strip() else RuntimeError
+            raise kind(f'adb {self.serial} failed ({error.returncode}):\n{output[-4000:]}') from None
 
     def install(self, apk: Path) -> None:
         api = self.run('shell', 'getprop', 'ro.build.version.sdk').strip()
@@ -481,8 +487,14 @@ class Device:
         path='/data/local/tmp/gunbound-ci-window.xml'
         self.run('shell','rm','-f',path)
         try:
-            self.run('shell','uiautomator','dump','--compressed',path)
-            xml=self.run('shell','cat',path)
+            try:
+                self.run('shell','uiautomator','dump','--compressed',path)
+                xml=self.run('shell','cat',path)
+            except AdbDisconnected:
+                # Read-only, so one repeat after the transport returns is safe.
+                self.run('wait-for-device')
+                self.run('shell','uiautomator','dump','--compressed',path)
+                xml=self.run('shell','cat',path)
             (self.output/'system-window.xml').write_text(xml)
             return system_tip_target(xml)
         finally:
