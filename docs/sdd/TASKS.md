@@ -1394,3 +1394,12 @@ Ver ORIGINAL_MAGE_BIGFOOT.md e ADR-089; composição dos lasers Mage permanece a
 - [ ] Decidir sobre o piloto.
 - [x] Bateria completa e partidas no CI (PR 89, `a2c38dcc`, opção desligada nas partidas).
 - [ ] Android com a opção ligada.
+
+## Tela preta ao voltar rápido no Android (REQ-ANDROID-V1, ADR-169, 24/12/2026)
+
+- [x] Reproduzir com Home e retorno reais em emulador API 36.
+- [x] Confirmar a causa no motor e recuperar a superfície no jogo.
+- [x] Suíte test_android_surface_guard, com falha antes da correção.
+- [x] Comparar com e sem o vigia no projeto mínimo e no jogo.
+- [ ] Smoke Android (API 24 e 36) e bateria completa no CI.
+- [ ] Aparelho físico.

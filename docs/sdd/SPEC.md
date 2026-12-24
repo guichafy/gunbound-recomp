@@ -47,6 +47,14 @@ potência, a dimensão, o tipo e os divisores da fase que produz o dano,
 inclusive em minas e filhos. Preservar os efeitos sem dano direto, escudo,
 autoria e igualdade entre execução e previsão. [Plano](SHOT_IMPACTS.md).
 
+## Tela ao voltar rápido no Android — REQ-ANDROID-V1
+
+Depois de Home e retorno, em qualquer intervalo, o jogo deve voltar a
+desenhar e mostrar o cartão de retomada. Se o motor perder a troca da
+superfície, o jogo deve recuperá-la sem reiniciar, sem mudar a partida e
+sem agir quando os quadros avançam. O smoke mantém o retorno imediato e o
+limite de 30 s. [Causa e validação](ANDROID_SURFACE_GUARD.md).
+
 ## Carga no smoke Android — REQ-ANDROID-V1
 
 O smoke do APK final só deve enviar a carga quando reconhecer, no mesmo quadro, o botão de passe e o indicador de carga habilitado. Uma leitura ambígua ou uma falha de transporte não pode causar um segundo gesto.

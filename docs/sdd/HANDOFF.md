@@ -48,6 +48,15 @@ o iniciador em headless. O usuário confirmou o novo ícone no Dock e o
 login com a conta criada após atualizar o app em Aplicativos.
 Windows, emulador Android e matriz completa ficam para o CI.
 
+## Tela preta ao voltar rápido no Android — ADR-169 (24/12/2026)
+
+`scripts/android_surface_guard.gd` recupera a superfície que o motor perde
+quando Home e retorno cabem em um quadro lento. Passaram 66 verificações em
+quatro suítes curtas e 173 testes Python. No emulador API 36, com quadros
+lentos provocados, a tela travou em 5 de 5 retornos sem o vigia e em nenhum
+de 5 com ele. Smoke no CI e aparelho físico pendentes.
+[Causa, medidas e limites](ANDROID_SURFACE_GUARD.md).
+
 ## Retomada no Android
 
 No Android API 36, o OCR reconheceu OK fora da janela de opções. O teste prioriza o botão nativo no mesmo quadro. A captura e o TSV da execução 50453333419 produziram o toque em (356,676). Três testes Python e Ruff passaram. A confirmação no emulador fica no CI.

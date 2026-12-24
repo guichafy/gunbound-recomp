@@ -18,6 +18,8 @@ const TouchInput = preload("res://scripts/touch_input.gd")
 const PlatformLifecycle = preload("res://scripts/platform_lifecycle.gd")
 var android_test := false
 var lifecycle := PlatformLifecycle.new()
+const AndroidSurfaceGuard := preload("res://scripts/android_surface_guard.gd")
+var surface_guard: AndroidSurfaceGuard
 var touch := TouchInput.new()
 var touch_move := 0
 var touch_aim := 0
@@ -1528,6 +1530,11 @@ func confirm_platform_resume() -> void:
 
 func _notification(what: int) -> void:
 	if not android_enabled():return
+	# Focus events reach the game even while the engine has stopped drawing.
+	if what==NOTIFICATION_APPLICATION_FOCUS_IN:
+		if surface_guard==null:surface_guard=AndroidSurfaceGuard.create()
+		if surface_guard!=null:surface_guard.start()
+	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT and surface_guard!=null:surface_guard.stop()
 	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT]:suspend_platform("background")
 	elif what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN]:
 		if lifecycle.is_blocked():resume_platform()

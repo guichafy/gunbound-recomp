@@ -171,6 +171,7 @@ test_android_resources
 test_android_layout
 test_android_touch
 test_android_lifecycle
+test_android_surface_guard
 test_android_smoke
 test_android_map_previews
 test_android_map_previews_assets

@@ -2672,3 +2672,15 @@ catálogo, fora de `sheets`, porque pertence ao corpo e não aos tiros. Ela não
 GPT: é a luz original ampliada e, no Grub, recortada pelas listras do corpo novo. As
 faixas translúcidas do Grub conservam a transparência do original. O usuário aprovou
 o lote 4 em 24/12/2026, o que completa o corpo dos 16 mobiles.
+
+## ADR-169 — Recuperar a tela após retorno rápido no Android (24/12/2026)
+
+O `GLSurfaceView` do Godot 4.7.2 não espera a thread de desenho quando o
+Android destrói e recria a superfície. Se a troca couber em um quadro lento,
+`eglSwapBuffers` falha e nenhum outro quadro é desenhado. Ao receber o foco,
+`android_surface_guard.gd` confere se os quadros avançam e, se pararam, repete
+os avisos de superfície destruída e criada que a thread perdeu. Mantém o
+motor oficial e os modelos de exportação. Rejeitadas: aumentar a espera do
+smoke, porque a tela não volta sozinha, e manter um motor próprio, pelo custo.
+Remover o vigia quando o motor corrigir a corrida.
+Evidência em [ANDROID_SURFACE_GUARD.md](ANDROID_SURFACE_GUARD.md).
