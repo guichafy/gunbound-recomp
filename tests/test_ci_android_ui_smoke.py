@@ -187,6 +187,32 @@ class AndroidUISmokeTests(unittest.TestCase):
         with self.assertRaises(ValueError):m.system_tip_target(xml.replace('</hierarchy>',xml.split('<hierarchy>')[1]))
         with self.assertRaises(ValueError):m.system_tip_target(xml.replace('[840,165][916,215]','[916,215][840,165]'))
 
+    def test_window_read_repeats_once_after_transport_drop_but_input_never_does(self):
+        spec=importlib.util.spec_from_file_location('android_ui_test',PATH)
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        import subprocess
+        import tempfile
+        from unittest import mock
+        calls=[];drops=[1]
+        def adb(command,**_):
+            calls.append(command[3:])
+            if 'cat' in command or 'input' in command:
+                if drops[0]:
+                    drops[0]-=1
+                    raise subprocess.CalledProcessError(255,command,output='')
+                return '<hierarchy/>'
+            return ''
+        with tempfile.TemporaryDirectory() as folder,mock.patch.object(m.subprocess,'check_output',adb):
+            device=m.Device.__new__(m.Device);device.adb='adb';device.serial='emulator-5554';device.output=Path(folder)
+            self.assertIsNone(device.system_tip_target())
+            self.assertEqual(sum('cat' in call for call in calls),2)
+            self.assertIn(['wait-for-device'],calls)
+            drops[0]=2
+            with self.assertRaises(RuntimeError):device.system_tip_target()
+            calls.clear();drops[0]=1
+            with self.assertRaises(RuntimeError):device.run('shell','input','tap','1','1')
+            self.assertEqual(len(calls),1)
+
     def test_camera_pan_reobserves_a_turn_reset_before_one_bounded_new_gesture(self):
         spec=importlib.util.spec_from_file_location('android_ui_test',PATH)
         m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
