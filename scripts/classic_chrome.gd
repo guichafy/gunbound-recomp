@@ -2,6 +2,7 @@ extends RefCounted
 ## Tiras EPA do lobby/sala. Densidade4× somente nos recortes de textura;
 ## layout e hitboxes continuam no palco nativo800×600 com escala4/3.
 
+const Art = preload("res://scripts/design/art.gd")
 const LobbyArt = preload("res://scripts/classic_lobby_art.gd")
 var lobby_art = LobbyArt.new()
 const RoomArt = preload("res://scripts/classic_room_art.gd")
@@ -46,6 +47,9 @@ func image(key: String) -> Texture2D:
 	if key == "room_back":
 		return room_art.image(key)
 	var info: Dictionary = manifest.get("images", {}).get(key, {})
+	var fresh := Art.remade(ROOT + str(info.get("file", "")))
+	if fresh != null:
+		return fresh
 	var hd: Texture2D = lobby_art.texture(key, info) if key.begins_with("lobby_") else null
 	return hd if hd != null else _load_sheet(str(info.get("file", "")))
 
@@ -60,9 +64,10 @@ func frame(key: String, index: int) -> AtlasTexture:
 	var info: Dictionary = manifest.get("strips", {}).get(key, {})
 	var size := frame_size(key)
 	var atlas := AtlasTexture.new()
-	var hd := _hd_button(key, info)
+	var fresh := Art.remade(ROOT + str(info.get("file", "")))
+	var hd := _hd_button(key, info) if fresh == null else null
 	var density := HD_DENSITY if hd != null else 1.0
-	atlas.atlas = hd if hd != null else _load_sheet(str(info.get("file", "")))
+	atlas.atlas = fresh if fresh != null else hd if hd != null else _load_sheet(str(info.get("file", "")))
 	var safe := clampi(index, 0, maxi(0, int(info.get("frames", 1)) - 1))
 	atlas.region = Rect2(Vector2(safe * size.x, 0) * density, size * density)
 	return atlas

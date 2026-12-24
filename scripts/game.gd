@@ -47,6 +47,7 @@ const SpritePose = preload("res://scripts/sprite_pose.gd")
 const Maps = preload("res://scripts/maps.gd")
 const MatchConfig = preload("res://scripts/match_config.gd")
 const MapChoice = preload("res://scripts/map_choice.gd")
+const Art = preload("res://scripts/design/art.gd")
 const MapArt = preload("res://scripts/map_art.gd")
 var map_art = MapArt.new()
 const WeatherArt = preload("res://scripts/weather_art.gd")
@@ -98,6 +99,10 @@ var shop_return := "lobby"
 const RoomChoice = preload("res://scripts/room_choice.gd")
 const MatchLoading = preload("res://scripts/match_loading.gd")
 const LoadingView = preload("res://scripts/loading_view.gd")
+var art_stale := false
+# What the art objects above were built with; the first sync may rebuild them.
+var drawn_new := false
+const Kit = preload("res://scripts/design/kit.gd")
 var room_random_sprite = preload("res://scripts/room_random_sprite.gd").new()
 var player_random := false
 var cpu_random := false
@@ -645,6 +650,7 @@ func _process(delta: float) -> void:
 			camera_mode=false
 			touch_turn=model.total_turns
 	if is_instance_valid(platform_matte):platform_matte.queue_redraw()
+	refresh_art()
 	if not paused:
 		elapsed += minf(delta, 0.1)
 	queue_redraw()
@@ -951,7 +957,39 @@ func shown_mobiles() -> Array:
 ## The optional redesign follows the saved choice (ADR-HD-BETA). Its sheets are
 ## large: only the mobiles on screen hold the body, and only the ones in the
 ## battle hold shots and explosions.
+## Everything the screens draw follows the same choice (ADR-170). The art objects
+## keep their textures, so a change rebuilds them; a battle keeps what it opened
+## with. Controls already on screen are rebuilt by refresh_art.
+func sync_art() -> void:
+	var wanted: bool = options != null and options.new_graphics
+	if (Art.enabled == wanted and drawn_new == wanted) or (screen == "match" and model.terrain != null and screen_hud != null):
+		return
+	Art.enabled = wanted
+	drawn_new = wanted
+	map_backgrounds.clear()
+	jewel_art.glow.clear()
+	weather_art.clear_beams()
+	hud = HudArt.new()
+	jewel_art = JewelArt.new()
+	item_art = ItemArt.new()
+	item_bar = ItemBar.new(item_art)
+	weather_art = WeatherArt.new()
+	room_random_sprite = preload("res://scripts/room_random_sprite.gd").new()
+	ui = Kit.new() if wanted else UIFactory.new()
+	art_stale = screen in ["lobby", "menu"] and root != null
+
+## Rebuilds the open lobby or room once its settings window is gone.
+func refresh_art() -> void:
+	if not art_stale or not overlays.kind.is_empty() or (menu != null and menu.popup_open()):
+		return
+	art_stale = false
+	if screen == "menu":
+		show_menu()
+	elif screen == "lobby":
+		show_lobby()
+
 func apply_mobile_art() -> void:
+	sync_art()
 	var enabled: bool = options != null and options.new_graphics
 	var fighting: Array = model.actors.map(func(actor): return int(actor.vehicle)) if screen == "match" else []
 	apply_mobile_bodies()
@@ -1263,7 +1301,7 @@ func map_background(id: String) -> Dictionary:
 		var path := Maps.path(Maps.get_map(id), "background")
 		var entry := {}
 		if ResourceLoader.exists(path):
-			var original: Texture2D = load(path)
+			var original := Art.texture(path)
 			entry = {"texture": original, "source": Rect2(Vector2.ZERO, original.get_size()), "density": 1.0}
 		map_backgrounds[id] = entry
 	return map_backgrounds[id]

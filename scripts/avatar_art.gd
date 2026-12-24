@@ -2,6 +2,7 @@ extends RefCounted
 ## Original rider pieces. Source pivots and depth order remain stable over time.
 ## ADR-130: the shop, room and battle draw the native XFS pieces by default;
 ## the 0.17 HD masters stay available only when requested explicitly.
+const Art = preload("res://scripts/design/art.gd")
 const HD = preload("res://scripts/avatar_hd.gd")
 const XfsHD = preload("res://scripts/avatar_xfs_hd.gd")
 var hd = HD.new()
@@ -41,6 +42,9 @@ func sample_xfs(item: Dictionary, age: float, staring: bool) -> Array:
 		var target := Rect2(Vector2(frame.offset[0],frame.offset[1])+Vector2(-5,-5),source.size)
 		result.append({"category":int(item.category),"frame":index,"texture":textures[layer.atlas],"source":source,"target":target,"hd":false,"blend_light":effect,"light_key":str(layer.atlas)+":"+str(index)})
 	return result
+## "Novos gráficos" uses the 0.17 HD pieces kept on disk (ADR-170).
+func prefers_hd() -> bool:
+	return use_hd or Art.enabled
 func sample(equipment: Dictionary, age: float, staring: bool = false) -> Array:
 	var result: Array = []
 	for category in [3,0,2,1]:
@@ -48,11 +52,11 @@ func sample(equipment: Dictionary, age: float, staring: bool = false) -> Array:
 		if item.is_empty():
 			return []
 		if item.get("source")=="xfs":
-			if use_hd and xfs_hd.complete(item):
+			if prefers_hd() and xfs_hd.complete(item):
 				var hd_group: Array=[]
 				for index in range(item.layers.size()):
 					var data: Dictionary=xfs_hd.piece(item.key,index)
-					var part: Dictionary={"category":category,"frame":0,"texture":data.paint,"source":data.source,"target":data.target,"hd":true,"effect":data.effect,"opacity":data.opacity,"xfs_layer":index}
+					var part: Dictionary={"category":category,"frame":0,"texture":data.paint,"source":data.source,"target":data.target,"hd":true,"effect":data.effect,"opacity":data.opacity,"xfs_layer":index,"motion":xfs_hd.motion(item.key,index,age)}
 					if data.has("mesh"):part.mesh=data.mesh
 					if data.draw_behind:
 						hd_group.push_front(part)
@@ -61,7 +65,7 @@ func sample(equipment: Dictionary, age: float, staring: bool = false) -> Array:
 				result.append_array(hd_group)
 				continue
 			var alias: String=hd_key(item.key)
-			if use_hd and not hd.piece(alias,0).is_empty() and catalog.entries.has(alias):
+			if prefers_hd() and not hd.piece(alias,0).is_empty() and catalog.entries.has(alias):
 				# HD alias is based on verified visual identity, never the numeric ID.
 				item=catalog.find(alias)
 			else:
@@ -83,7 +87,7 @@ func sample(equipment: Dictionary, age: float, staring: bool = false) -> Array:
 			return []
 		var anchor: Vector2 = {0:Vector2(7,-17),1:Vector2.ZERO,2:Vector2(9,-17),3:Vector2(11,-17)}[category]
 		var target := Rect2(anchor-Vector2(float(item.pivot[0]),float(item.pivot[1])),size)
-		var data: Dictionary = hd.piece(item.key,frame) if use_hd else {}
+		var data: Dictionary = hd.piece(item.key,frame) if prefers_hd() else {}
 		if not data.is_empty():
 			# Keep the native registration window; only artwork density changes.
 			target = Rect2(target.position+data.native.position,data.native.size)
@@ -95,8 +99,8 @@ func draw(view: Node2D, equipment: Dictionary, transform: Transform2D, age: floa
 	var pieces := sample(equipment,age)
 	if pieces.is_empty():
 		return false
-	view.draw_set_transform_matrix(transform)
 	for piece in pieces:
+		view.draw_set_transform_matrix(transform*piece.get("motion",Transform2D.IDENTITY))
 		var piece_tint:=tint
 		piece_tint.a*=float(piece.get("opacity",1.0))
 		if piece.get("effect",false):

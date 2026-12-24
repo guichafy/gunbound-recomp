@@ -71,6 +71,7 @@ func _init(values, item_art) -> void:
 	accept_button.position = point(ACCEPT_OFFSET) - accept_button.size * 0.5
 	accept_button.tooltip_text = "Accept (ESC)"
 	var accept: Texture2D = preload("res://scripts/client_hud_assets.gd").new().texture("PopupAccept.png", preload("res://assets/openbound/hud/PopupAccept.png"))
+	accept = preload("res://scripts/design/art.gd").texture("res://assets/openbound/hud/PopupAccept.png", accept) if accept.resource_path.ends_with("openbound/hud/PopupAccept.png") else accept
 	var accept_density := float(accept.get_width()) / 80.0
 	var faces: Array[AtlasTexture] = []
 	for frame in range(4):

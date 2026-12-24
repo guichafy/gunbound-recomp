@@ -12,6 +12,7 @@ const Ranks = preload("res://scripts/classic_ranks.gd")
 const Maps = preload("res://scripts/maps.gd")
 const Weather = preload("res://scripts/weather.gd")
 const MatchRules = preload("res://scripts/match.gd")
+const Art = preload("res://scripts/design/art.gd")
 const RoomArt = preload("res://scripts/classic_room_art.gd")
 const Items = preload("res://scripts/items.gd")
 const Chrome = preload("res://scripts/classic_chrome.gd")
@@ -242,7 +243,7 @@ func build_centre(stage: Control, weather_label: String) -> void:
 	fixed_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	map_preview.add_child(fixed_name)
 	var cave_title := AtlasTexture.new()
-	cave_title.atlas = load("res://assets/xfs/maps/cave/loading_a.png")
+	cave_title.atlas = Art.texture("res://assets/xfs/maps/cave/loading_a.png")
 	cave_title.region = Rect2(13,4,44,14)
 	texture_rect(fixed_name,"CaveTitle",cave_title,Vector2(37,2),Vector2(44,14))
 	map_preview.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -837,7 +838,7 @@ func refresh_map(id: String) -> void:
 		map_preview.tooltip_text = str(map.name)+" "+str(map.type)+" — "+I18n.text("Clique no mapa: aleatório")
 		var side = stage.get_node_or_null("RoomMapSide")
 		if side!=null:
-			side.texture = load("res://assets/xfs/maps/ui/bside.png") if map.type=="B" else room_art.frame("room_map_side",0)
+			side.texture = Art.texture("res://assets/xfs/maps/ui/bside.png") if map.type=="B" else room_art.frame("room_map_side",0)
 	refresh_climate()
 
 func refresh_climate() -> void:

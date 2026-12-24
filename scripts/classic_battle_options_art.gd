@@ -1,6 +1,7 @@
 extends RefCounted
 ## Exact native RLE frames, validated as one group. ADR-137.
 const Client = preload("res://scripts/client_hud_assets.gd")
+const Art = preload("res://scripts/design/art.gd")
 const FALLBACK := "res://assets/xfs/hud_options_fallback/"
 const FRAMES := {
 	"NativeOptionsPanel.png": [Vector2i(276,408),1,"83ce14614aee4571450db094a963c47874428ccd0087ed7e5b5442a860e8430a"],
@@ -15,7 +16,7 @@ func _init(client = null) -> void:
 	if client == null:
 		client = Client.new()
 	for name in FRAMES:
-		var texture: Texture2D = client.texture(name)
+		var texture: Texture2D = client.native(name)
 		if not valid(texture,name):
 			using_fallback = true
 		textures[name] = texture
@@ -24,6 +25,9 @@ func _init(client = null) -> void:
 			var path: String = FALLBACK+name
 			var texture: Texture2D = load(path) if ResourceLoader.exists(path) else null
 			textures[name] = texture if valid(texture,name) else null
+	for name in FRAMES:
+		if textures[name] != null:
+			textures[name] = Art.texture(client.ROOT+name,textures[name])
 
 func valid(texture: Texture2D, name: String) -> bool:
 	var spec: Array = FRAMES[name]

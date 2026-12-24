@@ -1,6 +1,7 @@
 extends RefCounted
 ## Pixel mask is the single source of truth for both drawing and collision.
 
+const Art = preload("res://scripts/design/art.gd")
 const Maps = preload("res://scripts/maps.gd")
 const SCALE := 2
 # Grid size in cells: procedural arena 640×400; a map uses its native foreground size.
@@ -71,6 +72,13 @@ static func texture_image(path: String) -> Image:
 	return result
 
 static func original_visual(map: Dictionary) -> Image:
+	# The redesign covers the same alpha box with more pixels (ADR-170). The
+	# collision mask never reads it.
+	var fresh := Art.image(Maps.path(map, "mask"))
+	if fresh != null:
+		var copy: Image = fresh.duplicate()
+		copy.convert(Image.FORMAT_RGBA8)
+		return copy
 	# The drawn foreground is the collision source itself, cropped to its alpha box.
 	var source := texture_image(Maps.path(map, "mask"))
 	if source == null:

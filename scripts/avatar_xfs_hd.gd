@@ -7,6 +7,36 @@ var portraits: Dictionary={}
 var textures: Dictionary={}
 var paints: Dictionary={}
 var curved_lights: Dictionary={}
+## How each native piece sways, measured by assets/design/source/tools/movimento.py.
+const MOTION := "res://assets/hd/avatars/xfs/motion.json"
+static var motions: Dictionary={}
+static func motion_frames(key: String, index: int) -> Array:
+	if motions.is_empty():
+		motions={"":[]}
+		if FileAccess.file_exists(MOTION):
+			var data=JSON.parse_string(FileAccess.get_file_as_string(MOTION))
+			if data is Dictionary and data.get("version")==1 and data.get("frames") is Dictionary:
+				motions=data.frames
+				motions[""]=[]
+	return motions.get(key+"|layer:"+str(index),[])
+## Same 10 fps ping-pong as the native frames; in between, the two neighbours blend.
+func motion(key: String, index: int, age: float) -> Transform2D:
+	var entry: Dictionary=layers.get(key+"|layer:"+str(index),{})
+	for bound in ["attachment","contour_glow","overlay_base","light_curve"]:
+		if entry.has(bound):
+			index=0
+	var frames:=motion_frames(key,index)
+	if frames.is_empty():
+		return Transform2D.IDENTITY
+	var clock:=maxf(0.0,age)*10.0
+	var a:=_pose(frames,int(clock))
+	var b:=_pose(frames,int(clock)+1)
+	var t:=clock-floorf(clock)
+	return Transform2D(a.x.lerp(b.x,t),a.y.lerp(b.y,t),a.origin.lerp(b.origin,t))
+func _pose(frames: Array, step: int) -> Transform2D:
+	step%=frames.size()*2
+	var m: Array=frames[step if step<frames.size() else 2*frames.size()-1-step]
+	return Transform2D(Vector2(m[0],m[1]),Vector2(m[2],m[3]),Vector2(m[4],m[5]))
 static var light_textures: Dictionary={}
 static func light_layer(texture: Texture2D, region: Rect2, identity: String) -> Dictionary:
 	# XFS L layers encode emitted light: black contributes no light. Convert

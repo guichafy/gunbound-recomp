@@ -29,6 +29,7 @@ const TURN_TIME := 30
 const SHOT_FRAMES := [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14]]
 const SHOT_OFFSETS := [Vector2(-376.5, 1), Vector2(-335.5, 1), Vector2(-294.5, 1)]
 # SpriteNumericField presets: glyph size and where digit d / minus sit.
+const Art = preload("res://scripts/design/art.gd")
 const FONTS := {
 	"current_angle": {"file": "FontCurrentAngle.png", "size": Vector2(15, 15)},
 	"previous_angle": {"file": "FontPreviousAngle.png", "size": Vector2(10, 8)},
@@ -47,6 +48,8 @@ const ClientHudAssets = preload("res://scripts/client_hud_assets.gd")
 var client_assets := ClientHudAssets.new()
 var textures := {}
 var originals := {}
+## Weakness, mirror and random exist only in the inherited sheet.
+var port_icons: Texture2D
 # Canvas draw commands retain RIDs only; keep atlas resources across redraws.
 var rank_icons := {}
 var clock_sound: AudioStream
@@ -92,7 +95,9 @@ func _init() -> void:
 		var original_path: String = "res://assets/openbound/weather/WeatherIcons.png" if name == "WeatherIcons.png" else "res://assets/openbound/hud/" + name
 		var original: Texture2D = load(original_path)
 		originals[name] = original
-		textures[name] = client_assets.texture(name, original)
+		var client: Texture2D = client_assets.texture(name)
+		textures[name] = client if client != null else Art.texture(original_path, original)
+	port_icons = Art.texture("res://assets/openbound/weather/WeatherIcons.png", originals["WeatherIcons.png"])
 	clock_sound = load("res://assets/openbound/hud/ClockSecond.mp3")
 
 ## Screen position of a HUD.cs offset (relative to the action bar centre).
@@ -418,7 +423,7 @@ func current_weather_art(type: String) -> Dictionary:
 	if texture != null and index < 7:
 		return {"texture":texture,"source":Rect2(index*31,0,31,27),"offset":Vector2.ZERO}
 	# A failed current-icon sheet must still show the current category.
-	texture = textures["WeatherIcons.png"] if index < 7 else originals["WeatherIcons.png"]
+	texture = textures["WeatherIcons.png"] if index < 7 else port_icons
 	return {"texture":texture,"source":Rect2(index*22,0,22,22),"offset":Vector2(4,2)}
 
 func draw_weather(view: CanvasItem, _model) -> void:
@@ -430,7 +435,7 @@ func draw_weather(view: CanvasItem, _model) -> void:
 		var source := Rect2(ICON_INDEX.get(type,3)*22,0,22,22)
 		var target := Rect2(Vector2(175+(slot-1)*28,8)*K,Vector2(22,22)*K)
 		if type in ["weakness","mirror","random"]:
-			view.draw_texture_rect_region(originals["WeatherIcons.png"],target,source)
+			view.draw_texture_rect_region(port_icons,target,source)
 		else:
 			blit(view,"WeatherIcons.png",source,target)
 
