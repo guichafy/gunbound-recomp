@@ -5,6 +5,7 @@ extends RefCounted
 
 const Match = preload("res://scripts/match.gd")
 const ResultWindow = preload("res://scripts/classic_result.gd")
+const Scenery = preload("res://scripts/design/scenery.gd")
 
 signal opened(kind: String)
 signal closed
@@ -51,7 +52,7 @@ func open(kind_name: String) -> Control:
 func make(host, kind_name: String) -> Panel:
 	open(kind_name)
 	var shade := ColorRect.new()
-	shade.size = Vector2(1280, 800)
+	Scenery.veil(shade, host.fills_window())
 	shade.color = Color(0.025, 0.09, 0.12, 0.73)
 	layer.add_child(shade)
 	return host.ui.panel(layer, Vector2(360, 155), Vector2(560, 490), host.ui.INK, 22)
@@ -98,7 +99,7 @@ func show_items(host) -> void:
 		return
 	open("items")
 	var shade := ColorRect.new()
-	shade.size = Vector2(1280, 800)
+	Scenery.veil(shade, host.fills_window())
 	shade.color = Color(0.025, 0.09, 0.12, 0.55)
 	layer.add_child(shade)
 	items_popup = host.SelectItemPopup.new(options, host.item_art)
@@ -129,7 +130,7 @@ func show_settings(host) -> void:
 		return
 	open("settings")
 	var shade := ColorRect.new()
-	shade.size = Vector2(1280,800)
+	Scenery.veil(shade, host.fills_window())
 	shade.color = Color(0.02,0.05,0.1,0.62)
 	layer.add_child(shade)
 	settings_draft = {"difficulty":host.cpu_difficulty,"weather":host.weather_mode}

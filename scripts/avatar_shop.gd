@@ -6,6 +6,7 @@ const I18n = preload("res://scripts/i18n.gd")
 const ShopArt = preload("res://scripts/classic_shop_art.gd")
 const XfsStyle = preload("res://scripts/xfs_shop_style.gd")
 const Art = preload("res://scripts/design/art.gd")
+const Scenery = preload("res://scripts/design/scenery.gd")
 const AvatarArt = preload("res://scripts/avatar_art.gd")
 const Attributes = preload("res://scripts/player_attributes.gd")
 const Ranks = preload("res://scripts/classic_ranks.gd")
@@ -126,6 +127,8 @@ func setup(owner, shop_model) -> void:
 	backdrop = ColorRect.new()
 	backdrop.color = LETTERBOX
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	backdrop.draw.connect(func(): Scenery.draw(backdrop, content.position, content.scale.x, Rect2(Vector2.ZERO, backdrop.size)))
 	add_child(backdrop)
 	content = Control.new()
 	content.size = CANVAS
@@ -256,6 +259,13 @@ func paint_button(node: TextureButton, entry: String, active: bool) -> void:
 	node.texture_pressed = art.texture("%s:%d" % [entry,mini(2,last)])
 	node.texture_disabled = art.texture("%s:%d" % [entry,mini(3,last)])
 
+## Com o cenário largo, o escuro das janelas também cobre as laterais. O clique
+## continua barrado só no palco, como antes.
+func darken_sides(dim: ColorRect) -> void:
+	if Scenery.available():
+		Scenery.veil(dim, true)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 func fit_viewport() -> void:
 	size = get_viewport_rect().size
 	var safe := Rect2(Vector2.ZERO,size)
@@ -269,6 +279,7 @@ func fit_viewport() -> void:
 	content.scale = Vector2.ONE*factor
 	content.position = safe.position+(safe.size-CANVAS*factor)*0.5
 	backdrop.size = size
+	backdrop.queue_redraw()
 	# Side controls live in the right letterbox and never cross the stage; a
 	# window without room for them (near 4:3) stacks them over the top-left.
 	var strip := Rect2(content.position+Vector2(CANVAS.x*factor,0),Vector2(maxf(0,safe.end.x-content.position.x-CANVAS.x*factor),safe.size.y))
@@ -416,6 +427,7 @@ func build_attributes() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0,0,0,0.65)
 	dim.size = attributes_panel.size
+	darken_sides(dim)
 	attributes_panel.add_child(dim)
 	var box := Panel.new()
 	box.size = Vector2(360,245)
@@ -654,6 +666,7 @@ func open_buy() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0,0,0,0.5)
 	dim.size = modal.size
+	darken_sides(dim)
 	modal.add_child(dim)
 	var window_size := art.size("store_window_back:1")
 	var box := TextureRect.new()

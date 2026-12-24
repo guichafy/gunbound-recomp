@@ -2726,3 +2726,25 @@ na partida em Dragon. No celular, folhas com mais de um milhão de pixels e
 escala 3 ou 4 passam a usar metade da densidade. Os acréscimos caem para 72 e
 504 MB, com o mesmo tamanho lógico. Os corpos dos mobiles e os mapas não mudam.
 A medida simulou o celular no computador; falta conferir em aparelho.
+
+## ADR-175 — O cenário continua até a borda da tela (24/12/2026)
+
+O usuário apontou as faixas de cor chapada nas laterais do lobby e da sala. O
+cenário original tem 800×600. Duas tiras de 268 colunas nativas continuam o mesmo
+desenho e cobrem telas de até 20:9. Valem para lobby, sala, loading e loja, só com
+“New Graphics (beta)” ligada. Em janela mais larga que 16:10, esses menus passam a
+usar a janela inteira no computador; a batalha volta ao quadro 16:10.
+Rejeitados: esticar o fundo, que deforma o desenho, e espalhar os painéis, que
+muda a composição. As últimas colunas da arte nova do fundo se misturam à tira
+para esconder a emenda.
+
+## ADR-176 — Peças retas em vetor (24/12/2026)
+
+Emenda a ADR-171. A geração entortou linhas e deixou restos do fundo nos cantos
+de botões, placas, setas e barras da batalha. Essas peças agora são desenhadas
+por código, com medidas e cores lidas do original. Da arte gerada ficam só
+letras, ícones e ilustrações. O preto atrás dos botões do lobby tinha outra
+causa: o fundo original tem furos nesses pontos. A arte nova os preenche com o
+mesmo cenário.
+A dica dos botões da batalha sai de cima do ângulo e aparece acima da barra. No
+modo clássico, a dica continua como era.

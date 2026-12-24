@@ -45,7 +45,7 @@ Toda arte ou janela nova segue “New Graphics (beta)” e a skill
 só a arte muda. Peça texturas por `Art.texture` e valores por `Tokens`. Imagem
 nova do jogo precisa de versão em `assets/hd/beta/art.json` ou de motivo em
 `tests/test_new_graphics_assets.py`. Leia
-[DESIGN_SYSTEM](docs/sdd/DESIGN_SYSTEM.md) e ADR-170 a ADR-174.
+[DESIGN_SYSTEM](docs/sdd/DESIGN_SYSTEM.md) e ADR-170 a ADR-176.
 
 ## Estado atual do treino offline
 

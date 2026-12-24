@@ -65,6 +65,14 @@ class NewGraphicsAssets(unittest.TestCase):
                 self.assertEqual(webp_size(file), tuple(round(v * entry["scale"]) for v in entry["size"]))
                 self.assertIn('importer="image"', Path(str(file) + ".import").read_text())
 
+    def test_side_scenery_is_complete_and_packed(self):
+        folder = ROOT / "assets/hd/beta/art/cenario"
+        self.assertEqual({p.name for p in folder.glob("*.webp")}, {"vila_esquerda.webp", "vila_direita.webp"})
+        for file in folder.glob("*.webp"):
+            self.assertEqual(webp_size(file), (268 * 3, 600 * 3))
+            self.assertIn('importer="image"', Path(str(file) + ".import").read_text())
+        self.assertNotIn("assets/hd/beta", "".join(line for line in (ROOT / "export_presets.cfg").read_text().splitlines() if line.startswith("exclude_filter=")))
+
     def test_no_active_image_is_left_behind(self):
         scenery = {
             row["texture"].replace("res://", "")

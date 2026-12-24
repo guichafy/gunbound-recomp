@@ -1,7 +1,7 @@
 extends SceneTree
 ## Percorre as telas do jogo com "Novos gráficos" desligado ou ligado, grava uma
 ## imagem de cada e lista as imagens originais que ficaram em memória.
-## Uso: -- <off|on> [pasta de saída] [largura] [filtro de nome]
+## Uso: -- <off|on> [pasta de saída] [largura ou LxA] [filtro de nome]
 const PROFILE := "res://.tools/new-graphics/profile.json"
 const Art = preload("res://scripts/design/art.gd")
 const Maps = preload("res://scripts/maps.gd")
@@ -9,6 +9,7 @@ var out := "res://.tools/cap/"
 var only := ""
 var sheets: Array[String] = []
 var used := {}
+var game = null
 var count := 0
 
 func _initialize() -> void:
@@ -31,6 +32,8 @@ func shot(name: String) -> void:
 	if not only.is_empty() and only not in name:
 		return
 	for _i in 4:
+		if is_instance_valid(game):
+			game.fit_front()
 		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s%02d-%s.png" % [out, count, name])
@@ -54,16 +57,21 @@ func battle(scene, map: String, mode: String, pair: Array) -> void:
 	scene.rig.position = scene.clamp_camera(scene.camera_goal())
 	scene.queue_redraw()
 	await shot("batalha-%s-%s" % [map, mode])
+	if mode == "solo" and map == "cave_a":
+		scene.weapon_buttons[1].mouse_entered.emit()
+		await shot("batalha-dica")
+		scene.weapon_buttons[1].mouse_exited.emit()
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var on := args.size() > 0 and args[0] == "on"
 	if args.size() > 1:
 		out = args[1].trim_suffix("/") + "/"
-	var width := int(args[2]) if args.size() > 2 else 1920
+	var width := int(args[2].get_slice("x", 0)) if args.size() > 2 else 1920
+	var window := Vector2i(width, int(args[2].get_slice("x", 1)) if args.size() > 2 and "x" in args[2] else width * 10 / 16)
 	only = args[3] if args.size() > 3 else ""
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
-	root.size = Vector2i(width, width * 10 / 16)
+	root.size = window
 	collect("res://assets")
 	wipe()
 	seed(7)
@@ -74,7 +82,7 @@ func run() -> void:
 		await shot("login")
 		launcher.queue_free()
 		await process_frame
-		root.size = Vector2i(width, width * 10 / 16)
+		root.size = window
 		root.content_scale_size = Vector2i(1280, 800)
 	var scene = load("res://scenes/main.tscn").instantiate()
 	scene.profile = load("res://scripts/profile.gd").new(PROFILE)
@@ -84,6 +92,7 @@ func run() -> void:
 	scene.sound = load("res://scripts/sound.gd").new()
 	scene.sound.muted = true
 	root.add_child(scene)
+	game = scene
 	scene.set_process(false)
 	scene.opening = 0
 	scene.match_seed = 91

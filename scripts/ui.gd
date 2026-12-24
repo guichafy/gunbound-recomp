@@ -102,6 +102,9 @@ func button(parent: Node, text: String, position: Vector2, size: Vector2, callba
 	parent.add_child(node)
 	return node
 
+func dica(node: Control, text: String, _left: float = 8.0) -> void:
+	node.tooltip_text = text
+
 func slider(parent: Node, position: Vector2, size: Vector2, minimum: float, maximum: float, value: float, callback: Callable) -> HSlider:
 	var node := HSlider.new()
 	node.position = position

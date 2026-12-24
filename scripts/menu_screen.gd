@@ -13,6 +13,7 @@ const Maps = preload("res://scripts/maps.gd")
 const Weather = preload("res://scripts/weather.gd")
 const MatchRules = preload("res://scripts/match.gd")
 const Art = preload("res://scripts/design/art.gd")
+const Scenery = preload("res://scripts/design/scenery.gd")
 const RoomArt = preload("res://scripts/classic_room_art.gd")
 const Items = preload("res://scripts/items.gd")
 const Chrome = preload("res://scripts/classic_chrome.gd")
@@ -142,7 +143,7 @@ func build(root: Control, factory, info: Dictionary, callbacks: Dictionary) -> v
 	build_bar(stage)
 	dimmer = ColorRect.new()
 	dimmer.color = Color(0.02, 0.05, 0.1, 0.62)
-	dimmer.size = Vector2(1280, 800)
+	Scenery.veil(dimmer, Scenery.available())
 	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
 	dimmer.visible = false
 	root.add_child(dimmer)

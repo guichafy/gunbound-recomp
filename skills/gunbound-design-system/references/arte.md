@@ -16,21 +16,25 @@ NumPy e OpenCV (`.tools/venv`). Os arquivos de trabalho ficam em `.tools/arte`.
 6. Importe o projeto e compare os dois modos no jogo.
 
 Mapas: `mapas.py` e `montar_mapas.py`. Balanço dos avatares: `movimento.py`.
-Depois de montar `hud_clima`, rode `folhas.py clima`. Depois de `liso`, rode
+`interface.py [botoes|lobby|sala|loja|batalha]` regrava as peças retas e a
+costura do cenário; rode-o depois de `folhas.py montar`. Depois de montar `hud_clima`, rode `folhas.py clima`. Depois de `liso`, rode
 `folhas.py fonte`.
 
 ## Escolher o modo
 
 | Imagem | Modo |
 | --- | --- |
-| Ilustração, ícone, botão ou carta | Geração alinhada |
+| Ilustração, ícone ou carta | Geração alinhada |
 | Dígitos, letras miúdas e placas | `liso`: ampliação suavizada do original |
-| Moldura reta | Geração com linhas trazidas do original |
+| Botão, placa, seta, barra e moldura reta | `interface.py`: vetor com medidas do original; da geração, só letras e ícones |
+| Lateral do cenário | `cenario.py refs`, gerar e `cenario.py montar` |
 | Retrato com recorte ruim | `recorte`: silhueta da própria arte nova |
 | Luz somada | Ampliação; não gere halo novo |
 
 ## Problemas já vistos
 
+- Canto preto ou sujo: o original traz um pedaço da tela no canto. Recorte com
+  `Tela.caixa`. Confira também se o fundo da tela tem furo atrás da peça.
 - Linhas tortas em moldura: aumente os limiares de `liso_do_original`.
 - Borda comida: `sem_vazio` só deve mexer na faixa da borda.
 - Miolo cinza ou vazado: o preto puro do cliente virou transparência. Use

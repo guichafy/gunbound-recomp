@@ -1,6 +1,6 @@
-# Design system dos novos gráficos — REQ-DS-1 a REQ-DS-4
+# Design system dos novos gráficos — REQ-DS-1 a REQ-DS-6
 
-Versão 1.0.0, 24/12/2026. Vale só com “New Graphics (beta)”
+Versão 1.1.0, 24/12/2026. Vale só com “New Graphics (beta)”
 (`Options.new_graphics`) ligada. A opção vem desligada. O corpo, os tiros e as
 explosões dos mobiles têm contrato próprio em
 [MOBILES_HD_BETA.md](MOBILES_HD_BETA.md).
@@ -37,6 +37,15 @@ ficam iguais. Os enfeites de mapa continuam desligados (REQ-MAPS-45).
 
 ![Mapas antes e depois](../design-system/mapas-antes-depois.jpg)
 
+## Tela inteira
+
+Lobby, sala, loading e loja mostram o cenário até a borda da janela, até 20:9
+(ADR-175). As tiras ficam em `assets/hd/beta/art/cenario` e
+`scripts/design/scenery.gd` as desenha. Além de 20:9, a última coluna se repete.
+A batalha mantém o quadro 16:10; em monitor 16:9 ela tem faixas pretas laterais.
+
+![Ajustes: antes à esquerda, depois à direita; barra da batalha antes e depois; lobby em 20:9](../design-system/ajustes-antes-depois.jpg)
+
 ## Como funciona
 
 - `assets/hd/beta/art.json` liga cada PNG original ao arquivo novo, com
@@ -62,7 +71,7 @@ ficam iguais. Os enfeites de mapa continuam desligados (REQ-MAPS-45).
   coreano usam a fonte do sistema.
 - Texto e fundo têm contraste mínimo de 4,5 nos pares declarados.
 - `scripts/design/kit.gd` traz botão, painel, seletor, controle deslizante,
-  interruptor, campo, lista, cartão, etiqueta, barra, janela, aviso e faixa.
+  interruptor, campo, lista, cartão, etiqueta, barra, janela, aviso, dica e faixa.
 
 ![Componentes](../design-system/componentes-1.0.png)
 
@@ -71,8 +80,9 @@ ficam iguais. Os enfeites de mapa continuam desligados (REQ-MAPS-45).
 1. O recorte original é ampliado e enviado ao GPT Images com o pedido de
    melhorar no lugar, sem mudar forma, posição ou texto.
 2. O resultado é alinhado ao original, recebe a cor dele e volta à
-   transparência original. Dígitos e molduras simples vêm da ampliação, porque
-   a geração troca números e entorta linhas.
+   transparência original. Dígitos vêm da ampliação, porque a geração troca
+   números. Botões, placas, setas e barras são desenhados por `interface.py`, com
+   medidas e cores do original (ADR-176).
 3. As folhas geradas e seus pedidos ficam em `assets/design/source/folhas`; as
    ferramentas, em `assets/design/source/tools`. Nada disso vai no pacote.
 
@@ -85,13 +95,15 @@ acrescenta componente, maior muda ou remove nomes.
 
 | Versão | Data | Mudança |
 | --- | --- | --- |
+| 1.1.0 | 24/12/2026 | Dica fora da barra, cenário em tela inteira e peças retas em vetor |
 | 1.0.0 | 24/12/2026 | Tokens, 13 componentes e arte nova de todas as telas |
 
 ## Validação e limites
 
 `test_new_graphics` confere a troca, os tamanhos, a colisão, os avatares e o
 retorno à sala original. `test_new_graphics_assets` falha se uma imagem ativa
-ficar sem versão nova. O smoke dos pacotes liga a opção em lobby, sala, loja e
+ficar sem versão nova. A troca também é testada em 16:9, 20:9 e 16:10, com cantos
+transparentes e a dica acima da barra. O smoke dos pacotes liga a opção em lobby, sala, loja e
 partida no macOS, no Windows e no emulador Android do CI. Os resultados estão no [HANDOFF](HANDOFF.md).
 
 - Os originais ocupam memória junto com a arte nova em algumas telas. No

@@ -48,6 +48,7 @@ const Maps = preload("res://scripts/maps.gd")
 const MatchConfig = preload("res://scripts/match_config.gd")
 const MapChoice = preload("res://scripts/map_choice.gd")
 const Art = preload("res://scripts/design/art.gd")
+const Scenery = preload("res://scripts/design/scenery.gd")
 const MapArt = preload("res://scripts/map_art.gd")
 var map_art = MapArt.new()
 const WeatherArt = preload("res://scripts/weather_art.gd")
@@ -545,13 +546,13 @@ func build_hud() -> void:
 	for index in range(Mobiles.weapon_count(model.actors[Match.PLAYER].vehicle)):
 		var button: TextureButton = hud.make_button(root, "shot", index)
 		button.pressed.connect(func(): select_weapon(index))
-		button.tooltip_text = I18n.text("%s · atraso %d") % [I18n.text(model.weapon_rules(Match.PLAYER, index).name), model.weapon_rules(Match.PLAYER, index).delay]
+		ui.dica(button, I18n.text("%s · atraso %d") % [I18n.text(model.weapon_rules(Match.PLAYER, index).name), model.weapon_rules(Match.PLAYER, index).delay], 226.0) # à direita da fila de turnos
 		weapon_buttons.append(button)
 	options_button = hud.make_button(root, "options")
-	options_button.tooltip_text = "Configuration (ESC / P)"
+	ui.dica(options_button, "Configuration (ESC / P)")
 	options_button.pressed.connect(show_options)
 	pass_button = hud.make_button(root, "skip")
-	pass_button.tooltip_text = "Passar o turno (F8)"
+	ui.dica(pass_button, "Passar o turno (F8)")
 	pass_button.pressed.connect(pass_turn)
 	# Discreet extras for mouse/touch play; the original only has the keyboard.
 	var extras := Vector2(1062, (HudArt.Layout.JEWEL_PANEL.position.y if model.mode=="jewel" else HudArt.Layout.FOOTER.position.y) - 40)
@@ -651,6 +652,7 @@ func _process(delta: float) -> void:
 			touch_turn=model.total_turns
 	if is_instance_valid(platform_matte):platform_matte.queue_redraw()
 	refresh_art()
+	fit_front()
 	if not paused:
 		elapsed += minf(delta, 0.1)
 	queue_redraw()
@@ -1069,10 +1071,34 @@ func show_pause() -> void:
 func show_result() -> void:
 	overlays.show_result(self)
 
+## Com os gráficos novos, o cenário dos menus chega à borda da janela larga.
+func fills_window() -> bool:
+	return screen in Scenery.SCREENS and Scenery.available()
+
+func visible_rect() -> Rect2:
+	return transform.affine_inverse() * get_viewport_rect()
+
+## No computador o palco é 16:10 com faixas pretas. Os menus novos usam a
+## janela inteira; a batalha e o visual clássico continuam como eram.
+func fit_front() -> void:
+	if android_enabled() or screen == "shop":
+		return
+	var window := get_window()
+	var wide := Scenery.wide(Vector2(window.size)) and fills_window()
+	var aspect := Window.CONTENT_SCALE_ASPECT_EXPAND if wide else Window.CONTENT_SCALE_ASPECT_KEEP
+	if window.content_scale_aspect != aspect:
+		window.content_scale_aspect = aspect
+	var area := get_viewport_rect()
+	var placed := PlatformLayout.fit(area.size, area, Vector2(1280, 800)) if wide else Transform2D.IDENTITY
+	if transform != placed:
+		transform = placed
+
 ## Margins beside the 800×600 stage. The stage itself draws the classic art.
 func _draw_classic_front() -> void:
 	var origin_x := (1280.0 - 800.0 * 4.0 / 3.0) * 0.5
 	var stage_right := origin_x + 800.0 * 4.0 / 3.0
+	if Scenery.draw(self, Vector2(origin_x, 0), 4.0 / 3.0, visible_rect()):
+		return
 	draw_rect(Rect2(0, 0, origin_x, 800), Color("6a8dac"))
 	draw_rect(Rect2(stage_right, 0, 1280.0 - stage_right, 800), Color("4a446a"))
 
@@ -1447,6 +1473,7 @@ func fit_platform() -> void:
 		add_child(platform_matte)
 		platform_matte.draw.connect(func():
 			if screen=="shop":return
+			if fills_window():return
 			for box in [Rect2(-32768,-32768,32768,65536),Rect2(1280,-32768,32768,65536),Rect2(0,-32768,1280,32768),Rect2(0,800,1280,32768)]:
 				platform_matte.draw_rect(box,Color("0b1624"))
 		)
