@@ -44,7 +44,8 @@ ficam iguais. Os enfeites de mapa continuam desligados (REQ-MAPS-45).
 - `Art` (`scripts/design/art.gd`) devolve a textura nova com o tamanho lógico da
   original. Quem desenha não muda contas, recortes nem posições. Arquivo
   ausente ou divergente mantém a original.
-- As texturas novas saem da memória quando ninguém as usa.
+- As texturas novas saem da memória quando ninguém as usa. No celular, folhas
+  grandes usam metade da densidade (ADR-174).
 - `Game.sync_art` aplica a troca no lobby e na sala. Durante a partida, a arte
   com que ela começou continua até o fim.
 - A colisão lê sempre o mapa original. O chão novo é só desenho e recebe as
@@ -92,7 +93,8 @@ acrescenta componente, maior muda ou remove nomes.
 retorno à sala original. `test_new_graphics_assets` falha se uma imagem ativa
 ficar sem versão nova. Os resultados estão no [HANDOFF](HANDOFF.md).
 
-- Os originais ocupam memória junto com a arte nova em algumas telas.
+- Os originais ocupam memória junto com a arte nova em algumas telas. No
+  computador, a opção soma cerca de 300 MB de textura no lobby e 700 MB na partida.
 - Android físico, Windows e Linux com a opção ligada não foram verificados.
 - O movimento dos avatares é por peça inteira. Dobras de tecido dentro da peça
   não são reproduzidas.

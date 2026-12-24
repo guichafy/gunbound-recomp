@@ -2718,3 +2718,11 @@ HD são imagens únicas; `motion.json` guarda deslocamento, giro e escala por
 quadro, medidos no original. Rejeitado: redesenhar cada quadro, pois a geração
 muda o desenho entre quadros e causa tremor. Vinte e oito retratos sem HD foram
 refeitos.
+
+## ADR-174 — Metade da densidade no celular em folhas grandes (24/12/2026)
+
+Medida em 1920×1080 no macOS, a opção somava 307 MB de textura no lobby e 722 MB
+na partida em Dragon. No celular, folhas com mais de um milhão de pixels e
+escala 3 ou 4 passam a usar metade da densidade. Os acréscimos caem para 72 e
+504 MB, com o mesmo tamanho lógico. Os corpos dos mobiles e os mapas não mudam.
+A medida simulou o celular no computador; falta conferir em aparelho.

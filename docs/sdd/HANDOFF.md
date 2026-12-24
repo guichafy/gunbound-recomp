@@ -4,9 +4,9 @@
 
 “New Graphics (beta)” agora troca a arte de todas as telas, dos mapas e dos
 avatares, sem mudar composição nem regra. [Contrato e imagens](DESIGN_SYSTEM.md);
-skill `gunbound-design-system`; ADR-170 a ADR-173. Branch `claude/design-system`.
+skill `gunbound-design-system`; ADR-170 a ADR-174. Branch `claude/design-system`.
 Na GPU do macOS, 40 telas e 11 efeitos foram capturados nos dois modos em
-24/12/2026. Resultados locais: 26.759 verificações em
+24/12/2026. Resultados locais: 26.762 verificações em
 69 suítes curtas e 27 testes Python, sem falhas. Um pacote de teste do macOS
 carregou as 662 imagens novas.
 Pendentes: bateria completa e partidas no CI, Android físico, Windows e Linux com
