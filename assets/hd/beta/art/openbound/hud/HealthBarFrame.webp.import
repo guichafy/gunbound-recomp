@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bskppo61j1umg"
+path="res://.godot/imported/HealthBarFrame.webp-b71ec19a66bc2befc9a25075186f6da4.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/openbound/hud/HealthBarFrame.webp"
+dest_files=["res://.godot/imported/HealthBarFrame.webp-b71ec19a66bc2befc9a25075186f6da4.image"]
+
+[params]
+

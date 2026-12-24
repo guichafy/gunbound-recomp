@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ciw5pksn6ubov"
+path="res://.godot/imported/foreground.webp-52cbe7cc8cf0c6ba8c70e428b72eae6a.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/maps/metro/foreground.webp"
+dest_files=["res://.godot/imported/foreground.webp-52cbe7cc8cf0c6ba8c70e428b72eae6a.image"]
+
+[params]
+

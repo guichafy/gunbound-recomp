@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bvy26wmgc0540"
+path="res://.godot/imported/CompassRedArrow.webp-a46ef71f4a3e1e68ab8d66b526b41e89.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/openbound/hud/CompassRedArrow.webp"
+dest_files=["res://.godot/imported/CompassRedArrow.webp-a46ef71f4a3e1e68ab8d66b526b41e89.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://deqsimq65rylm"
+path="res://.godot/imported/foreground.webp-2ccea813317e5d23ea3f76f26a6b8e9b.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/maps/candy/foreground.webp"
+dest_files=["res://.godot/imported/foreground.webp-2ccea813317e5d23ea3f76f26a6b8e9b.image"]
+
+[params]
+

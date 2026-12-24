@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dqt31mcq53d5m"
+path="res://.godot/imported/foreground.webp-3bccda6b7ccb20aefd4819219a12f371.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/maps/brick/foreground.webp"
+dest_files=["res://.godot/imported/foreground.webp-3bccda6b7ccb20aefd4819219a12f371.image"]
+
+[params]
+

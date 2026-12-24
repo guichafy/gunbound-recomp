@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dx687yngdwq5"
+path="res://.godot/imported/background.webp-4f229f2ddcc4b020539448709b4b1f9c.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/maps/babo/background.webp"
+dest_files=["res://.godot/imported/background.webp-4f229f2ddcc4b020539448709b4b1f9c.image"]
+
+[params]
+

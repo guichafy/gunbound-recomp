@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bd5ud0a23e4ky"
+path="res://.godot/imported/CompassBackground.webp-0f51180e9135d4d4297396153799ff3a.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/openbound/hud/CompassBackground.webp"
+dest_files=["res://.godot/imported/CompassBackground.webp-0f51180e9135d4d4297396153799ff3a.image"]
+
+[params]
+

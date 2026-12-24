@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://16lbkew05cyp"
+path="res://.godot/imported/foreground.webp-97424a39674f451782a34237ad66415d.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/maps/cave/foreground.webp"
+dest_files=["res://.godot/imported/foreground.webp-97424a39674f451782a34237ad66415d.image"]
+
+[params]
+

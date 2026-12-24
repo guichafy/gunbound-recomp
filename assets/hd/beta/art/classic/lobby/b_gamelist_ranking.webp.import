@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bu5f32dcqxc4y"
+path="res://.godot/imported/b_gamelist_ranking.webp-986fb69a36201942d3c9965d0c37cf73.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/classic/lobby/b_gamelist_ranking.webp"
+dest_files=["res://.godot/imported/b_gamelist_ranking.webp-986fb69a36201942d3c9965d0c37cf73.image"]
+
+[params]
+

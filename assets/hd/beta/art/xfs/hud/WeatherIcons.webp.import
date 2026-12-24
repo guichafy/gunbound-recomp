@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ds2y7o4bdv6gl"
+path="res://.godot/imported/WeatherIcons.webp-ecc2c5fd96abb54c8360760573d02b4f.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/xfs/hud/WeatherIcons.webp"
+dest_files=["res://.godot/imported/WeatherIcons.webp-ecc2c5fd96abb54c8360760573d02b4f.image"]
+
+[params]
+

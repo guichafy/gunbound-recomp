@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://0vtnajt3ux6l"
+path="res://.godot/imported/foreground.webp-a50110d38dcccf099e4109dd857e6365.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/maps/kettle/foreground.webp"
+dest_files=["res://.godot/imported/foreground.webp-a50110d38dcccf099e4109dd857e6365.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c85q8wwv1pisf"
+path="res://.godot/imported/FontWindCompass.webp-4db6cba28ed3c9b1ac7f8746693b3a04.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/openbound/hud/FontWindCompass.webp"
+dest_files=["res://.godot/imported/FontWindCompass.webp-4db6cba28ed3c9b1ac7f8746693b3a04.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c37f2kfwgn6kc"
+path="res://.godot/imported/foreground.webp-ec0603d82b25c4f88b7ae2c7eea95b3b.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/maps/facky/foreground.webp"
+dest_files=["res://.godot/imported/foreground.webp-ec0603d82b25c4f88b7ae2c7eea95b3b.image"]
+
+[params]
+

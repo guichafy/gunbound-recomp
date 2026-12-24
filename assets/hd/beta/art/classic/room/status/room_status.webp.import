@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cpo6pjb0u73l7"
+path="res://.godot/imported/room_status.webp-26f7053668f59e794dfb0ae002498c0a.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/classic/room/status/room_status.webp"
+dest_files=["res://.godot/imported/room_status.webp-26f7053668f59e794dfb0ae002498c0a.image"]
+
+[params]
+
