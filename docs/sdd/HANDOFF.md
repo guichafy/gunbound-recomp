@@ -13,8 +13,12 @@ comparadas com a versão anterior ficaram iguais, exceto o cursor de texto.
 O layout do Android em 20:9 foi simulado no computador; o véu de “Resume” agora
 cobre também as laterais.
 O usuário aprovou o visual em 24/12/2026.
-Pendentes: CI, Android físico e Linux.
-O app instalado não foi atualizado. A batalha mantém faixas pretas em 16:9.
+No CI do PR 94 (`74151942`), a bateria completa e as partidas passaram no macOS e
+no Windows, e o smoke dos pacotes passou no macOS, no Windows e no emulador Android.
+O app do macOS foi atualizado para a 0.29.1 com o pacote desse CI; assinatura e
+smoke conferidos.
+Por decisão da ADR-175, a batalha mantém o quadro 16:10 e as faixas em 16:9.
+Pendentes: Android físico e Linux.
 
 ## Design system e arte nova do jogo todo — REQ-DS-1 a REQ-DS-4
 
@@ -30,7 +34,7 @@ e no Windows. O smoke dos pacotes ligou a opção e passou no macOS, no Windows 
 no emulador API 36. As partidas do CI usam a opção desligada. O roteiro da API 24
 parou porque a conexão com o emulador caiu em uma leitura; essa leitura agora
 repete uma vez, sem repetir toques. Depois disso, a API 24 passou.
-Pendentes: Android físico, Linux e atualização do app do macOS.
+Pendentes: Android físico e Linux.
 
 ## Novos gráficos em beta
 

@@ -12,7 +12,8 @@
 - [x] Emulador API 24 no CI (PR 93).
 - [x] REQ-DS-5/6. Corrigir cantos pretos, linhas tortas e telas sem tela cheia
   apontados pelo usuário nas capturas de 24/12/2026.
-- [ ] Bateria completa e pacotes no CI com os ajustes.
+- [x] Bateria completa e pacotes no CI com os ajustes (PR 94).
+- [x] App do macOS atualizado para a 0.29.1.
 - [ ] Android físico e Linux.
 - [x] Aceite visual do usuário (24/12/2026).
 
