@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gunbound Recomp: design system"
+  short_description: "Arte e interface dos novos gráficos"
+  default_prompt: "Use $gunbound-design-system para refazer esta arte ou janela nos novos gráficos, mantendo composição, posições e regras."
