@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "ice",
+  "frames_json": {
+    "file": "assets/classic/mobiles/ice/frames.json",
+    "sha256": "ce4ad0521d7b201d909a856d555efdce3bd6900d0aaff0a1a40e4f3c312aed1c"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        576,
+        153
+      ],
+      "sha256": "4e1098ec05ca359c076f959fcda9190c323a57d0996a73d651ae3b54d0788be9",
+      "source_size": [
+        192,
+        51
+      ],
+      "source_sha256": "35e64edfa87a0efb31ff009803c1e8a3a77a3f572f55664386a6245f327e6e87"
+    },
+    "Bullet1Light.png": {
+      "scale": 3,
+      "size": [
+        576,
+        153
+      ],
+      "sha256": "4e1098ec05ca359c076f959fcda9190c323a57d0996a73d651ae3b54d0788be9",
+      "source_size": [
+        192,
+        51
+      ],
+      "source_sha256": "35e64edfa87a0efb31ff009803c1e8a3a77a3f572f55664386a6245f327e6e87"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        576,
+        144
+      ],
+      "sha256": "9e75d0dd61d01439f3dd5ef8e060708283db97c42fe6faf170d17e1f485b47f7",
+      "source_size": [
+        192,
+        48
+      ],
+      "source_sha256": "919905fc5d5d16246f9cfb9a920619fa8c88307b09b3749b7b88414f39346ca3"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        840,
+        174
+      ],
+      "sha256": "96ce2e5e17d9dac3eed9ebb3a938af413900d6edf5b3ed9b6e6422243441280e",
+      "source_size": [
+        280,
+        58
+      ],
+      "source_sha256": "fc600f5f785c5e359aa15899c6fd64f74e90c00fc99c2d558ef10e06b00dde9a"
+    },
+    "Bullet3Light.png": {
+      "scale": 3,
+      "size": [
+        1176,
+        282
+      ],
+      "sha256": "9601d4702cb84409549d7ea854ccada58ba00408f85efa89104cf2f472f05726",
+      "source_size": [
+        392,
+        94
+      ],
+      "source_sha256": "f0eb1f5b5d8b10b65b44e605ae18ea019926dc697bb240a83375a9b5ff424339"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2196,
+        1080
+      ],
+      "sha256": "eae80b7508eadc52c6221acaf21c295c8930efb2f31e16a7703b8092b9b524d3",
+      "source_size": [
+        732,
+        360
+      ],
+      "source_sha256": "156480628b36cb6ab55674cac32f2a3b18050cf84d88d3a67537b5b8b06a4cd0"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2088,
+        1740
+      ],
+      "sha256": "b4ca876a603e514ab8ca2635bf70788d28df3025fc80d20cd1b60236364725b6",
+      "source_size": [
+        696,
+        580
+      ],
+      "source_sha256": "c220b491ad5d08e745990236f21adeaadcee2a3b7655ab95ba5ed061902ab37b"
+    },
+    "SSFlame.png": {
+      "scale": 3,
+      "size": [
+        4518,
+        3765
+      ],
+      "sha256": "27239508abac513035e57eff2d10e68a68122c88ef5ebe0f8619493b70dd2221",
+      "source_size": [
+        1506,
+        1255
+      ],
+      "source_sha256": "753b36f4190497a6f694572270a2bd88ee7c309ccc9fed012d93808e7cd5a702"
+    }
+  },
+  "shot_parts": {
+    "source/ice_shard.png": "70e1dcbc734acb9ea8fb9e724f2f9fe1d7076343c2f5ca9b2ef7ea25c56a5ec9",
+    "source/ice_snowflake.png": "94688f16cc9db3eb4782b15f7b7e880fbe6c7066076836b9da0f3108fd231ed1",
+    "source/ice_blast.png": "6868aeb0647e2f2bd31eb49921b787199f5fbc07b5203aeb96e17604d9e63241",
+    "source/ice_blast_frozen.png": "c1cf4ddfece00280f3b35d8d4d7051e23b161ef3f8393b08b9c46a498f3fa54e"
+  }
+}

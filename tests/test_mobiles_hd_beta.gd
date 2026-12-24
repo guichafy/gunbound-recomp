@@ -8,9 +8,9 @@ const Looks = preload("res://scripts/mobile_looks.gd")
 const FOLDER := "res://.tools/hd-beta"
 const BETA_IDS := [2, 14]
 # Mobiles whose shots and explosions already have new art, with or without a new body.
-const SHOT_IDS := [1, 2, 3, 4, 5, 6, 8, 9, 10, 14, 15, 16]
+const SHOT_IDS := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 # Effects drawn by code that also have new art.
-const EFFECTS := {1: ["LaserEffect.png"], 8: ["Lightning.png"], 10: ["Ion.png", "LaserEffect.png"], 15: ["Child.png", "ChildLight.png", "Ion.png", "IonLight.png"]}
+const EFFECTS := {1: ["LaserEffect.png"], 8: ["Lightning.png"], 10: ["Ion.png", "LaserEffect.png"], 12: ["WaterEffect.png"], 15: ["Child.png", "ChildLight.png", "Ion.png", "IonLight.png"]}
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
@@ -78,9 +78,7 @@ func check_sprites() -> void:
 		check(not sprite.beta and sprite.texture == texture and sprite.paint_texture == paint and sprite.density == density, "Mobile %d returns to the same original" % id)
 
 func check_shots() -> void:
-	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites(SHOT_IDS + [7])
-	sprites[7].set_beta_shots(true)
-	check(sprites[7].beta_shots.is_empty(), "Mobile 7 has no new shots yet")
+	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites(SHOT_IDS)
 	for id in SHOT_IDS:
 		check_mobile_shots(id, sprites[id])
 	# Same client explosion: both mobiles share the art.
@@ -88,8 +86,20 @@ func check_shots() -> void:
 		check(FileAccess.get_sha256(str(Looks.look(4).beta) + "/" + name) == FileAccess.get_sha256(str(Looks.look(5).beta) + "/" + name), "Armor and Trico share %s" % name)
 	for pair in [[1, 10, "Flame2.png"], [8, 9, "Flame1.png"]]:
 		check(FileAccess.get_sha256("res://assets/classic/mobiles/%s/%s" % [Looks.look(pair[0]).kind, pair[2]]) == FileAccess.get_sha256("res://assets/classic/mobiles/%s/%s" % [Looks.look(pair[1]).kind, pair[2]]) and FileAccess.get_sha256(str(Looks.look(pair[0]).beta) + "/" + pair[2]) == FileAccess.get_sha256(str(Looks.look(pair[1]).beta) + "/" + pair[2]), "%s shares its new explosion" % str(pair))
+	check_crystal(sprites[7])
 	check_sparks()
 	check_effects(sprites)
+
+## A JD battle needs only one sheet of the Raon.
+func check_crystal(raon) -> void:
+	var mine: CanvasTexture = raon._optional_cached("Mine.png")
+	var crystal: CanvasTexture = raon._optional_cached("crystal.png")
+	raon.set_beta_shots(true, ["crystal.png"])
+	check(raon.beta_shots.keys() == ["crystal.png"] and raon._optional_cached("Mine.png") == mine and raon._optional_cached("crystal.png") != crystal, "The JD crystal loads alone")
+	raon.set_beta_shots(true)
+	check(raon.beta_shots.size() > 1 and raon._optional_cached("Mine.png") != mine, "A battle with the Raon loads the rest")
+	raon.set_beta_shots(false)
+	check(raon.beta_shots.is_empty() and raon._optional_cached("Mine.png") == mine and raon._optional_cached("crystal.png") == crystal, "Both ways return the client sheets")
 
 ## Sheets drawn as shots or explosions. The body sheets are not among them, and
 ## the game never draws the SSFlame of Armor and JD.
@@ -132,7 +142,7 @@ func check_mobile_shots(id: int, sprite) -> void:
 		var loaded := BetaArt.validated_shots(root_folder, broken, kind, folder, sprite.meta)
 		check(not loaded.has(changed) and loaded.size() == before.size() - 1, "Another %s keeps only that sheet original" % change.keys()[0])
 	var foreign: Dictionary = catalog.duplicate(true)
-	foreign.kind = "ice"
+	foreign.kind = "other"
 	check(BetaArt.validated_shots(root_folder, foreign, kind, folder, sprite.meta).is_empty() and BetaArt.validated_shots(root_folder, {}, kind, folder, sprite.meta).is_empty(), "A foreign or missing catalog keeps every shot original")
 
 func check_effects(sprites: Dictionary) -> void:
@@ -156,20 +166,22 @@ func check_effects(sprites: Dictionary) -> void:
 	var mage = sprites[1].laser_art
 	var satellite = sprites[10].satellite_art
 	var knight = sprites[15].ion_art
+	var water = sprites[12].classic_art
+	var client_water: Texture2D = water.water
 	var ion: Rect2 = satellite.ion_source(27)
 	var cells := {}
 	for name in knight.textures:
 		cells[name] = knight.cell(name, 13)
-	for id in [1, 10, 15]:
+	for id in [1, 10, 12, 15]:
 		sprites[id].set_beta_shots(true)
-	check(mage.art != null and satellite.art.size() == 2 and knight.art.size() == 4, "The shots bring the effects drawn by code")
+	check(water.water != client_water and mage.art != null and satellite.art.size() == 2 and knight.art.size() == 4, "The shots bring the effects drawn by code")
 	check(satellite.ion_source(27) == Rect2(ion.position * BetaArt.DENSITY, ion.size * BetaArt.DENSITY), "The ASate satellite samples the same frame")
 	for name in cells:
 		var frame: Array = knight.cell(name, 13)
 		check(frame[1] == cells[name][1] and frame[0] == Rect2(cells[name][0].position * BetaArt.DENSITY, cells[name][0].size * BetaArt.DENSITY), "Knight %s samples the same frame in the same place" % name)
-	for id in [1, 10, 15]:
+	for id in [1, 10, 12, 15]:
 		sprites[id].set_beta_shots(false)
-	check(mage.art == null and satellite.art.is_empty() and knight.art.is_empty() and satellite.ion_source(27) == ion and cells.keys().all(func(name): return knight.cell(name, 13) == cells[name]), "Turning it off returns the client effects")
+	check(water.water == client_water and mage.art == null and satellite.art.is_empty() and knight.art.is_empty() and satellite.ion_source(27) == ion and cells.keys().all(func(name): return knight.cell(name, 13) == cells[name]), "Turning it off returns the client effects")
 
 func check_sparks() -> void:
 	var sparks = load("res://scripts/dragon_sparks.gd").new()
@@ -254,13 +266,15 @@ func check_scene() -> void:
 	scene.apply_options()
 	scene.show_menu()
 	check(scene.sprite_for(2).beta_shots.is_empty() and scene.sprite_for(2).beta, "Back in the room the shots are released")
-	for pair in [[3, 4], [5, 6], [1, 8], [9, 10], [15, 16]]:
+	for pair in [[3, 4], [5, 6], [1, 8], [9, 10], [15, 16], [7, 11], [12, 13]]:
 		scene.vehicle = pair[0]
 		scene.cpu_vehicle = pair[1]
 		scene.show_menu()
 		scene.start_match()
 		check(pair.all(func(id): return not scene.sprite_for(id).beta_shots.is_empty()), "The battle loads the new shots of %s" % str(pair))
 		check(scene.sprite_for(2).beta_shots.is_empty(), "Mobiles outside the battle hold no new shots")
+		var crystal: Array = scene.sprite_for(7).beta_shots.keys()
+		check(crystal == ["crystal.png"] if 9 in pair else (7 in pair) == (not crystal.is_empty()), "Only a battle with JD or Raon loads the crystal")
 		check((scene.weather_art.lightning_beam_art.art != null) == (8 in pair), "Only a battle with Lightning loads its new bolt")
 	scene.show_menu()
 	check(SHOT_IDS.all(func(id): return scene.sprite_for(id).beta_shots.is_empty()), "Back in the room no shot stays loaded")

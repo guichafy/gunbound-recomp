@@ -41,6 +41,7 @@ var beta := false
 var original_body: Dictionary = {}
 # Sheets replaced by the redesign during a battle, with what each one replaced.
 var beta_shots: Dictionary = {}
+var beta_only: Array = []
 var bullets: Array = []
 var lights: Array = []
 var rear := false
@@ -123,10 +124,14 @@ func set_beta(enabled: bool) -> void:
 	beta = true
 
 ## Shots and explosions of the redesign. The scene asks for them only for the
-## mobiles in the battle; turning it off restores each previous texture.
-func set_beta_shots(enabled: bool) -> void:
+## mobiles in the battle; turning it off restores each previous texture. `only`
+## limits it to some sheets, such as the JD crystal kept in the Raon folder.
+func set_beta_shots(enabled: bool, only: Array = []) -> void:
+	if enabled and not beta_shots.is_empty() and only != beta_only:
+		set_beta_shots(false)
 	if enabled != beta_shots.is_empty():
 		return
+	beta_only = only
 	if not enabled:
 		for name in beta_shots:
 			placed[name] = beta_shots[name].texture
@@ -139,14 +144,18 @@ func set_beta_shots(enabled: bool) -> void:
 		return
 	var sheets := BetaArt.load_shots(art, mobile_kind, asset_folder, meta)
 	for name in sheets:
+		if not only.is_empty() and name not in only:
+			continue
 		beta_shots[name] = {"texture": _optional_cached(name), "density": sheet_density.get(name, 1.0)}
 		placed[name] = BetaArt.canvas(sheets[name])
 		sheet_density[name] = BetaArt.DENSITY
-	set_beta_effects(BetaArt.load_effects(art))
+	if only.is_empty():
+		set_beta_effects(BetaArt.load_effects(art))
 
 ## Textures of the satellites and ribbons this mobile draws by code; an empty
 ## dictionary returns the client ones.
 func set_beta_effects(art: Dictionary) -> void:
+	classic_art.set_art(art)
 	if ion_art != null:
 		ion_art.set_art(art)
 	if satellite_art != null:

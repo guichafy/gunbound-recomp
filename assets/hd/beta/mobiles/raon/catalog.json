@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "raon",
+  "frames_json": {
+    "file": "assets/classic/mobiles/raon/frames.json",
+    "sha256": "cd5381f93844d95591607107bad964d46401258b3340b6d7045236c847bb741d"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        720,
+        450
+      ],
+      "sha256": "e59cb18398c0a39b0a91f8cb6fc4dbddb8b9c77f8f10b8f02fa4f3af42ab57bc",
+      "source_size": [
+        240,
+        150
+      ],
+      "source_sha256": "01b76eb4325ae72c3c8635e71f516cf09051570aace908f0adbe821a9f8b9781"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        528,
+        126
+      ],
+      "sha256": "35df3a75c08c381a396e7d5c0feeae3c7092117f2b969a8dfda090ae4f2ef375",
+      "source_size": [
+        176,
+        42
+      ],
+      "source_sha256": "1da306f80feaa17fd541283faa2e749a27f6afcd7d34e08a418282260337f9c6"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        768,
+        192
+      ],
+      "sha256": "9f4d36dc3876627dd31b1786f54eb8a0a634505aba3bb0031b66bb3360f829ba",
+      "source_size": [
+        256,
+        64
+      ],
+      "source_sha256": "190bd0711eb79ea9b24cb1707e3166256521a35755a23e68794e93448208cfe1"
+    },
+    "Mine.png": {
+      "scale": 3,
+      "size": [
+        504,
+        546
+      ],
+      "sha256": "b0d75737cabeb0adf78d02925d19ef23069e6ca3c4ed5f13080ecacbcfd6e1dc",
+      "source_size": [
+        168,
+        182
+      ],
+      "source_sha256": "d526309c870e3f55b92c600512e58de23578867f1f91b629318a4243fdeb2675"
+    },
+    "MineSS.png": {
+      "scale": 3,
+      "size": [
+        696,
+        672
+      ],
+      "sha256": "a409245ae1ada57f52030e621ecf1944c5b6b1bd114a14c9d975de1c25de48d5",
+      "source_size": [
+        232,
+        224
+      ],
+      "source_sha256": "733e25ea8076be8eff7fefc3c127009c447c2fcf72660eeb9dc96fb887894442"
+    },
+    "MineLight.png": {
+      "scale": 3,
+      "size": [
+        408,
+        315
+      ],
+      "sha256": "4443065abc1ced1d9426b506f1cc6bc902e6d16acc209964208ada1d5f0afc8a",
+      "source_size": [
+        136,
+        105
+      ],
+      "source_sha256": "4ad25d42868b795ddda5ffa39e61fca4147d9a0cead0c89855b3fc7801e5572e"
+    },
+    "crystal.png": {
+      "scale": 3,
+      "size": [
+        552,
+        360
+      ],
+      "sha256": "dc98c511f8031747f4c86413076577a6df2fc9f369b1a837f03847e6806645f9",
+      "source_size": [
+        184,
+        120
+      ],
+      "source_sha256": "af650720b7d4f9e89b4d69efab28ec5f302b1c3147586dbb02dd0055effd1991"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2268,
+        1125
+      ],
+      "sha256": "ecd4ec11dcbdb4407f5abad929e931f4c67ebc9a6d358adcbd15c9aafb8624cb",
+      "source_size": [
+        756,
+        375
+      ],
+      "source_sha256": "c862cf3fa5584199b8be696a1830134cfd33d794da8f37fc68046d3edd310b9c"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1152
+      ],
+      "sha256": "33874a49076b28a402262c6233168a06049bf627b327253d0e76d71bb875959a",
+      "source_size": [
+        768,
+        384
+      ],
+      "source_sha256": "c05438fc49376b043ad6bf164da52e4c36ebc6ae291f95bf4a27c6191f01d337"
+    },
+    "Flame3.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1920
+      ],
+      "sha256": "3ff8de75bdffd4751effeb9263a3de8cdaaf7957214fc04d80d707c3b26b79ac",
+      "source_size": [
+        768,
+        640
+      ],
+      "source_sha256": "43569f3c878f4caa852eabe34c8efa7fe1cd1d59a7fddf85a4aea81b6cb830f0"
+    }
+  },
+  "shot_parts": {
+    "source/raon_bomb_a.png": "e0091ce392d892acec7d445232ae632bb24f6833f20264cb1f6e27d62ca1f04a",
+    "source/raon_bomb_b.png": "a4b2f0d9543821d9d2d2f7b4ca06fae5370abc0c1b647eb336050b11819579cb",
+    "source/raon_robot.png": "8e879c11e27838b98e6f2857361ff58c3ccd31d2b9d945cc08ea78dc9b0dca27",
+    "source/raon_mine.png": "0a53bccdbf42515b987aa6dd6632d395a3469e83810e83c103d5230a44f4d722",
+    "source/jd_crystal.png": "8c15d9693a4db0daf8a2b932d5d94cd1e495244317f006bba6af1d83f20aebbf",
+    "source/raon_blast.png": "86b65dcb014e0a250dc284aab71fa200bbca1aab32b21d167dc2d60d0ef706e9",
+    "source/raon_blast_ring.png": "1e62e98903573b72f8806f5bd7f2baaaaa89d8fe6a2db9a62a344d3e21acd4dd",
+    "source/raon_blast_special.png": "29a53ea73db85c2c586ac453be4a44738c09830d9135e289080449720c549060"
+  }
+}

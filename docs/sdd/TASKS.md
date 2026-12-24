@@ -1379,7 +1379,9 @@ Ver ORIGINAL_MAGE_BIGFOOT.md e ADR-089; composição dos lasers Mage permanece a
 - [x] Tiros e explosões de Armor, Trico, Boomer e Nak (lote 2).
 - [x] Aprovação do lote 2 pelo usuário.
 - [x] Tiros e explosões de Mage, ASate, Lightning, JD, Aduka e Knight (lote 3).
-- [ ] Aprovação do lote 3 pelo usuário; depois, lote 4 (Ice, Turtle, Raon e Grub).
+- [x] Aprovação do lote 3 pelo usuário.
+- [x] Tiros e explosões de Ice, Turtle, Raon e Grub e o cristal do JD (lote 4, último).
+- [ ] Aprovação do lote 4 pelo usuário.
 - [ ] Decidir sobre o corpo dos outros 14 mobiles e o piloto.
 - [x] Bateria completa e partidas no CI (PR 89, `a2c38dcc`, opção desligada nas partidas).
 - [ ] Android com a opção ligada.

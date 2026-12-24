@@ -3,9 +3,15 @@ extends RefCounted
 ## interpolation affects presentation only. PE 0x4b2aa0 / 0x4c480c.
 const Timing = preload("res://scripts/classic_shot_timing.gd")
 var water: Texture2D
+var client_water: Texture2D
 
 func _init() -> void:
-	water = load("res://assets/classic/combat/WaterEffect.png")
+	client_water = load("res://assets/classic/combat/WaterEffect.png")
+	water = client_water
+
+## Optional redesign on the same eight columns (ADR-HD-BETA).
+func set_art(art: Dictionary) -> void:
+	water = art.get("WaterEffect.png", client_water)
 
 static func water_segments(projectile: Dictionary) -> Array:
 	var history: Array = projectile.get("trail", []).duplicate()
