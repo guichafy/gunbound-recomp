@@ -14,7 +14,7 @@
   apontados pelo usuário nas capturas de 24/12/2026.
 - [ ] Bateria completa e pacotes no CI com os ajustes.
 - [ ] Android físico e Linux.
-- [ ] Aceite visual do usuário.
+- [x] Aceite visual do usuário (24/12/2026).
 
 ## Escurecimento do cenário no SS
 
