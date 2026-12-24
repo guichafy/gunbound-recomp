@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "boomer",
+  "frames_json": {
+    "file": "assets/classic/mobiles/boomer/frames.json",
+    "sha256": "6a34ee8f34994b9d02ff24bf61f89b6be8d992e928999179820c4f3359e32b3a"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        792,
+        117
+      ],
+      "sha256": "2c738d2471a71b5f7898c9a168230a9e9f3b1e71bf8d9dd03f7779e44e50ab67",
+      "source_size": [
+        264,
+        39
+      ],
+      "source_sha256": "acdc3f2ae48e119e1c3cff57b58806e1bec3496a7d0dac344a5e8f7929a19c61"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        792,
+        117
+      ],
+      "sha256": "2c738d2471a71b5f7898c9a168230a9e9f3b1e71bf8d9dd03f7779e44e50ab67",
+      "source_size": [
+        264,
+        39
+      ],
+      "source_sha256": "acdc3f2ae48e119e1c3cff57b58806e1bec3496a7d0dac344a5e8f7929a19c61"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        1656,
+        1344
+      ],
+      "sha256": "99e7b4bcfe03941a64024e8b9b07536d79656564f53deb41ba3852c32fb27b77",
+      "source_size": [
+        552,
+        448
+      ],
+      "source_sha256": "aca302327f72664f5a451e8e7a0148655f11eadddef716b1fbe0bc29d6b046be"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2160,
+        315
+      ],
+      "sha256": "2065ec361abae773516ccbc5bcc1df991a61b4b4f3d7cb936b301b50bca7cca7",
+      "source_size": [
+        720,
+        105
+      ],
+      "source_sha256": "7af7e62299fb1c474a0a3534fa8f1e3a644510230915a999d9ea8898b5da7af5"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2160,
+        315
+      ],
+      "sha256": "2065ec361abae773516ccbc5bcc1df991a61b4b4f3d7cb936b301b50bca7cca7",
+      "source_size": [
+        720,
+        105
+      ],
+      "source_sha256": "7af7e62299fb1c474a0a3534fa8f1e3a644510230915a999d9ea8898b5da7af5"
+    },
+    "Flame3.png": {
+      "scale": 3,
+      "size": [
+        2070,
+        1044
+      ],
+      "sha256": "7fa6c63333083bdc71493605f7e7e88ee96a68a3f642e77c630b669733a5eddd",
+      "source_size": [
+        690,
+        348
+      ],
+      "source_sha256": "44575bae042a71eeba3ba75e6940e6cc79f2fce2dc29b4e895b6653688dba259"
+    },
+    "SSFlame.png": {
+      "scale": 3,
+      "size": [
+        3204,
+        1737
+      ],
+      "sha256": "5f7ad9a7e1fb294db91f1f71ff8a55caf3b2ba8df0b454f59f4154b671b0bc9f",
+      "source_size": [
+        1068,
+        579
+      ],
+      "source_sha256": "a30f2bd0a92379d6a45a0d84eeab6bb6bd81557e9185c9f9278f9a57269ad81b"
+    }
+  },
+  "shot_parts": {
+    "source/boomer_boomerang.png": "48b26951ecf87e9a73a108721f9cf03a9bcdca6598aaf8991c44a8547d68f943",
+    "source/boomer_gold.png": "f1057892de8d2d2f268cd20ec4e45074d0918ef014bcc29c420ed3f9db5c4b2a",
+    "source/boomer_flash.png": "2a3f884e987c0b28d7f04994faa0a98165c733b097d7f3090fa5440287850d46",
+    "source/boomer_blast.png": "fd2cb7518b70e006d34b0b9b41c0e05416cd06eef6eb0a640242236bb6d06098",
+    "source/boomer_blast_special.png": "e3c71cd98ebd28107ee07a3c6e361dfe405f5196709ede8e63821bfb30f5f95f",
+    "source/boomer_cross.png": "d6cd196be22caf1a895a5426a92aa5662f84ed2470c316e839a104a35362837c"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "armor",
+  "frames_json": {
+    "file": "assets/classic/mobiles/armor/frames.json",
+    "sha256": "fcb820c5bc2e9589355ea2a6054e3b8ad58489888ca3b9e195b3a4c43ff50849"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        576,
+        42
+      ],
+      "sha256": "edfb4052ddeae2c28da5601fefcd8396cba8e39fcb4139374dc1931b4b342d45",
+      "source_size": [
+        192,
+        14
+      ],
+      "source_sha256": "ad0ad6dd65bb12c2fdb1fdbad2cb3bc86ba284bf3b02c3ad5f0e87f12f82b359"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        552,
+        36
+      ],
+      "sha256": "2219be9ef7fac09053734aa5b423ed90415ec028515ba3545da4e152582fb4f4",
+      "source_size": [
+        184,
+        12
+      ],
+      "source_sha256": "3c65d1c661b4ea335473b368a6f153f0e4731bb9e42b3ff38175fe935b8f23bb"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        936,
+        480
+      ],
+      "sha256": "4b0720889df883f5eacaa253e9aa8a14a48453b19a2bd8e598560b45a5e684df",
+      "source_size": [
+        312,
+        160
+      ],
+      "source_sha256": "b37325806dbafbae63d6ef4bf4622920df292928259fb9e0eaee446c5e0169e1"
+    },
+    "Bullet1Light.png": {
+      "scale": 3,
+      "size": [
+        576,
+        57
+      ],
+      "sha256": "8a223b16fe1053fa96be560aea3cc2c8172afd60308bca80eaa8d9ffcd10204e",
+      "source_size": [
+        192,
+        19
+      ],
+      "source_sha256": "ebb2f2c7217227c4390b7aa38f745fbb098ed61896b8ac59baad1977dde9d860"
+    },
+    "Bullet2Light.png": {
+      "scale": 3,
+      "size": [
+        768,
+        60
+      ],
+      "sha256": "061e0a3d53e5017f4c3931cac417c930f565d290fe9cab923215f392a21af5d6",
+      "source_size": [
+        256,
+        20
+      ],
+      "source_sha256": "355eeeedee815cfaf2147bf9f60ce714babe43bd0dd16c105beee27e5b30b1f9"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1536
+      ],
+      "sha256": "b07d1e59fea2f8184b1076b9d4853a4b1df04e82fa552a4391ed2a72964f1cb9",
+      "source_size": [
+        768,
+        512
+      ],
+      "source_sha256": "9c985ac15a70e14b61bf5f2e1638ff08bd344e6c4188f319665f4f50729de967"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2106,
+        1488
+      ],
+      "sha256": "ad2aa9a07991a9866fa303d46e09a132130fa260bb34554cacc957b901649a41",
+      "source_size": [
+        702,
+        496
+      ],
+      "source_sha256": "3d0554d51b495ad19dd520ba7180c710aad645eafaa909e52196769c755b8520"
+    },
+    "Flame3.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1920
+      ],
+      "sha256": "56f50e3309fb1021ab77a6f93b8798e48f02f900a506f447e663d17974ee7bb3",
+      "source_size": [
+        768,
+        640
+      ],
+      "source_sha256": "b1f63f8073dc28eff2c211e9efb9a9927e63c63a8d267b52a488373712915a17"
+    }
+  },
+  "shot_parts": {
+    "source/armor_shells.png": "2b8b2fd3d254959687d3c435945b6e36067683ecb919f3eab3b417c748a8b301",
+    "source/armor_missile_opening.png": "5f97ad1dce2caf7d66231ac089aa6a0a424a2986f43f425d543952171a7b4f64",
+    "source/armor_missile_rolling.png": "0daaaa67789c49d841dadd8ee653eb5fff39d1fd2932da0109ef52b16b4f9eeb",
+    "source/armor_lights.png": "753b8fc2d8c7f02ff12a638c40d0b7b1e7124489f8f230c7551ad9b021bd5be7",
+    "source/armor_trico_blast.png": "dd46a064b3847a7aeb7e4fe5eba8664643ff382dcf90e6fec3ec42aaedd47189",
+    "source/armor_blast_special.png": "c3a49f1a7eefa9b4ef3cba1c03e8a95c69a80a60d766a3ef140792801395d417"
+  }
+}

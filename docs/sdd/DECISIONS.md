@@ -2624,3 +2624,8 @@ lotes. As folhas novas seguem a mesma grade, densidade 3× e filtro do corpo, e
 entram só para os mobiles da partida, porque são grandes. Cada quadro de
 explosão mantém a silhueta, a opacidade e a cor de base do original; a arte nova
 entra no desenho interno. Dano, cratera, trajetória, tempos e sons não mudam.
+
+Emenda de 23/12/2026, lote 2: um mobile pode ter tiros novos antes de ter corpo
+novo. A pasta sem `CharacterSpritesheet.png` muda só tiros e explosões. O Nak,
+que tem sprite próprio, usa o mesmo carregador (`BetaArt`). A linha de um pixel
+no rodapé de algumas células nativas não é copiada; os originais ficam intactos.

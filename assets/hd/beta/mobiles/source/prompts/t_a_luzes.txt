@@ -1,0 +1,5 @@
+Use case: HD additive light sprites. Image 1 is the GEOMETRY and COLOR reference: enlarged pixel frames of a tiny projectile sprite of a classic 2D artillery game (Gunbound 2004 style).
+ROW 1, five frames: a rose red glow hugging a rounded nose at the right, trailing four or five soft curved streaks to the LEFT like a comet hood; streak lengths flicker as in image 1.
+ROW 2, five frames: pale warm grey spinning smoke ribbons, a helix seen from the side: crossing X, opening fork, C shape, swoosh, diagonal streak, as in image 1, fraying to the left.
+Polished HD game effect, crisp clean shapes, no pixelation, no banding, no hard outline.
+Create ONE image 1536x1024, exactly 5 columns by 2 rows of equal 307x512 cells, one item centered per cell in the SAME reading order and at the SAME relative scale as image 1, nothing crossing cell borders. Background: perfectly flat solid pure black #000000 everywhere. The art fades cleanly into the black. No grid lines, no frames, no text, no labels, no numbers.

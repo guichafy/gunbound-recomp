@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "nak",
+  "frames_json": {
+    "file": "assets/classic/mobiles/nak/frames.json",
+    "sha256": "b886501c829fcf51b9275744f56f6fc545891c8cb57396aab3564bc74de8af92"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        450,
+        45
+      ],
+      "sha256": "933c39441a2d81ab987e018d636982f418ab04e65c0214c8341f868c07884c80",
+      "source_size": [
+        150,
+        15
+      ],
+      "source_sha256": "7b2d6f2281ab0813f450c815726f6212cb6dfe081dfff81dc853bdd459efdf64"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        744,
+        174
+      ],
+      "sha256": "71249a00734e8efa8f856da7c7a58204cabb5d42c6673b03c467903a4c5cb4c8",
+      "source_size": [
+        248,
+        58
+      ],
+      "source_sha256": "5f266331a957bbc07f74048123d6334b11b3907f66a6ca4f1b990ec70e12a2c7"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        837,
+        84
+      ],
+      "sha256": "b4a89ec52dc3acffe2b93ce1b250d0a67bc89346110f17ce5e78f8b7f4c8a6fe",
+      "source_size": [
+        279,
+        28
+      ],
+      "source_sha256": "8f337e20128c08d8c5d1b4834146a77b4f41becd1d324cda1b6ceb340fa410b0"
+    },
+    "Bullet1Light.png": {
+      "scale": 3,
+      "size": [
+        600,
+        66
+      ],
+      "sha256": "e0c47f1acf8c15e659250584fba2c1fb5117297b9ef579cb6f4313640c23c349",
+      "source_size": [
+        200,
+        22
+      ],
+      "source_sha256": "3c43096bcce26c5553fe9c6b671a933d248ef5f809983459930dbe9f1cb068f0"
+    },
+    "Bullet2Light.png": {
+      "scale": 3,
+      "size": [
+        792,
+        222
+      ],
+      "sha256": "fcf3f1349c929fb67ec8f4fd017b00896005a1dec9b78f0e0ffdd7259f1af376",
+      "source_size": [
+        264,
+        74
+      ],
+      "source_sha256": "2d852063bc9bdcb2ac844aa2da4940536c6fb9bd4c758b5ca1c75d86cd152c89"
+    },
+    "Flame3.png": {
+      "scale": 3,
+      "size": [
+        2760,
+        2760
+      ],
+      "sha256": "20ebe198e26a5f2d1a39a6e3740cf95ee5112f42aa7ec32c06cd553a59ed7840",
+      "source_size": [
+        920,
+        920
+      ],
+      "source_sha256": "b4bacd16d2ac3536e72ee1ab74d211b4df64a1c3142f5d266f53d165d53e5de5"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        768
+      ],
+      "sha256": "a713422218d210e8f03bf844ae090d13a0449abcd83d5292ff0b793fa6510d2a",
+      "source_size": [
+        768,
+        256
+      ],
+      "source_sha256": "ec614b307c02328820967e7cf711a4b25bf13c00568700855ed8091aca592dab"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        768
+      ],
+      "sha256": "a713422218d210e8f03bf844ae090d13a0449abcd83d5292ff0b793fa6510d2a",
+      "source_size": [
+        768,
+        256
+      ],
+      "source_sha256": "ec614b307c02328820967e7cf711a4b25bf13c00568700855ed8091aca592dab"
+    }
+  },
+  "shot_parts": {
+    "source/nak_balls.png": "6272327eb641310e2d5f0823f20db040b4ea657e54a4abb86cf0b6fcd5fd1bad",
+    "source/nak_static.png": "bf483fccbe9b562a1cb51ce74095af04886eb933755bf37590935ba063995afe",
+    "source/nak_mini.png": "24d84dc561854574b58b029cc31b071624fdf9919baeddd48bb23b827acb1c83",
+    "source/nak_blast.png": "477f65fcd2276a42771961445f6dd9d6ea9a316948416808aaa781c57534d392",
+    "source/nak_blast_special.png": "6a44eb7eb3c62a3eb80c33a22a1b3d9b656f6bd9327273b052c2636a91fdb921"
+  }
+}

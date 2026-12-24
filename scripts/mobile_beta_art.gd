@@ -8,8 +8,19 @@ const ATLAS := "CharacterSpritesheet.png"
 static func load_sheet(root: String, kind: String, folder: String, meta: Dictionary, native: Texture2D) -> Texture2D:
 	return validated(root, read_catalog(root), kind, folder, meta, native)
 
+## A mobile may have new shots before its new body.
+static func has_body(root: String) -> bool:
+	return ResourceLoader.exists(root + "/" + ATLAS)
+
 static func read_catalog(root: String) -> Dictionary:
 	return preload("res://scripts/mobile_smooth_art.gd").read_catalog(root)
+
+## Redesigned sheets are always reduced on screen, unlike the nearest native pixels.
+static func canvas(source: Texture2D) -> CanvasTexture:
+	var result := CanvasTexture.new()
+	result.diffuse_texture = source
+	result.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return result
 
 ## The catalog belongs to this mobile and to the frames.json in use.
 static func matches(catalog: Dictionary, kind: String, folder: String) -> bool:
