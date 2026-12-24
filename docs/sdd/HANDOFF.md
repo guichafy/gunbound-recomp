@@ -4,12 +4,13 @@
 
 “New Graphics (beta)”, em Configurações, liga os
 [novos gráficos](MOBILES_HD_BETA.md) do jogo todo. Vem desligada. Hoje cobre o
-corpo de Dragon e Bigfoot e os tiros e as explosões dos 16 mobiles; redesenhos
-futuros devem seguir a mesma opção. Originais, regras e tempos preservados.
+corpo de Dragon, Bigfoot, Armor, Trico e Ice e os tiros e as explosões dos 16
+mobiles; redesenhos futuros devem seguir a mesma opção. Originais, regras e tempos preservados.
 O usuário aprovou o visual em 22/12/2026. Branch `claude/mobiles-hd-beta`,
-PR 89 aberto e CI aprovado em `a2c38dcc`. Pendentes: validação do usuário,
-decisão sobre o corpo dos outros 14 mobiles, Android e CI dos lotes 3 e
-4 de tiros. Os quatro lotes foram aprovados pelo usuário em 23/12/2026.
+PR 89 aberto e CI aprovado em `49291a24`. Os quatro lotes de tiros foram aprovados
+pelo usuário em 23/12/2026. Corpos: lote 1 (Armor, Trico e Ice) entregue, com
+aprovação pendente; faltam 11 mobiles. O corpo novo só carrega para os mobiles que a
+tela desenha (`Game.shown_mobiles`). Pendentes: Android e CI deste lote.
 
 ## Escurecimento do cenário no SS
 

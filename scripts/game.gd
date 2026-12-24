@@ -448,6 +448,8 @@ func begin_loading() -> void:
 		menu.refresh_map(context.map_id)
 	loading_elapsed = 0.0
 	screen = "loading"
+	# The Random card is known here: its body loads behind this screen.
+	apply_mobile_bodies()
 	menu.present_loading()
 	loading_view = LoadingView.new()
 	menu.stage.add_child(loading_view)
@@ -932,14 +934,26 @@ func show_lobby_settings() -> void:
 func show_options() -> void:
 	overlays.show_options(self)
 
-## The optional redesign follows the saved choice (ADR-HD-BETA). Shots and
-## explosions are large, so only the mobiles in the battle hold them.
+## Mobiles whose body the current screen draws; the two room figures may be
+## the Random card, which has its own sprite.
+func shown_mobiles() -> Array:
+	match screen:
+		"match":
+			return model.actors.map(func(actor): return int(actor.vehicle))
+		"loading":
+			return loading_config.participants.map(func(pilot): return int(pilot.vehicle))
+		"menu":
+			return [RoomChoice.RANDOM if player_random else vehicle, RoomChoice.RANDOM if cpu_random else resolved_cpu_id()]
+	return []
+
+## The optional redesign follows the saved choice (ADR-HD-BETA). Its sheets are
+## large: only the mobiles on screen hold the body, and only the ones in the
+## battle hold shots and explosions.
 func apply_mobile_art() -> void:
 	var enabled: bool = options != null and options.new_graphics
 	var fighting: Array = model.actors.map(func(actor): return int(actor.vehicle)) if screen == "match" else []
+	apply_mobile_bodies()
 	for id in sprites:
-		if sprites[id].has_method("set_beta"):
-			sprites[id].set_beta(enabled)
 		if sprites[id].has_method("set_beta_shots"):
 			# The JD crystal is a sheet of the Raon (draw_mines).
 			if id == 7 and 9 in fighting and 7 not in fighting:
@@ -950,6 +964,12 @@ func apply_mobile_art() -> void:
 	var kinds: Array = fighting.map(func(id): return MobileLooks.look(id).kind) if enabled else []
 	weather_art.dragon_sparks.set_art(BetaArt.load_sparks(MobileLooks.by_kind("dragon").beta) if "dragon" in kinds else null)
 	weather_art.lightning_beam_art.set_art(BetaArt.load_effects(MobileLooks.by_kind("lightning").beta).get("Lightning.png") if "lightning" in kinds else null)
+
+func apply_mobile_bodies() -> void:
+	var shown: Array = shown_mobiles() if options != null and options.new_graphics else []
+	for id in sprites:
+		if sprites[id].has_method("set_beta"):
+			sprites[id].set_beta(id in shown)
 
 func apply_options() -> void:
 	apply_mobile_art()
@@ -1021,21 +1041,20 @@ func _draw_classic_front() -> void:
 func draw_room_figures(canvas: Node2D) -> void:
 	if menu == null:
 		return
-	var player_kind := vehicle
-	var cpu_kind := resolved_cpu_id()
+	var shown := shown_mobiles()
+	if shown.is_empty():
+		return
+	var player_kind: int = shown[0]
+	var cpu_kind: int = shown[1]
 	var equipment: Array
 	if screen == "loading":
 		var pilots: Array = loading_config.participants
-		player_kind = pilots[0].vehicle
-		cpu_kind = pilots[1].vehicle
 		equipment = [pilots[0].equipment, pilots[1].equipment]
 	else:
 		equipment = [profile.equipped_set(), profile.catalog.defaults(0)]
-		if player_random:
-			player_kind = RoomChoice.RANDOM
-		if cpu_random:
-			cpu_kind = RoomChoice.RANDOM
-	prepare_sprites([player_kind,cpu_kind])
+	prepare_sprites(shown)
+	# A choice made in the room reaches here through the redraw.
+	apply_mobile_bodies()
 	# The Grub hull light (tank13l) is part of the mobile, here as in the battle;
 	# opening it on this canvas clears the previous redraw.
 	for sprite in sprites.values():

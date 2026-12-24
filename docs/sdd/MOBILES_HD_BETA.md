@@ -8,10 +8,15 @@ salva com as demais. Ela é a chave única dos novos gráficos do jogo: cada
 redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
 criar outra opção. O que não tem arte nova continua com a atual.
 
-Hoje ela cobre o corpo, os tiros e as explosões de Dragon e Bigfoot, e os tiros
-e as explosões dos outros 14 mobiles, que mantêm o corpo original.
+Hoje ela cobre os tiros e as explosões dos 16 mobiles e o corpo de cinco:
+Dragon, Bigfoot, Armor, Trico e Ice. Os outros 11 mantêm o corpo original.
 Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
 filtro. Desligada, devolve os mesmos recursos que estavam em uso.
+
+Cada corpo novo ocupa de 119 a 247 MB de memória de vídeo. Por isso
+`Game.shown_mobiles` diz quais mobiles a tela desenha (os atores da partida, os do
+loading ou as duas figuras da sala) e `Game.apply_mobile_bodies` liga o corpo só
+neles. Lobby e loja não carregam nenhum. A carta Random não tem corpo novo.
 
 `MobileLooks` declara a pasta em `beta`. `mobile_beta_art.gd` valida
 catálogo, hash do `frames.json`, grade e tamanho. Qualquer divergência
@@ -119,6 +124,28 @@ próprio giro. O desenho limpo volta a cada quadro no ângulo dele.
 Explosões do lote 1: seis fases por explosão. Nos quadros entre elas, uma fase se
 deforma na outra. A silhueta, a opacidade e a cor de base seguem cada quadro nativo.
 
+## Corpos por poses-chave
+
+Pedido de 23/12/2026: o corpo dos 14 mobiles restantes, em lotes pequenos com
+aprovação. Lote 1: Armor, Trico e Ice. O montador está em `source/tools/corpos/`,
+as imagens em `source/corpos/` e os pedidos em `source/prompts/corpo_*.txt`.
+
+1. O GPT Images redesenha o quadro inicial (mestre) e 60 poses do próprio mobile,
+   em cinco folhas de 12. O mestre acompanha cada pedido para manter a identidade.
+   As poses são escolhidas para cobrir bem os quadros; a última folha é escolhida à
+   mão, olhando o resultado.
+2. Cada quadro nativo recebe a pose mais parecida, deformada pelo movimento medido
+   entre os dois desenhos originais. Trocar de pose tem custo, maior em momentos
+   quietos, para não haver pulo.
+3. Onde uma parte ainda difere (olho, canhão, cauda), ela vem de outra pose.
+4. A silhueta é limitada pela nativa. Fumaça e respingos que nenhuma pose tem são o
+   original ampliado com suavidade.
+5. Poses do GPT que divergiram do original (olho fechado onde há pupila, arma ou
+   viseira fora do lugar) foram vetadas (`VETO` em `monta.py`).
+
+`pulos.py` compara a mudança entre quadros vizinhos: 0,068 no Armor novo contra 0,070
+no original, 0,071 contra 0,071 no Trico e 0,069 contra 0,074 no Ice.
+
 ## Origem da arte
 
 O usuário autorizou o envio dos sprites nativos de Dragon e Bigfoot e da
@@ -148,7 +175,7 @@ permitiu medir. A de trás acompanha a da frente.
   2560×1440 e quadro útil de 2304×1440. Imagens em `docs/mobiles-hd-beta/`.
 - App macOS exportado e assinado no worktree. O beta liga a partir do PCK e o
   smoke do pacote passou. Esse app não contém mudanças ainda sem commit de outras frentes.
-- Memória de vídeo: cerca de 277 MB a mais com a opção ligada no desktop.
+- Memória de vídeo na época: cerca de 277 MB a mais com a opção ligada no desktop.
 
 ## Validação dos tiros (23/12/2026)
 
@@ -195,10 +222,24 @@ Lote 4, no mesmo dia:
 - Carga e memória dos tiros: Ice 208 ms e 130 MB; Turtle 139 ms e 85 MB; Raon 134 ms
   e 58 MB; Grub 274 ms e 137 MB. Ao desligar, sobraram até 10 MB no Ice, no mesmo quadro.
 
+Corpos, lote 1 (Armor, Trico e Ice), no mesmo dia:
+
+- 21 suítes curtas, 7198 verificações, sem falhas; 745 em `test_mobiles_hd_beta`.
+  Os seis testes do manifesto de assets também passaram.
+- Sala e batalha em 2560×1440 (`tests/capture_mobiles_hd_beta.gd -- 4 5 <pasta>`).
+  Recortes em 100% em `corpo-armor.png`, `corpo-trico.png` e `corpo-ice.png`
+  (acima, atual; abaixo, novo).
+- Carga e memória do corpo: Bigfoot 209 ms e 123 MB; Armor 277 ms e 247 MB; Trico
+  251 ms e 126 MB; Ice 234 ms e 119 MB; Dragon 277 ms e 154 MB. Com a opção ligada,
+  escolher na sala um mobile de corpo novo tem essa pausa.
+- Na batalha Armor contra Trico, a opção ligada somou 555 MB, com corpos e tiros.
+
 ## Limites
 
 - É uma interpretação nova, não uma versão mais nítida do mesmo desenho.
-- Piloto, avatares e o corpo dos outros 14 mobiles continuam pixelados.
+- Piloto, avatares, retratos da sala e o corpo dos outros 11 mobiles continuam pixelados.
+- Nos saltos com fumaça do Armor, a fumaça passa menos sobre o casco que no original.
+- O escapamento do Armor fica levemente torto em alguns quadros de dano e do SS.
 - As runas do círculo do Mage são uma leitura aproximada: o original não tem
   pixels suficientes para definir cada símbolo.
 - O chifre do filhote é sempre branco; no original ele é preto e amarelo ao sair do portal.
