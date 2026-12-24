@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://heh8pkuymhmt"
+path="res://.godot/imported/room_settings_ok.webp-5dab3db7f7e5f211edc5ae1d369ef855.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/classic/room/settings/room_settings_ok.webp"
+dest_files=["res://.godot/imported/room_settings_ok.webp-5dab3db7f7e5f211edc5ae1d369ef855.image"]
+
+[params]
+

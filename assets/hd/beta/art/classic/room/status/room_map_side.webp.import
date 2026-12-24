@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dgi3cd3rp6wgd"
+path="res://.godot/imported/room_map_side.webp-803cf53fe99e0de7767af306bb9a5ee5.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/classic/room/status/room_map_side.webp"
+dest_files=["res://.godot/imported/room_map_side.webp-803cf53fe99e0de7767af306bb9a5ee5.image"]
+
+[params]
+

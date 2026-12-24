@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://74j6tk5tiie3"
+path="res://.godot/imported/CharacterSpritesheet.webp-beb0f0626057eb55253e7726df3be636.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/openbound/random/CharacterSpritesheet.webp"
+dest_files=["res://.godot/imported/CharacterSpritesheet.webp-beb0f0626057eb55253e7726df3be636.image"]
+
+[params]
+

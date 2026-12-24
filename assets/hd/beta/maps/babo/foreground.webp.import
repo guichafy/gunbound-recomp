@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cq2u0cl7tjbd7"
+path="res://.godot/imported/foreground.webp-d8fe71a4eaa84b5fc21bb3fac1c513dc.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/maps/babo/foreground.webp"
+dest_files=["res://.godot/imported/foreground.webp-d8fe71a4eaa84b5fc21bb3fac1c513dc.image"]
+
+[params]
+

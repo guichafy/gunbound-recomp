@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dixmri4nmrwv4"
+path="res://.godot/imported/CrosshairFrame.webp-6f0a3a140e23723163b410db27514d5d.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/openbound/hud/CrosshairFrame.webp"
+dest_files=["res://.godot/imported/CrosshairFrame.webp-6f0a3a140e23723163b410db27514d5d.image"]
+
+[params]
+

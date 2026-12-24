@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://8hj362kfkuwn"
+path="res://.godot/imported/MatchStatus.webp-5de7ec640935d5ac5972a9c29f7edc5e.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/xfs/items/MatchStatus.webp"
+dest_files=["res://.godot/imported/MatchStatus.webp-5de7ec640935d5ac5972a9c29f7edc5e.image"]
+
+[params]
+

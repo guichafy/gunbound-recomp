@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://iqu1okah0vrr"
+path="res://.godot/imported/foreground.webp-42ab6f44745a8c20cbc787553269fef7.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/maps/star/foreground.webp"
+dest_files=["res://.godot/imported/foreground.webp-42ab6f44745a8c20cbc787553269fef7.image"]
+
+[params]
+

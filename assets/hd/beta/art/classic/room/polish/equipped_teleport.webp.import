@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cgbbh36dv1t5x"
+path="res://.godot/imported/equipped_teleport.webp-dfbe3a08a8d64a4b26c0fdc2daf6b9f2.image"
+
+[deps]
+
+source_file="res://assets/hd/beta/art/classic/room/polish/equipped_teleport.webp"
+dest_files=["res://.godot/imported/equipped_teleport.webp-dfbe3a08a8d64a4b26c0fdc2daf6b9f2.image"]
+
+[params]
+
