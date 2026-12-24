@@ -1580,7 +1580,7 @@ func resume_platform() -> void:
 		card.z_index=100
 		root.add_child(card)
 		var shade := ColorRect.new()
-		shade.size=card.size
+		Scenery.veil(shade, fills_window())
 		shade.color=Color(0.01,0.03,0.06,0.8)
 		card.add_child(shade)
 		ui.button(card,"Retomar",Vector2(440,320),Vector2(400,96),confirm_platform_resume,true)

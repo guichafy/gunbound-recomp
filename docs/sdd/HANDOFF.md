@@ -10,7 +10,9 @@ o PR 93. [Imagens](DESIGN_SYSTEM.md#tela-inteira).
 Local, no macOS: 24 suítes curtas com 4.538 verificações e 6 testes Python, sem
 falhas. Capturas em 16:10, 16:9 e 20:9. Com a opção desligada, nove telas
 comparadas com a versão anterior ficaram iguais, exceto o cursor de texto.
-Pendentes: CI, Android com a opção ligada em tela larga, Linux e aceite visual.
+O layout do Android em 20:9 foi simulado no computador; o véu de “Resume” agora
+cobre também as laterais.
+Pendentes: CI, Android físico, Linux e aceite visual.
 O app instalado não foi atualizado. A batalha mantém faixas pretas em 16:9.
 
 ## Design system e arte nova do jogo todo — REQ-DS-1 a REQ-DS-4

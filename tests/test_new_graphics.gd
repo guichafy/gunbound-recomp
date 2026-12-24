@@ -173,6 +173,11 @@ func check_scene() -> void:
 		check((window.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND) == wide, "The room uses the whole window: %s" % shape)
 		check(area.grow(0.6).encloses(Rect2(0, 0, 1280, 800)) and absf(area.get_center().x - 640.0) < 1.0, "The stage stays whole and centred: %s" % shape)
 	window.size = opened
+	scene.resume_platform()
+	var card: Control = scene.root.get_node("PlatformResume")
+	check(card.get_child(0).size == Scenery.VEIL.size, "The resume veil covers the wide scenery")
+	card.free()
+	scene.lifecycle.confirm_resume()
 	check(sizes(scene.hud.textures) == hud, "HUD images keep their logical size")
 	check(sizes(scene.item_art.textures) == items, "Item images keep their logical size")
 	scene.opening = 0
