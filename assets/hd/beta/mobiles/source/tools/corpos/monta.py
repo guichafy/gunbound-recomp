@@ -60,11 +60,15 @@ def caminho(us,E):
     return J
 _fum=fumaca
 # mobiles sem fumaca no corpo: a borda macia do original nao e efeito
-LIMPO=('turtle','boomer','asate')
+LIMPO=('turtle','boomer','asate','raon','jd','lightning','aduka')
 # trechos com brilho dourado, tinta laranja da carga ou destroco escuro
-COR=dict(knight=[(248,288)],asate=[(175,185),(330,350)],boomer=[(180,190)],turtle=[(184,189)])
+COR=dict(knight=[(248,288)],asate=[(175,185),(330,350)],boomer=[(180,190)],turtle=[(184,189)],
+    raon=[(186,191),(320,330)],jd=[(91,111),(171,191),(191,211),(271,281)],lightning=[(175,195)],aduka=[(210,230)])
+# esferas translucidas que nenhuma pose do jogo usa: o original ampliado, sem redesenho
+ORIG=dict(jd=(423,448),lightning=(420,445))
 def quadro(a):
     i,j,ms=a; nat=C[i]; fumaca=(lambda q:0.) if NOME in LIMPO else _fum; n=pre(solido(nat,6),T,.9); ms=ms.astype(np.float32)/255; L=[(j,None)]; r0=ms[j].copy()
+    if NOME in ORIG and ORIG[NOME][0]<=i<ORIG[NOME][1]: return i,cv2.resize(pre(nat,S,.75),(W0*D3,H0*D3),interpolation=cv2.INTER_AREA).clip(0,1),(0.,[j])
     # mosaico: onde a chave principal erra, usa a regiao de outra chave ja levada ao mesmo quadro
     for _ in range(3):
         if r0.max()<.30 or fumaca(nat)>.12 or i in SEM.get(NOME,[]): break
@@ -94,10 +98,15 @@ def quadro(a):
         # brilho e cor que mudam aos poucos: a parte suave da luz vem do original
         g=lambda q:cv2.GaussianBlur(q,(0,0),S*1.6); w=np.maximum(g(o[...,3:]),.15); w=w[...,None] if w.ndim==2 else w; d=(g(full[...,:3])-g(r[...,:3]))/w; r=r.copy(); r[...,:3]=np.clip(r[...,:3]+d*r[...,3:],0,r[...,3:])
     return i,cv2.resize(r,(W0*D3,H0*D3),interpolation=cv2.INTER_AREA).clip(0,1),(float(r0.max()),[q for q,_ in L])
+# marrom da esteira do Lightning: o GPT o fez avermelhado; volta ao tom medido no original
+TOM=dict(lightning=(66/92,43/45,33/26))
+def tom(k,b):
+    if k not in TOM: return b
+    p=b[...,:3].astype(np.float32); w=np.clip((p[...,0]-p[...,2]-10)/14,0,1)*np.clip((p[...,0]-p[...,1]-4)/8,0,1); b=b.copy(); b[...,:3]=(p*(1+w[...,None]*(np.float32(TOM[k])-1))).clip(0,255); return b
 def desmul(o): al=o[...,3:]; return (np.dstack([np.where(al>1/512,o[...,:3]/np.maximum(al,1e-6),0),al]).clip(0,1)*255+.5).astype(np.uint8)
 # saltos com fumaca: a pose vem de um vizinho limpo
 # poses do GPT que divergem do original (olho, arma ou viseira): nao entram em nenhum quadro
-VETO=dict(boomer=[2,3,37,38,39],turtle=[22,37,41],trico=[5,13,35],ice=[14,15,16,17,18,33,41],armor=[3,4,20,22,35])
+VETO=dict(boomer=[2,3,37,38,39],turtle=[22,37,41],trico=[5,13,35],ice=[14,15,16,17,18,33,41],armor=[3,4,20,22,35],aduka=[52,53],jd=[3,9,10,11,12,18,34,35,36,41,42,65,67,69,70,71,72],lightning=[*range(61,73)],raon=[*range(15,30),*range(42,50),73,74])
 # pose que so vale em um trecho (boca vermelha do SS) e quadros sem mosaico (respingo que virava mancha)
 TRECHO=dict(armor={24:(440,450)})
 SEM=dict(boomer=[240,241],armor=[423])
@@ -125,5 +134,5 @@ if __name__=='__main__':
         for i,o,x in p.imap_unordered(quadro,[(i,J[i],Mp[i]) for i in us],chunksize=4): R[i]=desmul(o); e.append((x[0],i,x[1]))
     Cn=20; big=np.zeros((-(-len(C)//Cn)*H0*D3,Cn*W0*D3,4),np.uint8)
     for i,r in u.items(): y,x=i//Cn*H0*D3,i%Cn*W0*D3; big[y:y+H0*D3,x:x+W0*D3]=R[r]
-    cv2.imwrite(f'out/{k}.png',cv2.cvtColor(big,cv2.COLOR_RGBA2BGRA)); pickle.dump(J,open(f'out/{k}_caminho.pkl','wb')); e.sort(reverse=True)
+    cv2.imwrite(f'out/{k}.png',cv2.cvtColor(tom(k,big),cv2.COLOR_RGBA2BGRA)); pickle.dump(J,open(f'out/{k}_caminho.pkl','wb')); e.sort(reverse=True)
     print(k,big.shape,'erro medio',round(float(np.mean([E[i][J[i]] for i in us])),3),'trocas',sum(J[a]!=J[b] for a,b in zip(us,us[1:])),'mosaicos',sum(len(x[2])>1 for x in e),'piores',[(round(x,2),i) for x,i,_ in e[:16]])

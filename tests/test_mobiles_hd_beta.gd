@@ -6,7 +6,7 @@ const Options = preload("res://scripts/options.gd")
 const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 const Looks = preload("res://scripts/mobile_looks.gd")
 const FOLDER := "res://.tools/hd-beta"
-const BETA_IDS := [2, 4, 5, 6, 10, 11, 12, 14, 15]
+const BETA_IDS := [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16]
 # Mobiles whose shots and explosions already have new art, with or without a new body.
 const SHOT_IDS := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 # Effects drawn by code that also have new art.
