@@ -22,7 +22,18 @@ func run() -> void:
 		scene.sprites.clear()
 		smoke.check_media()
 		check(smoke.failures == 0 and scene.sprites.is_empty(), "Lazy media check leaves Android sprite cache untouched")
+		scene.options.new_graphics = false
+		scene.sound = load("res://scripts/sound.gd").new()
+		scene.sound.muted = true
+		DirAccess.make_dir_recursive_absolute(temporary.get_base_dir())
+		root.add_child(scene)
+		scene.set_process(false)
+		await smoke.check_new_graphics()
+		check(smoke.failures == 0, "Smoke exercises the new graphics and restores the original art")
+		var playbacks := audio_playbacks(scene.sound)
+		root.remove_child(scene)
 		scene.free()
+		await await_audio_release(playbacks)
 	else:
 		check(false, "runtime smoke supplies argument validation")
 	smoke.free()

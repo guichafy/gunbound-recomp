@@ -91,7 +91,8 @@ acrescenta componente, maior muda ou remove nomes.
 
 `test_new_graphics` confere a troca, os tamanhos, a colisão, os avatares e o
 retorno à sala original. `test_new_graphics_assets` falha se uma imagem ativa
-ficar sem versão nova. Os resultados estão no [HANDOFF](HANDOFF.md).
+ficar sem versão nova. O smoke dos pacotes liga a opção em lobby, sala, loja e
+partida no macOS, no Windows e no emulador Android do CI. Os resultados estão no [HANDOFF](HANDOFF.md).
 
 - Os originais ocupam memória junto com a arte nova em algumas telas. No
   computador, a opção soma cerca de 300 MB de textura no lobby e 700 MB na partida.
