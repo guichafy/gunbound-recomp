@@ -1,10 +1,22 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Design system e arte nova do jogo todo — REQ-DS-1 a REQ-DS-4
+
+“New Graphics (beta)” agora troca a arte de todas as telas, dos mapas e dos
+avatares, sem mudar composição nem regra. [Contrato e imagens](DESIGN_SYSTEM.md);
+skill `gunbound-design-system`; ADR-170 a ADR-173. Branch `claude/design-system`.
+Na GPU do macOS, 40 telas e 11 efeitos foram capturados nos dois modos em
+24/12/2026. Resultados locais: 26.759 verificações em
+69 suítes curtas e 27 testes Python, sem falhas. Um pacote de teste do macOS
+carregou as 662 imagens novas.
+Pendentes: bateria completa e partidas no CI, Android físico, Windows e Linux com
+a opção ligada, atualização do app do macOS e aceite visual.
+
 ## Novos gráficos em beta
 
 “New Graphics (beta)”, em Configurações, liga os
-[novos gráficos](MOBILES_HD_BETA.md) do jogo todo. Vem desligada. Hoje cobre o
-corpo, os tiros e as explosões dos 16 mobiles; redesenhos futuros devem seguir a mesma opção. Originais, regras e tempos preservados.
+[novos gráficos](MOBILES_HD_BETA.md) do jogo todo. Vem desligada. Esta seção cobre o
+corpo, os tiros e as explosões dos 16 mobiles. Originais, regras e tempos preservados.
 O usuário aprovou o visual em 22/12/2026. Branch `claude/mobiles-hd-beta`,
 PR 89 aberto e CI aprovado em `b0860564`. Os quatro lotes de tiros foram aprovados
 pelo usuário em 23/12/2026. Corpos: lotes 1 (Armor, Trico e Ice),

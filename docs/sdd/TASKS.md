@@ -1,5 +1,16 @@
 # Entregas e próximos trabalhos
 
+## Design system e arte nova do jogo todo — REQ-DS-1 a REQ-DS-4 (24/12/2026)
+
+- [x] Tokens, fonte, componentes, catálogo e carregador único.
+- [x] Lobby, sala, configurações, loja, loading e resultado.
+- [x] HUD, itens, clima, Thor, Jewel, patentes, partículas e 11 mapas.
+- [x] Avatares HD com o balanço do cliente e 28 retratos que faltavam.
+- [x] Teste que impede imagem ativa sem versão nova e skill do projeto.
+- [ ] Bateria completa e partidas no CI.
+- [ ] Android físico, Windows e Linux com a opção ligada.
+- [ ] Aceite visual do usuário.
+
 ## Escurecimento do cenário no SS
 
 - [x] REQ-19/20/44/45. Confirmar a [composição do SS](SS_SKY.md) com

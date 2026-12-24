@@ -1355,7 +1355,7 @@ para o jogo todo, não só para Dragon e Bigfoot.
 2. Desligada, o jogo usa exatamente a arte anterior. Nenhum original é alterado.
 3. Uma única opção liga toda arte nova que existir. O que ainda não foi
    redesenhado continua com a arte atual. Hoje mudam os tiros e as explosões dos
-   16 mobiles e o corpo dos 16. Piloto e avatares continuam como estão.
+   16 mobiles e o corpo dos 16. As demais telas entram por REQ-DS-1 a REQ-DS-4.
 4. Grade, pivôs, contato, piloto, tempos EPA, física, dano e CPU são os mesmos nos dois modos.
 5. Arquivo ausente ou divergente do catálogo mantém o desenho original do mobile.
 6. Tiros e explosões novos usam a mesma grade, os mesmos quadros e a mesma
@@ -1371,3 +1371,17 @@ para o jogo todo, não só para Dragon e Bigfoot.
    fica na memória de vídeo.
 10. A luz do casco de Nak e Grub (`CharacterSpritesheetLight.png`) acompanha o corpo
    novo, na mesma grade e com a mesma soma. Sem ela, a luz original continua em uso.
+
+## Design system e arte nova do jogo todo — REQ-DS-1 a REQ-DS-4 (24/12/2026)
+
+Contrato em [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Vale com “New Graphics (beta)”.
+
+- **REQ-DS-1.** Toda imagem que o jogo desenha tem versão nova com o mesmo
+  tamanho lógico, a mesma composição e a mesma posição. Exceções ficam no teste
+  de cobertura, com o motivo.
+- **REQ-DS-2.** Janelas desenhadas por código usam os componentes e os valores
+  de `assets/design/tokens.json`, que tem versão.
+- **REQ-DS-3.** Desligada, a opção devolve a arte anterior sem reiniciar o jogo.
+  Os originais não mudam. A troca não ocorre no meio da partida.
+- **REQ-DS-4.** Colisão, física, CPU, perfil, preços e tempos são iguais nos dois
+  modos. Os avatares balançam no ritmo medido no cliente.
