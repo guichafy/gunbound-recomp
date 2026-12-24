@@ -1375,7 +1375,9 @@ Ver ORIGINAL_MAGE_BIGFOOT.md e ADR-089; composição dos lasers Mage permanece a
 - [x] Tiros e explosões do Bigfoot (lote 1), ligados só durante a partida.
 - [x] Tiros, faíscas, filhotes e explosões do Dragon (lote 1).
 - [x] Bombas e explosões do Bigfoot refeitas com fases em alta resolução.
-- [ ] Aprovação do lote 1 pelo usuário; depois, lotes 2 a 4 (14 mobiles).
+- [x] Aprovação do lote 1 pelo usuário.
+- [x] Tiros e explosões de Armor, Trico, Boomer e Nak (lote 2).
+- [ ] Aprovação do lote 2 pelo usuário; depois, lotes 3 e 4 (10 mobiles).
 - [ ] Decidir sobre o corpo dos outros 14 mobiles e o piloto.
 - [x] Bateria completa e partidas no CI (PR 89, `a2c38dcc`, opção desligada nas partidas).
 - [ ] Android com a opção ligada.

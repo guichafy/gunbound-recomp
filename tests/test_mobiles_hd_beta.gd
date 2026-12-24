@@ -7,6 +7,8 @@ const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 const Looks = preload("res://scripts/mobile_looks.gd")
 const FOLDER := "res://.tools/hd-beta"
 const BETA_IDS := [2, 14]
+# Mobiles whose shots and explosions already have new art, with or without a new body.
+const SHOT_IDS := [2, 3, 4, 5, 6, 14]
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
@@ -44,9 +46,10 @@ func check_sprites() -> void:
 	for id in sprites:
 		var sprite = sprites[id]
 		if id not in BETA_IDS:
-			check(str(Looks.look(id).get("beta", "")).is_empty(), "Mobile %d has no beta art" % id)
+			check(str(Looks.look(id).get("beta", "")).is_empty() == (id not in SHOT_IDS), "Mobile %d declares beta art only with new shots" % id)
 			if sprite.has_method("set_beta"):
 				var same: Texture2D = sprite.texture
+				check(not BetaArt.has_body(str(Looks.look(id).get("beta", ""))), "Mobile %d has no new body" % id)
 				sprite.set_beta(true)
 				check(sprite.texture == same and not sprite.beta, "Mobile %d ignores the beta" % id)
 			continue
@@ -73,39 +76,58 @@ func check_sprites() -> void:
 		check(not sprite.beta and sprite.texture == texture and sprite.paint_texture == paint and sprite.density == density, "Mobile %d returns to the same original" % id)
 
 func check_shots() -> void:
-	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites([2, 5, 14])
-	sprites[5].set_beta_shots(true)
-	check(sprites[5].beta_shots.is_empty(), "Mobile 5 has no new shots yet")
-	for id in BETA_IDS:
+	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites(SHOT_IDS + [7])
+	sprites[7].set_beta_shots(true)
+	check(sprites[7].beta_shots.is_empty(), "Mobile 7 has no new shots yet")
+	for id in SHOT_IDS:
 		check_mobile_shots(id, sprites[id])
+	# Same client explosion: both mobiles share the art.
+	for name in ["Flame1.png", "Flame2.png"]:
+		check(FileAccess.get_sha256(str(Looks.look(4).beta) + "/" + name) == FileAccess.get_sha256(str(Looks.look(5).beta) + "/" + name), "Armor and Trico share %s" % name)
 	check_sparks()
+
+## Sheets drawn as shots or explosions. The body sheets are not among them, and
+## the client never publishes the Armor SSFlame.
+func shot_sheets(kind: String, sprite) -> Array:
+	var names: Array = sprite.meta.sheets.keys()
+	for body in ["CharacterSpritesheet.png", "CharacterSpritesheetLight.png"]:
+		names.erase(body)
+	if kind == "armor":
+		names.erase("SSFlame.png")
+		for weapon in 3:
+			check(sprite.effect_sheets({"weapon": weapon}) == ["Flame%d.png" % (weapon + 1)], "Armor shot %d draws only its own explosion" % weapon)
+	return names
 
 func check_mobile_shots(id: int, sprite) -> void:
 	var kind := str(Looks.look(id).kind)
+	var folder := "res://assets/classic/mobiles/" + kind
 	var root_folder := str(Looks.look(id).beta)
 	var catalog := BetaArt.read_catalog(root_folder)
+	var names := shot_sheets(kind, sprite)
 	var before := {}
-	for name in sprite.meta.sheets:
+	for name in names:
 		before[name] = [sprite._optional_cached(name), sprite.sheet_density.get(name, 1.0), sprite.cell_frame(name, 3)]
-	check(catalog.sheets.keys().size() == sprite.meta.sheets.size(), "Every %s shot and explosion has new art" % kind)
+	check(catalog.sheets.keys().size() == names.size() and names.all(func(name): return catalog.sheets.has(name)), "Every %s shot and explosion has new art" % kind)
+	var capacity := [0, 1, 2].map(func(weapon): return sprite.effect_capacity(weapon))
 	sprite.set_beta_shots(true)
-	for name in sprite.meta.sheets:
+	for name in names:
 		var art: CanvasTexture = sprite._optional_cached(name)
 		check(art.diffuse_texture.resource_path == root_folder + "/" + name and art.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS and art.diffuse_texture.get_image().has_mipmaps(), "%s %s uses the redesign" % [kind, name])
 		var frame: Array = sprite.cell_frame(name, 3)
 		var old: Rect2 = before[name][2][0]
 		check(frame[1] == before[name][2][1] and Rect2(frame[0].position / BetaArt.DENSITY, frame[0].size / BetaArt.DENSITY).is_equal_approx(Rect2(old.position / before[name][1], old.size / before[name][1])), "%s %s keeps the native cell and origin" % [kind, name])
-		check(FileAccess.get_sha256(root_folder + "/" + name) == catalog.sheets[name].sha256 and FileAccess.get_sha256(sprite.asset_folder + "/" + name) == catalog.sheets[name].source_sha256, "%s %s records both sheets" % [kind, name])
+		check(FileAccess.get_sha256(root_folder + "/" + name) == catalog.sheets[name].sha256 and FileAccess.get_sha256(folder + "/" + name) == catalog.sheets[name].source_sha256, "%s %s records both sheets" % [kind, name])
+	check(capacity == [0, 1, 2].map(func(weapon): return sprite.effect_capacity(weapon)), "%s explosions keep their duration" % kind)
 	sprite.set_beta_shots(false)
-	check(before.keys().all(func(name): return sprite._optional_cached(name) == before[name][0] and sprite.sheet_density.get(name, 1.0) == before[name][1]), "Turning it off returns the same shot art")
+	check(names.all(func(name): return sprite._optional_cached(name) == before[name][0] and sprite.sheet_density.get(name, 1.0) == before[name][1] and sprite.cell_frame(name, 3) == before[name][2]), "Turning it off returns the same %s shot art" % kind)
 	for change in [{"scale": 4}, {"size": [1, 1]}, {"source_size": [1, 1]}]:
 		var broken: Dictionary = catalog.duplicate(true)
 		broken.sheets["Flame1.png"].merge(change, true)
-		var loaded := BetaArt.validated_shots(root_folder, broken, kind, sprite.asset_folder, sprite.meta)
+		var loaded := BetaArt.validated_shots(root_folder, broken, kind, folder, sprite.meta)
 		check(not loaded.has("Flame1.png") and loaded.size() == before.size() - 1, "Another %s keeps only that sheet original" % change.keys()[0])
 	var foreign: Dictionary = catalog.duplicate(true)
 	foreign.kind = "mage"
-	check(BetaArt.validated_shots(root_folder, foreign, kind, sprite.asset_folder, sprite.meta).is_empty() and BetaArt.validated_shots(root_folder, {}, kind, sprite.asset_folder, sprite.meta).is_empty(), "A foreign or missing catalog keeps every shot original")
+	check(BetaArt.validated_shots(root_folder, foreign, kind, folder, sprite.meta).is_empty() and BetaArt.validated_shots(root_folder, {}, kind, folder, sprite.meta).is_empty(), "A foreign or missing catalog keeps every shot original")
 
 func check_sparks() -> void:
 	var sparks = load("res://scripts/dragon_sparks.gd").new()
@@ -190,6 +212,15 @@ func check_scene() -> void:
 	scene.apply_options()
 	scene.show_menu()
 	check(scene.sprite_for(2).beta_shots.is_empty() and scene.sprite_for(2).beta, "Back in the room the shots are released")
+	for pair in [[3, 4], [5, 6]]:
+		scene.vehicle = pair[0]
+		scene.cpu_vehicle = pair[1]
+		scene.show_menu()
+		scene.start_match()
+		check(pair.all(func(id): return not scene.sprite_for(id).beta_shots.is_empty()), "The battle loads the new shots of %s" % str(pair))
+		check(scene.sprite_for(2).beta_shots.is_empty(), "Mobiles outside the battle hold no new shots")
+	scene.show_menu()
+	check(SHOT_IDS.all(func(id): return scene.sprite_for(id).beta_shots.is_empty()), "Back in the room no shot stays loaded")
 	var playbacks := audio_playbacks(scene.sound)
 	scene.free()
 	await await_audio_release(playbacks)

@@ -35,11 +35,16 @@ const SHOT_FPS := 20.0
 const LEGACY := "res://assets/openbound/nak"
 const FOLDER := "res://assets/classic/mobiles/nak"
 const NativeBallistics = preload("res://scripts/classic_ballistics.gd")
+const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 const IceEffects = preload("res://scripts/ice_effects.gd")
 
 var meta: Dictionary = {}
 var bullets: Array = []
 var lights: Array = []
+# Shots and explosions of the optional redesign (ADR-HD-BETA): the previous
+# textures while it is on, and the pixels per native pixel of each sheet.
+var beta_shots: Dictionary = {}
+var sheet_density: Dictionary = {}
 # bullet3nl/sl are light layers: 0x458690 publishes them to BulletTexture2, which
 # 0x4c3020 draws SRCALPHA/ONE after the BulletTexture1 bodies (ADR-154).
 var glow = preload("res://scripts/additive_sprite_art.gd").new()
@@ -60,6 +65,36 @@ func _init() -> void:
 		lights.append(pixel_texture(load(FOLDER + "/%s.png" % name)))
 	if ResourceLoader.exists(FOLDER + "/CharacterSpritesheetLight.png"):
 		hull_light = pixel_texture(load(FOLDER + "/CharacterSpritesheetLight.png"))
+
+## Same contract as ClassicSprite: the scene asks only for the mobiles in the
+## battle, and turning it off restores each previous texture.
+func set_beta_shots(enabled: bool) -> void:
+	if enabled != beta_shots.is_empty():
+		return
+	if not enabled:
+		for name in beta_shots:
+			_set_sheet_texture(name, beta_shots[name])
+		beta_shots = {}
+		sheet_density = {}
+		return
+	var sheets := BetaArt.load_shots(str(preload("res://scripts/mobile_looks.gd").by_kind("nak").beta), "nak", FOLDER, meta)
+	for name in sheets:
+		beta_shots[name] = _optional_cached(name)
+		_set_sheet_texture(name, BetaArt.canvas(sheets[name]))
+		sheet_density[name] = BetaArt.DENSITY
+
+## Shot, light or explosion list that draws the sheet: "Bullet2Light.png" is lights[1].
+func _sheet_list(name: String) -> Array:
+	return effects if name.begins_with("Flame") else (lights if name.contains("Light") else bullets)
+
+func _sheet_slot(name: String) -> int:
+	return int(name.trim_prefix("Flame").trim_prefix("Bullet").left(1)) - 1
+
+func _optional_cached(name: String) -> CanvasTexture:
+	return _sheet_list(name)[_sheet_slot(name)]
+
+func _set_sheet_texture(name: String, art: CanvasTexture) -> void:
+	_sheet_list(name)[_sheet_slot(name)] = art
 
 func rider_offset(frame: int) -> Vector2:
 	return super.rider_offset(frame) + RIDER_ADJUST
@@ -117,7 +152,8 @@ func cell_frame(name: String, index: int) -> Array:
 	var info := sheet(name)
 	var cell := Vector2(info.cell[0], info.cell[1])
 	var columns := int(info.columns)
-	var source := Rect2(Vector2(index % columns, int(index / columns)) * cell, cell)
+	var texels := float(sheet_density.get(name, 1.0))
+	var source := Rect2(Vector2(index % columns, int(index / columns)) * cell * texels, cell * texels)
 	return [source, Rect2(-Vector2(info.origin[0], info.origin[1]), cell)]
 
 func begin_projectiles(view: Node2D) -> void:

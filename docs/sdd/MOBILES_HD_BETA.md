@@ -8,7 +8,8 @@ salva com as demais. Ela é a chave única dos novos gráficos do jogo: cada
 redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
 criar outra opção. O que não tem arte nova continua com a atual.
 
-Hoje ela cobre o corpo, os tiros e as explosões de Dragon e Bigfoot.
+Hoje ela cobre o corpo, os tiros e as explosões de Dragon e Bigfoot, e os tiros
+e as explosões de Armor, Trico, Boomer e Nak, que mantêm o corpo original.
 Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
 filtro. Desligada, devolve os mesmos recursos que estavam em uso.
 
@@ -32,8 +33,8 @@ textura e densidade e, ao desligar, devolve o que havia antes (no Bigfoot, a
 suavização 4× da ADR-115). `Game.apply_mobile_art` liga os tiros só para os
 mobiles da partida.
 
-Toda a arte é do GPT Images (nove imagens, em `source/`). O montador está em
-`source/tools/tiros/`.
+A arte é do GPT Images (nove imagens no lote 1 e 22 no lote 2, em `source/`),
+salvo onde está dito abaixo. O montador está em `source/tools/tiros/`.
 
 Bigfoot, oito folhas:
 
@@ -52,7 +53,21 @@ Dragon, seis folhas e uma tira:
   linha de corte e a mesma transparência do original.
 - Portal (`SSChildLight`): ampliação suave do original, sem redesenho.
 
-Explosões dos dois: seis fases por explosão. Nos quadros entre elas, uma fase se
+Lote 2, 33 folhas. `lote2.py` monta e `refs2.py` guarda referências e pedidos:
+
+- Armor, oito: projéteis e luzes, míssil do SS fechado, abrindo e girando, e
+  três explosões. A `SSFlame` fica de fora porque o jogo não a desenha.
+- Trico, dez: esferas com a luz somada, orbe do SS, roda e rosto de fogo do SS
+  e as explosões. As duas primeiras são as mesmas do Armor também no original.
+- Boomer, sete: bumerangue vermelho, clarão, bumerangue dourado, explosões e a
+  cruz do SS.
+- Nak, oito: bolas, raios, mini Nak do SS e explosões. O brilho do tiro 1 e o
+  redemoinho do S2 no subsolo já eram difusos: são ampliação suave do original.
+
+Algumas células nativas (SS do Armor, do Trico e do Boomer) têm uma linha branca
+de um pixel no rodapé, visível no céu escuro. A arte nova não copia essa linha.
+
+Explosões do lote 1: seis fases por explosão. Nos quadros entre elas, uma fase se
 deforma na outra. A silhueta, a opacidade e a cor de base seguem cada quadro nativo.
 
 ## Origem da arte
@@ -98,10 +113,21 @@ permitiu medir. A de trás acompanha a da frente.
   Dragon. Ao voltar para a sala, a memória é liberada.
 - App não reexportado nesta etapa. Bateria completa e partidas ficam para o CI.
 
+Lote 2, no mesmo dia:
+
+- 13 suítes curtas, 6692 verificações, sem falhas; 304 em `test_mobiles_hd_beta`.
+- S1, S2 e SS dos quatro em 2560×1440, com o SS do Nak atingindo o alvo e o
+  míssil do Armor e o bumerangue dourado abertos. Recortes em 100% em
+  `tiros-armor.png`, `tiros-trico.png`, `tiros-boomer.png` e `tiros-nak.png`.
+- Carga e memória dos tiros: Armor 158 ms e 59 MB; Trico 380 ms e 133 MB;
+  Boomer 99 ms e 62 MB; Nak 158 ms e 59 MB. A medição devolveu quase tudo ao
+  desligar (até 9 MB restantes no Trico, no mesmo quadro).
+
 ## Limites
 
 - É uma interpretação nova, não uma versão mais nítida do mesmo desenho.
-- Piloto, avatares e os outros 14 mobiles continuam pixelados.
+- Piloto, avatares e o corpo dos outros 14 mobiles continuam pixelados. Dez deles
+  ainda usam também os tiros originais.
 - O chifre do filhote é sempre branco; no original ele é preto e amarelo ao sair do portal.
 - O pescoço do Dragon é desenhado entre duas peças e pode mostrar uma dobra
   escura em poses extremas quando ampliado.

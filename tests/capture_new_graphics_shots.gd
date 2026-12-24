@@ -2,7 +2,8 @@ extends SceneTree
 ## Shots and explosions of the optional redesign (ADR-HD-BETA) at 2560x1440.
 ## Every instant of the same battle is drawn twice, option off and on, so both
 ## halves share trajectory, wind and camera. Isolated profile, no sound.
-##   Godot --path . --script tests/capture_new_graphics_shots.gd -- <id>
+##   Godot --path . --script tests/capture_new_graphics_shots.gd -- <id> [power] [weapon] [angle]
+## Power 0 looks for a shot that hits the enemy (the Nak SS crosses the ground).
 ## writes .tools/hd-beta/shots/<id>/<S1|S2|SS>-<frame>-<off|on>.jpg at 30 FPS.
 const OUT := "res://.tools/hd-beta/shots/"
 const PATH := "res://.tools/hd-beta/shots-profile.json"
@@ -22,6 +23,20 @@ func shot(name: String) -> void:
 	image = image.get_region(Rect2i(size.x / 4, 0, size.x / 2, size.y))
 	image.save_jpg(ProjectSettings.globalize_path(folder + name + ".jpg"), 0.93)
 
+## Coarse sweep over the same prediction the CPU uses.
+func aimed(weapon: int) -> Vector2:
+	var best := Vector2(62, 34)
+	var nearest := INF
+	for angle in range(35, 86, 10):
+		for power in range(20, 96, 5):
+			var end: Dictionary = scene.model.predict_shot(0, float(angle), float(power), weapon)
+			var miss: float = Vector2(end.position).distance_to(scene.model.actors[1].pos)
+			if miss < nearest:
+				nearest = miss
+				best = Vector2(angle, power)
+	print("aim ", best, " miss ", nearest)
+	return best
+
 func variant(enabled: bool) -> void:
 	scene.options.new_graphics = enabled
 	scene.apply_mobile_art()
@@ -29,6 +44,7 @@ func variant(enabled: bool) -> void:
 func run() -> void:
 	var arguments := OS.get_cmdline_user_args()
 	var vehicle := int(arguments[0]) if arguments.size() > 0 else 2
+	var power := float(arguments[1]) if arguments.size() > 1 else (46.0 if vehicle == 2 else 34.0)
 	folder = OUT + str(vehicle) + "/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	for path in [PATH, PATH.get_basename() + "-options.json"]:
@@ -45,7 +61,8 @@ func run() -> void:
 	scene.vehicle = vehicle
 	scene.cpu_vehicle = 14 if vehicle == 2 else 2
 	scene.room_map_id = "miramo_a" if scene.room_map_id == "random" else scene.room_map_id
-	for weapon in 3:
+	var angle := float(arguments[3]) if arguments.size() > 3 else 62.0
+	for weapon in ([int(arguments[2])] if arguments.size() > 2 else [0, 1, 2]):
 		scene.show_menu()
 		scene.start_match()
 		scene.model.active = 0
@@ -55,8 +72,17 @@ func run() -> void:
 		var started := Time.get_ticks_usec()
 		variant(true)
 		print("load ms ", (Time.get_ticks_usec() - started) / 1000.0, " vram MB ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0))
-		var held := [scene.sprite_for(2).placed.duplicate(), scene.sprite_for(14).placed.duplicate(), scene.sprite_for(2).texture, scene.sprite_for(14).texture]
-		var fired: bool = scene.model.fire(62.0, 46.0 if vehicle == 2 else 34.0, weapon)
+		var held := []
+		for id in scene.sprites:
+			if scene.sprites[id].has_method("set_beta") and scene.sprites[id].beta:
+				held.append(load(scene.sprites[id].asset_folder + "/CharacterSpritesheet.png"))
+				held.append(scene.sprites[id].texture)
+		for id in [scene.vehicle, scene.cpu_vehicle]:
+			var art := str(scene.MobileLooks.look(id).get("beta", ""))
+			for name in scene.sprite_for(id).beta_shots:
+				held.append(load(art + "/" + name))
+		var aim := Vector2(angle, power) if power > 0.0 else aimed(weapon)
+		var fired: bool = scene.model.fire(aim.x, aim.y, weapon)
 		var quiet := 0
 		var frame := 0
 		while frame < 170 and quiet < 12:

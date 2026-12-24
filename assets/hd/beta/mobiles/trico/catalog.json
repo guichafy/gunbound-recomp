@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "scale": 3,
+  "kind": "trico",
+  "frames_json": {
+    "file": "assets/classic/mobiles/trico/frames.json",
+    "sha256": "62c48c1083a9b7f51d44691ae4ac0f2475f0bd5195177db4272fd1088cdfafe8"
+  },
+  "sheets": {
+    "Bullet1.png": {
+      "scale": 3,
+      "size": [
+        480,
+        60
+      ],
+      "sha256": "e5826a48269831dd6d1c10f01acc6fb6ea76b8457ab3e44aa61339a4b7e6de18",
+      "source_size": [
+        160,
+        20
+      ],
+      "source_sha256": "7f7ea29c46ec63a5f2ca0928117d6098e2a1aa685109189b68d27258ebb70038"
+    },
+    "Bullet2.png": {
+      "scale": 3,
+      "size": [
+        456,
+        57
+      ],
+      "sha256": "9f363b137fa9fbe1167c3ac4cf1c57eeb51fc65db4347d21dcbf847b1d789063",
+      "source_size": [
+        152,
+        19
+      ],
+      "source_sha256": "0a6097c53944096b293e1effba283b06ed9324c124f6483f0083b10ef5042ebc"
+    },
+    "Bullet3.png": {
+      "scale": 3,
+      "size": [
+        504,
+        51
+      ],
+      "sha256": "b57aa56596f7c67c405207559d4b30d773104c07099044cbbd7f3cf2c8bd7c93",
+      "source_size": [
+        168,
+        17
+      ],
+      "source_sha256": "bc26680c22271274d32f7bd6f49123c184bd17b0c9908145b97b93bb5ec483fb"
+    },
+    "Bullet1Light.png": {
+      "scale": 3,
+      "size": [
+        504,
+        63
+      ],
+      "sha256": "e3209bd13c69143ea7809bd275c180adf06a4eaedc77361b3888529ecc8bc198",
+      "source_size": [
+        168,
+        21
+      ],
+      "source_sha256": "b3c295de0858e78798694514bc195747b99afcee369f23b774886021e6b3f2be"
+    },
+    "Bullet2Light.png": {
+      "scale": 3,
+      "size": [
+        504,
+        63
+      ],
+      "sha256": "e3209bd13c69143ea7809bd275c180adf06a4eaedc77361b3888529ecc8bc198",
+      "source_size": [
+        168,
+        21
+      ],
+      "source_sha256": "b3c295de0858e78798694514bc195747b99afcee369f23b774886021e6b3f2be"
+    },
+    "Bullet3Light.png": {
+      "scale": 3,
+      "size": [
+        1536,
+        147
+      ],
+      "sha256": "7ced0b9d4b5c57d2bb09b7b5e9cad5226037169ae13808eb86669aacf6ebce38",
+      "source_size": [
+        512,
+        49
+      ],
+      "source_sha256": "259286362b287456e886a14cce86705f1c84c3666c7bc2e25a324219c6e0103a"
+    },
+    "Flame1.png": {
+      "scale": 3,
+      "size": [
+        2304,
+        1536
+      ],
+      "sha256": "b07d1e59fea2f8184b1076b9d4853a4b1df04e82fa552a4391ed2a72964f1cb9",
+      "source_size": [
+        768,
+        512
+      ],
+      "source_sha256": "9c985ac15a70e14b61bf5f2e1638ff08bd344e6c4188f319665f4f50729de967"
+    },
+    "Flame2.png": {
+      "scale": 3,
+      "size": [
+        2106,
+        1488
+      ],
+      "sha256": "ad2aa9a07991a9866fa303d46e09a132130fa260bb34554cacc957b901649a41",
+      "source_size": [
+        702,
+        496
+      ],
+      "source_sha256": "3d0554d51b495ad19dd520ba7180c710aad645eafaa909e52196769c755b8520"
+    },
+    "SSFlame.png": {
+      "scale": 3,
+      "size": [
+        4446,
+        3735
+      ],
+      "sha256": "4d55c7d56f3c9de8ca1d83211d77685401b42b521bd5d6e49d57d07c001a77b2",
+      "source_size": [
+        1482,
+        1245
+      ],
+      "source_sha256": "462972984a57a82fe64ac434437f6d616fcf73cb2aa8cc51f713d3fd34707eab"
+    },
+    "Flame3.png": {
+      "scale": 3,
+      "size": [
+        1332,
+        480
+      ],
+      "sha256": "7acddfb8affae568dc16cb94ea6437c4886bf8da556f4028ab476b0f44e1a2bd",
+      "source_size": [
+        444,
+        160
+      ],
+      "source_sha256": "d77598c78c31eae083afbceb815908ed32549dfc55d0eac15a30d8eb2fb419ab"
+    }
+  },
+  "shot_parts": {
+    "source/trico_balls.png": "b2cd770ae16a781e3acf461ca89424325cae3a9d87864347b9e6f7d18d148548",
+    "source/trico_acorn.png": "c48f4f2796712007d22789fc647d44c6eaaf20795245e76a809d6f380d14c7a1",
+    "source/trico_lights.png": "13f94964d7111a0c3a9204f1cfe4b0f32b0d6a6b9b512ed11b536f33f80b0f87",
+    "source/trico_star.png": "ac600e931d6f57fe3e0dbbd034c65abc122c5762ad4dcf7f1cf7ccfcf5e8cf9a",
+    "source/trico_wheel.png": "f5344f0dcd1016eb4cef16c3b2a04e7589e40a18b77f4d20a9263af80c22123f",
+    "source/armor_trico_blast.png": "dd46a064b3847a7aeb7e4fe5eba8664643ff382dcf90e6fec3ec42aaedd47189"
+  }
+}

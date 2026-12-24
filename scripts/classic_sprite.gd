@@ -111,23 +111,16 @@ func set_beta(enabled: bool) -> void:
 		beta = false
 		return
 	var art := str(preload("res://scripts/mobile_looks.gd").by_kind(mobile_kind).get("beta", ""))
-	if art.is_empty():
+	if art.is_empty() or not BetaArt.has_body(art):
 		return
 	var sheet_texture := BetaArt.load_sheet(art, mobile_kind, asset_folder, meta, load(asset_folder + "/" + BetaArt.ATLAS))
 	if sheet_texture == null:
 		return
 	original_body = {"texture": texture, "paint": paint_texture, "density": density}
 	texture = sheet_texture
-	paint_texture = _beta_texture(sheet_texture)
+	paint_texture = BetaArt.canvas(sheet_texture)
 	density = BetaArt.DENSITY
 	beta = true
-
-## Redesigned sheets are always reduced on screen, unlike the nearest native pixels.
-func _beta_texture(source: Texture2D) -> CanvasTexture:
-	var result := CanvasTexture.new()
-	result.diffuse_texture = source
-	result.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	return result
 
 ## Shots and explosions of the redesign. The scene asks for them only for the
 ## mobiles in the battle; turning it off restores each previous texture.
@@ -146,7 +139,7 @@ func set_beta_shots(enabled: bool) -> void:
 	var sheets := BetaArt.load_shots(art, mobile_kind, asset_folder, meta)
 	for name in sheets:
 		beta_shots[name] = {"texture": _optional_cached(name), "density": sheet_density.get(name, 1.0)}
-		placed[name] = _beta_texture(sheets[name])
+		placed[name] = BetaArt.canvas(sheets[name])
 		sheet_density[name] = BetaArt.DENSITY
 
 func _optional(folder: String, name: String) -> CanvasTexture:

@@ -31,7 +31,8 @@ const LOOKS := {
 		"assets": "res://assets/classic/mobiles/bigfoot", "native_animation": true,
 		# Approved conservative 4× finish of the same sheets (ADR-115).
 		"smooth": "res://assets/hd/classic/mobiles_smooth_4x/bigfoot",
-		# Optional redesign, off by default (ADR-HD-BETA).
+		# Optional redesign, off by default (ADR-HD-BETA). A folder without a
+		# body sheet changes only shots and explosions.
 		"beta": "res://assets/hd/beta/mobiles/bigfoot",
 		"rig": {"row": 0, "parts": 3, "hull": 49.0, "seat": Vector2(17, -20), "body_size": Vector2(60, 24),
 			"body_top": -31.0, "gun_pivot": Vector2(-17, -37), "gun_rect": Rect2(-13, -18, 25, 21),
@@ -45,11 +46,12 @@ const LOOKS := {
 		# is only a jump of the body (frames 203–222) and the fork has no
 		# UsingItem sheet, so there is no aura until such art exists.
 		"kind": "nak", "sprite": "res://scripts/nak_sprite.gd",
+		"beta": "res://assets/hd/beta/mobiles/nak",
 		"rig": {}, "projectile": {}, "using": {},
 	},
-	4: {"kind": "armor", "sprite": "res://scripts/classic_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
-	5: {"kind": "trico", "sprite": "res://scripts/classic_sprite.gd", "rig": {}, "projectile": {}, "using": {}},
-	6: {"kind": "boomer", "sprite": "res://scripts/classic_sprite.gd", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
+	4: {"kind": "armor", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/armor", "rig": {}, "projectile": {}, "using": {}},
+	5: {"kind": "trico", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/trico", "rig": {}, "projectile": {}, "using": {}},
+	6: {"kind": "boomer", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/boomer", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
 	7: {"kind": "raon", "sprite": "res://scripts/classic_sprite.gd", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
 	8: {"kind": "lightning", "sprite": "res://scripts/lightning_sprite.gd", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
 	9: {"kind": "jd", "sprite": "res://scripts/classic_sprite.gd", "native_animation": true, "rig": {}, "projectile": {}, "using": {}},
