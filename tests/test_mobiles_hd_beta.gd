@@ -6,7 +6,9 @@ const Options = preload("res://scripts/options.gd")
 const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 const Looks = preload("res://scripts/mobile_looks.gd")
 const FOLDER := "res://.tools/hd-beta"
-const BETA_IDS := [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16]
+const BETA_IDS := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+# Mobiles whose hull light follows the new body.
+const LIGHT_IDS := [3, 13]
 # Mobiles whose shots and explosions already have new art, with or without a new body.
 const SHOT_IDS := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 # Effects drawn by code that also have new art.
@@ -16,6 +18,7 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	check_options()
 	check_sprites()
+	check_lights()
 	check_shots()
 	check_catalog()
 	await check_scene()
@@ -47,14 +50,6 @@ func check_sprites() -> void:
 	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites()
 	for id in sprites:
 		var sprite = sprites[id]
-		if id not in BETA_IDS:
-			check(str(Looks.look(id).get("beta", "")).is_empty() == (id not in SHOT_IDS), "Mobile %d declares beta art only with new shots" % id)
-			if sprite.has_method("set_beta"):
-				var same: Texture2D = sprite.texture
-				check(not BetaArt.has_body(str(Looks.look(id).get("beta", ""))), "Mobile %d has no new body" % id)
-				sprite.set_beta(true)
-				check(sprite.texture == same and not sprite.beta, "Mobile %d ignores the beta" % id)
-			continue
 		var texture: Texture2D = sprite.texture
 		var paint: CanvasTexture = sprite.paint_texture
 		var density: float = sprite.density
@@ -76,6 +71,36 @@ func check_sprites() -> void:
 			step += 1
 		sprite.set_beta(false)
 		check(not sprite.beta and sprite.texture == texture and sprite.paint_texture == paint and sprite.density == density, "Mobile %d returns to the same original" % id)
+
+## The additive hull light of Nak and Grub covers the same place on the body.
+func check_lights() -> void:
+	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites(LIGHT_IDS)
+	for id in LIGHT_IDS:
+		var sprite = sprites[id]
+		var native: CanvasTexture = sprite.hull_light
+		var folder := "res://assets/classic/mobiles/" + str(Looks.look(id).kind)
+		var root_folder := str(Looks.look(id).beta)
+		sprite.set_beta_shots(true)
+		sprite.set_beta(true)
+		sprite.set_beta_shots(false)
+		var light: Texture2D = sprite.hull_light.diffuse_texture
+		check(light.resource_path == root_folder + "/" + BetaArt.LIGHT and light.get_size() == native.diffuse_texture.get_size() * BetaArt.DENSITY, "Mobile %d brings its hull light with the body" % id)
+		check(light.get_image().has_mipmaps(), "Mobile %d hull light is reduced with mipmaps" % id)
+		sprite.set_beta(false)
+		check(sprite.hull_light == native, "Mobile %d returns to the same hull light" % id)
+		var catalog := BetaArt.read_catalog(root_folder)
+		check(FileAccess.get_sha256(root_folder + "/" + BetaArt.LIGHT) == catalog.light.sha256 and FileAccess.get_sha256(folder + "/" + BetaArt.LIGHT) == catalog.light.source_sha256, "Mobile %d catalog records both lights" % id)
+		check(BetaArt.validated_light(root_folder, catalog, Looks.look(id).kind, folder, sprite.meta) == light, "Mobile %d light matches the catalog" % id)
+		for change in [{"scale": 4}, {"cell": [1, 1]}, {"size": [1, 1]}, {"source": "other.png"}]:
+			var broken: Dictionary = catalog.duplicate(true)
+			broken.light.merge(change, true)
+			check(BetaArt.validated_light(root_folder, broken, Looks.look(id).kind, folder, sprite.meta) == null, "Mobile %d refuses a light with another %s" % [id, change.keys()[0]])
+	var nak = sprites[3]
+	var pose = load("res://scripts/sprite_pose.gd").new(Vector2(100, 100), 70.0, 1, {"frame": 245})
+	var before: Dictionary = nak.hull_light_layer(pose)
+	nak.set_beta(true)
+	var after: Dictionary = nak.hull_light_layer(pose)
+	check(after.target == before.target and after.transform == before.transform and after.source == Rect2(before.source.position * BetaArt.DENSITY, before.source.size * BetaArt.DENSITY), "The new light covers the same place")
 
 func check_shots() -> void:
 	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites(SHOT_IDS)
@@ -209,11 +234,13 @@ func check_catalog() -> void:
 		var look: Dictionary = Looks.look(id)
 		var folder := "res://assets/classic/mobiles/" + str(look.kind)
 		var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "/frames.json"))
+		# The body cell of the Nak lives in its script, not in frames.json.
+		meta.merge(load("res://scripts/nak_sprite.gd").body_meta())
 		var native: Texture2D = load(folder + "/CharacterSpritesheet.png")
 		var catalog := BetaArt.read_catalog(str(look.beta))
 		check(BetaArt.validated(look.beta, catalog, look.kind, folder, meta, native) != null, "%s catalog matches the native sheet" % look.kind)
 		check(FileAccess.get_sha256(str(look.beta) + "/CharacterSpritesheet.png") == catalog.sha256 and FileAccess.get_sha256(folder + "/CharacterSpritesheet.png") == catalog.source.sha256, "%s catalog records both sheets" % look.kind)
-		for change in [{"kind": "mage"}, {"scale": 4}, {"version": 2}, {"columns": 19}, {"size": [1, 1]}, {"cell": [1, 1]}, {"frames_json": {}}]:
+		for change in [{"kind": "other"}, {"scale": 4}, {"version": 2}, {"columns": 19}, {"size": [1, 1]}, {"cell": [1, 1]}, {"frames_json": {}}]:
 			var broken: Dictionary = catalog.duplicate(true)
 			broken.merge(change, true)
 			check(BetaArt.validated(look.beta, broken, look.kind, folder, meta, native) == null, "%s refuses a catalog with another %s" % [look.kind, change.keys()[0]])

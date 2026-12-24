@@ -1,10 +1,18 @@
 """video.py <mobile>: original e novo lado a lado, com piloto, em todas as poses do frames.json (20 quadros por segundo, como o jogo)"""
-import sys,os; os.chdir('/Users/guichafy/Workspaces/gunbound-recomp/.tools/mobile-hd-prova'); sys.path.insert(0,'.'); import video as X
+import sys,os; os.chdir('/Users/guichafy/Workspaces/gunbound-recomp/.tools/mobile-hd-prova'); sys.path.insert(0,'.'); sys.path.insert(1,'corpos'); import video as X; import comum
 from video import *
-NOME=dict(idle_low='parado, pouca vida',moving_low='andando, pouca vida',hurt_2='levando dano 2',falling='caindo',unable='sem acao',using_item='usando item',shock='choque',idle='parado',moving='andando',charging_0='carregando 1',charging_1='carregando 2',charging_2='carregando SS',recoil_0='atirando 1',recoil_1='atirando 2',recoil_2='atirando SS',hurt='levando dano',destroyed='destruido')
+NOME=dict(idle_low='parado, pouca vida',moving_low='andando, pouca vida',hurt_2='levando dano 2',falling='caindo',unable='sem acao',using_item='usando item',shock='choque',idle='parado',moving='andando',charging_0='carregando 1',charging_1='carregando 2',charging_2='carregando SS',recoil_0='atirando 1',recoil_1='atirando 2',recoil_2='atirando SS',hurt='levando dano',destroyed='destruido',bolha='bola de chiclete')
 class C(V):
     def __init__(s,k):
-        s.M=Mobile(k); s.hd=rgba(W+f'corpos/out/{k}.png'); s.d=3; t=open(R+f'assets/classic/mobiles/{k}/RiderPivot.json').read().strip().removesuffix(']').strip().removesuffix(',')+']'; s.riv=json.loads(t)
+        s.k=k; m,w,h,_=comum.celulas(k,True); s.M=Mobile.__new__(Mobile); s.M.m,s.M.w,s.M.h=m,w,h; s.M.sheet=cv2.cvtColor(cv2.imread(R+f'assets/classic/mobiles/{k}/CharacterSpritesheet.png',-1),cv2.COLOR_BGRA2RGBA); s.hd=rgba(W+f'corpos/out/{k}.png'); s.d=3; t=open(R+f'assets/{"openbound/nak" if k=="nak" else "classic/mobiles/"+k}/RiderPivot.json').read().strip().removesuffix(']').strip().removesuffix(',')+']'; s.riv=json.loads(t)
+        if k=='nak': s.riv=[(a+5,b+4) for a,b,*_ in s.riv]
+        s.luz=None
+        if k in('nak','grub'): i=m.get('hull_light') or m['sheets']['CharacterSpritesheetLight.png']; s.li=i; s.luz=[rgba(p) for p in(R+f'assets/classic/mobiles/{k}/CharacterSpritesheetLight.png',W+f'corpos/out/{k}_luz.png')]
+    def cel(s,i,hd,z,age):
+        o=super().cel(i,hd,z,age)
+        if s.luz is None or i>=s.li['frames']: return o
+        d=3 if hd else 1; w,h=[int(v) for v in s.li['cell']]; n=int(s.li['columns']); l=s.luz[hd][i//n*h*d:(i//n+1)*h*d,i%n*w*d:(i%n+1)*w*d,:3]; x,y=[14+s.M.m['origin'][q]-s.li['origin'][q] for q in(0,1)]
+        return np.minimum(o+cv2.warpAffine(l,np.float32([[z/d,0,x*z+(z/d-1)/2],[0,z/d,y*z+(z/d-1)/2]]),(o.shape[1],o.shape[0]),flags=(cv2.INTER_AREA if z<d else cv2.INTER_LINEAR) if hd else cv2.INTER_NEAREST),1)
 k=sys.argv[1]; v=C(k); f=W+f'corpos/out/{k}_corpo.mp4'; P=v.M.m; T=[]
 for p,q in P['poses'].items():
     if not q or p.startswith('EPA'): continue

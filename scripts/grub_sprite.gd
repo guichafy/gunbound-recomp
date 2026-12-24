@@ -8,6 +8,9 @@ var glow = AdditiveArt.new()
 var hull_glow = AdditiveArt.new()
 var hull_info: Dictionary = {}
 var hull_light: CanvasTexture
+# Light replaced by the redesign, and the texels per native pixel of the one in use.
+var original_light: CanvasTexture
+var light_density := 1.0
 ## The hull glow belongs to the view that opened it this frame (game.gd's battle
 ## pass, the room figures). Any other view draws the plain body: the private
 ## additive canvas of a view nobody clears would pile up a glow per redraw.
@@ -19,6 +22,23 @@ func setup(kind: String) -> void:
 	var path := asset_folder + "/CharacterSpritesheetLight.png"
 	if not hull_info.is_empty() and ResourceLoader.exists(path):
 		hull_light = pixel_texture(load(path))
+
+## The hull light follows the body; without its own new sheet it stays original.
+func set_beta(enabled: bool) -> void:
+	var before := beta
+	super.set_beta(enabled)
+	if beta == before:
+		return
+	if not beta:
+		hull_light = original_light
+		original_light = null
+		light_density = 1.0
+		return
+	original_light = hull_light
+	var art := BetaArt.load_light(str(preload("res://scripts/mobile_looks.gd").by_kind(mobile_kind).beta), mobile_kind, asset_folder, meta)
+	if art != null:
+		hull_light = BetaArt.canvas(art)
+		light_density = BetaArt.DENSITY
 
 func begin_projectiles(view: Node2D) -> void:
 	glow.begin(view)
@@ -51,7 +71,7 @@ func draw_hull_glow(view: Node2D, request) -> void:
 	var origin_light := Vector2(hull_info.origin[0], hull_info.origin[1])
 	var columns := int(hull_info.columns)
 	var index := clampi(request.frame, 0, int(hull_info.frames) - 1)
-	var source := Rect2(Vector2(index % columns, int(index / columns)) * cell_light, cell_light)
+	var source := Rect2(Vector2(index % columns, int(index / columns)) * cell_light * light_density, cell_light * light_density)
 	var target := Rect2(hotspot - origin_light * amount, cell_light * amount)
 	hull_glow.draw(view, hull_light, target, source, Transform2D(request.rotation, Vector2(-request.facing, 1), 0.0, request.pos), request.color)
 

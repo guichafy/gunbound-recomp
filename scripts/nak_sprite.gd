@@ -45,6 +45,9 @@ var lights: Array = []
 # textures while it is on, and the pixels per native pixel of each sheet.
 var beta_shots: Dictionary = {}
 var sheet_density: Dictionary = {}
+# The body and the hull light it replaced, while the redesign is on.
+var beta := false
+var original_body: Dictionary = {}
 # bullet3nl/sl are light layers: 0x458690 publishes them to BulletTexture2, which
 # 0x4c3020 draws SRCALPHA/ONE after the BulletTexture1 bodies (ADR-154).
 var glow = preload("res://scripts/additive_sprite_art.gd").new()
@@ -66,6 +69,40 @@ func _init() -> void:
 	if ResourceLoader.exists(FOLDER + "/CharacterSpritesheetLight.png"):
 		hull_light = pixel_texture(load(FOLDER + "/CharacterSpritesheetLight.png"))
 
+## Same contract as ClassicSprite.set_beta: swaps the body and its hull light, or
+## gives back the exact resources they replaced.
+func set_beta(enabled: bool) -> void:
+	if enabled == beta:
+		return
+	if not enabled:
+		texture = original_body.texture
+		paint_texture = original_body.paint
+		density = original_body.density
+		hull_light = original_body.light
+		sheet_density.erase(BetaArt.LIGHT)
+		original_body = {}
+		beta = false
+		return
+	var art := str(preload("res://scripts/mobile_looks.gd").by_kind("nak").beta)
+	if not BetaArt.has_body(art):
+		return
+	var sheet_texture := BetaArt.load_sheet(art, "nak", FOLDER, body_meta(), load(FOLDER + "/" + BetaArt.ATLAS))
+	if sheet_texture == null:
+		return
+	original_body = {"texture": texture, "paint": paint_texture, "density": density, "light": hull_light}
+	texture = sheet_texture
+	paint_texture = BetaArt.canvas(sheet_texture)
+	density = BetaArt.DENSITY
+	var light := BetaArt.load_light(art, "nak", FOLDER, meta)
+	if light != null:
+		hull_light = BetaArt.canvas(light)
+		sheet_density[BetaArt.LIGHT] = BetaArt.DENSITY
+	beta = true
+
+## frames.json of the Nak lists only shots; the body cell lives in this script.
+static func body_meta() -> Dictionary:
+	return {"cell": [CELL.x, CELL.y]}
+
 ## Same contract as ClassicSprite: the scene asks only for the mobiles in the
 ## battle, and turning it off restores each previous texture.
 func set_beta_shots(enabled: bool) -> void:
@@ -74,8 +111,8 @@ func set_beta_shots(enabled: bool) -> void:
 	if not enabled:
 		for name in beta_shots:
 			_set_sheet_texture(name, beta_shots[name])
+			sheet_density.erase(name)
 		beta_shots = {}
-		sheet_density = {}
 		return
 	var sheets := BetaArt.load_shots(str(preload("res://scripts/mobile_looks.gd").by_kind("nak").beta), "nak", FOLDER, meta)
 	for name in sheets:

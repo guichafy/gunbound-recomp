@@ -2662,4 +2662,12 @@ original: a parte suave da luz de cada quadro nativo é somada ao desenho novo.
 Emenda de 24/12/2026, corpos, lote 3 (Raon, Lightning, JD e Aduka): lote 2 aprovado
 pelo usuário; mesmo método, com 84 a 108 poses por mobile, porque estes se desmontam
 ao levar dano. As esferas verdes translúcidas da folha do JD e do Lightning não
-pertencem a nenhuma pose do jogo e ficam com o original ampliado.
+pertencem a nenhuma pose do jogo e ficam com o original ampliado. O marrom da esteira
+do Lightning foi trazido ao tom medido no original.
+
+Emenda de 24/12/2026, corpos, lote 4 (Mage, Nak e Grub), o último: lote 3 aprovado
+pelo usuário. O Nak não herda `ClassicSprite` e ganha `set_beta` próprio, com o mesmo
+contrato. A luz do casco de Nak e Grub também passa a 3×, registrada em `light` no
+catálogo, fora de `sheets`, porque pertence ao corpo e não aos tiros. Ela não vem do
+GPT: é a luz original ampliada e, no Grub, recortada pelas listras do corpo novo. As
+faixas translúcidas do Grub conservam a transparência do original.

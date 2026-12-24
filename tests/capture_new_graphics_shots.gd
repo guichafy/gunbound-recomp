@@ -59,7 +59,7 @@ func run() -> void:
 	scene.set_process(false)
 	await process_frame
 	scene.vehicle = vehicle
-	# Nak keeps its original body, so only the shots differ between the halves.
+	# A fixed enemy, never the same mobile twice.
 	scene.cpu_vehicle = 14 if vehicle in [2, 3] else 3
 	scene.room_map_id = "miramo_a" if scene.room_map_id == "random" else scene.room_map_id
 	var angle := float(arguments[3]) if arguments.size() > 3 else 62.0

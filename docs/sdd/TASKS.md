@@ -1388,8 +1388,9 @@ Ver ORIGINAL_MAGE_BIGFOOT.md e ADR-089; composição dos lasers Mage permanece a
 - [x] Corpo de Boomer, ASate, Turtle e Knight (corpos, lote 2).
 - [x] Aprovação do lote 2 dos corpos pelo usuário (23/12/2026).
 - [x] Corpo de Raon, Lightning, JD e Aduka (corpos, lote 3).
-- [ ] Aprovação do lote 3 dos corpos pelo usuário.
-- [ ] Corpo de Mage, Nak e Grub (corpos, lote 4, último).
+- [x] Aprovação do lote 3 dos corpos pelo usuário (24/12/2026).
+- [x] Corpo de Mage, Nak e Grub e luz do casco dos dois últimos (corpos, lote 4, último).
+- [ ] Aprovação do lote 4 dos corpos pelo usuário.
 - [ ] Decidir sobre o piloto.
 - [x] Bateria completa e partidas no CI (PR 89, `a2c38dcc`, opção desligada nas partidas).
 - [ ] Android com a opção ligada.
