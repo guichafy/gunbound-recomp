@@ -12,7 +12,8 @@ falhas. Capturas em 16:10, 16:9 e 20:9. Com a opção desligada, nove telas
 comparadas com a versão anterior ficaram iguais, exceto o cursor de texto.
 O layout do Android em 20:9 foi simulado no computador; o véu de “Resume” agora
 cobre também as laterais.
-Pendentes: CI, Android físico, Linux e aceite visual.
+O usuário aprovou o visual em 24/12/2026.
+Pendentes: CI, Android físico e Linux.
 O app instalado não foi atualizado. A batalha mantém faixas pretas em 16:9.
 
 ## Design system e arte nova do jogo todo — REQ-DS-1 a REQ-DS-4
@@ -29,8 +30,7 @@ e no Windows. O smoke dos pacotes ligou a opção e passou no macOS, no Windows 
 no emulador API 36. As partidas do CI usam a opção desligada. O roteiro da API 24
 parou porque a conexão com o emulador caiu em uma leitura; essa leitura agora
 repete uma vez, sem repetir toques. Depois disso, a API 24 passou.
-Pendentes: Android físico, Linux, atualização do app do macOS e
-aceite visual.
+Pendentes: Android físico, Linux e atualização do app do macOS.
 
 ## Novos gráficos em beta
 
