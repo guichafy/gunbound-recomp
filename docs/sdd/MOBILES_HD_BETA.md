@@ -8,12 +8,13 @@ salva com as demais. Ela é a chave única dos novos gráficos do jogo: cada
 redesenho futuro (mobiles, tiros, cenário, interface) deve segui-la, sem
 criar outra opção. O que não tem arte nova continua com a atual.
 
-Hoje ela cobre os tiros e as explosões dos 16 mobiles e o corpo de cinco:
-Dragon, Bigfoot, Armor, Trico e Ice. Os outros 11 mantêm o corpo original.
+Hoje ela cobre os tiros e as explosões dos 16 mobiles e o corpo de nove:
+Dragon, Bigfoot, Armor, Trico, Ice, Boomer, ASate, Turtle e Knight. Os outros sete
+mantêm o corpo original.
 Ligada, `ClassicSprite.set_beta` troca a textura do corpo, a densidade e o
 filtro. Desligada, devolve os mesmos recursos que estavam em uso.
 
-Cada corpo novo ocupa de 119 a 247 MB de memória de vídeo. Por isso
+Cada corpo novo ocupa de 49 a 247 MB de memória de vídeo. Por isso
 `Game.shown_mobiles` diz quais mobiles a tela desenha (os atores da partida, os do
 loading ou as duas figuras da sala) e `Game.apply_mobile_bodies` liga o corpo só
 neles. Lobby e loja não carregam nenhum. A carta Random não tem corpo novo.
@@ -146,6 +147,18 @@ as imagens em `source/corpos/` e os pedidos em `source/prompts/corpo_*.txt`.
 `pulos.py` compara a mudança entre quadros vizinhos: 0,068 no Armor novo contra 0,070
 no original, 0,071 contra 0,071 no Trico e 0,069 contra 0,074 no Ice.
 
+Lote 2: Boomer, ASate, Turtle e Knight, com 60 poses cada (84 no Boomer, por causa do
+bumerangue em voo e do capacete quase fechado com pouca vida). Novidades do montador:
+
+- Cada pose é alinhada pelo centro antes do ajuste fino, porque o GPT desenhou algumas
+  células da Turtle cinco pixels para o lado.
+- `COR`: em trechos com brilho gradual (Knight usando item, carga laranja do ASate) e nos
+  destroços, a parte suave da luz vem do original.
+- `SO`: no piscar da Turtle, só entram as poses de olho aberto e semicerrado.
+
+Mudança entre quadros vizinhos, novo contra original: Boomer 0,091 e 0,089; ASate 0,092
+e 0,092; Turtle 0,050 e 0,052; Knight 0,061 e 0,066.
+
 ## Origem da arte
 
 O usuário autorizou o envio dos sprites nativos de Dragon e Bigfoot e da
@@ -234,10 +247,20 @@ Corpos, lote 1 (Armor, Trico e Ice), no mesmo dia:
   escolher na sala um mobile de corpo novo tem essa pausa.
 - Na batalha Armor contra Trico, a opção ligada somou 555 MB, com corpos e tiros.
 
+Corpos, lote 2 (Boomer, ASate, Turtle e Knight), no mesmo dia:
+
+- 21 suítes curtas, 4406 verificações, sem falhas; 817 em `test_mobiles_hd_beta`. Os
+  seis testes do manifesto de assets também passaram.
+- Sala e batalha em 2560×1440. Recortes em `corpo-boomer.png`, `corpo-asate.png`,
+  `corpo-turtle.png` e `corpo-knight.png`.
+- Carga e memória do corpo: Boomer 155 ms e 84 MB; ASate 107 ms e 49 MB; Turtle 198 ms
+  e 71 MB; Knight 210 ms e 101 MB.
+
 ## Limites
 
 - É uma interpretação nova, não uma versão mais nítida do mesmo desenho.
-- Piloto, avatares, retratos da sala e o corpo dos outros 11 mobiles continuam pixelados.
+- Piloto, avatares, retratos da sala e o corpo dos outros sete mobiles continuam pixelados.
+- Boomer: em dois quadros do uso de item a lâmina sai levemente curva.
 - Nos saltos com fumaça do Armor, a fumaça passa menos sobre o casco que no original.
 - O escapamento do Armor fica levemente torto em alguns quadros de dano e do SS.
 - As runas do círculo do Mage são uma leitura aproximada: o original não tem

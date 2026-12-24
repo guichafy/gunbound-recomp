@@ -35,6 +35,10 @@ def ini(k,fl=99):
     for i,(g,ox,oy,cx,cy,f) in zip(Q,L):
         n=pre(solido(C[i]),T,.9); g=cv2.GaussianBlur(g,(0,0),max(.01,f/S*.35)) if f>S*1.4 else g
         p=cv2.warpAffine(g,np.float32([[S/f,0,cx*S-ox*S/f],[0,S/f,cy*S-oy*S/f]]),(W0*S,H0*S),flags=cv2.INTER_AREA if f>S else cv2.INTER_LINEAR)
+        # o GPT pode desenhar a celula inteira um pouco para o lado: alinha pelo centro antes do ajuste fino
+        if k not in('armor','trico','ice'):
+            for _ in range(2):
+                qa=np.argwhere(p[...,3]>.5).mean(0)/S-np.argwhere(cv2.resize(n[...,3],(W0*S,H0*S))>.5).mean(0)/S; ox+=qa[1]*f; oy+=qa[0]*f; p=cv2.warpAffine(g,np.float32([[S/f,0,cx*S-ox*S/f],[0,S/f,cy*S-oy*S/f]]),(W0*S,H0*S),flags=cv2.INTER_AREA if f>S else cv2.INTER_LINEAR)
         pt=cv2.GaussianBlur(cv2.resize(p,(W0*T,H0*T),interpolation=cv2.INTER_AREA),(0,0),1.6); r=segue(n,pt,5.,2); r=np.clip(r,-1.6*T,1.6*T) # registro suave: o desenho segue inteiro
         HD.append(leva(p,amp(r,S))); NK.append(pre(solido(C[i]),T,.9))
 def mapa(a,p):
@@ -54,8 +58,13 @@ def caminho(us,E):
     j=int(D[-1].argmin()); J={us[-1]:j}
     for i in range(len(us)-2,-1,-1): j=int(B[i][j]); J[us[i]]=j
     return J
+_fum=fumaca
+# mobiles sem fumaca no corpo: a borda macia do original nao e efeito
+LIMPO=('turtle','boomer','asate')
+# trechos com brilho dourado, tinta laranja da carga ou destroco escuro
+COR=dict(knight=[(248,288)],asate=[(175,185),(330,350)],boomer=[(180,190)],turtle=[(184,189)])
 def quadro(a):
-    i,j,ms=a; nat=C[i]; n=pre(solido(nat,6),T,.9); ms=ms.astype(np.float32)/255; L=[(j,None)]; r0=ms[j].copy()
+    i,j,ms=a; nat=C[i]; fumaca=(lambda q:0.) if NOME in LIMPO else _fum; n=pre(solido(nat,6),T,.9); ms=ms.astype(np.float32)/255; L=[(j,None)]; r0=ms[j].copy()
     # mosaico: onde a chave principal erra, usa a regiao de outra chave ja levada ao mesmo quadro
     for _ in range(3):
         if r0.max()<.30 or fumaca(nat)>.12 or i in SEM.get(NOME,[]): break
@@ -79,16 +88,21 @@ def quadro(a):
     z=cv2.dilate(z,el(1.6)).astype(np.float32)
     if fumaca(nat)>.12: z=np.maximum(z,cv2.dilate(cv2.resize(((nat[...,3]>4)&(nat[...,3]<150)).astype(np.float32),(W0*S,H0*S),interpolation=cv2.INTER_LINEAR),np.ones((S,S))))
     z=cv2.GaussianBlur(z,(0,0),S*.3)[...,None]; r=o+full*z*(1-o[...,3:])
-    if fumaca(nat)>.12:
+    if fumaca(nat)>.12 and not any(a<=i<b for a,b in COR.get(NOME,[])):
         t=cv2.GaussianBlur(cv2.resize(((nat[...,3]>8)&(nat[...,3]<150)).astype(np.float32),(W0*S,H0*S),interpolation=cv2.INTER_LINEAR),(0,0),S*.6)[...,None]; r=r*(1-t)+full*t
+    if any(a<=i<b for a,b in COR.get(NOME,[])):
+        # brilho e cor que mudam aos poucos: a parte suave da luz vem do original
+        g=lambda q:cv2.GaussianBlur(q,(0,0),S*1.6); w=np.maximum(g(o[...,3:]),.15); w=w[...,None] if w.ndim==2 else w; d=(g(full[...,:3])-g(r[...,:3]))/w; r=r.copy(); r[...,:3]=np.clip(r[...,:3]+d*r[...,3:],0,r[...,3:])
     return i,cv2.resize(r,(W0*D3,H0*D3),interpolation=cv2.INTER_AREA).clip(0,1),(float(r0.max()),[q for q,_ in L])
 def desmul(o): al=o[...,3:]; return (np.dstack([np.where(al>1/512,o[...,:3]/np.maximum(al,1e-6),0),al]).clip(0,1)*255+.5).astype(np.uint8)
 # saltos com fumaca: a pose vem de um vizinho limpo
 # poses do GPT que divergem do original (olho, arma ou viseira): nao entram em nenhum quadro
-VETO=dict(trico=[5,13,35],ice=[14,15,16,17,18,33,41],armor=[3,4,20,22,35])
+VETO=dict(boomer=[2,3,37,38,39],turtle=[22,37,41],trico=[5,13,35],ice=[14,15,16,17,18,33,41],armor=[3,4,20,22,35])
 # pose que so vale em um trecho (boca vermelha do SS) e quadros sem mosaico (respingo que virava mancha)
 TRECHO=dict(armor={24:(440,450)})
-SEM=dict(armor=[423])
+SEM=dict(boomer=[240,241],armor=[423])
+# quadros que so aceitam certas poses: no piscar, o olho semicerrado nao pode virar careta
+SO=dict(turtle={i:(0,2,28) for i in (*range(0,20),*range(209,229),*range(269,289))})
 FIXA=dict(armor={i:370 for i in range(366,370)})
 def mapas(k,p,us,ks,tag):
     """erros de cada quadro contra cada chave, guardados entre execucoes"""
@@ -104,6 +118,8 @@ if __name__=='__main__':
     with Pool(int(os.environ.get('NP','11')),initializer=ini,initargs=(k,)) as p:
         Mp=mapas(k,p,us,list(range(len(NK))),'v3')
         for i in us: Mp[i][VETO.get(k,[])+[j for j,(a,b) in TRECHO.get(k,{}).items() if not a<=i<b]]=255
+        for i,b in SO.get(k,{}).items():
+            if i in Mp: Mp[i][[j for j in range(len(NK)) if j not in b]]=255
         ar={i:max((C[i][...,3]>150).sum(),1) for i in us}
         E={i:np.array([nota(m/255.,ar[i]) for m in Mp[i]])+PEN for i in us}; J=caminho(us,E); J.update({i:J[b] for i,b in FIXA.get(k,{}).items() if i in J}); R={}; e=[]
         for i,o,x in p.imap_unordered(quadro,[(i,J[i],Mp[i]) for i in us],chunksize=4): R[i]=desmul(o); e.append((x[0],i,x[1]))
