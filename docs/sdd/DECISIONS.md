@@ -2748,3 +2748,13 @@ causa: o fundo original tem furos nesses pontos. A arte nova os preenche com o
 mesmo cenário.
 A dica dos botões da batalha sai de cima do ângulo e aparece acima da barra. No
 modo clássico, a dica continua como era.
+
+## ADR-177 — Olhos dos avatares em Novos gráficos (27/12/2026)
+
+Emenda à ADR-173, REQ-DS-1/3/4. Uma cabeça HD usa o mesmo desenho durante
+todo o balanço. Uma piscada desenhada nessa peça fica permanente. Guardamos
+as [correções dos olhos](DESIGN_SYSTEM.md#olhos-dos-avatares) em uma folha
+separada para preservar as folhas anteriores e as janelas de registro.
+O retrato da loja e a peça equipada continuam independentes. A seleção para
+reparo depende da comparação visual com o original de olhos abertos. O número
+do quadro de referência, sozinho, não identifica uma peça defeituosa.

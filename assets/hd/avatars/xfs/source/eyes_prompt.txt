@@ -1,0 +1,16 @@
+ImageGen (built-in), transparent PNG, 27/12/2026.
+Only local patches of the outputs were used. Source references are the previous HD regions, centered and scaled to fit each cell, in row-major order.
+
+eyes_1_generated.png — 384 px cells, 22 px inset
+Male wearable 76, 71, 72 / female portrait 37, male portraits 40, 10 / male portraits 31, 46, 38.
+The corrected Motor Helmet pupils are shared by the male shop portraits with the same expression.
+
+Edit this single transparent 3 by 3 sprite atlas. Surgical correction of the EYES only. Keep EXACT grid, image dimensions, cell scales, margins, colors, forms, hair, expressions, contour and lighting. No text or lines.
+TOP ROW: all 3 heads are strict LEFT profiles, each needs ONE clearly OPEN eye. Top left scarecrow: draw one black vertical oval eye with a tiny white sparkle, under the brim on the left side of the blank white face. Top middle red horn: restore ONE open dark vertical oval eye with a tiny white glint in the skin below the horn where there is just a closed black eyelash. Top right blue Frankenstein: restore one small glowing white oval eye in the dark blue recess directly under the projecting brow, beside the stitches.
+MIDDLE LEFT: keep the girl's blue eyes untouched. The wolf hat needs BOTH dark black round eyes with glints instead of the empty white patches, and a shiny black button nose on its snout.
+ALL FIVE remaining faces (blue goggles, orange goggles, tall flat hair, yellow hood, dark skin): fix the missing, mismatched and crossed pupils. Give BOTH eyes on each boy equally sized bold BLACK oval pupils that fill about 70 percent of each eye, same gaze slightly left, single tiny white glint in each. Serious expressions, retain existing brows. Absolutely no blank white eyes, no crossed eyes, no closed eyes. Transparent background.
+
+eyes_2_generated.png — 512 px cells, 24 px inset
+Male portrait 30, male wearable 74 / male wearable 26 (unchanged), female portrait 0.
+
+Pixel-registered local eye repair on this transparent 2 by 2 game sprite atlas. Preserve framing, exact placement, original silhouette, palette, clean line art, expression and shading of each cell. No text. TOP LEFT: replace the wolf headdress's white cutouts with two glossy BLACK round animal eyes, each with a tiny highlight, and a shiny BLACK dog nose; leave the boy below it unchanged. TOP RIGHT: the red-trimmed hood is in strict left profile. Make its opening black inside with ONE large saturated RED slanted glowing eye, a simple single leaf shape pointed at the right, expressive and angry, on that black void. No face or skin. BOTTOM LEFT: leave this hatted character completely untouched. BOTTOM RIGHT: fix the mangled eye of the left-facing brown-haired girl. One normal open vertical black oval cartoon eye with tiny white glint, pale white sclera to the right and one dark lash above. A clear patch of normal skin to the left of the eye. Remove the extra fragments of black and white, no glasses, no second eye. Preserve the hair, ear and all other details exactly. True transparent background.

@@ -3008,10 +3008,10 @@
           "draw_behind": false,
           "overlay_base": {
             "feature": "single profile horn",
-            "base_sheet": "batch_005",
+            "base_sheet": "eyes",
             "base_region": [
-              546,
-              235,
+              237,
+              35,
               198,
               153
             ],
