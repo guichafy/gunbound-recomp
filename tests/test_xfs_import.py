@@ -150,6 +150,40 @@ class XfsImport(unittest.TestCase):
         self.assertEqual(set(identities),expected)
         self.assertEqual((len(identities),sum(bool(r['layers']) for r in rows)),(1161,550))
         self.assertEqual(sum(len(r['layers']) for r in rows),629)
+    def test_hd_avatar_eyes(self):
+        """Sample inside each eye relative to the sprite, independent of atlas packing."""
+        from PIL import Image
+        meta = json.loads((ROOT / 'assets/hd/avatars/xfs/catalog.json').read_text())
+        samples = {
+            # Profile sprites. Frankenstein has a white eye, Angel of Death a red one.
+            'xfs:0:0:71|layer:0': ('dark', [(54, 103, 65, 119)]),
+            'xfs:0:0:72|layer:0': ('white', [(35, 118, 46, 135)]),
+            'xfs:0:0:74|layer:0': ('red', [(33, 94, 61, 118)]),
+            'xfs:0:0:76|layer:0': ('dark', [(60, 110, 75, 131)]),
+            # Both pupils in Motor Helmet, Ski Headgear and the two wolf hats.
+            'xfs:0:0:10': ('dark', [(49, 113, 60, 131), (95, 111, 106, 130)]),
+            'xfs:0:0:40': ('dark', [(46, 130, 57, 149), (97, 131, 111, 150)]),
+            'xfs:0:0:30': ('dark', [(40, 49, 56, 66), (105, 49, 121, 66)]),
+            'xfs:1:0:37': ('dark', [(37, 56, 53, 73), (109, 56, 125, 73)]),
+        }
+        colors = {
+            'dark': lambda r, g, b: max(r, g, b) < 70,
+            'white': lambda r, g, b: min(r, g, b) > 200,
+            'red': lambda r, g, b: r > 220 and max(g, b) < 40,
+        }
+        for key, (color, boxes) in samples.items():
+            entry = meta['layers' if '|' in key else 'portraits'][key]
+            x, y, w, h = entry['region']
+            path = meta['sheets'][entry['sheet']]['file'].removeprefix('res://')
+            with Image.open(ROOT / path) as sheet:
+                sprite = sheet.crop((x, y, x + w, y + h)).convert('RGBA')
+            for box in boxes:
+                with self.subTest(key=key, box=box):
+                    eye = sprite.crop(box)
+                    pixels = sum(n for n, (r, g, b, a) in eye.getcolors(eye.width * eye.height)
+                                 if a > 200 and colors[color](r, g, b))
+                    self.assertGreater(pixels / (eye.width * eye.height), 0.25 if color == 'red' else 0.4)
+
     def test_registered_hd_has_real_pixels_and_preserved_sheet_hashes(self):
         from PIL import Image
         meta=json.loads((ROOT/'assets/hd/avatars/xfs/catalog.json').read_text())

@@ -575,25 +575,24 @@
       2
     ],
     "region": [
-      688,
-      455,
+      245,
+      252,
       182,
       167
     ],
-    "sheet": "batch_001",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_001.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "302bc8d5813e7383cd37ffb5d2f742f2599e8cbebe3592c2ef55ab7302ad96e4"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:26.894096+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9647231972349982,
-    "evidence": "docs/avatar-hd-migration/qa/batch_001.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9647231972349982
   },
   "xfs:0:0:11|layer:0": {
     "id": "xfs:0:0:11|layer:0",
@@ -656,25 +655,24 @@
       3
     ],
     "region": [
-      240,
-      665,
+      465,
+      257,
       190,
       158
     ],
-    "sheet": "batch_001",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_001.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "302bc8d5813e7383cd37ffb5d2f742f2599e8cbebe3592c2ef55ab7302ad96e4"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:26.894101+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9640358157469467,
-    "evidence": "docs/avatar-hd-migration/qa/batch_001.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9640358157469467
   },
   "xfs:0:0:12|layer:0": {
     "id": "xfs:0:0:12|layer:0",
@@ -737,25 +735,24 @@
       3
     ],
     "region": [
-      700,
-      666,
+      708,
+      249,
       151,
       173
     ],
-    "sheet": "batch_001",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_001.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "302bc8d5813e7383cd37ffb5d2f742f2599e8cbebe3592c2ef55ab7302ad96e4"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:26.894104+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9579533665317979,
-    "evidence": "docs/avatar-hd-migration/qa/batch_001.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9579533665317979
   },
   "xfs:0:0:13|layer:0": {
     "id": "xfs:0:0:13|layer:0",
@@ -818,25 +815,24 @@
       4
     ],
     "region": [
-      242,
-      872,
+      916,
+      267,
       184,
       138
     ],
-    "sheet": "batch_001",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_001.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "302bc8d5813e7383cd37ffb5d2f742f2599e8cbebe3592c2ef55ab7302ad96e4"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:26.894107+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9578583172901196,
-    "evidence": "docs/avatar-hd-migration/qa/batch_001.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9578583172901196
   },
   "xfs:0:0:14|layer:0": {
     "id": "xfs:0:0:14|layer:0",
@@ -962,25 +958,24 @@
       5
     ],
     "region": [
-      26,
-      1067,
+      1147,
+      237,
       169,
       198
     ],
-    "sheet": "batch_001",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_001.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "302bc8d5813e7383cd37ffb5d2f742f2599e8cbebe3592c2ef55ab7302ad96e4"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:26.894110+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9597707880207461,
-    "evidence": "docs/avatar-hd-migration/qa/batch_001.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9597707880207461
   },
   "xfs:0:0:15|layer:0": {
     "id": "xfs:0:0:15|layer:0",
@@ -1043,25 +1038,24 @@
       5
     ],
     "region": [
-      470,
-      1087,
+      21,
+      482,
       181,
       155
     ],
-    "sheet": "batch_001",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_001.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "302bc8d5813e7383cd37ffb5d2f742f2599e8cbebe3592c2ef55ab7302ad96e4"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:26.894113+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9583033996122088,
-    "evidence": "docs/avatar-hd-migration/qa/batch_001.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9583033996122088
   },
   "xfs:0:0:16|layer:0": {
     "id": "xfs:0:0:16|layer:0",
@@ -1124,25 +1118,24 @@
       6
     ],
     "region": [
-      18,
-      1291,
+      242,
+      474,
       187,
       171
     ],
-    "sheet": "batch_001",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_001.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "302bc8d5813e7383cd37ffb5d2f742f2599e8cbebe3592c2ef55ab7302ad96e4"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:26.894115+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9586325488674321,
-    "evidence": "docs/avatar-hd-migration/qa/batch_001.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9586325488674321
   },
   "xfs:0:0:17|layer:0": {
     "id": "xfs:0:0:17|layer:0",
@@ -1205,25 +1198,24 @@
       6
     ],
     "region": [
-      459,
-      1290,
+      466,
+      474,
       188,
       172
     ],
-    "sheet": "batch_001",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_001.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "302bc8d5813e7383cd37ffb5d2f742f2599e8cbebe3592c2ef55ab7302ad96e4"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:26.894118+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9641908422511742,
-    "evidence": "docs/avatar-hd-migration/qa/batch_001.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9641908422511742
   },
   "xfs:0:0:18|layer:0": {
     "id": "xfs:0:0:18|layer:0",
@@ -1286,25 +1278,24 @@
       7
     ],
     "region": [
-      30,
-      1499,
+      701,
+      452,
       165,
       216
     ],
-    "sheet": "batch_001",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_001.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "302bc8d5813e7383cd37ffb5d2f742f2599e8cbebe3592c2ef55ab7302ad96e4"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:26.894120+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9628011921033602,
-    "evidence": "docs/avatar-hd-migration/qa/batch_001.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9628011921033602
   },
   "xfs:0:0:19|layer:0": {
     "id": "xfs:0:0:19|layer:0",
@@ -1367,25 +1358,24 @@
       7
     ],
     "region": [
-      456,
-      1518,
+      920,
+      467,
       176,
       186
     ],
-    "sheet": "batch_001",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_001.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "302bc8d5813e7383cd37ffb5d2f742f2599e8cbebe3592c2ef55ab7302ad96e4"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:26.894122+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9612464334913863,
-    "evidence": "docs/avatar-hd-migration/qa/batch_001.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9612464334913863
   },
   "xfs:0:0:20|layer:0": {
     "id": "xfs:0:0:20|layer:0",
@@ -1853,25 +1843,24 @@
       2
     ],
     "region": [
-      467,
-      456,
+      1139,
+      472,
       186,
       175
     ],
-    "sheet": "batch_002",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_002.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "c4f02d7e2a1eb859a9f2f3a5e7676679f779c1a3e94f8f42776101d32b5a4731"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:28.026910+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9496279989041525,
-    "evidence": "docs/avatar-hd-migration/qa/batch_002.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9496279989041525
   },
   "xfs:0:0:26|layer:0": {
     "id": "xfs:0:0:26|layer:0",
@@ -2258,25 +2247,24 @@
       5
     ],
     "region": [
-      29,
-      1090,
+      1145,
+      22,
       174,
       179
     ],
-    "sheet": "batch_002",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_002.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "c4f02d7e2a1eb859a9f2f3a5e7676679f779c1a3e94f8f42776101d32b5a4731"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:28.026923+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9579849728964013,
-    "evidence": "docs/avatar-hd-migration/qa/batch_002.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9579849728964013
   },
   "xfs:0:0:31|layer:0": {
     "id": "xfs:0:0:31|layer:0",
@@ -2339,25 +2327,24 @@
       5
     ],
     "region": [
-      474,
-      1096,
+      24,
+      703,
       176,
       161
     ],
-    "sheet": "batch_002",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_002.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "c4f02d7e2a1eb859a9f2f3a5e7676679f779c1a3e94f8f42776101d32b5a4731"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
-    "registered_at": "2026-10-20T15:44:28.026925+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "generated_mean_opacity": 0.9666131456506907,
-    "evidence": "docs/avatar-hd-migration/qa/batch_002.json"
+    "state": "registered",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved.",
+    "generated_mean_opacity": 0.9666131456506907
   },
   "xfs:0:0:32|layer:0": {
     "id": "xfs:0:0:32|layer:0",
@@ -7335,25 +7322,24 @@
       0
     ],
     "region": [
-      502,
-      28,
+      276,
+      694,
       119,
       180
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9582093529703238,
-    "registered_at": "2026-10-20T16:10:57.606713+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:38|layer:0": {
     "id": "xfs:0:0:38|layer:0",
@@ -7416,25 +7402,24 @@
       1
     ],
     "region": [
-      18,
-      249,
+      470,
+      699,
       180,
       170
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9615160468504546,
-    "registered_at": "2026-10-20T16:10:57.606865+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:39|layer:0": {
     "id": "xfs:0:0:39|layer:0",
@@ -7497,25 +7482,24 @@
       1
     ],
     "region": [
-      469,
-      254,
+      694,
+      702,
       180,
       164
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9667924384168584,
-    "registered_at": "2026-10-20T16:10:57.606997+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:40|layer:0": {
     "id": "xfs:0:0:40|layer:0",
@@ -7578,25 +7562,24 @@
       2
     ],
     "region": [
-      23,
-      461,
+      915,
+      691,
       186,
       186
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9712231702827172,
-    "registered_at": "2026-10-20T16:10:57.607153+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:41|layer:0": {
     "id": "xfs:0:0:41|layer:0",
@@ -7659,25 +7642,24 @@
       2
     ],
     "region": [
-      451,
-      463,
+      1126,
+      692,
       212,
       183
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9444330559364295,
-    "registered_at": "2026-10-20T16:10:57.607317+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:42|layer:0": {
     "id": "xfs:0:0:42|layer:0",
@@ -7740,25 +7722,24 @@
       3
     ],
     "region": [
-      22,
-      683,
+      23,
+      913,
       178,
       189
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9708735840934776,
-    "registered_at": "2026-10-20T16:10:57.607486+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:43|layer:0": {
     "id": "xfs:0:0:43|layer:0",
@@ -7821,25 +7802,24 @@
       3
     ],
     "region": [
-      452,
-      704,
+      231,
+      933,
       210,
       150
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.957084327613853,
-    "registered_at": "2026-10-20T16:10:57.607628+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:44|layer:0": {
     "id": "xfs:0:0:44|layer:0",
@@ -7902,25 +7882,24 @@
       4
     ],
     "region": [
-      19,
-      906,
+      465,
+      914,
       190,
       187
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9640055346538184,
-    "registered_at": "2026-10-20T16:10:57.607791+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:45|layer:0": {
     "id": "xfs:0:0:45|layer:0",
@@ -8046,25 +8025,24 @@
       4
     ],
     "region": [
-      696,
-      896,
+      697,
+      910,
       173,
       195
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9552608602602637,
-    "registered_at": "2026-10-20T16:10:57.608000+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:46|layer:0": {
     "id": "xfs:0:0:46|layer:0",
@@ -8127,25 +8105,24 @@
       5
     ],
     "region": [
-      243,
-      1119,
+      912,
+      918,
       192,
       180
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.969102673466795,
-    "registered_at": "2026-10-20T16:10:57.608168+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:47|layer:0": {
     "id": "xfs:0:0:47|layer:0",
@@ -8208,25 +8185,24 @@
       5
     ],
     "region": [
-      680,
-      1126,
+      1134,
+      924,
       196,
       168
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9633891243240158,
-    "registered_at": "2026-10-20T16:10:57.608309+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:48|layer:0": {
     "id": "xfs:0:0:48|layer:0",
@@ -8289,25 +8265,24 @@
       6
     ],
     "region": [
-      243,
-      1355,
+      14,
+      1159,
       195,
       146
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9492719405775442,
-    "registered_at": "2026-10-20T16:10:57.608464+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:49|layer:0": {
     "id": "xfs:0:0:49|layer:0",
@@ -8451,25 +8426,24 @@
       7
     ],
     "region": [
-      231,
-      1568,
+      233,
+      1145,
       205,
       174
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9539765830236066,
-    "registered_at": "2026-10-20T16:10:57.608779+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:51|layer:0": {
     "id": "xfs:0:0:51|layer:0",
@@ -8532,25 +8506,24 @@
       7
     ],
     "region": [
-      679,
-      1565,
+      462,
+      1144,
       195,
       175
     ],
-    "sheet": "batch_003",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_003.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "42f387716e9071037071b78ea2df658e4ab0ead6ea45068f45550b1c4147c9f1"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9503917867842253,
-    "registered_at": "2026-10-20T16:10:57.608927+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_003.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:52|layer:0": {
     "id": "xfs:0:0:52|layer:0",
@@ -10120,25 +10093,24 @@
     "pulsate": false,
     "native_mean_opacity": 0.907,
     "region": [
-      546,
-      235,
+      237,
+      35,
       198,
       153
     ],
-    "sheet": "batch_005",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_005.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        1024,
-        1536
+        1344,
+        1344
       ],
-      "sha256": "638a0aa51e963c9c6f3ed270542fae82ae13d52c1bc8ab8a6920bdc105284abf"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9489780008257063,
-    "registered_at": "2026-10-20T16:11:00.120028+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_005.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:71|layer:1": {
     "id": "xfs:0:0:71|layer:1",
@@ -10184,18 +10156,18 @@
       ],
       "sha256": "10ead664c8879cc6bb336eb1d761eecc87e8b6c8d17b65b93e830fff6344faaf"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.4964457306101248,
-    "registered_at": "2026-10-24T14:37:52.803369+00:00",
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
     "visual_review": "derived from the HD horn silhouette; classic L profile measured",
     "normal_reference": "assets/hd/avatars/xfs/source/effect_alignment/reference_effects_normal.png",
     "draw_behind": false,
     "overlay_base": {
       "feature": "single profile horn",
-      "base_sheet": "batch_005",
+      "base_sheet": "eyes",
       "base_region": [
-        546,
-        235,
+        237,
+        35,
         198,
         153
       ],
@@ -10208,8 +10180,7 @@
       "rim_grow": 4,
       "rim_blur": 5,
       "outline": 3
-    },
-    "evidence": "docs/avatar-hd-migration/qa/batch_005.json"
+    }
   },
   "xfs:0:0:71|portrait": {
     "id": "xfs:0:0:71|portrait",
@@ -10272,25 +10243,24 @@
     "pulsate": false,
     "native_mean_opacity": 0.9315160210425634,
     "region": [
-      307,
-      422,
+      478,
+      23,
       164,
       177
     ],
-    "sheet": "batch_005",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_005.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        1024,
-        1536
+        1344,
+        1344
       ],
-      "sha256": "638a0aa51e963c9c6f3ed270542fae82ae13d52c1bc8ab8a6920bdc105284abf"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9622733766329401,
-    "registered_at": "2026-10-20T16:11:00.120217+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_005.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:72|portrait": {
     "id": "xfs:0:0:72|portrait",
@@ -10434,25 +10404,24 @@
     "pulsate": false,
     "native_mean_opacity": 0.9339285714285714,
     "region": [
-      302,
-      615,
+      688,
+      30,
       191,
       164
     ],
-    "sheet": "batch_005",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_005.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        1024,
-        1536
+        1344,
+        1344
       ],
-      "sha256": "638a0aa51e963c9c6f3ed270542fae82ae13d52c1bc8ab8a6920bdc105284abf"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9616083631684568,
-    "registered_at": "2026-10-20T16:11:00.120495+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_005.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:74|portrait": {
     "id": "xfs:0:0:74|portrait",
@@ -10596,25 +10565,24 @@
     "pulsate": false,
     "native_mean_opacity": 0.9141025641025641,
     "region": [
-      285,
-      806,
+      7,
+      29,
       210,
       166
     ],
-    "sheet": "batch_005",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_005.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        1024,
-        1536
+        1344,
+        1344
       ],
-      "sha256": "638a0aa51e963c9c6f3ed270542fae82ae13d52c1bc8ab8a6920bdc105284abf"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9338637789769977,
-    "registered_at": "2026-10-20T16:11:00.120793+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_005.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:0:0:76|portrait": {
     "id": "xfs:0:0:76|portrait",
@@ -10660,25 +10628,24 @@
       4
     ],
     "region": [
-      810,
-      803,
+      21,
+      254,
       181,
       164
     ],
-    "sheet": "batch_005",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_005.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        1024,
-        1536
+        1344,
+        1344
       ],
-      "sha256": "638a0aa51e963c9c6f3ed270542fae82ae13d52c1bc8ab8a6920bdc105284abf"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9619042694722191,
-    "registered_at": "2026-10-20T16:11:00.120932+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_005.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:1:0:1|layer:0": {
     "id": "xfs:1:0:1|layer:0",
@@ -13873,25 +13840,24 @@
       7
     ],
     "region": [
-      25,
-      1553,
+      921,
+      20,
       173,
       184
     ],
-    "sheet": "batch_007",
+    "sheet": "eyes",
     "sheet_meta": {
-      "file": "res://assets/hd/avatars/xfs/batch_007.png",
+      "file": "res://assets/hd/avatars/xfs/eyes.png",
       "size": [
-        887,
-        1774
+        1344,
+        1344
       ],
-      "sha256": "111da2471c977cc3a32735ab43d05e94cef39631f0e84398a912a080592919b9"
+      "sha256": "6a39d8878bb21d820daf819065520ce9e26c4e201f8c02cfac3c58b63a3f269c"
     },
-    "state": "qa_passed",
+    "state": "registered",
     "generated_mean_opacity": 0.9596410130792119,
-    "registered_at": "2026-10-20T16:13:52.256615+00:00",
-    "visual_review": "identity/layout checked against batch reference before registration",
-    "evidence": "docs/avatar-hd-migration/qa/batch_007.json"
+    "registered_at": "2026-12-27T05:13:05.985488+00:00",
+    "visual_review": "Eye repair reviewed against the original and the previous HD sprite. Alpha preserved."
   },
   "xfs:1:0:38|layer:0": {
     "id": "xfs:1:0:38|layer:0",

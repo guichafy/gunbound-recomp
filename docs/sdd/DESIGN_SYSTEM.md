@@ -88,6 +88,39 @@ A batalha mantém o quadro 16:10; em monitor 16:9 ela tem faixas pretas laterais
 
 O passo a passo está na skill `gunbound-design-system`.
 
+## Olhos dos avatares
+
+Em 27/12/2026, a [folha de correções](../../assets/hd/avatars/xfs/eyes.png)
+passou a fornecer 33 recortes ao catálogo XFS HD (ADR-177).
+
+| Uso | IDs de cabeça no catálogo XFS |
+| --- | --- |
+| Equipado, masculino | 71 Great Devil Head, 72 Frankenstein, 74 Angel of Death e 76 Scarecrow Boy |
+| Retrato, masculino | 10–19, 25, 30, 31, 37–48, 50 e 51 |
+| Retrato, feminino | 0 e 37 |
+
+As [instruções de edição](../../assets/hd/avatars/xfs/source/eyes_prompt.txt)
+identificam os dois lotes do ImageGen. Foram aproveitados só os detalhes
+dos olhos e da região ao redor, incluindo o focinho nos dois Wolf Hair.
+Os retratos masculinos com o mesmo olhar usam as pupilas do Motor Helmet
+ajustadas às pálpebras de cada desenho. Os mestres anteriores continuam nas
+folhas originais. A nova folha tem 6 × 6 células de 224 px. O campo `cell`
+mantém a posição no lote de origem e `region` dá o recorte usado pelo jogo.
+O brilho do chifre do Great Devil Head acompanha o novo recorte da cabeça.
+
+Os 33 recortes conservam as dimensões e todos os valores de alfa. O teste
+`test_hd_avatar_eyes` confere a cor em áreas dos olhos de oito exemplos.
+
+Na revisão com GPU do pacote local macOS 0.29.2, os olhos ficaram visíveis
+e alinhados nos [29 retratos](../design-system/olhos-retratos.png). Seis
+páginas da loja cobriram 28 peças. O retrato feminino padrão aparece no
+inventário. Nos [quatro pilotos](../design-system/olhos-pilotos.png), cada
+linha mostra uma cabeça na ordem da tabela. As colunas mostram a prévia na
+loja, a sala, o carregamento e o início da batalha com Bigfoot em Miramo Town A.
+O teste também conferiu o retorno ao modo clássico na sala. As 24 capturas
+usaram perfil isolado e janela de 1920 × 1080. A batalha e a sala clássica
+mantiveram a área de 1728 × 1080 (ADR-175).
+
 ## Versão
 
 `maior.menor.correção` em `tokens.json`. Correção ajusta valores, menor

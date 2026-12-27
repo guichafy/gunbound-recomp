@@ -1,5 +1,28 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Olhos dos avatares — REQ-DS-1/3/4 (27/12/2026)
+
+[ADR-177 e lista de peças](DESIGN_SYSTEM.md#olhos-dos-avatares). Com Novos
+gráficos, quatro cabeças e 29 retratos usam `assets/hd/avatars/xfs/eyes.png`.
+Nenhuma alteração nos sprites clássicos, nas poses ou no balanço. O cadastro
+dos recortes e da luz do chifre segue em `registered` até a revisão formal do catálogo.
+Passaram os 15 testes de importação XFS e os seis de Novos gráficos.
+Das 12 áreas de olhos amostradas pelo teste de regressão, 11 falharam com
+o catálogo de `295a9c38` e todas passaram com a correção. O catálogo gerado
+a partir de `accepted.json` é idêntico ao versionado. A comparação com a
+base confirmou dimensões e alfa idênticos nos 33 recortes. Godot 4.7.2 sem janela, em
+projeto mínimo com perfil isolado, importou a folha e leu as 33 regiões e a
+luz com `AvatarXfsHD`.
+
+Validação local com perfil isolado e GPU no PCK extraído do ZIP macOS
+0.29.2. As 24 capturas cobriram os 29 retratos, as quatro cabeças da loja
+até o início da batalha e a volta ao modo clássico. Ver
+[recortes das telas](DESIGN_SYSTEM.md#olhos-dos-avatares). O app universal
+foi instalado e iniciou sem janela com código de saída zero. Assinatura
+ad hoc verificada com `codesign --verify --deep --strict`. Versão aplicada
+só na cópia de exportação. App anterior em `builds/backup-0.29.1/` local.
+Partidas completas e validação dos pacotes oficiais ficam para o CI.
+
 ## Ajustes dos novos gráficos — REQ-DS-5 e REQ-DS-6 (24/12/2026)
 
 O usuário apontou, em seis capturas, cantos pretos, telas sem tela cheia e linhas

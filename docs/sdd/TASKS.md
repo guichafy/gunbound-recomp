@@ -1,5 +1,13 @@
 # Entregas e próximos trabalhos
 
+## Olhos dos avatares — REQ-DS-1/3/4 (27/12/2026)
+
+- [x] Corrigir quatro cabeças e 29 retratos em [Novos gráficos](DESIGN_SYSTEM.md#olhos-dos-avatares).
+- [x] Conferir alfa, dimensões, catálogo e leitura isolada no Godot. Passaram 21 testes Python.
+- [x] Conferir os 29 retratos e as quatro cabeças no jogo com GPU e perfil isolado, em 24 capturas.
+- [x] Reexportar e instalar o app macOS local 0.29.2. Verificar o ZIP, a assinatura e a inicialização.
+- [ ] Validar os pacotes oficiais no CI e obter aceite visual do usuário.
+
 ## Design system e arte nova do jogo todo — REQ-DS-1 a REQ-DS-4 (24/12/2026)
 
 - [x] Tokens, fonte, componentes, catálogo e carregador único.
