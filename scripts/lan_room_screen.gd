@@ -145,8 +145,10 @@ func show_room(next, id: int) -> void:
 	refresh_access()
 
 func status_text(leading: bool, mine: Dictionary) -> String:
+	if room.playing:
+		return I18n.text("Partida em andamento. Espere terminar.")
 	if room.can_start():
-		return I18n.text("Todos prontos. A batalha em rede chega na próxima etapa.")
+		return I18n.text("Todos prontos.")
 	var missing: int = room.size * 2 - room.members.size()
 	if missing > 0:
 		return I18n.text("Esperando jogadores: faltam %d.") % missing
@@ -167,9 +169,8 @@ func refresh_access() -> void:
 		stage.get_node("MapSide").disabled = true
 	var mine: Dictionary = room.find(my_id)
 	team_button.disabled = mine.is_empty() or room.team(1 - int(mine.team)).size() >= room.size
-	# Unlocked together with the network battle (REQ-LAN-4).
-	start_button.disabled = true
-	start_button.tooltip_text = "A batalha em rede chega na próxima etapa."
+	start_button.disabled = not room.can_start()
+	start_button.tooltip_text = "Começa quando os times estão completos e todos prontos."
 
 func anchors() -> Array:
 	var result: Array = []

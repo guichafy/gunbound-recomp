@@ -34,10 +34,31 @@ static func choose_respawn(model, index: int, x: float) -> bool:
 	if model.mode != JEWEL or index < 0 or index >= model.actors.size() or not is_finite(x):return false
 	if model.phase in [model.PHASE_MENU, model.PHASE_FINISHED]:return false
 	var actor: Dictionary=model.actors[index]
-	if not bool(actor.jewel_waiting) or int(actor.jewel_respawn_turn)>=0:return false
+	if bool(actor.get("left",false)) or not bool(actor.jewel_waiting) or int(actor.jewel_respawn_turn)>=0:return false
 	actor.jewel_respawn_x=clampf(floorf(x),model.WORLD_MARGIN,model.terrain.world_size().x-model.WORLD_MARGIN)
 	actor.jewel_respawn_turn=model.total_turns+2
 	model.events.append({"type":"jewel_return_selected","actor":index,"position":Vector2(actor.jewel_respawn_x,0)})
+	return true
+
+## The pilot left a network match (REQ-LAN-6). SOLO: the mobile is out. JEWEL:
+## it never returns to the field, and a team without pilots loses.
+static func leave(model, index: int) -> bool:
+	if index < 0 or index >= model.actors.size() or model.phase in [model.PHASE_MENU, model.PHASE_FINISHED]:return false
+	var actor: Dictionary=model.actors[index]
+	if bool(actor.get("left",false)):return false
+	actor.left=true
+	model.events.append({"type":"left","actor":index,"position":actor.pos})
+	if model.mode!=JEWEL:
+		actor.hp=0
+		return true
+	actor.jewel_waiting=true
+	actor.invulnerable=true
+	actor.jewel_respawn_turn=-1
+	for team in 2:
+		var gone := true
+		for other in model.actors.size():
+			gone=gone and (int(model.teams[other])!=team or bool(model.actors[other].get("left",false)))
+		if gone:_finish(model,1-team)
 	return true
 
 static func begin_turn(model) -> void:
@@ -60,10 +81,13 @@ static func check_end(model) -> bool:
 	if model.phase==model.PHASE_FINISHED:return true
 	var score: Array=model.jewel_state.scores
 	if maxi(int(score[0]),int(score[1]))<100:return false
-	model.winner=1 if int(score[1])>int(score[0]) else 0
+	_finish(model,1 if int(score[1])>int(score[0]) else 0)
+	return true
+
+static func _finish(model, winner: int) -> void:
+	model.winner=winner
 	model.jewel_state.finished=true
 	model.phase=model.PHASE_FINISHED
 	model.projectiles.clear()
 	model.battle_effects.clear()
 	model.events.append({"type":"finished","winner":model.winner})
-	return true

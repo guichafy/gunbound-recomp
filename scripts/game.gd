@@ -76,7 +76,8 @@ var weather_art = WeatherArt.new()
 var art = BattleArt.new()
 var ui = UIFactory.new()
 var model = Match.new()
-var player_turn: TurnActions
+## TurnActions in training, LanMatch.Actions in a network match.
+var player_turn
 var profile = null
 var account_id := ""
 # PopupGameOptions values; saved next to the profile (tests isolate both).
@@ -225,7 +226,8 @@ func _ready() -> void:
 func _on_overlay_opened(kind: String) -> void:
 	if android_enabled():cancel_platform_input("overlay")
 	aim.charging = false
-	paused = true
+	# A network match goes on behind the window (REQ-LAN-5).
+	paused = lan.battle == null
 	if is_instance_valid(options_button):
 		options_button.disabled = kind == "options"
 
@@ -497,7 +499,11 @@ func begin_loading() -> void:
 		profile.save_profile()
 		menu.player_name.text = profile.nickname
 	remember_room()
-	loading_config = resolve_training(true)
+	open_loading(resolve_training(true))
+
+## Shared by training and network matches: `config` is already resolved.
+func open_loading(config: Dictionary) -> void:
+	loading_config = config
 	if loading_config.is_empty():
 		menu.status_line.text = I18n.text("Recursos do mapa indisponíveis")
 		return
@@ -513,7 +519,7 @@ func begin_loading() -> void:
 	menu.stage.add_child(loading_view)
 	loading_view.configure(Maps.get_map(context.map_id))
 	var pilots: Array = loading_config.participants
-	loading_view.show_marks(context.world_width, context.spawns, PackedStringArray([pilots[0].name, pilots[1].name]))
+	loading_view.show_marks(context.world_width, context.spawns, PackedStringArray(pilots.map(func(pilot): return pilot.name)), loading_config.teams)
 	queue_redraw()
 
 func select_map(id: String) -> void:
@@ -527,19 +533,23 @@ func start_match() -> void:
 	if read_room_nickname() or (screen == "loading" and not profile.last_save_ok):
 		profile.save_profile()
 	var config := loading_config if screen == "loading" else resolve_training(false)
+	model.seat = lan.my_seat()
 	if not model.start_config(config):
 		return
 	var pilots: Array = config.participants
-	vehicle = pilots[0].vehicle
-	if cpu_random:
-		cpu_vehicle = pilots[1].vehicle
+	if lan.plan.is_empty():
+		vehicle = pilots[0].vehicle
+		if cpu_random:
+			cpu_vehicle = pilots[1].vehicle
+	else:
+		lan.begin_battle()
 	screen = "match"
 	loading_view = null
 	item_art.clear()
-	actor_avatars = [pilots[0].equipment, pilots[1].equipment]
+	actor_avatars = pilots.map(func(pilot): return pilot.equipment)
 	# The map's stage track; the result window keeps it until OK returns to the room.
 	sound.request_music(sound.battle_music(int(Maps.get_map(model.map_id).get("client_stage", 0))))
-	prepare_sprites([int(model.actors[0].vehicle),int(model.actors[1].vehicle)])
+	prepare_sprites(model.actors.map(func(actor): return int(actor.vehicle)))
 	apply_mobile_art()
 	art.bind_sprites(sprites)
 	art.reset(model.actors)
@@ -552,7 +562,7 @@ func start_match() -> void:
 	reward = 0
 	gold_reward = 0
 	result_wait = -1.0
-	aim.angle = clampf(45.0, model.aim_limits(Match.PLAYER).x, model.aim_limits(Match.PLAYER).y)
+	aim.angle = clampf(45.0, model.aim_limits(model.seat).x, model.aim_limits(model.seat).y)
 	aim.power = 0.0
 	aim.weapon = 0
 	aim.charging = false
@@ -564,7 +574,9 @@ func start_match() -> void:
 	build_hud()
 	consume_events()
 	update_hud()
-	if not focused:
+	if lan.battle != null:
+		show_focus_warning(not focused)
+	elif not focused:
 		overlays.show_focus_pause(self)
 
 ## "Jogar de novo": the room choices again, with a new draw.
@@ -600,10 +612,10 @@ func build_hud() -> void:
 	)
 	root.add_child(selector)
 	weapon_buttons.clear()
-	for index in range(Mobiles.weapon_count(model.actors[Match.PLAYER].vehicle)):
+	for index in range(Mobiles.weapon_count(model.actors[model.seat].vehicle)):
 		var button: TextureButton = hud.make_button(root, "shot", index)
 		button.pressed.connect(func(): select_weapon(index))
-		ui.dica(button, I18n.text("%s · atraso %d") % [I18n.text(model.weapon_rules(Match.PLAYER, index).name), model.weapon_rules(Match.PLAYER, index).delay], 226.0) # à direita da fila de turnos
+		ui.dica(button, I18n.text("%s · atraso %d") % [I18n.text(model.weapon_rules(model.seat, index).name), model.weapon_rules(model.seat, index).delay], 226.0) # à direita da fila de turnos
 		weapon_buttons.append(button)
 	ss_count = ui.label(weapon_buttons[Match.SPECIAL_WEAPON], "", Vector2(34, 2), Vector2(20, 22), 17, Color.WHITE, true)
 	ss_count.name = "SsCount"
@@ -641,23 +653,23 @@ func animation_state(index: int) -> String:
 
 func player_can_act() -> bool:
 	if android_enabled() and effective_paused():return false
-	return screen == "match" and not paused and player_turn != null and player_turn.available()
+	return screen == "match" and not paused and not (lan.battle != null and overlays.is_open()) and player_turn != null and player_turn.available()
 
 func select_weapon(index: int) -> void:
-	if not player_can_act() or index < 0 or index >= Mobiles.weapon_count(model.actors[Match.PLAYER].vehicle):
+	if not player_can_act() or index < 0 or index >= Mobiles.weapon_count(model.actors[model.seat].vehicle):
 		return
-	if Match.SPECIAL_WEAPON == index and not model.can_use_special(Match.PLAYER):
+	if Match.SPECIAL_WEAPON == index and not model.can_use_special(model.seat):
 		return
 	aim.weapon = index
-	var limits: Vector2 = model.aim_limits(Match.PLAYER, aim.weapon)
+	var limits: Vector2 = model.aim_limits(model.seat, aim.weapon)
 	aim.angle = clampf(aim.angle, limits.x, limits.y)
 	for j in range(weapon_buttons.size()):
 		hud.style_button(weapon_buttons[j], j == index)
 
 func cycle_weapon() -> void:
 	# ShotButton.UpdateKeyboard: Tab moves to the next shot, skipping a disabled SS.
-	var next := (aim.weapon + 1) % Mobiles.weapon_count(model.actors[Match.PLAYER].vehicle)
-	if next == Match.SPECIAL_WEAPON and not model.can_use_special(Match.PLAYER):
+	var next := (aim.weapon + 1) % Mobiles.weapon_count(model.actors[model.seat].vehicle)
+	if next == Match.SPECIAL_WEAPON and not model.can_use_special(model.seat):
 		next = 0
 	select_weapon(next)
 
@@ -695,7 +707,7 @@ func shoot() -> void:
 		aim.charging = false
 		if player_turn.fire(aim.angle, aim.power, aim.weapon):
 			hud.previous_power = aim.power
-			hud.previous_angle = hud.hud_angle(model, aim.angle, aim.weapon)
+			hud.previous_angle = hud.hud_angle(model, aim.angle, aim.weapon, model.seat)
 
 func flip() -> void:
 	if player_can_act():
@@ -733,15 +745,20 @@ func _process(delta: float) -> void:
 			direction -= 1.0
 		if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or move_right.is_pressed():
 			direction += 1.0
-		if not is_zero_approx(direction):
+		if not is_zero_approx(direction) or lan.battle != null:
 			player_turn.move(direction, frame_delta)
 		update_aim_keys(frame_delta)
 		aim.tick(self, frame_delta)
+	elif lan.battle != null and player_turn != null:
+		player_turn.move(0.0, frame_delta)
 	hud.update_movement(bool(hud_state().moving))
 	hud.tick(frame_delta, model, sound)
 	item_art.tick(frame_delta)
 	var shells_before: Array = model.projectiles.duplicate()
-	model.tick(frame_delta)
+	if lan.battle != null:
+		lan.battle.advance(delta)
+	else:
+		model.tick(frame_delta)
 	collect_lingering(shells_before)
 	weather_art.tick(frame_delta, model)
 	art.tick(model, frame_delta, aim.charging, aim.weapon, cpu.charging(model), cpu.weapon())
@@ -785,7 +802,7 @@ func actor_context(index: int) -> Dictionary:
 		"cpu_charging": cpu.charging(model),
 		"player_weapon": aim.weapon,
 		"cpu_weapon": cpu_weapon,
-		"avatar_context": {"equipment":actor_avatars[index],"age":elapsed} if actor_avatars.size()==2 else {},
+		"avatar_context": {"equipment":actor_avatars[index],"age":elapsed} if index<actor_avatars.size() else {},
 		"atlas": sprite_for(int(model.actors[index].vehicle)),
 		"elapsed": elapsed,
 		"shadow": ui.box(Color(0.02, 0.04, 0.1, 0.28), 10),
@@ -832,12 +849,14 @@ func consume_events() -> void:
 				rig.last_impact = Vector2.INF
 				aim.charging = false
 				cpu.begin_turn()
-				player_turn = TurnActions.new(model, Match.PLAYER)
-				if event.actor == Match.PLAYER:
+				player_turn = lan.actions() if lan.battle != null else TurnActions.new(model, model.seat)
+				if event.actor == model.seat:
 					# HUD.GrantTurn resets the strength bar; the marker keeps the last shot.
 					aim.power = 0.0
-				sound.play_turn(event.actor == Match.PLAYER)
-				if aim.weapon == Match.SPECIAL_WEAPON and not model.can_use_special(Match.PLAYER):
+				sound.play_turn(event.actor == model.seat)
+				if lan.battle != null and event.actor == model.seat and not focused:
+					get_window().request_attention()
+				if aim.weapon == Match.SPECIAL_WEAPON and not model.can_use_special(model.seat):
 					aim.weapon = 0
 			"fire":
 				rig.manual = false
@@ -875,13 +894,15 @@ func consume_events() -> void:
 			"item":
 				# ADR-168 (adaptation): the CPU has no item bar on screen, so its
 				# item use is named above the mobile.
-				if model.is_cpu(int(event.actor)) and Items.has_id(str(event.item)):
+				if int(event.actor) != model.seat and Items.has_id(str(event.item)):
 					var label: String = Items.definition(str(event.item)).name
 					if int(event.get("amount", 0)) != 0:
 						label += " %+d" % int(event.amount)
 					floating.append({"pos": Vector2(event.position) - Vector2(0, 70), "text": label, "age": 0.0, "color": Items.color(str(event.item)).lightened(0.45)})
 			"fall":
 				floating.append({"pos": Vector2(model.actors[event.actor].pos.x, minf(float(model.actors[event.actor].pos.y), model.terrain.world_size().y) - 80.0), "text": "QUEDA!", "age": 0.0, "color": Color("ffbc79")})
+			"left":
+				floating.append({"pos": Vector2(event.position) - Vector2(0, 80), "text": I18n.text("SAIU"), "age": 0.0, "color": Color("ffbc79")})
 			"finished":
 				# A stale finish cannot award a live rematch. Repeated delivery
 				# must keep the original points on screen. Failed saves can retry.
@@ -889,8 +910,9 @@ func consume_events() -> void:
 					continue
 				aim.charging = false
 				gold_reward = model.player_gold_reward()
-				reward = profile.award(model.session_id, model.winner == Match.PLAYER, model.winner == -1, gold_reward, model.difficulty)
+				reward = profile.award(model.session_id, model.won(model.seat), model.winner == -1, gold_reward, model.difficulty)
 				result_wait = 1.7
+				lan.match_finished()
 				sound.play("result")
 	model.events.clear()
 	# HUD.GrantTurn after the turn events: drop the used item, run a queued one.
@@ -900,7 +922,7 @@ func consume_events() -> void:
 func update_hud() -> void:
 	if screen != "match":
 		return
-	var limits: Vector2 = model.aim_limits(Match.PLAYER, aim.weapon)
+	var limits: Vector2 = model.aim_limits(model.seat, aim.weapon)
 	aim.angle = clampf(aim.angle, limits.x, limits.y)
 	var enabled := player_can_act()
 	pass_button.disabled = not enabled
@@ -911,16 +933,16 @@ func update_hud() -> void:
 	item_bar.sync(self)
 	for index in range(weapon_buttons.size()):
 		var button: TextureButton = weapon_buttons[index]
-		button.disabled = index == Match.SPECIAL_WEAPON and not model.can_use_special(Match.PLAYER)
+		button.disabled = index == Match.SPECIAL_WEAPON and not model.can_use_special(model.seat)
 		if bool(button.get_meta("activated")) != (index == aim.weapon):
 			hud.style_button(button, index == aim.weapon)
-	weapon_buttons[Match.SPECIAL_WEAPON].tooltip_text = I18n.text("%s: liberado no primeiro turno; depois do uso, volta em quatro turnos próprios.") % I18n.text(model.weapon_rules(Match.PLAYER, Match.SPECIAL_WEAPON).name)
-	var ss_left := int(model.actors[Match.PLAYER].get("ss_lock", 0))
+	weapon_buttons[Match.SPECIAL_WEAPON].tooltip_text = I18n.text("%s: liberado no primeiro turno; depois do uso, volta em quatro turnos próprios.") % I18n.text(model.weapon_rules(model.seat, Match.SPECIAL_WEAPON).name)
+	var ss_left := int(model.actors[model.seat].get("ss_lock", 0))
 	ss_count.text = str(ss_left) if options.hud_plus and ss_left > 0 else ""
-	var displayed_weapon: int = aim.weapon if model.active == Match.PLAYER else cpu.weapon()
+	var displayed_weapon: int = aim.weapon if model.active == model.seat else cpu.weapon()
 	if model.phase == Match.PHASE_FINISHED:
 		queue_entries = []
-	elif model.phase == Match.PHASE_AIM and model.is_cpu(model.active) and cpu.plan.is_empty():
+	elif model.phase == Match.PHASE_AIM and model.active != model.seat and cpu.plan.is_empty():
 		queue_entries = current_order()
 	else:
 		queue_entries = model.initiative_preview(displayed_weapon)
@@ -932,10 +954,10 @@ func current_order() -> Array:
 
 ## State the HUD draws from; HudArt never reads game.gd internals directly.
 func hud_state() -> Dictionary:
-	return {"power": aim.power, "angle": hud.hud_angle(model, aim.angle, aim.weapon),
-		"movement": model.movement_left / maxf(1.0, model.movement_budget()), "gold": maxi(0,int(model.actors[Match.PLAYER].gold_state.gold)), "queue": queue_entries,
-		"drag": options.drag_aiming(), "moving": model.phase==Match.PHASE_AIM and model.active==Match.PLAYER and (move_left.is_pressed() or move_right.is_pressed() or Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_RIGHT)),
-		"player_name": profile.nickname, "actor_ranks": [profile.rank, ClassicRanks.CHICK], "weapon": aim.weapon, "aim": aim.angle, "paused_cpu": false, "plus": options.hud_plus}
+	return {"power": aim.power, "angle": hud.hud_angle(model, aim.angle, aim.weapon, model.seat),
+		"movement": model.movement_left / maxf(1.0, model.movement_budget()), "gold": maxi(0,int(model.actors[model.seat].gold_state.gold)), "queue": queue_entries,
+		"drag": options.drag_aiming(), "moving": model.phase==Match.PHASE_AIM and model.active==model.seat and (move_left.is_pressed() or move_right.is_pressed() or Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_RIGHT)),
+		"player_name": profile.nickname, "names": lan.names(), "actor_ranks": lan.ranks() if lan.battle != null else [profile.rank, ClassicRanks.CHICK], "weapon": aim.weapon, "aim": aim.angle, "paused_cpu": false, "plus": options.hud_plus}
 
 func _tick_loading(delta: float) -> void:
 	loading_elapsed += delta
@@ -1136,7 +1158,10 @@ func cancel_options() -> void:
 
 func quit_battle_options() -> void:
 	cancel_options()
-	show_menu()
+	if lan.battle != null:
+		show_lobby()
+	else:
+		show_menu()
 
 ## A sala grava a carga no painel direito. Não abre o modal Select Item.
 func show_items() -> void:
@@ -1201,7 +1226,7 @@ func draw_room_figures(canvas: Node2D) -> void:
 	var shown := shown_mobiles()
 	if shown.is_empty():
 		return
-	var network: bool = screen == "menu" and lan.in_room()
+	var network: bool = lan.in_room()
 	var equipment: Array
 	if network:
 		pass
@@ -1408,7 +1433,7 @@ func draw_offscreen_markers() -> void:
 		var side := direction.orthogonal() * 10.0
 		draw_colored_polygon(PackedVector2Array([tip, edge - side, edge + side]), tint)
 		draw_polyline(PackedVector2Array([tip, edge - side, edge + side, tip]), ui.INK, 2.0, true)
-		var label := "%s · %dm" % [I18n.text("Você" if index == Match.PLAYER else "Autômato"), int(screen_pos.distance_to(edge) / 10.0)]
+		var label := "%s · %dm" % [HudArt.pilot_name(hud_state(), index), int(screen_pos.distance_to(edge) / 10.0)]
 		var width: float = ui.bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		var text_pos := edge - direction * 22.0 + Vector2(-width * 0.5, 5)
 		text_pos.x = clampf(text_pos.x, 8.0, VIEW_SIZE.x - width - 8.0)
@@ -1485,7 +1510,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if android_enabled() and (event is InputEventScreenTouch or event is InputEventScreenDrag or (event is InputEventMouse and event.device==InputEvent.DEVICE_ID_EMULATION)):return
 	if screen != "match" or overlays.is_open():
 		return
-	if not paused and model.mode == "jewel" and bool(model.actors[Match.PLAYER].get("jewel_waiting",false)):
+	if not paused and model.mode == "jewel" and bool(model.actors[model.seat].get("jewel_waiting",false)):
 		var point := Vector2.INF
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			point = event.position
@@ -1594,7 +1619,7 @@ func choose_respawn_at(point: Vector2) -> bool:
 func touch_context() -> Dictionary:
 	var world := HudArt.Layout.WORLD
 	return {"can_act":player_can_act(),"overlay":effective_paused() or overlays.is_open() or get_viewport().gui_get_focus_owner() is LineEdit,
-		"waiting":model.mode=="jewel" and bool(model.actors[Match.PLAYER].get("jewel_waiting",false)),
+		"waiting":model.mode=="jewel" and bool(model.actors[model.seat].get("jewel_waiting",false)),
 		"drag_mode":options.drag_aiming(),"camera_mode":camera_mode,"regions":touch_regions(),
 		"world_rect":Rect2(presentation*world.position,world.size*presentation.x.length()),
 		"blocked_rects":[Rect2(presentation*HudArt.Layout.JEWEL_PANEL.position,HudArt.Layout.JEWEL_PANEL.size*presentation.x.length())] if model.mode=="jewel" else [],
@@ -1619,7 +1644,7 @@ func build_touch_controls() -> void:
 			if key.begins_with("weapon_"):caption=["S1","S2","SS"][int(key.trim_prefix("weapon_"))]
 			if key.begins_with("item_"):
 				var slot := int(key.trim_prefix("item_"))
-				var items: Array=model.actors[Match.PLAYER].items
+				var items: Array=model.actors[model.seat].items
 				caption=str(slot+1)+": "+I18n.text(Items.definition(items[slot].id).name) if slot<items.size() and not items[slot].used else "—"
 				disabled=disabled or slot>=items.size() or (slot<items.size() and items[slot].used) or item_bar.blocked(self)
 			caption=I18n.text(caption)
@@ -1691,8 +1716,27 @@ func confirm_platform_resume() -> void:
 
 func set_focused(value: bool) -> void:
 	focused = value
+	if lan.battle != null:
+		show_focus_warning(not value)
+		return
 	if not value and screen == "match" and model.phase != Match.PHASE_FINISHED and not overlays.is_open():
 		overlays.show_focus_pause(self)
+
+## The others keep playing, so a network match only warns (REQ-LAN-5).
+func show_focus_warning(away: bool) -> void:
+	var old := root.get_node_or_null("FocusWarning")
+	if old != null:
+		old.name = "OldFocusWarning"
+		old.queue_free()
+	if away and screen == "match" and model.phase != Match.PHASE_FINISHED:
+		network_notice("FocusWarning", "A partida continua. Volte à janela para jogar.", 150.0)
+
+func network_notice(key: String, text: String, y: float) -> void:
+	var card: Panel = ui.panel(root, Vector2(390, y), Vector2(500, 44), ui.INK, 10)
+	card.name = key
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var line: Label = ui.label(card, text, Vector2(10, 8), Vector2(480, 28), 17, ui.CREAM, true)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func _notification(what: int) -> void:
 	if not android_enabled():

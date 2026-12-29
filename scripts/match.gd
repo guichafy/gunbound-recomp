@@ -108,6 +108,8 @@ var controllers := [Config.LOCAL, Config.CPU]
 var next_command := [0, 0]
 # Side of each seat (0 or 1). `winner` and the JEWEL scores are per team.
 var teams := [0, 1]
+# Pilot of this computer. Only the screen reads it; the rules never do.
+var seat := PLAYER
 var accumulator := 0.0
 var shot_weapon := 0
 var shot_actor := 0
@@ -1283,4 +1285,4 @@ func finish_gold_shot() -> void:
 	GoldTracker.finish(self)
 
 func player_gold_reward() -> int:
-	return GoldTracker.player_reward(self, PLAYER)
+	return GoldTracker.player_reward(self, seat)

@@ -28,7 +28,7 @@ var drag_rng := RandomNumberGenerator.new()
 
 func begin_charge(host) -> void:
 	if host.player_can_act() and not drag_aiming:
-		minimum_power = host.model.minimum_power(Match.PLAYER)
+		minimum_power = host.model.minimum_power(host.model.seat)
 		charging = true
 		power = minimum_power
 		charge_timer = 0.0
@@ -39,7 +39,7 @@ func release_charge(host) -> void:
 
 func begin_drag(host, x: float) -> void:
 	if host.player_can_act() and not charging:
-		minimum_power = host.model.minimum_power(Match.PLAYER)
+		minimum_power = host.model.minimum_power(host.model.seat)
 		charging = true
 		drag_aiming = true
 		power = minimum_power
@@ -101,5 +101,5 @@ func update_direction(host, direction: int, delta: float) -> void:
 		step_angle(host, direction)
 
 func step_angle(host, direction: int) -> void:
-	var limits: Vector2 = host.model.aim_limits(Match.PLAYER, weapon)
+	var limits: Vector2 = host.model.aim_limits(host.model.seat, weapon)
 	angle = clampf(roundf(angle) + direction, limits.x, limits.y)

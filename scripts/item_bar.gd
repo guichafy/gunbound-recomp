@@ -30,7 +30,7 @@ func build(host, parent: Control) -> void:
 	queued = -1
 	removal = -1
 	disabled_until_turn = false
-	var items: Array = host.model.actors[Match.PLAYER].items
+	var items: Array = host.model.actors[host.model.seat].items
 	for slot in range(items.size()):
 		var id: String = items[slot].id
 		var button := TextureButton.new()
@@ -59,7 +59,7 @@ func build(host, parent: Control) -> void:
 ## Visible slots in bar order. A used item leaves as soon as it is consumed.
 func visible_slots(host) -> Array:
 	var result: Array = []
-	var items: Array = host.model.actors[Match.PLAYER].items
+	var items: Array = host.model.actors[host.model.seat].items
 	for slot in range(mini(items.size(), buttons.size())):
 		if not bool(items[slot].used):
 			result.append(slot)
@@ -74,7 +74,7 @@ func layout(host) -> void:
 		button.visible = slot in shown
 		if button.visible:
 			button.position = Vector2(x, BAR_OFFSET.y)*HudArt.K
-			x += 36.0*Items.slots(host.model.actors[Match.PLAYER].items[slot].id)
+			x += 36.0*Items.slots(host.model.actors[host.model.seat].items[slot].id)
 
 ## HUD.UseItemAction.
 func press(host, slot: int) -> void:
@@ -82,7 +82,7 @@ func press(host, slot: int) -> void:
 	if host.screen != "match" or host.paused or slot < 0 or slot >= buttons.size():
 		return
 	var model = host.model
-	var items: Array = model.actors[Match.PLAYER].items
+	var items: Array = model.actors[model.seat].items
 	if slot >= items.size() or model.phase == Match.PHASE_FINISHED or bool(items[slot].used) or blocked(host):
 		return
 	if host.player_can_act():
@@ -101,7 +101,7 @@ func blocked(host) -> bool:
 
 ## HUD.GrantTurn: remove the used button, unlock, and run the queued use.
 func on_turn(host, actor: int) -> void:
-	if actor != Match.PLAYER:
+	if actor != host.model.seat:
 		return
 	removal = -1
 	disabled_until_turn = false
@@ -129,7 +129,7 @@ func sync(host) -> void:
 			lock_rect.visible = host.model.items_locked()
 		return
 	layout(host)
-	var items: Array = host.model.actors[Match.PLAYER].items
+	var items: Array = host.model.actors[host.model.seat].items
 	var locked := blocked(host)
 	var finished: bool = host.model.phase == Match.PHASE_FINISHED
 	# A match restarted without this loadout leaves extra buttons: hide them.

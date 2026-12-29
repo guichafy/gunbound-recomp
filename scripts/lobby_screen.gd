@@ -305,6 +305,8 @@ func draw_card(room: Dictionary, at: Vector2) -> void:
 	var map: Dictionary = Maps.get_map(room.map)
 	var place := "Random" if map.is_empty() else "%s %s" % [map.name, map.type]
 	var state := "" if room.compatible else I18n.text("Outra versão")
+	if state.is_empty() and not room.open:
+		state = I18n.text("Em jogo")
 	if state.is_empty() and full:
 		state = I18n.text("Cheia")
 	var texts := [

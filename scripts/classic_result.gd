@@ -8,6 +8,7 @@ const I18n = preload("res://scripts/i18n.gd")
 const ShopArt = preload("res://scripts/classic_shop_art.gd")
 const Ranks = preload("res://scripts/classic_ranks.gd")
 const GoldTracker = preload("res://scripts/gold_tracker.gd")
+const Profile = preload("res://scripts/profile.gd")
 const Match = preload("res://scripts/match.gd")
 const CATALOG := "res://assets/xfs/result/catalog.json"
 const TEAM_A := 0
@@ -89,8 +90,18 @@ static func training_teams(model, profile, reward: int, gold_reward: int) -> Arr
 	return [[{"name":profile.nickname,"rank":profile.rank,"points":reward,"gold":gold_reward}],
 		[{"name":CPU_NAME,"rank":Ranks.CHICK,"points":0,"gold":GoldTracker.player_reward(model,Match.CPU)}]]
 
+## Network rows: every pilot on its own team, in seat order.
+static func network_teams(model, names: Array, ranks: Array) -> Array:
+	var result: Array = [[],[]]
+	for index in model.actors.size():
+		var gone := bool(model.actors[index].get("left",false))
+		result[int(model.teams[index])].append({"name":names[index],"rank":ranks[index],
+			"points":0 if gone else Profile.reward_for(model.won(index),model.winner == -1,model.difficulty),
+			"gold":0 if gone else GoldTracker.player_reward(model,index)})
+	return result
+
 static func winner_team(model) -> int:
-	return TEAM_A if model.winner == Match.PLAYER else (TEAM_B if model.winner == Match.CPU else -1)
+	return int(model.winner) if model.winner in [TEAM_A,TEAM_B] else -1
 
 func _init(teams: Array = [[],[]], winner: int = -1, confirm: Callable = Callable(), catalog: String = CATALOG) -> void:
 	name = "ResultWindow"

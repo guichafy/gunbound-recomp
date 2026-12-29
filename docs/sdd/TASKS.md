@@ -6,8 +6,9 @@
 - [ ] Bateria completa e as 103 partidas no CI.
 - [x] Fechar com o usuário o [desenho da rede](LAN_MULTIPLAYER.md).
 - [x] Sala em rede: busca, entrada, times, Ready e poderes do Administrador (ADR-181).
-- [ ] Testar a sala em macOS e Windows reais, com o firewall ligado.
-- [ ] Batalha em rede, HUD e loading para até oito pilotos.
+- [x] Batalha em rede, HUD, loading e resultado para até oito pilotos (ADR-182).
+- [ ] Testar sala e batalha em macOS e Windows reais, com o firewall ligado.
+- [ ] Levar a rede local ao Android.
 
 ## Conforto e legibilidade — REQ-CONF-1 a 9 (29/12/2026)
 

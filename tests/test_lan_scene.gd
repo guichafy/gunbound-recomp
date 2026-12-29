@@ -2,6 +2,9 @@ extends "res://tests/support/suite.gd"
 ## Lobby list, dialogs and network room driven through the real scene.
 const LanRoom = preload("res://scripts/net/lan_room.gd")
 const RoomScreen = preload("res://scripts/lan_room_screen.gd")
+const LanMatch = preload("res://scripts/net/lan_match.gd")
+const Match = preload("res://scripts/match.gd")
+const MatchState = preload("res://scripts/net/match_state.gd")
 const PATH := "res://.tools/lan-scene/profile.json"
 var scene
 var others: Array = []
@@ -28,7 +31,7 @@ func check_admin() -> void:
 	node("CreateLan").pressed.emit()
 	check(scene.screen == "menu" and scene.menu is RoomScreen and scene.lan.in_room(), "Create opens the network room")
 	check(not scene.menu.size_button.disabled and scene.menu.title_input.visible and scene.menu.start_button.visible, "Administrator gets the room controls")
-	check(scene.menu.start_button.disabled, "Start waits for the network battle")
+	check(scene.menu.start_button.disabled, "Start waits for complete teams")
 	scene.menu.size_button.pressed.emit()
 	scene.menu.mode_button.pressed.emit()
 	scene.menu.cycle_map(1)
@@ -106,6 +109,123 @@ func check_address() -> void:
 	check(await wait(func(): return admin.state.members.size() == 1), "Seat is free again")
 	admin.close()
 
+## A second computer without a scene: its room, model and steps.
+func computer(room: LanRoom) -> Dictionary:
+	var other := {"match": null}
+	room.started.connect(func(plan):
+		var model = Match.new()
+		model.start_config(LanMatch.resolve(plan))
+		var battle := LanMatch.new(model, plan.pilots.map(func(pilot): return pilot.id), room.my_id(), room.admin)
+		battle.send.connect(room.send_all)
+		battle.send_to.connect(room.send_to)
+		room.battle.connect(battle.receive)
+		room.left.connect(battle.leave)
+		other.match = battle
+		battle.ready())
+	return other
+
+func release(room: LanRoom, other: Dictionary) -> void:
+	for link in room.started.get_connections():
+		room.started.disconnect(link.callable)
+	other.clear()
+
+func in_battle() -> bool:
+	return scene.screen == "match" and scene.lan.battle != null and scene.lan.battle.running
+
+func skip_loading() -> bool:
+	if scene.screen != "loading":
+		return false
+	scene.loading_elapsed = 99.0
+	return true
+
+func same(battle) -> bool:
+	return battle.step == scene.lan.battle.step and MatchState.signature(battle.model) == MatchState.signature(scene.model)
+
+func check_battle() -> void:
+	scene.show_lobby()
+	scene.lan.create()
+	var guest := LanRoom.new()
+	others = [guest]
+	var other := computer(guest)
+	guest.join("127.0.0.1", scene.lan.room.port, pilot("Bia"), scene.version())
+	await wait(func(): return guest.joined)
+	guest.request("ready", true)
+	check(await wait(func(): return not scene.menu.start_button.disabled), "Start opens when everyone is ready")
+	scene.menu.start_button.pressed.emit()
+	check(scene.screen == "loading" and scene.loading_view.find_children("SpawnName*", "", false, false).size() == 2, "Loading names every pilot")
+	# The guest is ready long before this computer.
+	await wait(func(): return other.match != null, 1.0)
+	await wait(func(): return false, 0.2)
+	skip_loading()
+	check(await wait(in_battle), "The match runs when both have loaded")
+	var battle = other.match
+	var advance := func(): battle.advance(scene.get_process_delta_time())
+	check(scene.model.seat == 0 and hud_names(scene) == ["Piloto", "Bia"], "HUD names both pilots")
+	scene.set_focused(false)
+	check(not scene.paused and scene.root.get_node_or_null("FocusWarning") != null, "Losing focus warns and does not pause")
+	scene.set_focused(true)
+	check(scene.root.get_node_or_null("FocusWarning") == null, "Coming back removes the warning")
+	scene.show_options()
+	check(not scene.paused and not scene.player_can_act(), "Options block the controls, not the match")
+	scene.close_overlay()
+	var fired := [0, 0]
+	check(await wait(func():
+		advance.call()
+		if scene.player_can_act():
+			scene.aim.power = 40.0
+			scene.shoot()
+			fired[0] += 1
+		var actions := LanMatch.Actions.new(battle)
+		if actions.available():
+			actions.fire(50.0, 45.0, 0)
+			fired[1] += 1
+		return fired[0] > 0 and fired[1] > 0 and scene.model.phase == Match.PHASE_AIM, 20.0), "Both computers shoot")
+	check(await wait(func():
+		advance.call()
+		return same(battle), 3.0) and battle.repairs == 0, "Both see the same match")
+	guest.close()
+	check(await wait(func(): return scene.overlays.kind == "result"), "The match ends when the other team leaves")
+	check(scene.model.winner == 0 and scene.reward > 0, "Who stayed wins")
+	check(scene.root.find_child("ResultRematch", true, false) == null, "The rematch belongs to the room")
+	scene.lan.leave_result()
+	check(scene.menu is RoomScreen and not scene.lan.room.state.playing and scene.lan.room.state.members.size() == 1, "OK returns to the open room")
+	release(guest, other)
+
+func hud_names(host) -> Array:
+	return range(host.model.actors.size()).map(func(index): return host.HudArt.pilot_name(host.hud_state(), index))
+
+func check_battle_as_guest() -> void:
+	scene.show_lobby()
+	var admin := LanRoom.new()
+	others = [admin]
+	admin.host(pilot("Ana"), "Sala da Ana", {"size": 1}, scene.version())
+	var other := computer(admin)
+	scene.lan.go_to("127.0.0.1")
+	await wait(func(): return scene.menu is RoomScreen)
+	scene.menu.ready_button.pressed.emit()
+	await wait(func(): return admin.state.can_start())
+	admin.start(LanMatch.plan(admin.state, scene.room_rng, func(_equipment): return []))
+	await wait(skip_loading)
+	check(await wait(func():
+		other.match.advance(scene.get_process_delta_time())
+		return in_battle()), "The guest plays too")
+	check(scene.model.seat == 1 and scene.hud_state().names == ["Ana", "Piloto"], "The guest controls its own seat")
+	var before: float = scene.model.actors[1].pos.x
+	check(await wait(func():
+		other.match.advance(scene.get_process_delta_time())
+		if scene.model.active != 1 and other.match.running:
+			LanMatch.Actions.new(other.match).pass_turn()
+		# Held like the on-screen arrow.
+		scene.move_left.toggle_mode = true
+		scene.move_left.set_pressed_no_signal(true)
+		return absf(scene.model.actors[1].pos.x - before) > 5.0, 8.0), "The guest walks through the Administrator")
+	var matches: int = scene.profile.matches
+	admin.close()
+	check(await wait(func(): return scene.screen == "lobby") and scene.overlays.kind == "lan", "Administrator gone: the match ends with a reason")
+	check(scene.profile.matches == matches and scene.lan.battle == null, "No XP for an interrupted match")
+	release(admin, other)
+	scene.close_overlay()
+
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PATH.get_base_dir()))
 	for path in [PATH, PATH.get_basename() + "-options.json"]:
@@ -117,6 +237,8 @@ func run() -> void:
 	await check_admin()
 	await check_guest()
 	await check_address()
+	await check_battle()
+	await check_battle_as_guest()
 	var playbacks := audio_playbacks(scene.sound)
 	scene.free()
 	await await_audio_release(playbacks)

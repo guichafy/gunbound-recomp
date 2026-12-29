@@ -4,6 +4,7 @@ extends RefCounted
 const I18n = preload("res://scripts/i18n.gd")
 const Browser = preload("res://scripts/net/lan_browser.gd")
 const LanRoom = preload("res://scripts/net/lan_room.gd")
+const LanMatch = preload("res://scripts/net/lan_match.gd")
 const RoomState = preload("res://scripts/net/room_state.gd")
 const RoomScreen = preload("res://scripts/lan_room_screen.gd")
 const DIRECT_LIMIT := 4.0
@@ -12,6 +13,7 @@ const REASONS := {
 	"unreachable": "O computador da sala não respondeu.\nConfira o firewall e se os dois estão na mesma rede.",
 	"full": "A sala está cheia.",
 	"version": "A sala usa outra versão do jogo.\nTodos precisam da mesma versão.",
+	"playing": "A partida dessa sala já começou.",
 	"closed": "A sala foi fechada.",
 	"port": "Não foi possível abrir a sala neste computador.",
 	"search": "Nenhuma sala respondeu nesse endereço.",
@@ -21,8 +23,13 @@ const REASONS := {
 var game
 var browser = null
 var room = null
+## The match being loaded or played: what the Administrator sent, and its steps.
+var plan := {}
+var battle = null
 var direct := ""
 var direct_wait := 0.0
+var _gone: Array = []
+var _early: Array = []
 
 func _init(host) -> void:
 	game = weakref(host)
@@ -41,6 +48,8 @@ func poll(delta: float) -> void:
 			leave_room()
 	if room != null:
 		room.poll(delta)
+	if battle != null:
+		_show_waiting()
 	if browser != null:
 		browser.poll(delta)
 		if not direct.is_empty():
@@ -56,6 +65,8 @@ func leave_room() -> void:
 	if room != null:
 		room.close()
 	room = null
+	battle = null
+	plan = {}
 
 func stop() -> void:
 	stop_search()
@@ -121,7 +132,7 @@ func show_address() -> void:
 func pilot() -> Dictionary:
 	var host = game.get_ref()
 	return {"name": host.profile.nickname, "rank": host.profile.rank, "vehicle": host.RoomChoice.RANDOM if host.player_random else host.vehicle,
-		"items": host.options.items.duplicate(), "equipment": host.profile.equipped_set()}
+		"items": host.options.items.duplicate(), "equipment": host.profile.equipped_set(), "attributes": host.profile.attributes.duplicate()}
 
 func create() -> void:
 	var host = game.get_ref()
@@ -138,6 +149,9 @@ func join(found: Dictionary) -> void:
 		return
 	if not found.compatible:
 		show_reason("version")
+		return
+	if not found.open:
+		show_reason("playing")
 		return
 	if found.players >= found.size * 2:
 		show_reason("full")
@@ -176,10 +190,22 @@ func _open(next) -> void:
 	room = next
 	room.changed.connect(_on_room_changed)
 	room.closed.connect(_on_room_closed)
+	room.started.connect(_on_started)
+	room.battle.connect(func(from, data):
+		if battle != null:
+			battle.receive(from, data)
+		elif not plan.is_empty():
+			# Another computer loaded faster than this one.
+			_early.append([from, data]))
+	room.left.connect(func(id):
+		if battle != null:
+			battle.leave(id)
+		elif not plan.is_empty():
+			_gone.append(id))
 
 func _on_room_changed() -> void:
 	var host = game.get_ref()
-	if not in_room():
+	if not in_room() or not plan.is_empty():
 		return
 	if host.menu is RoomScreen:
 		host.menu.show_room(room.state, room.my_id())
@@ -189,7 +215,10 @@ func _on_room_changed() -> void:
 func _on_room_closed(reason: String) -> void:
 	room = null
 	var host = game.get_ref()
-	if host.menu is RoomScreen:
+	# A finished match keeps its result on screen; OK then returns to the lobby.
+	if battle != null and host.model.phase == host.Match.PHASE_FINISHED:
+		return
+	if host.menu is RoomScreen or battle != null:
 		host.show_lobby()
 	show_reason(reason)
 
@@ -209,9 +238,86 @@ func show_room() -> void:
 		"commit_items": func(next):
 			host.commit_items(next)
 			request("items", host.options.items.duplicate()),
-		"start": func(): pass, "request": request,
+		"start": start, "request": request,
 	}, {"map_id": room.state.map, "mode": room.state.mode, "address": address()})
 	host.menu.show_room(room.state, room.my_id())
+
+# ----------------------------------------------------------------- battle
+
+func start() -> void:
+	var host = game.get_ref()
+	if not in_room() or not room.admin or not room.state.can_start():
+		return
+	var next := LanMatch.plan(room.state, host.room_rng, host.profile.catalog.bonuses)
+	if next.is_empty():
+		host.menu.status_line.text = I18n.text("Recursos do mapa indisponíveis")
+		return
+	room.start(next)
+
+func _on_started(next: Dictionary) -> void:
+	var host = game.get_ref()
+	var config := LanMatch.resolve(next)
+	if config.is_empty() or not next.pilots.any(func(pilot): return pilot.id == room.my_id()):
+		_on_room_closed("closed")
+		return
+	plan = next
+	_gone.clear()
+	_early.clear()
+	if host.menu.popup_open():
+		host.menu.cancel_popup()
+	host.open_loading(config)
+
+func my_seat() -> int:
+	return 0 if plan.is_empty() else maxi(0, _ids().find(room.my_id()))
+
+func _ids() -> Array:
+	return plan.pilots.map(func(pilot): return int(pilot.id))
+
+## The match is built here. It runs when every computer says the same.
+func begin_battle() -> void:
+	battle = LanMatch.new(game.get_ref().model, _ids(), room.my_id(), room.admin)
+	battle.send.connect(func(data):
+		if room != null:
+			room.send_all(data))
+	battle.send_to.connect(func(id, data):
+		if room != null:
+			room.send_to(id, data))
+	for id in _gone:
+		battle.leave(id)
+	for message in _early:
+		battle.receive(message[0], message[1])
+	_early.clear()
+	battle.ready()
+
+func actions():
+	return LanMatch.Actions.new(battle)
+
+func names() -> Array:
+	return [] if battle == null else plan.pilots.map(func(pilot): return str(pilot.name))
+
+func ranks() -> Array:
+	return [] if battle == null else plan.pilots.map(func(pilot): return int(pilot.rank))
+
+func match_finished() -> void:
+	if battle != null and room != null:
+		room.finish()
+
+func leave_result() -> void:
+	battle = null
+	plan = {}
+	if in_room():
+		show_room()
+	else:
+		game.get_ref().show_lobby()
+
+func _show_waiting() -> void:
+	var host = game.get_ref()
+	var notice = host.root.get_node_or_null("WaitingPilots")
+	if battle.running and notice != null:
+		notice.name = "OldWaitingPilots"
+		notice.queue_free()
+	elif not battle.running and notice == null and host.screen == "match":
+		host.network_notice("WaitingPilots", "Esperando os outros jogadores carregarem…", 200.0)
 
 func address() -> String:
 	if not room.admin:

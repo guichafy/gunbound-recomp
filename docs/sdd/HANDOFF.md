@@ -1,16 +1,16 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
-## Multiplayer em rede local — REQ-LAN-1 a 3 e 6 (29/12/2026)
+## Multiplayer em rede local — REQ-LAN-1 a 6 (29/12/2026)
 
-O modelo da batalha aceita dois times de 1 a 4 pilotos (ADR-180). O lobby acha e
-abre salas na rede, e o Administrador comanda a sala (ADR-181). START fica
-desligado: faltam a batalha em rede, o HUD e o loading para mais de dois pilotos.
+O lobby acha e abre salas na rede (ADR-181) e a partida de 1vs1 a 4vs4 corre igual
+em todos os computadores (ADR-182), sobre as regras de equipe da ADR-180.
 [Regras, limites e validação](LAN_MULTIPLAYER.md).
-Entradas: `MatchConfig.resolve_teams`, `Match.teams`, `Match.won`, `TurnTable.seats`,
-`scripts/net/`, `lan_screens.gd` (controle) e `lan_room_screen.gd` (tela).
-Passaram localmente `test_teams`, `test_lan_room`, `test_lan_scene` e as suítes
-curtas ligadas à mudança. A bateria completa e as partidas ficam para o CI.
-Falta testar em macOS e Windows reais.
+Entradas: `lan_screens.gd` (controle), `lan_room_screen.gd` (tela), `net/lan_room.gd`
+(conexão), `net/lan_match.gd` (passos), `net/match_state.gd` (estado), `Match.seat`.
+Mudou regra ou mensagem entre versões iguais: suba `PROTOCOL` em `net/lan_ports.gd`.
+Passaram localmente as suítes `test_lan_*`, `test_teams` e as curtas ligadas à
+mudança. A bateria completa e as partidas ficam para o CI.
+Falta testar em macOS e Windows reais. No Android a rede fica desligada.
 
 ## Conforto e legibilidade — REQ-CONF-1 a 9 (29/12/2026)
 
