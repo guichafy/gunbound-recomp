@@ -203,6 +203,10 @@ def match_or_suite(godot, logs, profile, name, shard=0, shards=1):
     if name in MATCH_CASES:
         validate_matches(result, log, name, MATCH_CASES[name][shard::shards])
     print(('OK' if result['ok'] else 'FAIL'), label, result['checks'], 'checks', result['matches'], 'matches', result['seconds'], 's', flush=True)
+    if not result['ok']:
+        # The artifact may be out of reach: name the cause in the job log too.
+        lines = log.read_text(encoding='utf-8', errors='replace').splitlines()
+        print(*[line for line in lines if ERRORS.search(line)][:20], f"exit {result['exit']}", sep='\n', flush=True)
     return {label: result}
 
 
