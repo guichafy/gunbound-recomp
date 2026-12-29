@@ -33,7 +33,7 @@ continua como a entrada do 1×1 e mantém a ordem dos sorteios.
   a descrição do item.
 - **Movimento:** mobiles a menos de 60 px se bloqueiam, mas podem se afastar.
 - **Nascimento:** cada piloto recebe, por sorteio, uma das oito faixas do mapa,
-  com os times misturados. Adaptação declarada. Em Adium Root B, Dummy Slope B
+  com os times misturados (confirmado pelo usuário em 29/12/2026). Adaptação declarada. Em Adium Root B, Dummy Slope B
   e Stardust B uma faixa não tem chão, e a busca avança até 80 px.
 - **CPU:** mira no adversário vivo mais próximo. Não há tática de equipe.
 
