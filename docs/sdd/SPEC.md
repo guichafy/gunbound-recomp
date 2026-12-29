@@ -1319,6 +1319,8 @@ DEPENDABOT_CONSOLIDATION.md. Não inclui mudanças no jogo nem publicação.
 
 ## Peças offline e listagem mista — REQ-38..41/46/47 (08/11/2026)
 
+Listagem mista e troca de gênero ao vestir substituídas pela ADR-178.
+
 Pedido posterior autoriza conceder gratuitamente as 67 peças não padrão
 com arte identificadas na auditoria e listar os dois gêneros juntos na loja,
 atual primeiro. Disponibilidade offline é separada do buyable original;
@@ -1390,3 +1392,10 @@ Contrato em [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Vale com “New Graphics (beta
   proporção. A batalha mantém o quadro 16:10.
 - **REQ-DS-6.** Peça arredondada termina em transparência, sem resto do fundo de
   onde foi recortada. Linha reta do original continua reta.
+
+## Gênero na loja de avatares — ADR-178 (28/12/2026)
+
+REQ-38..41/46/47: a loja e o inventário mostram apenas peças do gênero do piloto
+e peças compartilhadas. Selecionar, experimentar e vestir nunca trocam o gênero;
+só o botão ♂/♀ troca. Nenhuma posse se perde na troca. Substitui a listagem mista
+de 08/11/2026. Contrato: `AVATAR_OFFLINE_ACCESS.md`.

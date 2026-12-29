@@ -1,5 +1,15 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Gênero na loja de avatares — REQ-38..41/46/47 (28/12/2026)
+
+A loja mista da ADR-157 mostrava peças femininas a um piloto masculino, e um
+clique no inventário trocava o gênero salvo. A [ADR-178](AVATAR_OFFLINE_ACCESS.md)
+filtra loja e inventário pelo gênero do piloto; só o botão ♂/♀ troca. O filtro é
+adaptação declarada, pois o cliente lista os dois gêneros.
+`test_avatar_offline` falhou antes da correção e passou depois. No container
+Linux, sem janela, 15 suítes curtas somaram 5.850 verificações sem falhas.
+Pendentes: bateria completa e partidas no CI, captura com GPU e aceite visual.
+
 ## Olhos dos avatares — REQ-DS-1/3/4 (27/12/2026)
 
 [ADR-177 e lista de peças](DESIGN_SYSTEM.md#olhos-dos-avatares). Com Novos

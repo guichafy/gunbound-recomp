@@ -1,5 +1,12 @@
 # Entregas e próximos trabalhos
 
+## Gênero na loja de avatares — REQ-38..41/46/47 (28/12/2026)
+
+- [x] Filtrar loja e inventário pelo gênero do piloto ([ADR-178](AVATAR_OFFLINE_ACCESS.md)).
+- [x] Impedir que vestir uma peça troque o gênero salvo.
+- [x] Passar as 15 suítes curtas de loja, avatar e layout Android.
+- [ ] Bateria completa no CI e aceite visual do usuário.
+
 ## Olhos dos avatares — REQ-DS-1/3/4 (27/12/2026)
 
 - [x] Corrigir quatro cabeças e 29 retratos em [Novos gráficos](DESIGN_SYSTEM.md#olhos-dos-avatares).

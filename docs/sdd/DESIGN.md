@@ -1289,6 +1289,10 @@ já têm arte, mas não há concessão offline exposta para adquiri-los.
 
 ## Acesso offline e loja mista — ADR-157 (08/11/2026)
 
+**Emenda ADR-178 (28/12/2026):** `shop_items` volta a filtrar por gênero.
+`switch_gender` e `preview_gender`, citados abaixo, foram removidos. A
+concessão offline e `page_for` continuam.
+
 A evidência da auditoria acima é histórica quanto ao acesso: o pedido posterior
 ativa `AvatarCatalog.offline_piece` (critério da concessão) e `shop_items`
 (ordenação mista/deduplicação), sem mudar items/compatible de outros consumidores.
