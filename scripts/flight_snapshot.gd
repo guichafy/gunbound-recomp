@@ -5,7 +5,7 @@ extends RefCounted
 ## A new Match field stays out of prediction until explicitly handled here.
 
 const FLIGHT_FIELDS := [
-	"terrain", "actors", "controllers", "total_turns", "mode", "jewel_state", "wind", "weather",
+	"terrain", "actors", "teams", "controllers", "total_turns", "mode", "jewel_state", "wind", "weather",
 	"shot_actor", "shot_weapon", "projectiles", "phase",
 	"flight_elapsed", "events", "resolve_wait", "shot_gold", "mines", "volleys", "battle_effects", "satellites", "spark_tick"
 ]
@@ -15,6 +15,7 @@ static func capture(source):
 	# and loading a script off the main thread deadlocks the resource loader.
 	var sim = source.get_script().new()
 	sim.controllers = source.controllers.duplicate()
+	sim.teams = source.teams.duplicate()
 	sim.total_turns = source.total_turns
 	sim.mode=source.mode
 	sim.jewel_state=source.jewel_state.duplicate(true)

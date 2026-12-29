@@ -289,7 +289,7 @@ static func _trace_beam(model, origin: Vector2, angle: float, extra_radius: floa
 		if cursor.x < 0.0 or cursor.y < 0.0 or cursor.x >= world.x or cursor.y >= world.y:
 			break
 		for index in range(model.actors.size()):
-			if Combat.box_gap(cursor, model.actors[index]) < extra_radius:
+			if not bool(model.actors[index].get("out", false)) and Combat.box_gap(cursor, model.actors[index]) < extra_radius:
 				shocked[index] = true
 		var hit_actor := false
 		for index in range(model.actors.size()):
@@ -318,7 +318,7 @@ static func bolts(model, projectile: Dictionary, position: Vector2) -> void:
 	if count < 0:
 		var reach := float(projectile.get("bolt_reach", 100.0))
 		for actor in model.actors:
-			if Vector2(actor.pos).distance_to(position) > reach:
+			if bool(actor.get("out", false)) or Vector2(actor.pos).distance_to(position) > reach:
 				continue
 			var traced: Dictionary = _trace_beam(model, Vector2(actor.pos), PI * 0.5, extra_radius)
 			if Vector2(traced.at).distance_to(Vector2(actor.pos)) > 4.0:

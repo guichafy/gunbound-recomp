@@ -106,6 +106,8 @@ var total_turns := 0
 var session_id := ""
 var controllers := [Config.LOCAL, Config.CPU]
 var next_command := [0, 0]
+# Side of each seat (0 or 1). `winner` and the JEWEL scores are per team.
+var teams := [0, 1]
 var accumulator := 0.0
 var shot_weapon := 0
 var shot_actor := 0
@@ -128,6 +130,30 @@ static func normalize_vehicle(vehicle: int) -> int:
 
 static func other(index: int) -> int:
 	return TurnTable.other(index)
+
+func same_team(first: int, second: int) -> bool:
+	return first >= 0 and second >= 0 and teams[first] == teams[second]
+
+func won(index: int) -> bool:
+	return winner >= 0 and teams[index] == winner
+
+## Nearest standing opponent; in a duel, always the other actor.
+func foe(index: int) -> int:
+	if actors.size() == 2:
+		return other(index)
+	var closest := -1
+	for candidate in actors.size():
+		if same_team(index, candidate) or int(actors[candidate].hp) <= 0:
+			continue
+		if closest < 0 or actors[candidate].pos.distance_squared_to(actors[index].pos) < actors[closest].pos.distance_squared_to(actors[index].pos):
+			closest = candidate
+	return closest if closest >= 0 else (index + 1) % actors.size()
+
+func seat_zeros() -> Array:
+	var result: Array = []
+	result.resize(teams.size())
+	result.fill(0)
+	return result
 
 func start(vehicle: int, cpu_difficulty: int = 1, seed_value: int = -1, map: String = Maps.DEFAULT, weather_mode: String = "original", mask = null, loadout: Array = [], attributes_by_actor: Array = [], gear_bonuses_by_actor: Array = [], opening: int = PLAYER, cpu_vehicle: int = -1, spawn_override: Array = [], match_mode: String = MatchMode.SOLO) -> void:
 	# Keep the fixture API while routing all initialization through one contract.
@@ -161,18 +187,24 @@ func start_config(config: Dictionary, mask = null) -> bool:
 	session_id = "%s:%s:%s" % [Time.get_unix_time_from_system(), Time.get_ticks_usec(), get_instance_id()]
 	var spawns: Array = config.map.spawns
 	actors.clear()
-	for index in 2:
+	teams = config.teams.duplicate()
+	controllers = config.participants.map(func(pilot): return pilot.controller)
+	# Team seats are measured ground; the Miramo training list sits near it.
+	var lift := 80.0 if map_id == Maps.DEFAULT and teams.size() == 2 else 0.0
+	for index in config.participants.size():
 		var participant: Dictionary = config.participants[index]
-		controllers[index] = participant.controller
 		var kind: int = participant.vehicle
 		var x: float = spawns[index].x
 		# Search from just above the listed spawn so layered maps keep its platform.
-		var ground: float = terrain.surface_at(x, maxf(0.0, spawns[index].y - (80.0 if map_id == Maps.DEFAULT else 0.0)))
+		var ground: float = terrain.surface_at(x, maxf(0.0, spawns[index].y - lift))
 		var spec: Dictionary = Mobiles.definition(kind)
 		var values: Array = participant.attributes.duplicate()
 		var max_health := Attributes.health(int(spec.hp), int(values[Attributes.HEALTH]))
 		actors.append(ActorState.create(kind, Vector2(x, ground - float(spec.stance)), 1 if index == 0 else -1,
 			max_health, int(spec.shield), participant.items, values))
+	if actors.size() > 2:
+		for index in actors.size():
+			actors[index].facing = 1 if actors[foe(index)].pos.x >= actors[index].pos.x else -1
 	difficulty = config.difficulty
 	active = 0
 	shot_actor = 0
@@ -193,7 +225,7 @@ func start_config(config: Dictionary, mask = null) -> bool:
 	volleys.clear()
 	events.clear()
 	shot_gold = {}
-	last_shots = [{}, {}]
+	last_shots = actors.map(func(_actor): return {})
 	# The native calendar is global; MageWeather retains its historical name.
 	weather = MageWeather.new()
 	var preset: Array = ALL_WEATHER if config.weather == "all" else PROCEDURAL_WEATHER
@@ -221,7 +253,7 @@ func start_config(config: Dictionary, mask = null) -> bool:
 	MatchMode.setup(self, config.mode)
 	# The server draws the turn order (MatchManager / jglim start_game); fixtures
 	# pass an explicit side so their first shot stays the player's.
-	active = rng.randi_range(0, 1) if config.opening == RANDOM_OPENING else config.opening
+	active = rng.randi_range(0, actors.size() - 1) if config.opening == RANDOM_OPENING else config.opening
 	begin_turn()
 	return true
 
@@ -234,7 +266,11 @@ func begin_turn() -> void:
 	turn_time = TURN_TIME
 	actors[active].turns += 1
 	total_turns += 1
-	next_command = [0, 0]
+	next_command = seat_zeros()
+	for actor in actors:
+		# Team matches go on after a knockout; a fallen mobile stays out.
+		if int(actor.hp) <= 0:
+			actor.out = true
 	MatchMode.begin_turn(self)
 	var native_climate: bool = weather.get("is_native")==true
 	if native_climate:
@@ -248,7 +284,8 @@ func begin_turn() -> void:
 		if total_turns > 1 and (total_turns - 1) % 2 == 0:
 			apply_weather(weather.next_round(rng))
 	for actor in actors:
-		Mobiles.regenerate(actor)
+		if not bool(actor.get("out", false)):
+			Mobiles.regenerate(actor)
 	if native_climate:
 		weather.moon_heal(actors[active])
 	actors[active].ss_lock = maxi(int(actors[active].ss_lock) - 1, 0)
@@ -292,7 +329,7 @@ func items_locked() -> bool:
 func can_act(index: int) -> bool:
 	if phase != PHASE_AIM or index != active or index < 0 or index >= actors.size():
 		return false
-	return not bool(actors[index].get("jewel_waiting", false))
+	return int(actors[index].hp) > 0 and not bool(actors[index].get("jewel_waiting", false))
 
 func flip_actor() -> void:
 	if can_act(active):
@@ -339,7 +376,7 @@ func move_actor(direction: float, delta: float) -> void:
 		var next_x := clampf(float(actor.pos.x) + dx, WORLD_MARGIN, terrain.world_size().x - WORLD_MARGIN)
 		var floor_y: float = terrain.surface_at(next_x, actor.pos.y + 8.0)
 		var next_y := floor_y - stance_of(active)
-		if absf(next_x - float(actors[other(active)].pos.x)) < 60.0 or next_y < float(actor.pos.y) - 12.0:
+		if crowded(next_x) or next_y < float(actor.pos.y) - 12.0:
 			events.append({"type": "blocked", "actor": active})
 			break
 		actor.pos = Vector2(next_x, next_y)
@@ -348,6 +385,20 @@ func move_actor(direction: float, delta: float) -> void:
 			kill_by_fall(active)
 			check_end()
 			break
+
+## Mobiles keep 60 px between them. With several seats a teleport may land
+## closer than that, so walking apart stays possible.
+func crowded(next_x: float) -> bool:
+	if actors.size() == 2:
+		return absf(next_x - float(actors[other(active)].pos.x)) < 60.0
+	var here := float(actors[active].pos.x)
+	for index in actors.size():
+		if index == active or int(actors[index].hp) <= 0:
+			continue
+		var gap := absf(next_x - float(actors[index].pos.x))
+		if gap < 60.0 and gap < absf(here - float(actors[index].pos.x)):
+			return true
+	return false
 
 func body_rotation(index: int) -> float:
 	if int(actors[index].vehicle) == 6:
@@ -486,6 +537,7 @@ func predict_shot(index: int, angle: float, power: float, weapon: int) -> Dictio
 	FlightSnapshot.arm(simulation, index, weapon, shells)
 	var closest: Dictionary = {}
 	var distance := INF
+	var target: Vector2 = actors[foe(index)].pos
 	# A guide can use its complete lifetime before a satellite starts its
 	# own children. The per-shell age guard still limits each flight to12s.
 	for frame in range(ceili((Combat.MAX_FLIGHT_AGE * 3.0 + ShellState.last_spawn(shells)) / Combat.STEP) + 1):
@@ -493,7 +545,7 @@ func predict_shot(index: int, angle: float, power: float, weapon: int) -> Dictio
 		for event in simulation.events:
 			if event.type not in ["explosion", "miss", "teleport", "thor", "mine_plant"]:
 				continue
-			var score := Vector2(event.position).distance_to(actors[other(index)].pos)
+			var score := Vector2(event.position).distance_to(target)
 			if score < distance:
 				distance = score
 				closest = {"position": event.position, "actor": event.get("collided_actor", -1), "hit": event.type != "miss"}
@@ -586,7 +638,7 @@ func tick(delta: float) -> void:
 				continue
 			advance_idle_tick(Combat.STEP)
 			if mode==MatchMode.JEWEL and phase==PHASE_FINISHED:return
-			if int(actors[PLAYER].hp) <= 0 or int(actors[CPU].hp) <= 0:
+			if TurnTable.decided(self):
 				finish_gold_shot()
 				check_end()
 				return
@@ -595,6 +647,10 @@ func tick(delta: float) -> void:
 			phase = PHASE_AIM
 		return
 	if phase == PHASE_AIM:
+		if int(actors[active].hp) <= 0 and not TurnTable.decided(self):
+			# Fell or was hit by a mine on its own turn: the match goes on.
+			schedule(active, 0.0)
+			return
 		if bool(actors[active].get("jewel_waiting",false)):
 			pass_turn()
 			return

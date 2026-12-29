@@ -19,6 +19,7 @@ externo nem confundimos SDD com desenvolvimento conduzido por subagentes.
 | [CLASSIC_MAPS_PLAN.md](CLASSIC_MAPS_PLAN.md) | Issue45: inventário Thor, variantes e plano futuro de mapas; sem implementação |
 | [TURTLE_T2_FIDELITY.md](TURTLE_T2_FIDELITY.md) | Movimento 0.20.2: onda T2, fontes, raster, testes e captura temporal |
 | [TURTLE_ANIMATION_FIX.md](TURTLE_ANIMATION_FIX.md) | Correção 0.20.1: água contínua, divisão SS, revisão e captura temporal Full HD |
+| [LAN_MULTIPLAYER.md](LAN_MULTIPLAYER.md) | Multiplayer em rede local: requisitos, regras de equipe, proposta e validação |
 | [HANDOFF.md](HANDOFF.md) | Ponto de entrada: estado, execução, evidências, pendências e retomada |
 | [BATTLE_FIDELITY_0_20.md](BATTLE_FIDELITY_0_20.md) | Estado implementado0.20, evidências, limites e registro final de harness/GPU/app |
 | [BATTLE_FIDELITY_PLAN.md](BATTLE_FIDELITY_PLAN.md) | Execução das tarefas1–8 e plano original preservado |

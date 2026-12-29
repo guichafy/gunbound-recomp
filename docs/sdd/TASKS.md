@@ -1,5 +1,13 @@
 # Entregas e próximos trabalhos
 
+## Multiplayer em rede local — REQ-LAN-1 a 6 (29/12/2026)
+
+- [x] Regras de equipe de 1vs1 a 4vs4 no modelo ([ADR-180](DECISIONS.md)).
+- [ ] Bateria completa e as 103 partidas no CI.
+- [ ] Fechar com o usuário o [desenho da rede](LAN_MULTIPLAYER.md).
+- [ ] Sala em rede: anúncio, entrada, times, Ready e poderes do Administrador.
+- [ ] Batalha em rede, HUD e loading para até oito pilotos.
+
 ## Conforto e legibilidade — REQ-CONF-1 a 9 (29/12/2026)
 
 - [x] Implementar os 14 itens aprovados pelo usuário ([ADR-179](DECISIONS.md)).

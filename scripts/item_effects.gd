@@ -24,6 +24,22 @@ static func apply_instant(model, actor: Dictionary, rules: Dictionary, event: Di
 			var before := int(actor.hp)
 			actor.hp = maxi(1, int(float(actor.hp) - float(actor.max_hp) * float(rules.health_cost) / 100.0))
 			event["amount"] = int(actor.hp) - before
+		"ally_swap":
+			# Trades places with the most injured standing ally. The 1×1 has none.
+			var ally := -1
+			for index in model.actors.size():
+				var candidate: Dictionary = model.actors[index]
+				if index == model.active or not model.same_team(index, model.active) or int(candidate.hp) <= 0 or bool(candidate.get("jewel_waiting", false)):
+					continue
+				if ally < 0 or int(candidate.hp) < int(model.actors[ally].hp):
+					ally = index
+			if ally >= 0:
+				var origin: Vector2 = actor.pos
+				actor.pos = model.actors[ally].pos
+				model.actors[ally].pos = origin
+				# Each mobile stands on the ground with its own height.
+				model.settle_actors()
+				event["ally"] = ally
 		"turn_wind":
 			model.weather.wind_angle = posmod(int(model.weather.wind_angle) + int(rules.wind_degrees), 360)
 			model.wind = model.weather.wind_vector()
