@@ -65,6 +65,10 @@ var red_target := 0.0
 var shown_wind := 0
 var last_second := -1
 var floats: Array = []
+# "HUD ampliado" (ADR-179): age of the player's turn for the "SUA VEZ" notice.
+const NOTICE_TIME := 1.6
+const LAST_SECONDS := 5.0
+var notice_age := 99.0
 var selector_x := -160.0
 var move_active := false
 var move_expanded := true
@@ -134,6 +138,7 @@ func reset(model) -> void:
 	move_active = false
 	move_expanded = true
 	crosshair_age = 99.0
+	notice_age = 99.0
 	selector_x = -160.0
 	previous_power = -1.0
 	previous_angle = -1
@@ -228,6 +233,7 @@ func react(event: Dictionary, model) -> void:
 		"turn":
 			if event.actor == Match.PLAYER:
 				crosshair_age = 0.0
+				notice_age = 0.0
 		"damage", "shield_damage":
 			add_damage(event.actor, int(event.amount), model)
 
@@ -244,6 +250,7 @@ func add_damage(actor: int, amount: int, model) -> void:
 
 func tick(delta: float, model, sound) -> void:
 	crosshair_age += delta
+	notice_age += delta
 	# WindCompass.UpdateCompassRotationAnimation / UpdateYRotatingAnimation.
 	var force: float = model.weather.wind_force if model.weather != null else 0.0
 	if int(force) != shown_wind:
@@ -368,9 +375,16 @@ func draw_mode_panel(view: CanvasItem, model, gold: int) -> void:
 		view.draw_texture_rect_region(layer.texture,layer.box,layer.source)
 
 func draw_screen(view, model, state: Dictionary) -> void:
+	var plus := bool(state.get("plus", false))
+	if plus:
+		# Light disc: the native digits are dark.
+		view.draw_circle(COMPASS_CENTER*K, 25.0*K, Color(0.93, 0.97, 1.0, 0.72), true, -1.0, true)
+		draw_last_seconds(view, model)
 	draw_compass(view, model)
 	draw_timer(view, model)
 	draw_delayboard(view, model, state)
+	if plus:
+		draw_turn_notice(view, model)
 	native_rect(view,"NativeHeader.png",Layout.HEADER,"ActionBar.png")
 	native_rect(view,"NativeFooter.png",Layout.FOOTER,"ActionBar.png")
 	draw_mode_panel(view,model,int(state.gold))
@@ -395,6 +409,26 @@ func draw_screen(view, model, state: Dictionary) -> void:
 		var sample := move_bar_sample(float(state.movement),expanded)
 		native_rect(view,sample.texture,sample.frame)
 		native_rect(view,"NativeMoveFill.png",sample.fill,"MovementMetter.png",Rect2(0,0,sample.fill.size.x/K,12))
+
+## Dark plate that pulses behind the clock in the player's last seconds.
+func draw_last_seconds(view: CanvasItem, model) -> void:
+	if model.phase != Match.PHASE_AIM or model.active != Match.PLAYER or float(model.turn_time) > LAST_SECONDS:
+		return
+	var pulse := 0.5 + 0.5 * cos(float(model.turn_time) * TAU)
+	var box := Rect2(Vector2(694,38)*K, Vector2(96,53)*K)
+	view.draw_rect(box, Color(0.04, 0.02, 0.05, 0.75))
+	view.draw_rect(box, Color(1.0, 0.78, 0.38, 0.35 + 0.65 * pulse), false, 4.0)
+
+func draw_turn_notice(view: CanvasItem, model) -> void:
+	if notice_age >= NOTICE_TIME or model.phase != Match.PHASE_AIM or model.active != Match.PLAYER:
+		return
+	var alpha := clampf(minf(notice_age / 0.15, (NOTICE_TIME - notice_age) / 0.4), 0.0, 1.0)
+	var text := I18n.text("SUA VEZ")
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+	var box := Rect2(640.0 - width * 0.5 - 36.0, 190.0, width + 72.0, 64.0)
+	view.draw_rect(box, Color(0.04, 0.11, 0.18, 0.78 * alpha))
+	view.draw_rect(box, Color(1.0, 0.78, 0.38, alpha), false, 3.0)
+	view.draw_string(font, Vector2(640.0 - width * 0.5, 238.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color(1, 1, 1, alpha))
 
 ## Native input sets flag1/delta+1/stage0; next update clamps stage to1.
 ## Sampling follows presentation updates; it never changes movement rules.
@@ -546,6 +580,8 @@ func draw_world(view, model, offset: Vector2, state: Dictionary) -> void:
 		if int(actor.hp) <= 0:
 			continue
 		draw_health(view, actor, Vector2(actor.pos) + offset)
+		if state.get("plus", false):
+			draw_health_value(view, actor, Vector2(actor.pos) + offset)
 		var name: String = state.player_name if index == Match.PLAYER else I18n.text("Autômato")
 		draw_nameplate(view, name, TEAM_BLUE if index == Match.PLAYER else TEAM_RED, Vector2(actor.pos) + offset, actor_rank(state,index))
 	if model.phase == Match.PHASE_AIM and model.active == Match.PLAYER and not state.paused_cpu:
@@ -575,6 +611,17 @@ func draw_health(view: CanvasItem, actor: Dictionary, position: Vector2) -> void
 	if health > 0.0:
 		var critical := float(actor.hp) <= float(actor.max_hp) * 0.3
 		view.draw_rect(Rect2(left, Vector2(health, 3)), HEALTH_RED if critical else HEALTH_GREEN)
+
+## Energy beside the bar, then the shield in blue.
+func draw_health_value(view: CanvasItem, actor: Dictionary, position: Vector2) -> void:
+	var at := position + Vector2(44, 44)
+	var parts := [[str(int(actor.hp)), Color("ff8a7a") if float(actor.hp) <= float(actor.max_hp) * 0.3 else Color.WHITE]]
+	if int(actor.get("shield", 0)) > 0:
+		parts.append(["+%d" % int(actor.shield), Color("8fb4ff")])
+	for part in parts:
+		view.draw_string_outline(font, at, part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color.BLACK)
+		view.draw_string(font, at, part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, part[1])
+		at.x += font.get_string_size(part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 3.0
 
 ## Rank is presentation data, separate from XP/level and combat actors.
 static func actor_rank(state: Dictionary, index: int) -> int:

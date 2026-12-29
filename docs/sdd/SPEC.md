@@ -1,5 +1,22 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Conforto e legibilidade no treino
+
+REQ-CONF-1 a REQ-CONF-9, [ADR-179](DECISIONS.md). Adaptações declaradas.
+
+1. No desktop, perder o foco da janela pausa a batalha até o jogador continuar.
+2. Sair da partida pelo QUIT exige confirmação e não rende XP nem gold.
+3. Guardar as escolhas da sala por conta. Valores desconhecidos usam o padrão.
+4. Descrições de itens e dicas da batalha seguem o idioma escolhido.
+5. Leve não usa itens e anda menos. Precisa erra mais nos três primeiros
+   turnos próprios. A vitória rende 90, 120 ou 160 XP, conforme a dificuldade.
+6. O resultado oferece "Jogar de novo", com as escolhas atuais da sala.
+7. "HUD ampliado", ligado por padrão, mostra fundo no vento, energia em número,
+   turnos até o SS, aviso "Sua vez" e destaque nos últimos cinco segundos.
+   Desligado, preservar o HUD do cliente.
+8. F11 e Configurações alternam tela cheia e janela no desktop.
+9. Permitir desligar o tremor da tela nas explosões.
+
 ## Escurecimento do cenário no SS
 
 REQ-19/20/44/45. Ao disparar o SS, escurecer progressivamente o céu
@@ -851,7 +868,7 @@ Jogar com amigos é o objetivo futuro; a primeira validação é contra a máqui
 - CPU calcula mira e dispara, sem se deslocar. Dificuldade altera o erro da mira,
   sem bônus de vida/dano. A simulação auxilia sua escolha, sem mostrar trajetória
   completa ao jogador; HUD mostra direção inicial e último tiro.
-- Vitória 120 XP, derrota 45 XP, empate 70 XP; nível = 1 + piso(XP / 200).
+- Vitória 90, 120 ou 160 XP (Leve, Normal, Precisa), derrota 45 XP, empate 70 XP; nível = 1 + piso(XP / 200).
   Apelido até 20 caracteres; vazio vira `Piloto`. Sem conta ou ranking.
 
 ## Refinamento 0.2

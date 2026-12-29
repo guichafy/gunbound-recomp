@@ -1,5 +1,13 @@
 # Entregas e próximos trabalhos
 
+## Conforto e legibilidade — REQ-CONF-1 a 9 (29/12/2026)
+
+- [x] Implementar os 14 itens aprovados pelo usuário ([ADR-179](DECISIONS.md)).
+- [x] Criar `test_comfort` e passar as suítes curtas ligadas à mudança.
+- [x] Conferir capturas nos dois modos gráficos, em português e inglês.
+- [ ] Bateria completa e pacotes no CI.
+- [ ] Conferir foco, F11 e janela em um computador real e obter aceite visual.
+
 ## Gênero na loja de avatares — REQ-38..41/46/47 (28/12/2026)
 
 - [x] Filtrar loja e inventário pelo gênero do piloto ([ADR-178](AVATAR_OFFLINE_ACCESS.md)).

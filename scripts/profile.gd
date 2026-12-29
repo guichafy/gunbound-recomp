@@ -5,6 +5,8 @@ const Catalog = preload("res://scripts/avatar_catalog.gd")
 const Attributes = preload("res://scripts/player_attributes.gd")
 const JsonStore = preload("res://scripts/json_store.gd")
 const Ranks = preload("res://scripts/classic_ranks.gd")
+# XP of a victory over the easy, normal and accurate CPU (ADR-179).
+const VICTORY_XP := [90, 120, 160]
 const INITIAL_TEST_BALANCE := 999999999
 var catalog = Catalog.new()
 var gold := INITIAL_TEST_BALANCE
@@ -62,11 +64,11 @@ func clean_nickname(value: String) -> String:
 func level() -> int:
 	return 1 + int(xp / 200.0)
 
-func award(match_id: String, victory: bool, draw: bool = false, gold_delta: int = 0) -> int:
+func award(match_id: String, victory: bool, draw: bool = false, gold_delta: int = 0, difficulty: int = 1) -> int:
 	if awarded.has(match_id):
 		return 0
 	var previous := snapshot()
-	var reward := 120 if victory else (70 if draw else 45)
+	var reward: int = VICTORY_XP[clampi(difficulty, 0, 2)] if victory else (70 if draw else 45)
 	xp += reward
 	gold = clampi(gold + gold_delta, 0, 1000000000)
 	matches += 1

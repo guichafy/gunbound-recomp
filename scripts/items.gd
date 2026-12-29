@@ -31,33 +31,34 @@ const BEACON_WIND := 0.0
 # Mobile.ShootWithModifiers: the second shot starts 1 s after the last spawn.
 const DUAL_WAIT := 1.0
 
+# Descriptions follow the I18n rule: Portuguese source, English in locales/en.gd.
 # Behaviour is data: "effect" (instant: heal, health_cost, turn_wind) and "shot"
 # (second_volley, beacon, electric) are applied by item_effects.gd; "attack" and
 # "dig" add to the owner for this turn's shot.
 const DEFINITIONS := {
 	"dual": {"name": "Dual", "file": "Dual", "slots": 2, "category": "red", "cost": 600, "turn": true, "shot": "second_volley",
-		"description": "A mobile shoots two of the same primary projectiles.\nYou will not be able to use SS this turn. Effects\nare dismissed when the turn is over."},
+		"description": "O mobile dispara dois projéteis iguais. Não é possível\nusar o SS neste turno. O efeito acaba com o turno."},
 	"dual_plus": {"name": "Dual+", "file": "DualPlus", "slots": 2, "category": "red", "cost": 250, "turn": true, "shot": "second_volley", "mixed": true,
-		"description": "A mobile shoots two different primary projectiles,\nthe first is always the one you have selected. You\nwill not be able to use SS this turn. Effects are\ndismissed when the turn is over."},
+		"description": "O mobile dispara dois projéteis diferentes; o primeiro\né sempre o selecionado. Não é possível usar o SS neste\nturno. O efeito acaba com o turno."},
 	"thunder": {"name": "Thunder", "file": "Thunder", "slots": 2, "category": "red", "cost": 200, "turn": true, "shot": "electric",
-		"description": "Embodies thunder property on each fired shot. Does\nnot stack with weather's thunder. You will not be\nable to use SS this turn. Effects are dismissed\nwhen the turn is over."},
+		"description": "Dá a cada tiro a propriedade do trovão. Não acumula com\no trovão do clima. Não é possível usar o SS neste\nturno. O efeito acaba com o turno."},
 	"energy_up_2": {"name": "Energy Up 2", "file": "EnergyUp2", "slots": 2, "category": "green", "cost": 300, "turn": false, "effect": "heal", "heal_percent": ENERGY_UP_2,
-		"description": "Recovers 30% of the mobile's maximum energy. Does\nnot replenish shield. Bionic mobiles receive an\nextra 3% of health at no extra cost."},
+		"description": "Recupera 30% da energia máxima do mobile. Não repõe o\nescudo. Mobiles biônicos recebem 3% a mais, sem custo\nextra."},
 	# No teammate in the 1×1 training: only the delay, flames and sound (ITEMS_0_13.md).
 	"team_teleport": {"name": "Team Teleport", "file": "TeamTeleport", "slots": 2, "category": "purple", "cost": 50, "turn": false,
-		"description": "Switches position with the most wounded teammate\n(Remaining energy), excluding yourself. Shields are\nnot accounted for."},
+		"description": "Troca de posição com o aliado mais ferido (energia\nrestante), exceto você. Escudos não contam."},
 	"teleport": {"name": "Teleport", "file": "Teleport", "slots": 2, "category": "purple", "cost": 100, "turn": true, "shot": "beacon",
-		"description": "Turns the projectile into a Teleportation beacon.\nThe mobile is teleported to the position where the\nbeacon has hit the floor. Effects are dismissed\nwhen the turn is over."},
+		"description": "Transforma o projétil em um sinalizador. O mobile é\nteleportado para o ponto em que ele tocar o chão. O\nefeito acaba com o turno."},
 	"blood": {"name": "Blood", "file": "Blood", "slots": 1, "category": "red", "cost": 0, "turn": true, "effect": "health_cost", "health_cost": BLOOD_HEALTH, "attack": BLOOD_ATTACK,
-		"description": "Exchanges 8% of mobile's energy for an extra 33%\nprojectile power. This item can not set user's\nenergy to 0. You will not be able to use SS this\nturn. Effects are dismissed when the turn is over."},
+		"description": "Troca 8% da energia do mobile por 33% a mais de força no\nprojétil. Não pode zerar a energia. Não é possível usar\no SS neste turno. O efeito acaba com o turno."},
 	"bunge_shot": {"name": "Bunge Shot", "file": "BungeShot", "slots": 1, "category": "red", "cost": 50, "turn": true, "dig": BUNGE_SHOT_DIG,
-		"description": "Increases the explosion's area of influence by 25%.\nNot increasing damage but destroying more land."},
+		"description": "Aumenta em 25% a área da explosão. Não aumenta o dano,\nmas destrói mais terreno."},
 	"power_up": {"name": "Power Up", "file": "PowerUp", "slots": 1, "category": "red", "cost": 150, "turn": true, "attack": POWER_UP_ATTACK,
-		"description": "Increases a projectile destructible power. Adds 30%\nmore damage into the next projectile."},
+		"description": "Aumenta o poder destrutivo do projétil: 30% a mais de\ndano no próximo tiro."},
 	"change_wind": {"name": "Change Wind", "file": "ChangeWind", "slots": 1, "category": "blue", "cost": 150, "turn": false, "effect": "turn_wind", "wind_degrees": CHANGE_WIND_DEGREES,
-		"description": "Instantly changes the wind to it's opposite\ndirection."},
+		"description": "Inverte na hora a direção do vento."},
 	"energy_up_1": {"name": "Energy Up 1", "file": "EnergyUp1", "slots": 1, "category": "green", "cost": 100, "turn": false, "effect": "heal", "heal_percent": ENERGY_UP_1,
-		"description": "Recovers 12% of the mobile's maximum energy. Does\nnot replenish shield. Bionic mobiles receive an\nextra 3% of health at no extra cost."},
+		"description": "Recupera 12% da energia máxima do mobile. Não repõe o\nescudo. Mobiles biônicos recebem 3% a mais, sem custo\nextra."},
 }
 
 static func has_id(id: String) -> bool:

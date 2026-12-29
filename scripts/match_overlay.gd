@@ -7,6 +7,19 @@ const Match = preload("res://scripts/match.gd")
 const ResultWindow = preload("res://scripts/classic_result.gd")
 const Scenery = preload("res://scripts/design/scenery.gd")
 
+const HELP := [
+	["← / → ou A / D", "Mover o veículo"],
+	["↑ / ↓ ou W / S", "Ângulo, 1° por toque"],
+	["ESPAÇO", "Segurar carrega a barra; soltar dispara"],
+	["Modo Drag (ESC)", "Arrastar → no mapa: força; soltar dispara"],
+	["TAB ou 1 / 2 / 3", "Trocar o tiro (S1, S2, SS)"],
+	["F8 / F", "Passar o turno / virar parado"],
+	["ESC / P", "Menu clássico (OK confirma, X cancela)"],
+	["F1–F6 ou clique", "Item da barra (um por turno; trava o SS)"],
+	["Arrastar a tela", "Olhar o mapa (botão direito no Drag)"],
+	["F11", "Tela cheia ou janela"],
+]
+
 signal opened(kind: String)
 signal closed
 
@@ -14,6 +27,7 @@ var root: Control
 var options
 var kind := ""
 var layer: Control = null
+var message_card: Panel = null
 var options_popup: Control = null
 var items_popup: Control = null
 var settings_popup: Control = null
@@ -74,9 +88,12 @@ func close() -> void:
 func show_help(host) -> void:
 	var card := make(host, "help")
 	host.ui.label(card, "Como jogar", Vector2(32, 25), Vector2(490, 50), 32, host.ui.CREAM, true)
-	var lines := ["← / → ou A / D        Mover o veículo", "↑ / ↓ ou W / S        Ângulo, 1° por toque", "ESPAÇO                  Segurar carrega a barra; soltar dispara", "Modo Drag (ESC)    Arrastar → no mapa: força; soltar dispara", "TAB  ou  1 / 2 / 3    Trocar o tiro (S1, S2, SS)", "F8  /  F                   Passar o turno  /  virar parado", "ESC  /  P                 Menu clássico (OK confirma, X cancela)", "F1–F6 ou clique       Item da barra (um por turno; SS fica travado)", "Arrastar a tela        Olhar o mapa (botão direito no Drag)"]
-	for index in range(lines.size()):
-		host.ui.label(card, lines[index], Vector2(32, 86 + index * 28), Vector2(500, 28), 16)
+	# Two columns: the key names never push the explanations out of line.
+	for index in range(HELP.size()):
+		if index == HELP.size() - 1 and host.android_enabled():
+			continue
+		host.ui.label(card, HELP[index][0], Vector2(32, 80 + index * 26), Vector2(150, 26), 16, host.ui.AMBER)
+		host.ui.label(card, HELP[index][1], Vector2(190, 80 + index * 26), Vector2(346, 26), 16)
 	host.ui.label(card, "Vento 2D e clima mudam a cada rodada (ícones no topo). Colunas\nalteram o tiro: Força, Fraqueza, Espelho, Tornado, Elétrico; Thor\natinge o impacto. Zere a vida ou derrube o adversário para vencer.", Vector2(32, 344), Vector2(500, 70), 14, host.ui.MUTED)
 	host.ui.button(card, "ENTENDI", Vector2(32, 424), Vector2(496, 42), host.close_overlay, true)
 
@@ -90,7 +107,7 @@ func show_options(host) -> void:
 	options_popup.changed.connect(host.apply_options)
 	options_popup.accepted.connect(host.accept_options)
 	options_popup.cancelled.connect(host.cancel_options)
-	options_popup.quit_requested.connect(host.quit_battle_options)
+	options_popup.quit_requested.connect(show_quit.bind(host))
 	layer.add_child(options_popup)
 
 ## Menu: PopupSelectItem over a shade; Accept or ESC saves the loadout.
@@ -105,6 +122,26 @@ func show_items(host) -> void:
 	items_popup = host.SelectItemPopup.new(options, host.item_art)
 	items_popup.accepted.connect(host.accept_items)
 	layer.add_child(items_popup)
+
+## Desktop focus loss (ADR-179): the turn clock waits for the player.
+func show_focus_pause(host) -> void:
+	message(host, "pause", "Jogo em pausa", "O relógio parou quando você saiu da janela.")
+	host.ui.button(message_card, "CONTINUAR", Vector2(32, 148), Vector2(456, 46), host.close_overlay, true)
+
+## QUIT ends the match for good, so it asks first. The preview of the options
+## window behind it is dropped, as with X.
+func show_quit(host) -> void:
+	host.close_overlay()
+	message(host, "quit", "Sair da partida?", "A partida acaba agora, sem XP nem gold.")
+	host.ui.button(message_card, "CONTINUAR JOGANDO", Vector2(32, 148), Vector2(220, 46), host.close_overlay, true)
+	host.ui.button(message_card, "SAIR DA PARTIDA", Vector2(268, 148), Vector2(220, 46), host.quit_battle_options)
+
+func message(host, kind_name: String, title: String, body: String) -> void:
+	message_card = make(host, kind_name)
+	message_card.position = Vector2(380, 285)
+	message_card.size = Vector2(520, 226)
+	host.ui.label(message_card, title, Vector2(32, 26), Vector2(456, 44), 28, host.ui.CREAM, true)
+	host.ui.label(message_card, body, Vector2(32, 84), Vector2(456, 30), 17, host.ui.MUTED)
 
 func show_pause(host) -> void:
 	# Compatibility for callers/captures; there is only one battle menu.
@@ -123,6 +160,10 @@ func show_result(host) -> void:
 	if not host.profile.last_save_ok:
 		window.notice = "Não foi possível salvar o progresso."
 	layer.add_child(window)
+	# Extra of the port (ADR-179), beside the native OK.
+	var again: Button = host.ui.button(layer, "JOGAR DE NOVO", Vector2(820, 709), Vector2(230, 62), host.rematch, true)
+	again.name = "ResultRematch"
+	again.tooltip_text = "Mesmos pilotos e mapa, com nova sorte"
 
 ## Global preferences are accessible before Create, over the lobby.
 func show_settings(host) -> void:
@@ -162,5 +203,6 @@ func accept_settings(host) -> void:
 		return
 	host.cpu_difficulty = settings_draft.difficulty
 	host.set_weather(settings_draft.weather)
+	host.remember_room()
 	settings_popup.commit()
 	close()

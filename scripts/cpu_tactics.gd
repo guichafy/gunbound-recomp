@@ -27,6 +27,14 @@ const MOVE_GAIN := 3.0
 const MOVE_COST := 2.0
 # Fractions of the remaining budget tried on each side.
 const MOVE_FRACTIONS := [0.5, 1.0]
+# Easy CPU (ADR-179): half the walk, only when it clearly helps, and no items.
+const EASY := 0
+const EASY_MOVE_FRACTIONS := [0.5]
+const EASY_MOVE_GAIN := 30.0
+# The accurate CPU reads the wind over its first shots: error multiplier per
+# own turn, then 1. Turns count from 1.
+const ACCURATE := 2
+const ACCURATE_SCALE := [5.0, 3.0, 1.75]
 # Do not end a walk this close to a fall into the void.
 const EDGE_MARGIN := 18.0
 # Coarse grid of the movement search (cheaper than the aim grid).
@@ -46,7 +54,7 @@ const BLOOD_ABOVE := 0.6
 ## Slot of the Energy Up to use now, or -1.
 static func heal_slot(model) -> int:
 	var index: int = model.active
-	if not model.is_cpu(index):
+	if not model.is_cpu(index) or model.difficulty == EASY:
 		return -1
 	var actor: Dictionary = model.actors[index]
 	var max_hp := float(actor.max_hp)
@@ -73,7 +81,7 @@ static func heal_slot(model) -> int:
 ## Turn items lock SS, so an SS plan never takes one.
 static func attack_slot(model, plan: Dictionary) -> int:
 	var index: int = model.active
-	if plan.is_empty() or not model.is_cpu(index):
+	if plan.is_empty() or not model.is_cpu(index) or model.difficulty == EASY:
 		return -1
 	if not bool(plan.get("hit", false)) and float(plan.get("score", INF)) > HIT_SCORE:
 		return -1
@@ -88,6 +96,19 @@ static func attack_slot(model, plan: Dictionary) -> int:
 				return slot
 	return -1
 
+## Aim error multiplier for the CPU's current turn.
+static func aim_scale(model) -> float:
+	var turn := int(model.actors[model.active].turns) - 1
+	if model.difficulty != ACCURATE or turn < 0 or turn >= ACCURATE_SCALE.size():
+		return 1.0
+	return ACCURATE_SCALE[turn]
+
+## CpuPlanner.begin plus the scale of this turn. Same RNG draws.
+static func begin_aim(model) -> Dictionary:
+	var plan: Dictionary = model.begin_cpu_plan()
+	plan.error_scale = aim_scale(model)
+	return plan
+
 ## Snapshot of the spots the CPU can reach this turn. No RNG.
 static func begin_move(model) -> Dictionary:
 	var index: int = model.active
@@ -101,7 +122,7 @@ static func begin_move(model) -> Dictionary:
 		var sim = _walk_copy(model)
 		var budget: float = model.movement_left
 		var stops: Array = []
-		for fraction in MOVE_FRACTIONS:
+		for fraction in (EASY_MOVE_FRACTIONS if model.difficulty == EASY else MOVE_FRACTIONS):
 			stops.append(budget * float(fraction))
 		var start_x := float(sim.actors[index].pos.x)
 		for stop in stops:
@@ -117,6 +138,7 @@ static func begin_move(model) -> Dictionary:
 	model.cpu_thinking = true
 	return {"session": model.session_id, "turn": model.total_turns, "actor": index, "target": target,
 		"budget": float(model.movement_left), "limits": model.aim_limits(index, 0), "min_power": model.minimum_power(index),
+		"gain": EASY_MOVE_GAIN if model.difficulty == EASY else MOVE_GAIN,
 		"candidates": candidates, "best": 0, "scores": []}
 
 ## Scores each spot with the S1 coarse grid on its own snapshot. Worker-safe.
@@ -132,16 +154,16 @@ static func search_move(plan: Dictionary) -> void:
 				CpuPlanner.score(probe, angle, float(power))
 		scores.append(float(probe.best_score) + MOVE_COST * float(candidate.moved) / maxf(1.0, float(plan.budget)))
 	plan.scores = scores
-	plan.best = choose(scores)
+	plan.best = choose(scores, float(plan.gain))
 
-## Index of the spot to walk to; 0 (stay) unless a walk gains MOVE_GAIN.
+## Index of the spot to walk to; 0 (stay) unless a walk gains `gain`.
 ## Ties keep the spot found first (nearest on the left, then the right).
-static func choose(scores: Array) -> int:
+static func choose(scores: Array, gain: float = MOVE_GAIN) -> int:
 	var best := 0
 	for i in scores.size():
 		if float(scores[i]) < float(scores[best]):
 			best = i
-	if best != 0 and float(scores[0]) - float(scores[best]) < MOVE_GAIN:
+	if best != 0 and float(scores[0]) - float(scores[best]) < gain:
 		best = 0
 	return best
 
@@ -182,7 +204,9 @@ static func play_turn(model, actions) -> Dictionary:
 	var move := begin_move(model)
 	search_move(move)
 	walk(model, actions, finish_move(model, move))
-	var plan: Dictionary = model.choose_cpu_shot()
+	var plan: Dictionary = begin_aim(model)
+	model.search_cpu_plan(plan)
+	plan = model.finish_cpu_plan(plan)
 	var item := attack_slot(model, plan)
 	if item >= 0:
 		actions.use_item(item)

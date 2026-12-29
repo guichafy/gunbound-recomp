@@ -7,6 +7,7 @@ extends Control
 
 signal accepted
 
+const I18n = preload("res://scripts/i18n.gd")
 const Items = preload("res://scripts/items.gd")
 const K := 1.6
 const SIZE := Vector2(401, 404)
@@ -214,7 +215,7 @@ func draw_texts() -> void:
 		name = data.name
 		color = Items.color(hovered)
 		cost = str(roundi(Items.delay(hovered)))
-		description = data.description
+		description = I18n.text(data.description)
 	text(name, point(NAME_OFFSET), color, NAME_SIZE)
 	text("Delay Cost:", point(DELAY_LABEL_OFFSET), Color.WHITE, NAME_SIZE)
 	text(cost, point(COST_OFFSET), Color.WHITE, NAME_SIZE, true)

@@ -43,8 +43,9 @@ divergem das antigas — por isso `choose_cpu_shot` continua sem táticas e as
   Teleport, Power Up, Energy Up 1). Antes ela não tinha inventário.
 - **S2.** Teleport, Team Teleport, Change Wind e Bunge Shot não são usados
   pela CPU nesta entrega (exigem avaliação própria de destino/vento).
-- **S3.** Todas as dificuldades usam as mesmas táticas; a dificuldade continua
-  só no erro de mira.
+- **S3.** Substituída pela ADR-179: Leve não usa itens, considera só metade do
+  orçamento e exige ganho de 30 px para andar. Precisa erra 5×, 3× e 1,75× mais
+  nos três primeiros turnos próprios. Normal não muda.
 - **S4.** No JEWEL a CPU continua parada (a busca de joias já tem regras
   próprias); itens de cura e de tiro funcionam nos dois modos.
 - **S5.** Limiares (50% de energia, 40/30/12 px, 18 px de borda) são

@@ -2773,3 +2773,20 @@ troca.
 O cliente lista os dois gêneros (`0x00449540`), portanto o filtro é adaptação
 declarada. Rejeitado: filtrar só a loja, porque um clique no inventário ainda
 trocaria o piloto.
+
+## ADR-179 — Conforto e legibilidade no treino (29/12/2026)
+
+REQ-CONF-1 a 9. O usuário aprovou uma lista de 14 melhorias. Nenhuma vem do
+cliente original; todas são adaptações declaradas e não alteram mobiles, mapas
+ou arte.
+O HUD ampliado é uma opção ligada por padrão. Desligada, a tela volta ao desenho
+do cliente. O QUIT nativo continua no lugar e passa a abrir uma confirmação. O
+resultado ganha um botão ao lado do OK nativo, o que emenda a ADR-139.
+O escalonamento do erro da CPU Precisa (5×, 3× e 1,75× nos três primeiros turnos
+próprios) fica em `CpuTactics.begin_aim`. Ele não acrescenta sorteios, e
+`choose_cpu_shot` continua sem escala. Assim, as 103 partidas de regressão não
+mudam. Substitui a suposição S3 da [CPU tática](CPU_TACTICS.md).
+A sala fica no arquivo de opções da conta. Gravar uma chave por vez evita salvar
+prévias de áudio ou idioma ainda não aceitas.
+Rejeitado: retomar a partida sozinha quando a janela volta ao foco, porque o
+relógio correria antes de o jogador estar pronto.

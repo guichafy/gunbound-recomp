@@ -153,6 +153,8 @@ func run() -> void:
 	scene.show_options()
 	scene.overlays.options_popup.select_radio("sfx",0)
 	click(Vector2(60,420)*1.6)
+	check(scene.screen=="match" and scene.paused and scene.overlays.kind=="quit", "Native QUIT asks before ending the match (ADR-179)")
+	click(Vector2(758,456))
 	check(scene.screen=="menu" and scene.model.phase=="menu" and not scene.paused, "Native QUIT leaves training and returns to room")
 	check(scene.profile.xp==xp and scene.profile.gold==gold and scene.options.sfx==80, "Abandoning does not reward XP/Gold or commit edits")
 	scene.show_menu()

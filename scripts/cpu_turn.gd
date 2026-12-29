@@ -104,7 +104,7 @@ func start(model) -> void:
 		return
 	if actions == null:
 		actions = TurnActions.new(model, model.active, Match.Config.CPU)
-	search = model.begin_cpu_plan()
+	search = CpuTactics.begin_aim(model)
 	var pending := search
 	task = WorkerThreadPool.add_task(func(): Match.search_cpu_plan(pending), false, "CPU aim search")
 

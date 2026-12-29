@@ -86,8 +86,10 @@ static func finish(model, plan: Dictionary) -> Dictionary:
 		return {}
 	var best: Dictionary = plan.best
 	var limits: Vector2 = plan.limits
-	var angle_error: float = ANGLE_ERROR[model.difficulty]
-	var power_error: float = POWER_ERROR[model.difficulty]
+	# The scene widens the first shots of the accurate CPU (CpuTactics.aim_scale).
+	var scale := float(plan.get("error_scale", 1.0))
+	var angle_error: float = ANGLE_ERROR[model.difficulty] * scale
+	var power_error: float = POWER_ERROR[model.difficulty] * scale
 	best.angle = clampf(float(best.angle) + model.rng.randf_range(-angle_error, angle_error), limits.x, limits.y)
 	best.power = clampf(float(best.power) + model.rng.randf_range(-power_error, power_error), float(plan.min_power), Combat.MAX_POWER)
 	plan.snapshot = null
