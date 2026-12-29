@@ -104,7 +104,10 @@ func test_screens() -> void:
 	check(scene.screen == "lobby", "Click just outside CREATE stays outside its hitbox")
 	click(bounds.get_center())
 	await process_frame
-	check(scene.screen == "menu", "Click inside CREATE opens the room")
+	check(scene.screen == "lobby" and scene.overlays.kind == "lan", "Click inside CREATE asks between network room and training")
+	click(scene.root.find_child("CreateTraining", true, false).get_global_rect().get_center())
+	await process_frame
+	check(scene.screen == "menu", "Training opens the room")
 	if scene.screen != "menu":
 		scene.free()
 		return
