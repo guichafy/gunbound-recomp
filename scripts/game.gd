@@ -59,6 +59,7 @@ const ClassicRanks = preload("res://scripts/classic_ranks.gd")
 const Options = preload("res://scripts/options.gd")
 const OptionsPopup = preload("res://scripts/options_popup.gd")
 const Mobiles = preload("res://scripts/mobiles.gd")
+const WindowMode = preload("res://scripts/window_mode.gd")
 const AimControl = preload("res://scripts/aim_control.gd")
 const CameraRig = preload("res://scripts/camera_rig.gd")
 const MatchOverlay = preload("res://scripts/match_overlay.gd")
@@ -123,6 +124,9 @@ var weather_mode := "original"
 # Match RNG seed; -1 draws a new one. Tests pin it to replay a scene (REQ-12).
 var match_seed := -1
 var paused := false
+# Desktop focus and the window mode in use (ADR-179).
+var focused := true
+var window_fullscreen := true
 var elapsed := 0.0
 # CPU turn (REQ-32): worker-thread aim search, presentation wait, fire.
 var cpu := CpuTurn.new()
@@ -142,6 +146,8 @@ var flip_button: Button
 var move_left: Button
 var move_right: Button
 var weapon_buttons: Array[TextureButton] = []
+# Own turns until the SS returns (HUD ampliado).
+var ss_count: Label
 var queue_entries: Array = []
 # One sprite per mobile, from the presentation catalog (ADR-081).
 var sprites := initial_sprites(OS.has_feature("android"))
@@ -201,6 +207,8 @@ func _ready() -> void:
 	if options == null:
 		options = Options.new(profile.path.get_basename() + "-options.json")
 		options.load_options()
+	window_fullscreen = options.fullscreen
+	restore_room()
 	aim.drag_rng.randomize()
 	if sound == null:
 		sound = Sound.new()
@@ -276,6 +284,8 @@ func _clear_front() -> void:
 	effects.clear()
 	lingering.clear()
 	floating.clear()
+	if screen == "menu":
+		remember_room()
 	replace_root()
 	menu = null
 	lobby = null
@@ -308,7 +318,7 @@ func show_menu() -> void:
 		{"select_map": select_map, "select_vehicle": select_vehicle, "select_cpu_vehicle": select_cpu_vehicle, "select_difficulty": func(index: int): cpu_difficulty = index,
 		"set_weather": set_weather, "set_mode": set_room_mode, "show_items": show_items, "start": begin_loading, "show_shop": show_shop,
 		"show_help": show_help, "leave": show_lobby, "commit_items": commit_items,
-		"options": options, "apply_options": apply_options, "save_settings": save_front_settings, "weather_label": weather_label})
+		"options": options, "apply_options": apply_options, "save_settings": save_front_settings, "remember": remember_room, "weather_label": weather_label})
 	menu.nickname_input.editable = account_id.is_empty()
 	menu.figures.paint = draw_room_figures
 	menu.show_vehicle(vehicle)
@@ -318,6 +328,34 @@ func show_menu() -> void:
 		menu.show_random("cpu")
 	menu.figures.queue_redraw()
 	queue_redraw()
+
+## The room comes back as it was left (ADR-179). Stored apart from the open
+## settings, so a preview is never saved here.
+func remember_room() -> void:
+	var next := {"vehicle": vehicle, "cpu_vehicle": cpu_vehicle, "player_random": player_random, "cpu_random": cpu_random,
+		"map": room_map_id, "mode": room_mode, "difficulty": cpu_difficulty, "weather": weather_mode}
+	if next != options.room:
+		options.save_value("room", next)
+
+## Unknown mobiles, maps and values from another version keep the default.
+func restore_room() -> void:
+	var saved: Dictionary = options.room
+	if saved.is_empty():
+		return
+	var JsonStore = preload("res://scripts/json_store.gd")
+	var id := JsonStore.read_int(saved, "vehicle", -1, 1000, -1)
+	if id in Match.PLAYABLE_VEHICLES:
+		vehicle = id
+	id = JsonStore.read_int(saved, "cpu_vehicle", -1, 1000, -1)
+	if id in Match.PLAYABLE_VEHICLES:
+		cpu_vehicle = id
+	player_random = saved.get("player_random") is bool and saved.player_random
+	cpu_random = saved.get("cpu_random") is bool and saved.cpu_random
+	if saved.get("map") is String and (saved.map == "random" or Maps.is_available(saved.map)):
+		room_map_id = saved.map
+	room_mode = "jewel" if saved.get("mode") is String and saved.mode == "jewel" else "solo"
+	cpu_difficulty = JsonStore.read_int(saved, "difficulty", 0, 2, cpu_difficulty)
+	weather_mode = "all" if saved.get("weather") is String and saved.weather == "all" else "original"
 
 func quit_game() -> void:
 	get_tree().quit()
@@ -332,6 +370,8 @@ func show_shop() -> void:
 		return
 	if screen == "lobby" or screen == "menu":
 		shop_return = screen
+	if screen == "menu":
+		remember_room()
 	cpu.discard()
 	# The store plays channel.mp3 too: from the lobby it carries on.
 	sound.request_music(Sound.LOBBY_MUSIC)
@@ -447,6 +487,7 @@ func begin_loading() -> void:
 	if read_room_nickname():
 		profile.save_profile()
 		menu.player_name.text = profile.nickname
+	remember_room()
 	loading_config = resolve_training(true)
 	if loading_config.is_empty():
 		menu.status_line.text = I18n.text("Recursos do mapa indisponíveis")
@@ -514,6 +555,13 @@ func start_match() -> void:
 	build_hud()
 	consume_events()
 	update_hud()
+	if not focused:
+		overlays.show_focus_pause(self)
+
+## "Jogar de novo": the room choices again, with a new draw.
+func rematch() -> void:
+	if screen == "match" and model.phase == Match.PHASE_FINISHED:
+		start_match()
 
 func build_hud() -> void:
 	# Native two-band interface: visual and input rectangles share Layout.
@@ -548,8 +596,13 @@ func build_hud() -> void:
 		button.pressed.connect(func(): select_weapon(index))
 		ui.dica(button, I18n.text("%s · atraso %d") % [I18n.text(model.weapon_rules(Match.PLAYER, index).name), model.weapon_rules(Match.PLAYER, index).delay], 226.0) # à direita da fila de turnos
 		weapon_buttons.append(button)
+	ss_count = ui.label(weapon_buttons[Match.SPECIAL_WEAPON], "", Vector2(34, 2), Vector2(20, 22), 17, Color.WHITE, true)
+	ss_count.name = "SsCount"
+	ss_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ss_count.add_theme_constant_override("outline_size", 6)
+	ss_count.add_theme_color_override("font_outline_color", Color.BLACK)
 	options_button = hud.make_button(root, "options")
-	ui.dica(options_button, "Configuration (ESC / P)")
+	ui.dica(options_button, "Configurações (ESC / P)")
 	options_button.pressed.connect(show_options)
 	pass_button = hud.make_button(root, "skip")
 	ui.dica(pass_button, "Passar o turno (F8)")
@@ -801,7 +854,8 @@ func consume_events() -> void:
 					if int(event.weapon) == 2 and str(effect.ss_state) == "cnormal":
 						effect.secondary_angle = impact_rng.randi_range(0,359)
 				effects.append(effect)
-				shake = 7.0
+				if options.screen_shake:
+					shake = 7.0
 				var original: AudioStream = null
 				var body = sprite_for(vehicle_id)
 				if body != null:
@@ -824,7 +878,7 @@ func consume_events() -> void:
 					continue
 				aim.charging = false
 				gold_reward = model.player_gold_reward()
-				reward = profile.award(model.session_id, model.winner == Match.PLAYER, model.winner == -1, gold_reward)
+				reward = profile.award(model.session_id, model.winner == Match.PLAYER, model.winner == -1, gold_reward, model.difficulty)
 				result_wait = 1.7
 				sound.play("result")
 	model.events.clear()
@@ -850,6 +904,8 @@ func update_hud() -> void:
 		if bool(button.get_meta("activated")) != (index == aim.weapon):
 			hud.style_button(button, index == aim.weapon)
 	weapon_buttons[Match.SPECIAL_WEAPON].tooltip_text = I18n.text("%s: liberado no primeiro turno; depois do uso, volta em quatro turnos próprios.") % I18n.text(model.weapon_rules(Match.PLAYER, Match.SPECIAL_WEAPON).name)
+	var ss_left := int(model.actors[Match.PLAYER].get("ss_lock", 0))
+	ss_count.text = str(ss_left) if options.hud_plus and ss_left > 0 else ""
 	var displayed_weapon: int = aim.weapon if model.active == Match.PLAYER else cpu.weapon()
 	if model.phase == Match.PHASE_FINISHED:
 		queue_entries = []
@@ -868,7 +924,7 @@ func hud_state() -> Dictionary:
 	return {"power": aim.power, "angle": hud.hud_angle(model, aim.angle, aim.weapon),
 		"movement": model.movement_left / maxf(1.0, model.movement_budget()), "gold": maxi(0,int(model.actors[Match.PLAYER].gold_state.gold)), "queue": queue_entries,
 		"drag": options.drag_aiming(), "moving": model.phase==Match.PHASE_AIM and model.active==Match.PLAYER and (move_left.is_pressed() or move_right.is_pressed() or Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_RIGHT)),
-		"player_name": profile.nickname, "actor_ranks": [profile.rank, ClassicRanks.CHICK], "weapon": aim.weapon, "aim": aim.angle, "paused_cpu": false}
+		"player_name": profile.nickname, "actor_ranks": [profile.rank, ClassicRanks.CHICK], "weapon": aim.weapon, "aim": aim.angle, "paused_cpu": false, "plus": options.hud_plus}
 
 func _tick_loading(delta: float) -> void:
 	loading_elapsed += delta
@@ -883,9 +939,12 @@ func _tick_loading(delta: float) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if android_enabled() and (effective_paused() or get_viewport().gui_get_focus_owner() is LineEdit):return
-	if screen == "shop" or screen == "loading":
-		return
 	if not event is InputEventKey or event.echo:
+		return
+	if event.pressed and event.physical_keycode == KEY_F11:
+		toggle_fullscreen()
+		return
+	if screen == "shop" or screen == "loading":
 		return
 	if event.pressed and event.physical_keycode == KEY_ESCAPE:
 		if overlays.kind == "settings":
@@ -1019,6 +1078,23 @@ func apply_options() -> void:
 	sound.set_volume(Options.volume_gain(options.sfx))
 	sound.set_music_volume(Options.volume_gain(options.bgm))
 	queue_redraw()
+
+	if options.fullscreen != window_fullscreen:
+		window_fullscreen = options.fullscreen
+		WindowMode.apply(get_window(), window_fullscreen)
+
+## F11. An open settings window keeps its own draft: Cancel undoes it there.
+func toggle_fullscreen() -> void:
+	if android_enabled():
+		return
+	var panel = overlays.settings_popup if overlays.kind == "settings" else (menu.settings_popup if screen == "menu" and menu != null and menu.popup_open() else null)
+	if panel != null:
+		panel.extras.fullscreen.button_pressed = not panel.extras.fullscreen.button_pressed
+		return
+	# The system may have changed the window by itself: start from what is shown.
+	window_fullscreen = not (WindowMode.is_fullscreen(get_window()) if WindowMode.supported() else window_fullscreen)
+	options.save_value("fullscreen", window_fullscreen)
+	WindowMode.apply(get_window(), window_fullscreen)
 
 func save_front_settings(nickname: String) -> bool:
 	var previous: String = profile.nickname
@@ -1593,8 +1669,19 @@ func confirm_platform_resume() -> void:
 	if card!=null:card.queue_free()
 	if sound!=null:sound.set_suspended(false)
 
+func set_focused(value: bool) -> void:
+	focused = value
+	if not value and screen == "match" and model.phase != Match.PHASE_FINISHED and not overlays.is_open():
+		overlays.show_focus_pause(self)
+
 func _notification(what: int) -> void:
-	if not android_enabled():return
+	if not android_enabled():
+		# The package smoke runs unattended and may never own the focus.
+		if what in [NOTIFICATION_APPLICATION_FOCUS_IN,NOTIFICATION_APPLICATION_FOCUS_OUT] and not OS.get_cmdline_user_args().has("--ci-smoke"):
+			set_focused(what==NOTIFICATION_APPLICATION_FOCUS_IN)
+		elif what==NOTIFICATION_WM_CLOSE_REQUEST and screen=="menu":
+			remember_room()
+		return
 	# Focus events reach the game even while the engine has stopped drawing.
 	if what==NOTIFICATION_APPLICATION_FOCUS_IN:
 		if surface_guard==null:surface_guard=AndroidSurfaceGuard.create()

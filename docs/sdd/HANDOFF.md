@@ -1,5 +1,19 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Conforto e legibilidade — REQ-CONF-1 a 9 (29/12/2026)
+
+A [ADR-179](DECISIONS.md) reúne 14 melhorias aprovadas pelo usuário: pausa ao
+perder o foco, confirmação de saída, sala lembrada, textos dos itens, ajuda em
+colunas, dificuldades distintas, XP por dificuldade, "Jogar de novo", HUD
+ampliado, tela cheia ou janela e tremor opcional.
+Pontos de entrada: `Game.set_focused`, `Game.remember_room`,
+`Game.toggle_fullscreen`, `window_mode.gd`, `CpuTactics.aim_scale` e
+`HudArt.draw_screen` (`state.plus`). `Options.save_value` grava só uma chave,
+para uma prévia aberta não ir para o disco.
+No container Linux, `test_comfort` e as 29 suítes curtas relacionadas passaram.
+As capturas usaram renderização por software. A troca real de janela, o foco do
+sistema e o aceite visual ainda precisam de um computador.
+
 ## Gênero na loja de avatares — REQ-38..41/46/47 (28/12/2026)
 
 A loja mista da ADR-157 mostrava peças femininas a um piloto masculino, e um

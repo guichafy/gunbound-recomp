@@ -453,7 +453,7 @@ func reference_button(stage: Control, key: String, at: Vector2, bounds: Vector2)
 
 func item_tip(id: String) -> String:
 	var data: Dictionary = Items.definition(id)
-	return I18n.text("%s\nAtraso %s\n%s") % [data.name, str(roundi(Items.delay(id))), data.description]
+	return I18n.text("%s\nAtraso %s\n%s") % [data.name, str(roundi(Items.delay(id))), I18n.text(data.description)]
 
 func press_slot(index: int) -> void:
 	if index < 0 or index >= item_slot_buttons.size():
@@ -633,6 +633,8 @@ func accept_settings() -> void:
 	saved_weather = draft_weather
 	var label: String = str(actions.set_weather.call(saved_weather))
 	actions.select_difficulty.call(saved_difficulty)
+	if actions.has("remember"):
+		actions.remember.call()
 	weather_caption.text = label
 	refresh_climate()
 	cpu_detail.text = I18n.text("CPU · %s") % I18n.text(DIFFICULTIES[saved_difficulty])

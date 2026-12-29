@@ -113,7 +113,7 @@ func run() -> void:
 	check(scene.overlays.kind == "result" and view != null,"Finished match opens the native result window")
 	check(view != null and view.scale == Vector2(1.6,1.6) and view.position == Vector2.ZERO,"Window keeps the client's 800-wide coordinates ×1.6")
 	check(scene.overlays.layer.mouse_filter == Control.MOUSE_FILTER_STOP and scene.overlays.layer.size == Vector2(1280,800),"Transparent full-screen layer blocks the HUD below")
-	check(scene.overlays.layer.find_children("*","ColorRect",true,false).is_empty() and scene.overlays.layer.find_children("*","Button",true,false).is_empty(),"No shade and no REVANCHE/menu buttons: only the OK")
+	check(scene.overlays.layer.find_children("*","ColorRect",true,false).is_empty() and scene.overlays.layer.find_children("*","Button",true,false).map(func(b):return String(b.name))==["ResultRematch"],"No shade; besides the native OK only the ADR-179 rematch button")
 	var teams := Result.training_teams(scene.model,scene.profile,scene.reward,scene.gold_reward)
 	check(teams[0][0].name == "testusername" and teams[0][0].points == 120 and teams[0][0].gold == scene.gold_reward and teams[1][0].name == "CPU" and teams[1][0].points == 0,"Player on team A with XP as P; CPU on team B scores 0P")
 	check(view != null and frames_of(view.ops)[0] == ["result_back:1",Vector2(24,48)],"Player victory draws WIN on the left")

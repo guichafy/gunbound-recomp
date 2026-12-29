@@ -3,7 +3,7 @@ extends Panel
 signal changed
 signal cancelled
 const I18n = preload("res://scripts/i18n.gd")
-const VALUES := ["language", "sfx", "bgm", "scroll", "aiming", "background", "new_graphics"]
+const VALUES := ["language", "sfx", "bgm", "scroll", "aiming", "background", "new_graphics", "hud_plus", "screen_shake", "fullscreen"]
 var options
 var ui
 var snapshot := {}
@@ -14,6 +14,7 @@ var language: OptionButton
 var aiming: OptionButton
 var background: CheckBox
 var new_graphics: CheckBox
+var extras := {}
 var sliders := {}
 var value_labels := {}
 var feedback: Label
@@ -65,11 +66,13 @@ func _init(factory, values, nickname: String, accept: Callable, cancel: Callable
 	label(body,"Clima",Vector2(8,238))
 	var weather_group := ButtonGroup.new()
 	for index in 2:
-		var button := radio(body,["Original do mapa","Todos os efeitos"][index],Vector2(8,268+index*48),Vector2(416,40),weather_group)
+		var button := radio(body,["Original do mapa","Todos os efeitos"][index],Vector2(8+index*212,268),Vector2(204,40),weather_group)
 		button.pressed.connect(weather.bind(["original","all"][index]))
 		weather_buttons.append(button)
-	var help: Label = ui.label(body,"Idioma dos textos. Imagens serão traduzidas futuramente.",Vector2(8,384),Vector2(416,52),15,ui.MUTED)
-	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_extra(body,"hud_plus","HUD ampliado",320)
+	add_extra(body,"screen_shake","Tremor da tela nas explosões",364)
+	if not OS.has_feature("android"):
+		add_extra(body,"fullscreen","Tela cheia (F11)",408)
 	label(body,"Idioma",Vector2(488,44))
 	language = dropdown(body,Vector2(710,38),["English","Português (Brasil)"])
 	language.item_selected.connect(func(index: int):
@@ -86,9 +89,10 @@ func _init(factory, values, nickname: String, accept: Callable, cancel: Callable
 	new_graphics = check_box(body,"Novos gráficos (beta)",400)
 	new_graphics.toggled.connect(func(value: bool): options.new_graphics=value; changed.emit())
 	background.toggled.connect(func(value: bool): options.background=value; changed.emit())
-	var unavailable: Label = ui.label(self,"Sniper, MIDI, qualidade 3D, Mouse Speed e skins extras indisponíveis.",Vector2(32,560),Vector2(936,40),14,ui.MUTED)
+	var unavailable: Label = ui.label(self,"Sniper, MIDI, qualidade 3D, Mouse Speed e skins extras indisponíveis.",Vector2(32,560),Vector2(936,22),14,ui.MUTED)
+	ui.label(self,"Idioma dos textos. Imagens serão traduzidas futuramente.",Vector2(32,582),Vector2(936,22),14,ui.MUTED)
 	unavailable.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	feedback = ui.label(self,"",Vector2(32,600),Vector2(542,60),15,ui.AMBER)
+	feedback = ui.label(self,"",Vector2(32,612),Vector2(542,60),15,ui.AMBER)
 	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cancel_button = ui.button(self,"Cancelar",Vector2(592,620),Vector2(150,42),cancel)
 	cancel_button.name = "SettingsCancel"
@@ -120,11 +124,16 @@ func dropdown(parent: Control, at: Vector2, labels: Array) -> OptionButton:
 	parent.add_child(control)
 	return control
 
-func check_box(parent: Control, text: String, y: float) -> CheckBox:
+func add_extra(parent: Control, key: String, text: String, y: float) -> void:
+	var control := check_box(parent,text,y,8)
+	control.toggled.connect(func(value: bool): options.set(key,value); changed.emit())
+	extras[key] = control
+
+func check_box(parent: Control, text: String, y: float, x: float = 488) -> CheckBox:
 	var control := CheckBox.new()
 	control.text = text
 	control.add_theme_constant_override("h_separation",10)
-	control.position = Vector2(488,y)
+	control.position = Vector2(x,y)
 	control.size = Vector2(416,40)
 	style(control)
 	# The default theme drops the frame while checked or hovered.
@@ -164,6 +173,8 @@ func begin_edit() -> void:
 	aiming.select(options.aiming)
 	background.set_pressed_no_signal(options.background)
 	new_graphics.set_pressed_no_signal(options.new_graphics)
+	for key in extras:
+		extras[key].set_pressed_no_signal(options.get(key))
 	for key in sliders:
 		sliders[key].set_value_no_signal(options.get(key))
 	update_values()

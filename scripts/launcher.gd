@@ -3,6 +3,8 @@ extends Control
 const Accounts = preload("res://scripts/local_accounts.gd")
 const Profile = preload("res://scripts/profile.gd")
 const Store = preload("res://scripts/json_store.gd")
+const Options = preload("res://scripts/options.gd")
+const WindowMode = preload("res://scripts/window_mode.gd")
 const I18n = preload("res://scripts/i18n.gd")
 const GameScene = preload("res://scenes/main.tscn")
 const SIZE := Vector2i(560, 648)
@@ -295,10 +297,12 @@ func _enter_game(result: Dictionary) -> void:
 	var game = GameScene.instantiate()
 	game.account_id = result.id
 	game.profile = Profile.new(result.path)
+	game.options = Options.new(result.path.get_basename() + "-options.json")
+	game.options.load_options()
 	var window := get_window()
 	window.content_scale_size = Vector2i(1280, 800)
 	window.unresizable = false
-	window.mode = Window.MODE_FULLSCREEN
+	WindowMode.apply(window, game.options.fullscreen)
 	get_tree().change_scene_to_node(game)
 
 func _unhandled_key_input(event: InputEvent) -> void:

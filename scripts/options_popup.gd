@@ -59,8 +59,8 @@ func _init(values = null, paint = null) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	accept_button = make_button("NativeOptionOK.png",Rect2(187,408,74,26),"OK")
-	cancel_button = make_button("NativeOptionClose.png",Rect2(248,53,22,20),"Cancel (ESC)")
-	quit_button = make_button("NativeOptionQuit.png",Rect2(27,408,74,26),"Leave training")
+	cancel_button = make_button("NativeOptionClose.png",Rect2(248,53,22,20),"Cancelar (ESC)")
+	quit_button = make_button("NativeOptionQuit.png",Rect2(27,408,74,26),"Sair do treino")
 	accept_button.pressed.connect(func(): accepted.emit())
 	cancel_button.pressed.connect(func(): cancelled.emit())
 	quit_button.pressed.connect(func(): quit_requested.emit())
