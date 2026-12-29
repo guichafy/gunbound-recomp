@@ -44,8 +44,8 @@ const DEFINITIONS := {
 		"description": "Dá a cada tiro a propriedade do trovão. Não acumula com\no trovão do clima. Não é possível usar o SS neste\nturno. O efeito acaba com o turno."},
 	"energy_up_2": {"name": "Energy Up 2", "file": "EnergyUp2", "slots": 2, "category": "green", "cost": 300, "turn": false, "effect": "heal", "heal_percent": ENERGY_UP_2,
 		"description": "Recupera 30% da energia máxima do mobile. Não repõe o\nescudo. Mobiles biônicos recebem 3% a mais, sem custo\nextra."},
-	# No teammate in the 1×1 training: only the delay, flames and sound (ITEMS_0_13.md).
-	"team_teleport": {"name": "Team Teleport", "file": "TeamTeleport", "slots": 2, "category": "purple", "cost": 50, "turn": false,
+	# Without a standing ally (always so in the 1×1): only the delay, flames and sound.
+	"team_teleport": {"name": "Team Teleport", "file": "TeamTeleport", "slots": 2, "category": "purple", "cost": 50, "turn": false, "effect": "ally_swap",
 		"description": "Troca de posição com o aliado mais ferido (energia\nrestante), exceto você. Escudos não contam."},
 	"teleport": {"name": "Teleport", "file": "Teleport", "slots": 2, "category": "purple", "cost": 100, "turn": true, "shot": "beacon",
 		"description": "Transforma o projétil em um sinalizador. O mobile é\nteleportado para o ponto em que ele tocar o chão. O\nefeito acaba com o turno."},

@@ -1,5 +1,13 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Multiplayer em rede local — REQ-LAN-1 (29/12/2026)
+
+O modelo da batalha aceita dois times de 1 a 4 pilotos. Rede, sala, HUD e loading
+ainda não. [Regras, proposta e validação](LAN_MULTIPLAYER.md), ADR-180.
+Entradas: `MatchConfig.resolve_teams`, `Match.teams`, `Match.won`, `TurnTable.seats`.
+Passaram localmente `test_teams` e as suítes curtas ligadas à mudança. A bateria
+completa e as partidas ficam para o CI.
+
 ## Conforto e legibilidade — REQ-CONF-1 a 9 (29/12/2026)
 
 A [ADR-179](DECISIONS.md) reúne 14 melhorias aprovadas pelo usuário: pausa ao

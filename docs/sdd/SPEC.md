@@ -1,5 +1,10 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Multiplayer em rede local
+
+REQ-LAN-1 a REQ-LAN-6, [LAN_MULTIPLAYER.md](LAN_MULTIPLAYER.md). Só as regras de
+equipe do modelo (REQ-LAN-1) estão implementadas.
+
 ## Conforto e legibilidade no treino
 
 REQ-CONF-1 a REQ-CONF-9, [ADR-179](DECISIONS.md). Adaptações declaradas.

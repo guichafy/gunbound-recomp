@@ -1,9 +1,8 @@
 extends RefCounted
-## Turn order for the two training slots. The match keeps phase, actors and events.
+## Turn order and team standing for 2 to 8 seats. The match keeps phase, actors
+## and events. The 1×1 training is the two-seat case, with its original results.
 
 const Mobiles = preload("res://scripts/mobiles.gd")
-const FIRST := 0
-const SECOND := 1
 const DelayUnits = preload("res://scripts/delay_units.gd")
 # Delay units are the original ones ÷ 7.5 (delay_units.gd, MAGE_0_4.md).
 const DELAY_SCALE := DelayUnits.SCALE
@@ -17,22 +16,52 @@ static func other(index: int) -> int:
 
 ## The one ordering rule: lowest readiness first; equal readiness puts
 ## `first_on_tie` ahead. Entries carry the delay still to wait from `clock`.
-static func order(ready: Array, clock: float, first_on_tie: int) -> Array:
-	var first := first_on_tie if is_zero_approx(float(ready[FIRST]) - float(ready[SECOND])) else (FIRST if float(ready[FIRST]) < float(ready[SECOND]) else SECOND)
-	return [
-		{"actor": first, "ready": float(ready[first]), "delay": maxf(0.0, float(ready[first]) - clock)},
-		{"actor": other(first), "ready": float(ready[other(first)]), "delay": maxf(0.0, float(ready[other(first)]) - clock)}
-	]
+## Further ties follow the seats after it. `seats` limits who takes part.
+static func order(ready: Array, clock: float, first_on_tie: int, seats: Array = []) -> Array:
+	var indexes: Array = seats.duplicate() if not seats.is_empty() else range(ready.size())
+	var count := ready.size()
+	indexes.sort_custom(func(a: int, b: int) -> bool:
+		var gap := float(ready[a]) - float(ready[b])
+		if not is_zero_approx(gap):
+			return gap < 0.0
+		return posmod(a - first_on_tie, count) < posmod(b - first_on_tie, count))
+	return indexes.map(func(index: int) -> Dictionary:
+		return {"actor": index, "ready": float(ready[index]), "delay": maxf(0.0, float(ready[index]) - clock)})
 
 static func readiness(model) -> Array:
-	return [float(model.actors[FIRST].ready), float(model.actors[SECOND].ready)]
+	return model.actors.map(func(actor): return float(actor.ready))
+
+## Seats still in the turn order. A duel ends with its first knockout, so it
+## keeps both; larger matches go on without the fallen pilots.
+static func seats(model) -> Array:
+	var all: Array = range(model.actors.size())
+	if all.size() == 2:
+		return all
+	var standing: Array = all.filter(func(index): return int(model.actors[index].hp) > 0)
+	return standing if not standing.is_empty() else all
+
+static func after(model, index: int) -> int:
+	return (index + 1) % model.actors.size()
+
+## Teams with at least one mobile standing, in team order.
+static func standing_teams(model) -> Array:
+	var result: Array = []
+	for team in 2:
+		for index in model.actors.size():
+			if int(model.teams[index]) == team and int(model.actors[index].hp) > 0:
+				result.append(team)
+				break
+	return result
+
+static func decided(model) -> bool:
+	return standing_teams(model).size() < 2
 
 static func schedule(model, index: int, delay: float) -> void:
 	# The turn is over: item effects are dismissed (also after a pass, ADR-058).
 	model.actors[index].turn_item = ""
 	model.actors[index].ready = maxf(float(model.actors[index].ready), model.clock) + delay
-	# Equal readiness favours the other actor: no strict alternation (REQ-06).
-	model.active = order(readiness(model), model.clock, other(index))[0].actor
+	# Equal readiness favours the next seat: no strict alternation (REQ-06).
+	model.active = order(readiness(model), model.clock, after(model, index), seats(model))[0].actor
 	model.clock = float(model.actors[model.active].ready)
 	model.begin_turn()
 
@@ -67,18 +96,18 @@ static func initiative_preview(model, weapon: int) -> Array:
 		# SortTurnOrderByDelay previews with the live clock; after firing the spent time is fixed.
 		var elapsed: int = elapsed_seconds(model) if model.phase == model.PHASE_AIM else int(model.shot_elapsed)
 		ready[model.active] = maxf(ready[model.active], model.clock) + shot_cost(model, model.active, selected, elapsed)
-	return order(ready, model.clock, other(model.active))
+	return order(ready, model.clock, after(model, model.active), seats(model))
 
 ## Order by current readiness only (no pending shot), same tie rule as schedule().
 static func current_order(model) -> Array:
-	return order(readiness(model), model.clock, other(model.active))
+	return order(readiness(model), model.clock, after(model, model.active), seats(model))
 
 static func check_end(model) -> bool:
-	if int(model.actors[FIRST].hp) > 0 and int(model.actors[SECOND].hp) > 0:
+	var standing := standing_teams(model)
+	if standing.size() > 1:
 		return false
-	var first_alive := int(model.actors[FIRST].hp) > 0
-	var second_alive := int(model.actors[SECOND].hp) > 0
-	model.winner = -1 if not first_alive and not second_alive else (FIRST if first_alive else SECOND)
+	# `winner` is a team; in a duel each seat is its own team.
+	model.winner = -1 if standing.is_empty() else int(standing[0])
 	model.phase = model.PHASE_FINISHED
 	model.projectiles.clear()
 	model.events.append({"type": "finished", "winner": model.winner})

@@ -15,7 +15,6 @@ extends RefCounted
 
 const FlightSnapshot = preload("res://scripts/flight_snapshot.gd")
 const CpuPlanner = preload("res://scripts/cpu_planner.gd")
-const TurnTable = preload("res://scripts/turn_table.gd")
 const Items = preload("res://scripts/items.gd")
 const Combat = preload("res://scripts/combat.gd")
 
@@ -114,7 +113,7 @@ static func begin_move(model) -> Dictionary:
 	var index: int = model.active
 	if not model.is_cpu(index) or not model.can_act(index) or model.movement_left <= 0.0 or model.mode == "jewel":
 		return {}
-	var target: Vector2 = model.actors[TurnTable.other(index)].pos
+	var target: Vector2 = model.actors[model.foe(index)].pos
 	var here = FlightSnapshot.capture(model)
 	here.active = index
 	var candidates: Array = [{"x": float(model.actors[index].pos.x), "moved": 0.0, "snapshot": here}]

@@ -15,6 +15,7 @@ static func setup(model, value: String) -> void:
 		actor.jewel_respawn_turn=-1
 		actor.jewel_respawn_x=0.0
 	model.jewel_state=model.JewelRules.initial(model.terrain,int(model.rng.seed)) if model.mode==JEWEL else {}
+	if model.mode==JEWEL:model.jewel_state.teams=model.teams.duplicate()
 
 static func fall(model, index: int) -> bool:
 	if model.mode!=JEWEL:return false

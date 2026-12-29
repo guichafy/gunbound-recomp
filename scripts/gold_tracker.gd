@@ -12,7 +12,7 @@ static func begin(model, angle: float, power: float, weapon: int) -> Dictionary:
 	var launch_angle: float = rad_to_deg(model.shot_velocity(model.active, angle, power, weapon).angle()) + 180.0
 	return {"enemy_damage": 0, "ally_damage": 0, "enemy_kills": 0, "ally_kills": 0, "angle": fposmod(launch_angle, 360.0),
 		"travelled": 0.0, "tornado": false, "mirror": false, "boomer": false, "backward": false,
-		"facing": shooter.facing, "start": shooter.pos, "dead": [model.actors[0].hp <= 0, model.actors[1].hp <= 0]}
+		"facing": shooter.facing, "start": shooter.pos, "dead": model.actors.map(func(actor): return actor.hp <= 0)}
 
 ## Damage dealt by the events after `event_start` (one explosion). Only positive
 ## hits count; boomer/backward need an enemy hit.
@@ -24,10 +24,10 @@ static func collect(model, event_start: int, impact: Vector2, projectile: Dictio
 	var enemy_hit := false
 	for event in model.events.slice(event_start):
 		if event.type in ["damage", "shield_damage"] and not event.get("emp", false) and int(event.amount) > 0:
-			var key := "ally_damage" if int(event.actor) == model.shot_actor else "enemy_damage"
+			var key := "ally_damage" if model.same_team(int(event.actor), model.shot_actor) else "enemy_damage"
 			gold[key] += int(event.amount)
 			any_hit = true
-			enemy_hit = enemy_hit or int(event.actor) != model.shot_actor
+			enemy_hit = enemy_hit or not model.same_team(int(event.actor), model.shot_actor)
 	if not any_hit:
 		return
 	gold.travelled = maxf(float(gold.travelled), float(projectile.get("age", 0)))
@@ -50,10 +50,10 @@ static func collect_mine(model, event_start: int, owner: int, dead_before: Array
 	for event in model.events.slice(event_start):
 		if event.type in ["damage", "shield_damage"] and int(event.amount) > 0:
 			event["shooter"] = owner
-			credit["ally_damage" if int(event.actor) == owner else "enemy_damage"] += int(event.amount)
+			credit["ally_damage" if model.same_team(int(event.actor), owner) else "enemy_damage"] += int(event.amount)
 	for index in range(model.actors.size()):
 		if not bool(dead_before[index]) and int(model.actors[index].hp) <= 0:
-			credit["ally_kills" if index == owner else "enemy_kills"] += 1
+			credit["ally_kills" if model.same_team(index, owner) else "enemy_kills"] += 1
 			# finish() must not discover this death again for the shot in flight.
 			if not model.shot_gold.is_empty():
 				model.shot_gold.dead[index] = true
@@ -71,10 +71,10 @@ static func finish(model) -> void:
 		return
 	for index in range(model.actors.size()):
 		if not bool(gold.dead[index]) and int(model.actors[index].hp) <= 0:
-			gold["ally_kills" if index == model.shot_actor else "enemy_kills"] += 1
+			gold["ally_kills" if model.same_team(index, model.shot_actor) else "enemy_kills"] += 1
 	var shooter: Dictionary = model.actors[model.shot_actor]
 	shooter.gold_state = GoldRewards.apply_shot(shooter.gold_state, gold, Attributes.points(shooter, Attributes.POPULARITY))
 	model.shot_gold = {}
 
 static func player_reward(model, player: int) -> int:
-	return int(model.actors[player].gold_state.gold) + GoldRewards.result_bonus(model.winner == player, model.winner == -1)
+	return int(model.actors[player].gold_state.gold) + GoldRewards.result_bonus(model.won(player), model.winner == -1)

@@ -2790,3 +2790,15 @@ A sala fica no arquivo de opções da conta. Gravar uma chave por vez evita salv
 prévias de áudio ou idioma ainda não aceitas.
 Rejeitado: retomar a partida sozinha quando a janela volta ao foco, porque o
 relógio correria antes de o jogador estar pronto.
+
+## ADR-180 — Equipes de até 4vs4 no modelo da batalha (29/12/2026)
+
+REQ-LAN-1. O usuário pediu multiplayer em rede local com 1vs1 a 4vs4. O modelo
+supunha dois atores. Agora `teams` liga cada assento a um time, e ordem, fim de
+partida, ouro e JEWEL leem essa lista. O 1×1 é o caso de dois assentos e mantém
+sorteios e resultados. [Regras e limites](LAN_MULTIPLAYER.md).
+Isto não abre rede nem muda telas. Emenda a #77, que limitava a sessão a dois
+participantes. Os nascimentos misturados e a busca da CPU pelo adversário mais
+próximo são adaptações declaradas.
+Rejeitado: um modelo separado para equipes, porque duplicaria as regras de voo e
+dano dos 16 mobiles.

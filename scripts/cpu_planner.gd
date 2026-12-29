@@ -7,7 +7,6 @@ extends RefCounted
 
 const FlightSnapshot = preload("res://scripts/flight_snapshot.gd")
 const Combat = preload("res://scripts/combat.gd")
-const TurnTable = preload("res://scripts/turn_table.gd")
 # Aim error by difficulty (Leve, Normal, Precisa): degrees and power points.
 const ANGLE_ERROR := [5.0, 2.5, 0.7]
 const POWER_ERROR := [10.0, 4.0, 1.0]
@@ -18,7 +17,7 @@ const SS_CHANCE := 0.45
 static func begin(model) -> Dictionary:
 	var index: int = model.active
 	var actor: Dictionary = model.actors[index]
-	var target: Dictionary = model.actors[TurnTable.other(index)]
+	var target: Dictionary = model.actors[model.foe(index)]
 	var target_position := Vector2(target.pos)
 	var clear_slot := false
 	if model.mode=="jewel":
@@ -70,16 +69,17 @@ static func score(plan: Dictionary, angle: int, power: float) -> void:
 			if impact.jewel_blockage < plan.best_blockage:
 				plan.best_blockage = impact.jewel_blockage
 				plan.best_score = INF
-		var score_delta := int(impact.jewel_scores[index])-int(plan.jewel_baseline[index])
-		var enemy_delta := int(impact.jewel_scores[TurnTable.other(index)])-int(plan.jewel_baseline[TurnTable.other(index)])
+		var team := int(plan.snapshot.teams[index])
+		var score_delta := int(impact.jewel_scores[team])-int(plan.jewel_baseline[team])
+		var enemy_delta := int(impact.jewel_scores[1-team])-int(plan.jewel_baseline[1-team])
 		distance=distance*0.01-1000.0*(score_delta-enemy_delta)-10.0*(float(impact.jewel_damage)-float(plan.jewel_progress))
-	elif int(impact.actor) == TurnTable.other(index):
+	elif int(impact.actor) >= 0 and not plan.snapshot.same_team(index, int(impact.actor)):
 		distance -= 20.0
-	elif plan.snapshot.mode!="jewel" and int(impact.actor) == index:
+	elif plan.snapshot.mode!="jewel" and plan.snapshot.same_team(index, int(impact.actor)):
 		distance += 500.0
 	if distance < float(plan.best_score):
 		plan.best_score = distance
-		plan.best = {"angle": float(angle), "power": float(power), "weapon": plan.weapon, "score": distance, "hit": int(impact.actor) == TurnTable.other(index)}
+		plan.best = {"angle": float(angle), "power": float(power), "weapon": plan.weapon, "score": distance, "hit": int(impact.actor) >= 0 and not plan.snapshot.same_team(index, int(impact.actor))}
 
 static func finish(model, plan: Dictionary) -> Dictionary:
 	if plan.session != model.session_id or plan.turn != model.total_turns or plan.actor != model.active or plan.snapshot == null:
