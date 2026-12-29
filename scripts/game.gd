@@ -94,6 +94,8 @@ var overlays := MatchOverlay.new()
 var dragging := false
 var pan_mask := MOUSE_BUTTON_MASK_LEFT
 # Lobby (entrada) e sala 1×1. Os controles vivem nesses objetos, não na cena.
+const LanScreens = preload("res://scripts/lan_screens.gd")
+var lan := LanScreens.new(self)
 var lobby = null
 var menu = null
 # A loja volta para a tela que a abriu (lobby ou sala).
@@ -299,10 +301,14 @@ func show_lobby() -> void:
 	lobby = LobbyScreen.new()
 	lobby.build(root, ui, {"version": version(), "nickname": profile.nickname, "level": profile.level(),
 		"rank": profile.rank, "xp": profile.xp, "gold": profile.gold, "cash": profile.cash},
-		{"create": show_menu, "show_shop": show_shop, "quit": quit_game, "settings": show_lobby_settings})
+		{"create": lan.show_create, "join": lan.join, "go_to": lan.show_address, "filter": lan.refresh_rooms, "network": lan.available(), "show_shop": show_shop, "quit": quit_game, "settings": show_lobby_settings})
+	lan.enter_lobby()
 	queue_redraw()
 
-func show_menu() -> void:
+## The training room, or the network room when `lan` passes its screen.
+func show_menu(network_room = null, network_actions: Dictionary = {}, network_info: Dictionary = {}) -> void:
+	if network_room == null:
+		lan.stop()
 	_clear_front()
 	loading_config = {}
 	screen = "menu"
@@ -310,15 +316,18 @@ func show_menu() -> void:
 	model.phase = Match.PHASE_MENU
 	# The room keeps ready.mp3 through its popups and the loading screen.
 	sound.request_music(Sound.ROOM_MUSIC)
-	menu = MenuScreen.new()
-	menu.build(root, ui, {"version": version(), "nickname": profile.nickname, "difficulty": cpu_difficulty,
+	menu = MenuScreen.new() if network_room == null else network_room
+	var info := {"version": version(), "nickname": profile.nickname, "difficulty": cpu_difficulty,
 		"map_id": room_map_id, "weather_mode": weather_mode, "weather_label": weather_label(), "items_label": items_label(),
 		"items": options.items.duplicate(), "rank": profile.rank, "level": profile.level(), "xp": profile.xp, "wins": profile.wins,
-		"cpu_vehicle": resolved_cpu_id(), "item_art": item_art, "mode": room_mode},
-		{"select_map": select_map, "select_vehicle": select_vehicle, "select_cpu_vehicle": select_cpu_vehicle, "select_difficulty": func(index: int): cpu_difficulty = index,
+		"cpu_vehicle": resolved_cpu_id(), "item_art": item_art, "mode": room_mode}
+	info.merge(network_info, true)
+	var callbacks := {"select_map": select_map, "select_vehicle": select_vehicle, "select_cpu_vehicle": select_cpu_vehicle, "select_difficulty": func(index: int): cpu_difficulty = index,
 		"set_weather": set_weather, "set_mode": set_room_mode, "show_items": show_items, "start": begin_loading, "show_shop": show_shop,
 		"show_help": show_help, "leave": show_lobby, "commit_items": commit_items,
-		"options": options, "apply_options": apply_options, "save_settings": save_front_settings, "remember": remember_room, "weather_label": weather_label})
+		"options": options, "apply_options": apply_options, "save_settings": save_front_settings, "remember": remember_room, "weather_label": weather_label}
+	callbacks.merge(network_actions, true)
+	menu.build(root, ui, info, callbacks)
 	menu.nickname_input.editable = account_id.is_empty()
 	menu.figures.paint = draw_room_figures
 	menu.show_vehicle(vehicle)
@@ -693,6 +702,7 @@ func flip() -> void:
 		player_turn.flip()
 
 func _process(delta: float) -> void:
+	lan.poll(delta)
 	if android_enabled():
 		var height := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
 		if height!=keyboard_height:
@@ -758,6 +768,7 @@ func _process(delta: float) -> void:
 	update_hud()
 
 func _exit_tree() -> void:
+	lan.stop()
 	cpu.discard()
 
 func update_aim_keys(delta: float) -> void:
@@ -1012,6 +1023,8 @@ func shown_mobiles() -> Array:
 		"loading":
 			return loading_config.participants.map(func(pilot): return int(pilot.vehicle))
 		"menu":
+			if lan.in_room():
+				return lan.vehicles()
 			return [RoomChoice.RANDOM if player_random else vehicle, RoomChoice.RANDOM if cpu_random else resolved_cpu_id()]
 	return []
 
@@ -1044,7 +1057,9 @@ func refresh_art() -> void:
 	if not art_stale or not overlays.kind.is_empty() or (menu != null and menu.popup_open()):
 		return
 	art_stale = false
-	if screen == "menu":
+	if screen == "menu" and lan.in_room():
+		lan.show_room()
+	elif screen == "menu":
 		show_menu()
 	elif screen == "lobby":
 		show_lobby()
@@ -1186,10 +1201,11 @@ func draw_room_figures(canvas: Node2D) -> void:
 	var shown := shown_mobiles()
 	if shown.is_empty():
 		return
-	var player_kind: int = shown[0]
-	var cpu_kind: int = shown[1]
+	var network: bool = screen == "menu" and lan.in_room()
 	var equipment: Array
-	if screen == "loading":
+	if network:
+		pass
+	elif screen == "loading":
 		var pilots: Array = loading_config.participants
 		equipment = [pilots[0].equipment, pilots[1].equipment]
 	else:
@@ -1202,10 +1218,14 @@ func draw_room_figures(canvas: Node2D) -> void:
 	for sprite in sprites.values():
 		if sprite.has_method("begin_hull_glow"):
 			sprite.begin_hull_glow(canvas)
-	draw_figure(canvas, player_kind, menu.player_anchor, 1, equipment[0])
+	if network:
+		for seat in menu.anchors():
+			draw_figure(canvas, int(seat.pilot.vehicle), seat.at, seat.facing, seat.pilot.equipment)
+		return
+	draw_figure(canvas, shown[0], menu.player_anchor, 1, equipment[0])
 	# Same default rider as battle: native room draws avatar before chassis
 	# (0x4d90c0). Empty equipment would select the legacy foreground rider.
-	draw_figure(canvas, cpu_kind, menu.cpu_anchor, -1, equipment[1])
+	draw_figure(canvas, shown[1], menu.cpu_anchor, -1, equipment[1])
 
 func _draw_screen_hud() -> void:
 	if screen == "match" and is_instance_valid(screen_hud) and model.terrain != null:

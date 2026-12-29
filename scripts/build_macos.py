@@ -43,6 +43,8 @@ def main() -> None:
     version = project_version()
     info["CFBundleShortVersionString"] = version
     info["CFBundleVersion"] = version
+    # Shown by macOS when the lobby first looks for rooms (REQ-LAN-2).
+    info["NSLocalNetworkUsageDescription"] = "Para encontrar e abrir salas de jogo na sua rede local."
     with plist_path.open("wb") as target:
         plistlib.dump(info, target)
     copy_notices(ROOT, contents / "Resources")

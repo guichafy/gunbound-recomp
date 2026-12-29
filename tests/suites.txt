@@ -137,6 +137,7 @@ test_cpu_tactics
 test_match_sessions
 test_teams
 test_lan_room
+test_lan_scene
 test_match_partition
 test_actor_gravity
 test_avatar_offline

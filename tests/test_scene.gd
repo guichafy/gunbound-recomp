@@ -24,8 +24,10 @@ func run() -> void:
 		return
 	check(scene.screen == "lobby" and scene.lobby != null and scene.lobby.create_button != null, "Entry opens the classic lobby")
 	check(not tree_has_buddy(scene.root), "Lobby has no Buddy button")
-	check(scene.root.find_child("Join", true, false).disabled and scene.root.find_child("Ranking", true, false).disabled, "Join and ranking stay disabled without network rooms")
+	check(scene.root.find_child("Join", true, false).disabled and scene.root.find_child("Ranking", true, false).disabled, "Join waits for a chosen room and ranking stays disabled")
 	scene.lobby.create_button.pressed.emit()
+	check(scene.screen == "lobby" and scene.overlays.kind == "lan", "Create asks between network room and training")
+	scene.root.find_child("CreateTraining", true, false).pressed.emit()
 	check(scene.screen == "menu" and scene.menu.nickname_input != null and not tree_has_buddy(scene.root), "Create opens the 1×1 room without a Buddy button")
 	var saved_name: String = scene.menu.nickname_input.text
 	scene.menu.open_settings()
@@ -122,6 +124,7 @@ func run() -> void:
 	check(cpu_fired, "The CPU plans and fires on the opening turn")
 	scene.show_menu()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("res://.tools/smoke-profile.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("res://.tools/smoke-profile-options.json"))
 	report("SCENE CHECKS")
 	scene.queue_free()
 	await process_frame

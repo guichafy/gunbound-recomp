@@ -125,6 +125,8 @@ func test_input() -> void:
 	check(bar.value < bottom, "Mouse wheel scrolls chat history")
 	click(scene.lobby.create_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	await process_frame
+	click(scene.root.find_child("CreateTraining", true, false).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	await process_frame
 	check(scene.screen == "menu" and scene.profile.rank == 20, "CREATE keeps GM assigned in the room")
 	scene.show_lobby()
 	await process_frame
