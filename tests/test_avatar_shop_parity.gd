@@ -76,8 +76,10 @@ func run() -> void:
 	check(scene.profile.gold == 900 and scene.profile.owns("0:0:1"),"Purchase atomically debits source price and grants ownership")
 	check(scene.profile.equipped_set()["0"] == "0:0:0","Purchase does not equip automatically")
 	check(shop.model.confirm_buy("0:0:1","gold") == "owned" and scene.profile.gold == 900,"Repeated transaction cannot debit twice")
+	var playbacks := audio_playbacks(scene.sound)
 	scene.queue_free()
 	await process_frame
+	await await_audio_release(playbacks)
 	for file in [PATH,"res://.tools/shop-parity-profile-options.json"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	finish("SHOP PARITY CHECKS")
