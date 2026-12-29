@@ -2815,3 +2815,14 @@ O usuário escolheu começar só com times completos de pessoas.
 Emenda a ADR-096, em que Create abria direto o treino. [Detalhes](LAN_MULTIPLAYER.md).
 Rejeitado: anúncio periódico da sala, porque cada computador que procura
 precisaria liberar uma porta no firewall.
+
+## ADR-182 — Batalha em rede por comandos em ordem única (29/12/2026)
+
+REQ-LAN-4, 5 e 6. Todos os computadores simulam a partida e o Administrador define
+o passo de cada comando. A simulação já era determinística, e assim circulam poucos
+bytes. A assinatura por turno e o envio do estado inteiro corrigem uma divergência.
+`Match.seat` diz qual piloto é o deste computador. Só a tela o lê.
+Emenda a ADR-179: em rede a perda de foco avisa e não pausa.
+Rejeitados: enviar posições a cada quadro, porque exigiria outro caminho para
+terreno, tiros e efeitos; e aplicar o comando do convidado antes da confirmação,
+porque desfazer um tiro seria visível. [Detalhes](LAN_MULTIPLAYER.md).

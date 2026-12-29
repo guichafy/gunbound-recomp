@@ -132,7 +132,7 @@ func show_focus_pause(host) -> void:
 ## window behind it is dropped, as with X.
 func show_quit(host) -> void:
 	host.close_overlay()
-	message(host, "quit", "Sair da partida?", "A partida acaba agora, sem XP nem gold.")
+	message(host, "quit", "Sair da partida?", "Seu mobile sai da partida, sem XP nem gold." if host.lan.battle != null else "A partida acaba agora, sem XP nem gold.")
 	host.ui.button(message_card, "CONTINUAR JOGANDO", Vector2(32, 148), Vector2(220, 46), host.close_overlay, true)
 	host.ui.button(message_card, "SAIR DA PARTIDA", Vector2(268, 148), Vector2(220, 46), host.quit_battle_options)
 
@@ -155,11 +155,16 @@ func show_result(host) -> void:
 		return
 	open("result")
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
-	var window = ResultWindow.new(ResultWindow.training_teams(host.model, host.profile, host.reward, host.gold_reward), ResultWindow.winner_team(host.model), host.show_menu)
+	var network: bool = host.lan.battle != null
+	var teams: Array = ResultWindow.network_teams(host.model, host.lan.names(), host.lan.ranks()) if network \
+		else ResultWindow.training_teams(host.model, host.profile, host.reward, host.gold_reward)
+	var window = ResultWindow.new(teams, ResultWindow.winner_team(host.model), host.lan.leave_result if network else host.show_menu)
 	window.scale = Vector2(1.6, 1.6)
 	if not host.profile.last_save_ok:
 		window.notice = "Não foi possível salvar o progresso."
 	layer.add_child(window)
+	if network:
+		return
 	# Extra of the port (ADR-179), beside the native OK.
 	var again: Button = host.ui.button(layer, "JOGAR DE NOVO", Vector2(820, 709), Vector2(230, 62), host.rematch, true)
 	again.name = "ResultRematch"

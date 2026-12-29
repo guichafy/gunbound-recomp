@@ -4,18 +4,17 @@ REQ-LAN-1 a REQ-LAN-6, [ADR-180](DECISIONS.md). Pedido do usuário de 29/12/2026
 jogar na mesma LAN de forma simples e automática, sem senha e sem preocupação
 com trapaça. O criador da sala é o Administrador e o servidor.
 
-**Estado:** as regras de equipe (REQ-LAN-1) e a sala em rede (REQ-LAN-2, 3 e
-parte da 6) estão implementadas. A batalha em rede ainda não: START fica
-desligado e explica o motivo.
+**Estado:** REQ-LAN-1 a 6 estão implementados para macOS e Windows. Falta o teste
+em computadores reais.
 
 | Requisito | Conteúdo | Estado |
 | --- | --- | --- |
-| REQ-LAN-1 | O modelo da batalha aceita dois times de 1 a 4 pilotos | Implementado no modelo; HUD e loading ainda mostram dois |
+| REQ-LAN-1 | O modelo da batalha aceita dois times de 1 a 4 pilotos | Implementado, com HUD, loading e resultado |
 | REQ-LAN-2 | Salas abertas na rede aparecem sozinhas no lobby; Go To aceita o endereço | Implementado (macOS e Windows) |
 | REQ-LAN-3 | Só o Administrador muda título, mapa, tipo de jogo e tamanho (1vs1 a 4vs4) | Implementado |
-| REQ-LAN-4 | Todos jogam a mesma partida, com a ordem definida pelo Administrador | A fazer |
-| REQ-LAN-5 | Em rede, trocar de janela avisa e não pausa | A fazer |
-| REQ-LAN-6 | Queda de jogador, queda do Administrador e versões diferentes têm resposta clara | Implementado na sala; falta na batalha |
+| REQ-LAN-4 | Todos jogam a mesma partida, com a ordem definida pelo Administrador | Implementado |
+| REQ-LAN-5 | Em rede, trocar de janela avisa e não pausa | Implementado |
+| REQ-LAN-6 | Queda de jogador, queda do Administrador e versões diferentes têm resposta clara | Implementado |
 
 O usuário aprovou a proposta em 29/12/2026. A partida só começa com todas as
 vagas ocupadas por pessoas prontas; a CPU não completa times.
@@ -41,8 +40,32 @@ vagas ocupadas por pessoas prontas; a CPU não completa times.
 - **Dados recebidos** passam por tamanho máximo e limpeza de texto, mapa, mobile
   e itens. Não há proteção contra trapaça.
 
-Limites: redes que isolam aparelhos (Wi-Fi de visitantes) impedem até o Go To;
-atributos dos avatares ainda não seguem com o piloto.
+Limite: redes que isolam aparelhos (Wi-Fi de visitantes) impedem até o Go To.
+
+## Batalha em rede (REQ-LAN-4, 5 e 6)
+
+- **Início:** o Administrador sorteia mapa, mobiles Random, nascimentos e semente
+  e envia o plano. Cada computador monta a mesma partida e avisa quando carregou.
+  O relógio só anda quando todos avisaram, ou depois de 25 s.
+- **Passos:** a partida anda em passos de 1/60 s. O Administrador decide em qual
+  passo cada comando acontece e envia a lista; os outros repetem os mesmos passos
+  (`scripts/net/lan_match.gd`). Um comando de convidado vale quando volta do
+  Administrador.
+- **Conferência:** no começo de cada turno todos comparam uma assinatura do estado
+  (`scripts/net/match_state.gd`). Quem diverge recebe o estado inteiro e continua.
+  Isso cobre diferenças de arredondamento entre sistemas.
+- **Comandos:** só o piloto da vez comanda, com exceção do retorno no JEWEL.
+- **Janela:** trocar de janela ou abrir opções não pausa. Fora da janela aparece um
+  aviso e, na vez do piloto, o sistema chama a atenção para o jogo.
+- **Quedas:** quem sai perde o mobile e o time continua. No JEWEL o mobile não
+  volta. Um time sem pilotos perde. Se o Administrador sai, a partida acaba sem
+  XP nem gold e todos voltam ao lobby.
+- **Resultado:** mostra os dois times. O XP é o da dificuldade Normal (120, 70 ou
+  45), adaptação declarada. OK volta à sala, que reabre para nova partida.
+- **Clima:** a sala em rede usa sempre o clima original do mapa.
+
+Limites: não se entra em partida em andamento; a mira dos outros não aparece antes
+do tiro; se o computador do Administrador travar, todos esperam.
 
 ## Regras de equipe (REQ-LAN-1)
 
@@ -75,6 +98,15 @@ eliminação, ouro, JEWEL, Team Teleport, repetição de um 4vs4 e nascimento no
 da mudança (16 mobiles, SOLO e JEWEL, comandos sorteados e pouca vida): eventos,
 atores, ordem, RNG, ouro e terreno iguais. O roteiro não busca tiros da CPU;
 isso fica para as 103 partidas do CI.
+
+Batalha em rede: `test_lan_match` joga duelos com os 16 mobiles, SOLO e JEWEL, e um
+4vs4 com oito computadores simulados, atraso variável e ritmos diferentes; o estado
+final é idêntico byte a byte e nenhum pediu correção. Também estraga um deles de
+propósito e confere a recuperação. `test_lan_scene` joga pela tela, como
+Administrador e como convidado. Um roteiro temporário jogou partidas 2vs2 com quatro
+processos: em quatro computadores virtuais e, depois, com 4% de pacotes perdidos e
+10 a 70 ms de atraso. O resultado foi igual em todos. Tudo rodou em Linux x86_64;
+a igualdade entre macOS ARM e Windows ainda não foi medida.
 
 Sala em rede: `test_lan_room` cobre regras, busca e conexão; `test_lan_scene`,
 as telas. Um roteiro temporário abriu quatro jogos, cada um em um computador

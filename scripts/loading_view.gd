@@ -68,16 +68,27 @@ func configure(map: Dictionary) -> bool:
 	_rows = Loading.ground_rows(str(map.id))
 	return _stage!=null
 
-func show_marks(world_width: int, points: Array, names: PackedStringArray) -> void:
+func show_marks(world_width: int, points: Array, names: PackedStringArray, teams: Array = [0, 1]) -> void:
 	var colors := [TEAM_A, TEAM_B]
+	var taken: Array[Rect2] = []
 	for index in mini(points.size(), names.size()):
 		var spawn := Vector2(points[index])
 		var local := Loading.point(int(spawn.x), world_width, _rows)
 		var text := names[index]
-		var text_size := name_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+		# The client font has no accents; such a name uses the interface font.
+		var font := name_font()
+		for character in text:
+			if not font.has_char(character.unicode_at(0)):
+				font = preload("res://scripts/design/kit.gd").shared().font
+				break
+		var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 		var origin := STAGE_ORIGIN + local + Vector2(-text_size.x * 0.5, NAME_OFFSET - Loading.LABEL_DROP)
+		# Teams of up to eight names: neighbours stack instead of overlapping.
+		while taken.any(func(box): return box.intersects(Rect2(origin - Vector2(8, 0), text_size + Vector2(10, 0)))):
+			origin.y -= text_size.y
+		taken.append(Rect2(origin - Vector2(8, 0), text_size + Vector2(10, 0)))
 		var mark := ColorRect.new()
-		mark.color = colors[index]
+		mark.color = colors[int(teams[index])]
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		mark.position = origin - Vector2(7, -3)
 		mark.size = Vector2(4, 4)
@@ -91,9 +102,9 @@ func show_marks(world_width: int, points: Array, names: PackedStringArray) -> vo
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		label.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		label.add_theme_font_override("font", name_font())
+		label.add_theme_font_override("font", font)
 		label.add_theme_font_size_override("font_size", 12)
-		label.add_theme_color_override("font_color", colors[index])
+		label.add_theme_color_override("font_color", colors[int(teams[index])])
 		label.add_theme_constant_override("outline_size", 2)
 		label.add_theme_color_override("font_outline_color", Color("140806"))
 		add_child(label)

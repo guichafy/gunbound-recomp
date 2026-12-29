@@ -269,6 +269,39 @@ func native_solid(point: Vector2i) -> bool:
 	assert(not native_cells.is_empty(),"Native mask must be prepared before CPU workers")
 	return native_cells[point.y*width+point.x]!=0
 
+## Masks of another computer (REQ-LAN-4). Repaints only the pixels that differ.
+func replace_masks(next_cells: PackedByteArray, next_native: PackedByteArray) -> void:
+	var width := WIDTH*SCALE
+	var original: Image = original_visual(Maps.get_map(map_id)) if visual != null else null
+	for y in HEIGHT*SCALE:
+		var row := next_native.slice(y*width,(y+1)*width)
+		var old := native_cells.slice(y*width,(y+1)*width)
+		if visual == null or row == old:
+			continue
+		var density := float(visual.get_width())/visual_rect.size.x
+		for x in width:
+			if row[x] == old[x]:
+				continue
+			var from := Vector2i(((Vector2(x,y)-visual_rect.position)*density).floor())
+			var to := Vector2i(((Vector2(x+1,y+1)-visual_rect.position)*density).ceil())
+			var box := Rect2i(from,to-from).intersection(Rect2i(Vector2i.ZERO,visual.get_size()))
+			if not box.has_area():
+				continue
+			if row[x] == 0:
+				visual.fill_rect(box,Color.TRANSPARENT)
+			else:
+				visual.blit_rect(original,box,box.position)
+	if image != null:
+		for index in next_cells.size():
+			if next_cells[index] == 0 and cells[index] != 0:
+				image.set_pixel(index%WIDTH,index/WIDTH,Color.TRANSPARENT)
+		texture.update(image)
+	cells = next_cells
+	native_cells = next_native
+	revision += 1
+	if visual_texture != null:
+		visual_texture.update(visual)
+
 func carve_native(spans: Array[Vector3i]) -> int:
 	var removed := 0
 	var width := WIDTH*SCALE

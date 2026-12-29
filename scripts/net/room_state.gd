@@ -7,6 +7,7 @@ const Maps = preload("res://scripts/maps.gd")
 const Mobiles = preload("res://scripts/mobiles.gd")
 const MatchMode = preload("res://scripts/match_mode.gd")
 const RoomChoice = preload("res://scripts/room_choice.gd")
+const Attributes = preload("res://scripts/player_attributes.gd")
 const Ranks = preload("res://scripts/classic_ranks.gd")
 
 const ADMIN := 1
@@ -19,8 +20,10 @@ var title := ""
 var map := Maps.DEFAULT
 var mode := MatchMode.SOLO
 var size := 1
-## Join order: {id, name, rank, team, vehicle, items, equipment, ready}.
+## Join order: {id, name, rank, team, vehicle, items, equipment, attributes, ready}.
 var members: Array = []
+## A battle is on: nobody enters and nothing changes until it ends.
+var playing := false
 
 static func clean_text(value, limit: int, fallback: String) -> String:
 	if not value is String:
@@ -55,7 +58,8 @@ static func clean_member(id: int, pilot) -> Dictionary:
 		"id": id, "name": clean_text(source.get("name"), NAME_LIMIT, "Piloto"), "rank": Ranks.normalize(source.get("rank")),
 		"team": 0, "vehicle": clean_vehicle(source.get("vehicle")),
 		"items": Items.sanitize(source.get("items") if source.get("items") is Array else []),
-		"equipment": clean_equipment(source.get("equipment")), "ready": false,
+		"equipment": clean_equipment(source.get("equipment")),
+		"attributes": Attributes.sanitize(source.get("attributes") if source.get("attributes") is Array else []), "ready": false,
 	}
 
 func find(id: int) -> Dictionary:
@@ -72,7 +76,7 @@ func full() -> bool:
 
 ## New pilots go to the smaller team, A on a tie.
 func join(id: int, pilot) -> bool:
-	if full() or not find(id).is_empty():
+	if playing or full() or not find(id).is_empty():
 		return false
 	var member := clean_member(id, pilot)
 	member.team = 0 if team(0).size() <= team(1).size() else 1
@@ -98,13 +102,20 @@ func next_size() -> int:
 ## People only, complete teams (user's choice, 29/12/2026). Start itself is the
 ## Administrator's Ready.
 func can_start() -> bool:
-	return team(0).size() == size and team(1).size() == size \
+	return not playing and team(0).size() == size and team(1).size() == size \
 		and members.all(func(member): return int(member.id) == ADMIN or bool(member.ready))
+
+## Start and end of a battle. Everybody chooses again afterwards.
+func set_playing(value: bool) -> void:
+	playing = value
+	if not playing:
+		for member in members:
+			member.ready = false
 
 ## One request from `id`. Returns whether the room changed.
 func apply(id: int, action) -> bool:
 	var member := find(id)
-	if member.is_empty() or not action is Array or action.size() != 2 or not action[0] is String:
+	if playing or member.is_empty() or not action is Array or action.size() != 2 or not action[0] is String:
 		return false
 	var value = action[1]
 	match action[0]:
@@ -152,7 +163,7 @@ func _administer(key: String, value) -> bool:
 	return true
 
 func pack() -> Dictionary:
-	return {"title": title, "map": map, "mode": mode, "size": size, "members": members.duplicate(true)}
+	return {"title": title, "map": map, "mode": mode, "size": size, "playing": playing, "members": members.duplicate(true)}
 
 ## Client copy. False keeps the previous state.
 func unpack(data) -> bool:
@@ -172,5 +183,6 @@ func unpack(data) -> bool:
 	map = clean_map(data.get("map")) if not clean_map(data.get("map")).is_empty() else Maps.DEFAULT
 	mode = MatchMode.normalize(data.mode)
 	size = data.size
+	playing = data.get("playing") == true
 	members = received
 	return true

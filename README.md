@@ -35,6 +35,18 @@ The first account on this computer copies any previous local progress and
 settings. The original files stay in place. Each additional account starts
 with its own profile. See [Local accounts](docs/sdd/LOCAL_LOGIN.md).
 
+## Play on the local network
+
+1. Every player needs the same version, on macOS or Windows, on the same network.
+2. One player chooses **Create** and **Network room**. That player is the
+   Administrator and picks the title, map, mode and size (1vs1 to 4vs4).
+3. The others see the room in the lobby, choose it and press **Join**. If it does
+   not appear, use **Go To** with the address shown in the room.
+4. Each guest presses **Ready**. The Administrator starts when both teams are full.
+
+Allow local network access if the system or firewall asks. Details:
+[LAN multiplayer](docs/sdd/LAN_MULTIPLAYER.md) (Portuguese).
+
 ## Vision
 
 1. **Fidelity.** Reproduce the **proven** behavior of the original client and server rather

@@ -231,7 +231,7 @@ func draw_number(view: CanvasItem, kind: String, value: int, position: Vector2, 
 func react(event: Dictionary, model) -> void:
 	match event.type:
 		"turn":
-			if event.actor == Match.PLAYER:
+			if event.actor == model.seat:
 				crosshair_age = 0.0
 				notice_age = 0.0
 		"damage", "shield_damage":
@@ -283,7 +283,7 @@ func tick(delta: float, model, sound) -> void:
 	# HUD.UpdateTimer: ClockSecond every second of the player's turn, last 10 s of others.
 	var seconds := display_seconds(model)
 	if seconds != last_second:
-		if last_second >= 0 and seconds >= 0 and sound != null and (model.active == Match.PLAYER or seconds < 10):
+		if last_second >= 0 and seconds >= 0 and sound != null and (model.active == model.seat or seconds < 10):
 			var pitch := clampf((float(last_second - 1) / TURN_TIME - 0.5) * 2.0, -1.0, 1.0)
 			sound.play("clock", clock_sound, pow(2.0, pitch))
 		last_second = seconds
@@ -343,7 +343,7 @@ func jewel_panel_sample(model) -> Dictionary:
 	var scores := mode_scores(model)
 	if scores.is_empty():
 		return {}
-	var local_team := int(model.jewel_state.get("teams",[0,1])[Match.PLAYER])
+	var local_team := int(model.jewel_state.get("teams",[0,1])[model.seat])
 	var layers: Array = []
 	for team in 2:
 		var value := maxi(0,int(scores[team]))
@@ -412,7 +412,7 @@ func draw_screen(view, model, state: Dictionary) -> void:
 
 ## Dark plate that pulses behind the clock in the player's last seconds.
 func draw_last_seconds(view: CanvasItem, model) -> void:
-	if model.phase != Match.PHASE_AIM or model.active != Match.PLAYER or float(model.turn_time) > LAST_SECONDS:
+	if model.phase != Match.PHASE_AIM or model.active != model.seat or float(model.turn_time) > LAST_SECONDS:
 		return
 	var pulse := 0.5 + 0.5 * cos(float(model.turn_time) * TAU)
 	var box := Rect2(Vector2(694,38)*K, Vector2(96,53)*K)
@@ -420,7 +420,7 @@ func draw_last_seconds(view: CanvasItem, model) -> void:
 	view.draw_rect(box, Color(1.0, 0.78, 0.38, 0.35 + 0.65 * pulse), false, 4.0)
 
 func draw_turn_notice(view: CanvasItem, model) -> void:
-	if notice_age >= NOTICE_TIME or model.phase != Match.PHASE_AIM or model.active != Match.PLAYER:
+	if notice_age >= NOTICE_TIME or model.phase != Match.PHASE_AIM or model.active != model.seat:
 		return
 	var alpha := clampf(minf(notice_age / 0.15, (NOTICE_TIME - notice_age) / 0.4), 0.0, 1.0)
 	var text := I18n.text("SUA VEZ")
@@ -523,7 +523,7 @@ func draw_legacy_compass(view: CanvasItem, model) -> void:
 	draw_number(view, "wind", force, center - Vector2(0, 10) * K, "middle", K)
 
 func draw_timer(view: CanvasItem, model) -> void:
-	if model.phase != Match.PHASE_AIM or model.active != Match.PLAYER:
+	if model.phase != Match.PHASE_AIM or model.active != model.seat:
 		return
 	if not native_timer_available():
 		draw_number(view,"timer",display_seconds(model),Vector2(780,52.5)*K,"right",K,2)
@@ -542,7 +542,7 @@ func delayboard_layout(state: Dictionary) -> Dictionary:
 	var widest := 0.0
 	var delay_width := 0.0
 	for entry in state.queue:
-		var name: String = state.player_name if entry.actor == Match.PLAYER else I18n.text("Autômato")
+		var name: String = pilot_name(state, int(entry.actor))
 		names.append(name)
 		ranks.append(actor_rank(state, int(entry.actor)))
 		widest = maxf(widest, font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, int(10*K)).x/K)
@@ -561,12 +561,12 @@ func draw_delayboard(view, model, state: Dictionary) -> void:
 	for row in range(entries.size()):
 		var entry: Dictionary = entries[row]
 		var top := base + Vector2(0, row * row_height)
-		if entry.actor == Match.PLAYER:
+		if entry.actor == model.seat:
 			var column := 1.0 if row == 0 else 4.0
 			blit(view, "SelectedPlayerTurnBG.png", Rect2(column, 0, 1, 17), Rect2(top * K, Vector2(layout.delay_right + 4.0, 17) * K))
-		draw_number(view, "blue_turn" if entry.actor == Match.PLAYER else "red_turn", row, top * K, "left", K)
+		draw_number(view, "blue_turn" if model.same_team(int(entry.actor), model.seat) else "red_turn", row, top * K, "left", K)
 		view.draw_texture_rect(rank_icon(layout.ranks[row]),Rect2((top+Vector2(layout.rank_x,0))*K,Vector2(25,15)*K),false)
-		var color := TEAM_BLUE if entry.actor == Match.PLAYER else TEAM_RED
+		var color := TEAM_BLUE if model.same_team(int(entry.actor), model.seat) else TEAM_RED
 		var baseline := (top + Vector2(layout.nick_x, 12.5)) * K
 		view.draw_string_outline(font, baseline, layout.names[row], HORIZONTAL_ALIGNMENT_LEFT, -1, int(nick_size), 4, Color.BLACK)
 		view.draw_string(font, baseline, layout.names[row], HORIZONTAL_ALIGNMENT_LEFT, -1, int(nick_size), color)
@@ -582,11 +582,11 @@ func draw_world(view, model, offset: Vector2, state: Dictionary) -> void:
 		draw_health(view, actor, Vector2(actor.pos) + offset)
 		if state.get("plus", false):
 			draw_health_value(view, actor, Vector2(actor.pos) + offset)
-		var name: String = state.player_name if index == Match.PLAYER else I18n.text("Autômato")
-		draw_nameplate(view, name, TEAM_BLUE if index == Match.PLAYER else TEAM_RED, Vector2(actor.pos) + offset, actor_rank(state,index))
-	if model.phase == Match.PHASE_AIM and model.active == Match.PLAYER and not state.paused_cpu:
+		var name: String = pilot_name(state, index)
+		draw_nameplate(view, name, TEAM_BLUE if model.same_team(index, model.seat) else TEAM_RED, Vector2(actor.pos) + offset, actor_rank(state,index))
+	if model.phase == Match.PHASE_AIM and model.active == model.seat and not state.paused_cpu:
 		draw_crosshair(view, model, offset, state)
-	if model.phase == Match.PHASE_AIM and model.active == Match.CPU:
+	if model.phase == Match.PHASE_AIM and model.active != model.seat:
 		draw_balloon(view, model, offset)
 	for entry in floats:
 		var rise := 40.0 * (1.0 - pow(1.0 - minf(1.0, entry.age / 0.6), 2.0))
@@ -623,6 +623,13 @@ func draw_health_value(view: CanvasItem, actor: Dictionary, position: Vector2) -
 		view.draw_string(font, at, part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, part[1])
 		at.x += font.get_string_size(part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 3.0
 
+## Network matches name every seat; the training names only the player.
+static func pilot_name(state: Dictionary, index: int) -> String:
+	var names: Array = state.get("names", [])
+	if index < names.size():
+		return names[index]
+	return state.player_name if index == Match.PLAYER else I18n.text("Autômato")
+
 ## Rank is presentation data, separate from XP/level and combat actors.
 static func actor_rank(state: Dictionary, index: int) -> int:
 	var ranks: Array = state.get("actor_ranks",[])
@@ -649,14 +656,14 @@ func draw_nameplate(view: CanvasItem, name: String, color: Color, position: Vect
 
 func crosshair_name(model, index: int, weapon: int) -> String:
 	var mob: String = str(model.VEHICLES[model.actors[index].vehicle].name)
-	return "Crosshair%s%s%s.png" % [mob, ["S1", "S2", "SS"][clampi(weapon, 0, 2)], "Ally" if index == Match.PLAYER else "Enemy"]
+	return "Crosshair%s%s%s.png" % [mob, ["S1", "S2", "SS"][clampi(weapon, 0, 2)], "Ally" if model.same_team(index, model.seat) else "Enemy"]
 
 func draw_crosshair(view: CanvasItem, model, offset: Vector2, state: Dictionary) -> void:
 	# Crosshair.Update: frame on the cannon, rotated with the chassis, flipped
 	# with facing; pointer 29 px along the real shot direction (shot_velocity).
-	var center: Vector2 = model.cannon_pivot(Match.PLAYER) + offset
-	var rotation: float = model.body_rotation(Match.PLAYER)
-	var facing: int = model.actors[Match.PLAYER].facing
+	var center: Vector2 = model.cannon_pivot(model.seat) + offset
+	var rotation: float = model.body_rotation(model.seat)
+	var facing: int = model.actors[model.seat].facing
 	var flip := Vector2(-1.0 if facing == 1 else 1.0, 1.0)
 	var intro := clampf(crosshair_age / CROSSHAIR_INTRO, 0.0, 1.0)
 	var frame_scale := 5.0 - 4.0 * intro
@@ -667,9 +674,9 @@ func draw_crosshair(view: CanvasItem, model, offset: Vector2, state: Dictionary)
 		view.draw_set_transform(Vector2.ZERO)
 		return
 	view.draw_set_transform(center, rotation, flip)
-	var wedge := crosshair_name(model, Match.PLAYER, int(state.weapon))
+	var wedge := crosshair_name(model, model.seat, int(state.weapon))
 	blit(view, wedge, Rect2(Vector2.ZERO, original_size(wedge)), Rect2(-original_size(wedge) * 0.5, original_size(wedge)))
-	var direction: Vector2 = model.shot_velocity(Match.PLAYER, float(state.aim), 100.0, int(state.weapon)).normalized()
+	var direction: Vector2 = model.shot_velocity(model.seat, float(state.aim), 100.0, int(state.weapon)).normalized()
 	view.draw_set_transform(center + direction * POINTER_OFFSET, direction.angle() + PI * 0.5)
 	var pointer := original_size("CrosshairPointer.png")
 	blit(view, "CrosshairPointer.png", Rect2(Vector2.ZERO, pointer), Rect2(-pointer * 0.5, pointer), CROSSHAIR_FADE)
@@ -694,5 +701,5 @@ func draw_balloon(view: CanvasItem, model, offset: Vector2) -> void:
 	var remaining: float = model.turn_time
 	var frame := clampi(20 - seconds, 0, 20)
 	var source := Rect2(Vector2((frame % 7) * 34, (frame / 7) * 31), Vector2(34, 31))
-	var position: Vector2 = Vector2(model.actors[Match.CPU].pos) + offset - Vector2(0, 120) + Vector2(0, sin(PI * 0.5 + (20.0 - remaining)) * 5.0)
+	var position: Vector2 = Vector2(model.actors[model.active].pos) + offset - Vector2(0, 120) + Vector2(0, sin(PI * 0.5 + (20.0 - remaining)) * 5.0)
 	sprite(view, "TurnCounterBalloon.png", position, 1.0, source)

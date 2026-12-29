@@ -64,11 +64,14 @@ func clean_nickname(value: String) -> String:
 func level() -> int:
 	return 1 + int(xp / 200.0)
 
+static func reward_for(victory: bool, draw: bool, difficulty: int) -> int:
+	return VICTORY_XP[clampi(difficulty, 0, 2)] if victory else (70 if draw else 45)
+
 func award(match_id: String, victory: bool, draw: bool = false, gold_delta: int = 0, difficulty: int = 1) -> int:
 	if awarded.has(match_id):
 		return 0
 	var previous := snapshot()
-	var reward: int = VICTORY_XP[clampi(difficulty, 0, 2)] if victory else (70 if draw else 45)
+	var reward := reward_for(victory, draw, difficulty)
 	xp += reward
 	gold = clampi(gold + gold_delta, 0, 1000000000)
 	matches += 1

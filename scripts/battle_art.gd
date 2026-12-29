@@ -126,7 +126,7 @@ func tick(model, delta: float, charging: bool = false, selected_weapon: int = 0,
 			state.dead += delta
 		var pose := state_name(model, index, charging, cpu_charging)
 		if pose == "charging":
-			pose += "_" + str(selected_weapon if index == Match.PLAYER else cpu_weapon)
+			pose += "_" + str(selected_weapon if index == model.seat else cpu_weapon)
 		if state.pose != pose:
 			state.pose = pose
 			state.pose_age = 0.0
@@ -148,7 +148,7 @@ func state_name(model, index: int, charging: bool, cpu_charging: bool = false) -
 		return "recoil"
 	if motion[index].using > 0.0:
 		return "using_item"
-	if (charging and index == Match.PLAYER) or (cpu_charging and index == Match.CPU):
+	if (charging and index == model.seat) or (cpu_charging and index == model.active and index != model.seat):
 		return "charging"
 	if motion[index].moving > 0.0:
 		return "moving"
@@ -162,7 +162,7 @@ func selected_weapon(model, index: int, ctx: Dictionary) -> int:
 func weapon_for_pose(model, index: int, ctx: Dictionary, pose: String) -> int:
 	if pose == "recoil":
 		return int(motion[index].get("recoil_weapon", model.last_shots[index].get("weapon", 0)))
-	return int(ctx.player_weapon) if index == Match.PLAYER else int(ctx.cpu_weapon)
+	return int(ctx.player_weapon) if index == model.seat else int(ctx.cpu_weapon)
 
 func atlas_frame(model, index: int, ctx: Dictionary) -> int:
 	var actor: Dictionary = model.actors[index]
