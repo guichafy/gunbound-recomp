@@ -9,7 +9,6 @@ var page := 0
 var last_page := 1
 var selected_key := ""
 var preview: Dictionary = {}
-var preview_gender := 0
 var draft_attributes: Array = []
 func _init(player_profile, avatar_catalog = null) -> void:
 	profile = player_profile
@@ -17,7 +16,6 @@ func _init(player_profile, avatar_catalog = null) -> void:
 	reset_preview()
 func reset_preview() -> void:
 	preview = profile.equipped_set()
-	preview_gender = profile.gender
 	draft_attributes = profile.attributes.duplicate()
 	selected_key = ""
 func filter(kind: int, text: String, owned_only: bool, requested: int = 0) -> Array:
@@ -41,7 +39,7 @@ func filtered_items(kind: int) -> Array:
 			rows.append(item)
 	return rows
 
-## A successful dress can reorder genders. Keep its card in view afterwards.
+## Page that shows the card, so a selected or dressed piece stays in view.
 func page_for(key: String, kind: int) -> int:
 	var rows := filtered_items(kind)
 	for i in range(rows.size()):
@@ -49,14 +47,12 @@ func page_for(key: String, kind: int) -> int:
 			return i/9
 	return 0
 func select(key: String) -> bool:
-	var item: Dictionary = catalog.find(key)
-	if item.is_empty() or (item.get("source")!="xfs" and not catalog.compatible(key,profile.gender)):
+	if not catalog.compatible(key,profile.gender):
 		return false
 	if inventory:
-		if not profile.equip(key,true):
+		if not profile.equip(key):
 			return false
 		preview = profile.equipped_set()
-		preview_gender = profile.gender
 	selected_key = key
 	return true
 func try_selected() -> bool:
@@ -64,13 +60,9 @@ func try_selected() -> bool:
 	if inventory or item.is_empty():
 		return false
 	if profile.owns(selected_key):
-		if not profile.equip(selected_key,true):
+		if not profile.equip(selected_key):
 			return false
 		preview = profile.equipped_set()
-		preview_gender = profile.gender
-	elif not catalog.compatible(selected_key,preview_gender):
-		preview_gender = int(item.gender)
-		preview = profile.equipped_set(preview_gender)
 	preview[str(int(item.category))] = selected_key
 	return true
 func confirm_buy(key: String, currency: String) -> String:

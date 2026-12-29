@@ -184,16 +184,12 @@ func purchase(key: String, currency: String) -> String:
 		cash -= price
 	owned.append(key)
 	return "ok" if persist(previous) else "save"
-func equip(key: String, switch_gender: bool = false) -> bool:
+func equip(key: String) -> bool:
 	key=catalog.canonical_key(key,gender)
 	var item: Dictionary = catalog.find(key)
-	var wearer := gender
-	if switch_gender and int(item.get("gender",2)) in [0,1]:
-		wearer = int(item.gender)
-	if not owns(key) or not catalog.compatible(key, wearer):
+	if not owns(key) or not catalog.compatible(key, gender):
 		return false
 	var previous := snapshot()
-	gender = wearer
 	equipped[str(gender)][str(int(item.category))] = key
 	return persist(previous)
 func set_gender(value: int) -> bool:

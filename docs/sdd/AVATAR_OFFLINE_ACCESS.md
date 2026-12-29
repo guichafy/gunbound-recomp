@@ -1,5 +1,24 @@
 # Peças offline e loja com os dois gêneros — REQ-38..41/46/47
 
+## Emenda ADR-178 — só o gênero do piloto (28/12/2026)
+
+A pedido do usuário, a loja e o inventário listam apenas peças do gênero salvo e
+peças compartilhadas. Selecionar ou vestir uma peça do outro gênero é recusado
+sem alterar o perfil. O botão ♂/♀ troca o piloto e o conjunto. A concessão das 67
+peças continua valendo para os dois gêneros.
+
+| Categoria | Masculino | Feminino |
+|---|---:|---:|
+| Cabeça | 76 | 80 |
+| Corpo | 74 | 77 |
+| Olhos | 36 | 36 |
+| Bandeira (compartilhada) | 167 | 167 |
+
+Um perfil novo mostra 58 linhas no inventário em cada gênero; antes eram 74.
+As regras de lista mista e de troca ao vestir descritas abaixo são históricas,
+assim como `mixed-genders-male-skeleton.png`. A captura atual gera
+`male-skeleton.png`, ainda não produzida.
+
 Pedido de 08/11/2026: disponibilizar as 67 peças da auditoria no treino offline
 e mostrar ambos os gêneros na mesma loja, na worktree da investigação.
 

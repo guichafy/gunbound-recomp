@@ -559,10 +559,8 @@ func inventory_count() -> int:
 	return inventory_rows.get_child_count() if is_instance_valid(inventory_rows) else 0
 
 func equip_inventory(key: String) -> void:
-	if model.profile.equip(key,true):
+	if model.profile.equip(key):
 		model.preview = model.profile.equipped_set()
-		model.preview_gender = model.profile.gender
-		update_gender_caption()
 		model.selected_key = key
 		model.query = ""
 		status_label.text = "Avatar vestido e salvo"

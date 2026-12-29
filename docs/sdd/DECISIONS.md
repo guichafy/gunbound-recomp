@@ -2447,6 +2447,8 @@ completar recursos ou metadados inventados. Ver `AVATAR_CATALOG_AUDIT.md`.
 
 ## ADR-157 — 67 peças offline e loja mista (08/11/2026)
 
+Lista mista e troca de gênero ao vestir substituídas pela ADR-178.
+
 Pedido posterior à auditoria autoriza a concessão gratuita das 67 peças
 não padrão com arte, mantendo buyable/preços originais. A loja reúne os
 dois gêneros por categoria, atual primeiro, compartilhados uma vez, como
@@ -2758,3 +2760,16 @@ separada para preservar as folhas anteriores e as janelas de registro.
 O retrato da loja e a peça equipada continuam independentes. A seleção para
 reparo depende da comparação visual com o original de olhos abertos. O número
 do quadro de referência, sozinho, não identifica uma peça defeituosa.
+
+## ADR-178 — Loja e inventário só com o gênero do piloto (28/12/2026)
+
+REQ-38..41/46/47. O usuário relatou roupas femininas na loja de um piloto
+masculino e aprovou filtrar a loja e o inventário. `AvatarCatalog.shop_items`
+devolve só as peças do gênero salvo e as compartilhadas. Vestir não troca mais
+o gênero: `Profile.equip` perde `switch_gender`, e a troca fica no botão ♂/♀.
+Substitui, na ADR-157, a lista mista e a troca de gênero ao vestir. A concessão
+das 67 peças continua. Posses do outro gênero ficam salvas e reaparecem após a
+troca.
+O cliente lista os dois gêneros (`0x00449540`), portanto o filtro é adaptação
+declarada. Rejeitado: filtrar só a loja, porque um clique no inventário ainda
+trocaria o piloto.
