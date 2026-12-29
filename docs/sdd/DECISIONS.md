@@ -2802,3 +2802,16 @@ participantes. Os nascimentos misturados e a busca da CPU pelo adversário mais
 próximo são adaptações declaradas.
 Rejeitado: um modelo separado para equipes, porque duplicaria as regras de voo e
 dano dos 16 mobiles.
+
+## ADR-181 — Sala em rede local com o Administrador como servidor (29/12/2026)
+
+REQ-LAN-2, 3 e 6. O criador da sala é o Administrador e o servidor, a pedido do
+usuário. A busca usa UDP com pergunta e resposta, para que só o computador do
+Administrador precise de porta aberta. A sala usa ENet, que já vem no Godot, e
+envia o estado inteiro a cada mudança porque ele é pequeno.
+Os cartões de sala sobre o cenário, a pergunta do Create e o botão de tamanho são
+adaptações declaradas; o cliente listava salas do servidor oficial.
+O usuário escolheu começar só com times completos de pessoas.
+Emenda a ADR-096, em que Create abria direto o treino. [Detalhes](LAN_MULTIPLAYER.md).
+Rejeitado: anúncio periódico da sala, porque cada computador que procura
+precisaria liberar uma porta no firewall.

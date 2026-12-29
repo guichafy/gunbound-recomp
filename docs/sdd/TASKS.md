@@ -4,8 +4,9 @@
 
 - [x] Regras de equipe de 1vs1 a 4vs4 no modelo ([ADR-180](DECISIONS.md)).
 - [ ] Bateria completa e as 103 partidas no CI.
-- [ ] Fechar com o usuário o [desenho da rede](LAN_MULTIPLAYER.md).
-- [ ] Sala em rede: anúncio, entrada, times, Ready e poderes do Administrador.
+- [x] Fechar com o usuário o [desenho da rede](LAN_MULTIPLAYER.md).
+- [x] Sala em rede: busca, entrada, times, Ready e poderes do Administrador (ADR-181).
+- [ ] Testar a sala em macOS e Windows reais, com o firewall ligado.
 - [ ] Batalha em rede, HUD e loading para até oito pilotos.
 
 ## Conforto e legibilidade — REQ-CONF-1 a 9 (29/12/2026)

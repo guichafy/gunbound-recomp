@@ -112,11 +112,21 @@ func listed(waiting_only: bool = false) -> Array:
 	result.sort_custom(func(a, b): return a.uid < b.uid)
 	return result
 
+## Asks one typed address at once. What was known about it must answer again,
+## so a room that just closed is not taken for the one being looked for.
+func seek(address: String) -> void:
+	direct.assign([address])
+	wait = 0.0
+	for uid in rooms.keys():
+		if rooms[uid].address == address:
+			rooms.erase(uid)
+
 func at(address: String) -> Dictionary:
+	var found := {}
 	for room in rooms.values():
-		if room.address == address:
-			return room
-	return {}
+		if room.address == address and (found.is_empty() or room.compatible):
+			found = room
+	return found
 
 static func parse(packet: PackedByteArray):
 	if packet.size() > 2048:

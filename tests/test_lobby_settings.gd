@@ -90,6 +90,8 @@ func run() -> void:
 	await process_frame
 	click(scene.lobby.create_button.get_global_rect().get_center())
 	await process_frame
+	click(scene.root.find_child("CreateTraining",true,false).get_global_rect().get_center())
+	await process_frame
 	check(scene.screen=="menu" and scene.root.find_child("Settings",true,false)==null,"Create enters room with Settings removed")
 	check(scene.menu.cpu_detail.text=="CPU · Precisa" and scene.menu.nickname_input.text=="Você", "Room inherits preferences chosen in the lobby")
 	scene.free()

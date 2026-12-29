@@ -4,17 +4,45 @@ REQ-LAN-1 a REQ-LAN-6, [ADR-180](DECISIONS.md). Pedido do usuário de 29/12/2026
 jogar na mesma LAN de forma simples e automática, sem senha e sem preocupação
 com trapaça. O criador da sala é o Administrador e o servidor.
 
-**Estado:** só REQ-LAN-1 está implementado. O restante é proposta em discussão
-com o usuário e pode mudar.
+**Estado:** as regras de equipe (REQ-LAN-1) e a sala em rede (REQ-LAN-2, 3 e
+parte da 6) estão implementadas. A batalha em rede ainda não: START fica
+desligado e explica o motivo.
 
 | Requisito | Conteúdo | Estado |
 | --- | --- | --- |
-| REQ-LAN-1 | O modelo da batalha aceita dois times de 1 a 4 pilotos | Implementado no modelo; HUD, sala e loading ainda mostram dois |
-| REQ-LAN-2 | Salas abertas na rede aparecem sozinhas no lobby | Proposta |
-| REQ-LAN-3 | Só o Administrador muda título, mapa, tipo de jogo e tamanho (1vs1 a 4vs4) | Pedido do usuário; a fazer |
-| REQ-LAN-4 | Todos jogam a mesma partida, com a ordem definida pelo Administrador | Pedido do usuário; técnica proposta |
-| REQ-LAN-5 | Em rede, trocar de janela avisa e não pausa | Proposta |
-| REQ-LAN-6 | Queda de jogador, queda do Administrador e versões diferentes têm resposta clara | Proposta |
+| REQ-LAN-1 | O modelo da batalha aceita dois times de 1 a 4 pilotos | Implementado no modelo; HUD e loading ainda mostram dois |
+| REQ-LAN-2 | Salas abertas na rede aparecem sozinhas no lobby; Go To aceita o endereço | Implementado (macOS e Windows) |
+| REQ-LAN-3 | Só o Administrador muda título, mapa, tipo de jogo e tamanho (1vs1 a 4vs4) | Implementado |
+| REQ-LAN-4 | Todos jogam a mesma partida, com a ordem definida pelo Administrador | A fazer |
+| REQ-LAN-5 | Em rede, trocar de janela avisa e não pausa | A fazer |
+| REQ-LAN-6 | Queda de jogador, queda do Administrador e versões diferentes têm resposta clara | Implementado na sala; falta na batalha |
+
+O usuário aprovou a proposta em 29/12/2026. A partida só começa com todas as
+vagas ocupadas por pessoas prontas; a CPU não completa times.
+
+## Sala em rede (REQ-LAN-2, 3 e 6)
+
+- **Create** pergunta entre sala em rede e treino contra CPU. No Android abre
+  direto o treino.
+- **Descoberta:** o lobby pergunta por UDP a cada segundo (portas 27910 a 27913)
+  e o computador do Administrador responde. Uma sala que para de responder some
+  em 3,5 s. A busca usa o broadcast geral e o de cada interface, supondo /24.
+- **Entrada:** ENet nas portas 27930 a 27933. O Administrador aplica os pedidos e
+  devolve a sala inteira. Ele é o único com a versão final do estado.
+- **Regras** em `scripts/net/room_state.gd`: entra no time com menos gente;
+  mudar mapa, tipo, tamanho, time, mobile ou itens desfaz o Ready; a sala não
+  encolhe abaixo do número de ocupantes.
+- **Versão diferente:** a sala aparece marcada e não aceita entrada.
+- **Quedas:** sair avisa na hora. Uma queda silenciosa leva até uns 17 s para ser
+  notada, folga para quem está carregando ou arrastando a janela. Se o
+  Administrador sai, todos voltam ao lobby com a explicação.
+- **Permissões:** a tela avisa que o sistema pode pedir acesso à rede local. O
+  pacote macOS declara o motivo em `NSLocalNetworkUsageDescription`.
+- **Dados recebidos** passam por tamanho máximo e limpeza de texto, mapa, mobile
+  e itens. Não há proteção contra trapaça.
+
+Limites: redes que isolam aparelhos (Wi-Fi de visitantes) impedem até o Go To;
+atributos dos avatares ainda não seguem com o piloto.
 
 ## Regras de equipe (REQ-LAN-1)
 
@@ -47,3 +75,10 @@ eliminação, ouro, JEWEL, Team Teleport, repetição de um 4vs4 e nascimento no
 da mudança (16 mobiles, SOLO e JEWEL, comandos sorteados e pouca vida): eventos,
 atores, ordem, RNG, ouro e terreno iguais. O roteiro não busca tiros da CPU;
 isso fica para as 103 partidas do CI.
+
+Sala em rede: `test_lan_room` cobre regras, busca e conexão; `test_lan_scene`,
+as telas. Um roteiro temporário abriu quatro jogos, cada um em um computador
+virtual da mesma rede: dois acharam a sala por broadcast e um entrou por Go To;
+título, mapa, times e Ready chegaram a todos; um jogo encerrado à força saiu da
+sala em 17 s; a saída do Administrador devolveu os outros ao lobby. Não houve
+teste em macOS, Windows ou Wi-Fi reais, nem com o firewall deles.

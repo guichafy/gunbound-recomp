@@ -141,8 +141,9 @@ func card() -> Dictionary:
 		"size": state.size, "players": state.members.size(), "open": true}
 
 func _on_connected(id: int) -> void:
-	# A silent Wi-Fi drop is noticed in seconds, not in ENet's half minute.
-	_peer.get_peer(id).set_timeout(0, 4000, 8000)
+	# A silent Wi-Fi drop is noticed before ENet's half minute, but a computer
+	# busy loading or dragging its window for some seconds stays.
+	_peer.get_peer(id).set_timeout(0, 10000, 15000)
 	if admin:
 		_strangers[id] = 0.0
 	elif id == RoomState.ADMIN:
@@ -196,5 +197,9 @@ func _publish() -> void:
 	changed.emit()
 
 func _send(id: int, data: Dictionary) -> void:
+	# Several pilots may drop in the same poll, before ENet reports each one.
+	var target := _peer.get_peer(id)
+	if target == null or target.get_state() != ENetPacketPeer.STATE_CONNECTED:
+		return
 	_peer.set_target_peer(id)
 	_peer.put_packet(var_to_bytes(data))

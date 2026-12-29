@@ -2,8 +2,8 @@
 
 ## Multiplayer em rede local
 
-REQ-LAN-1 a REQ-LAN-6, [LAN_MULTIPLAYER.md](LAN_MULTIPLAYER.md). Só as regras de
-equipe do modelo (REQ-LAN-1) estão implementadas.
+REQ-LAN-1 a REQ-LAN-6, [LAN_MULTIPLAYER.md](LAN_MULTIPLAYER.md). As regras de
+equipe do modelo e a sala em rede estão implementadas; a batalha em rede, não.
 
 ## Conforto e legibilidade no treino
 

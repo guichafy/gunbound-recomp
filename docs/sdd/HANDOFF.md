@@ -1,12 +1,16 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
-## Multiplayer em rede local — REQ-LAN-1 (29/12/2026)
+## Multiplayer em rede local — REQ-LAN-1 a 3 e 6 (29/12/2026)
 
-O modelo da batalha aceita dois times de 1 a 4 pilotos. Rede, sala, HUD e loading
-ainda não. [Regras, proposta e validação](LAN_MULTIPLAYER.md), ADR-180.
-Entradas: `MatchConfig.resolve_teams`, `Match.teams`, `Match.won`, `TurnTable.seats`.
-Passaram localmente `test_teams` e as suítes curtas ligadas à mudança. A bateria
-completa e as partidas ficam para o CI.
+O modelo da batalha aceita dois times de 1 a 4 pilotos (ADR-180). O lobby acha e
+abre salas na rede, e o Administrador comanda a sala (ADR-181). START fica
+desligado: faltam a batalha em rede, o HUD e o loading para mais de dois pilotos.
+[Regras, limites e validação](LAN_MULTIPLAYER.md).
+Entradas: `MatchConfig.resolve_teams`, `Match.teams`, `Match.won`, `TurnTable.seats`,
+`scripts/net/`, `lan_screens.gd` (controle) e `lan_room_screen.gd` (tela).
+Passaram localmente `test_teams`, `test_lan_room`, `test_lan_scene` e as suítes
+curtas ligadas à mudança. A bateria completa e as partidas ficam para o CI.
+Falta testar em macOS e Windows reais.
 
 ## Conforto e legibilidade — REQ-CONF-1 a 9 (29/12/2026)
 
