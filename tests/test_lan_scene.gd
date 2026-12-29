@@ -117,7 +117,9 @@ func run() -> void:
 	await check_admin()
 	await check_guest()
 	await check_address()
+	var playbacks := audio_playbacks(scene.sound)
 	scene.free()
+	await await_audio_release(playbacks)
 	for path in [PATH, PATH.get_basename() + "-options.json"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	finish("LAN SCENE CHECKS")

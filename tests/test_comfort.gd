@@ -14,6 +14,9 @@ const DIR := "res://.tools/comfort"
 const PROFILE := DIR + "/test-profile.json"
 const SAVED := DIR + "/test-profile-options.json"
 
+## Sounds still held by the audio thread when each game closed.
+var playbacks: Array[WeakRef] = []
+
 func key(scene, code: Key) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = code
@@ -36,6 +39,7 @@ func open_game() -> Node:
 	return scene
 
 func close_game(scene) -> void:
+	playbacks.append_array(audio_playbacks(scene.sound))
 	root.remove_child(scene)
 	scene.free()
 
@@ -57,6 +61,7 @@ func run() -> void:
 	check_cpu()
 	check_text()
 	TranslationServer.set_locale(locale)
+	await await_audio_release(playbacks)
 	finish("COMFORT CHECKS")
 
 func check_options() -> void:
