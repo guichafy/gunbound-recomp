@@ -121,10 +121,14 @@ func seek(address: String) -> void:
 		if rooms[uid].address == address:
 			rooms.erase(uid)
 
-func at(address: String) -> Dictionary:
+func at(address: String, allow_unavailable: bool = true) -> Dictionary:
 	var found := {}
 	for room in rooms.values():
-		if room.address == address and (found.is_empty() or room.compatible):
+		if room.address != address:
+			continue
+		if room.compatible and room.open and room.players < room.size * 2:
+			return room
+		if allow_unavailable and (found.is_empty() or room.compatible):
 			found = room
 	return found
 

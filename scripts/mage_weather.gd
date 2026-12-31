@@ -1,6 +1,6 @@
 extends "res://scripts/weather.gd"
 ## Native client calendar (41fd50/41f200), Moon43c6a0 and Eclipse43a670.
-## RNG seeds, period2 and default world-wide column ranges are offline inputs.
+## RNG seeds and default world-wide column ranges are offline inputs.
 ## protection/ignorance are presentation aliases for native Moon/Eclipse.
 const Body = preload("res://scripts/aduka_combat.gd")
 const Integer = preload("res://scripts/classic_ballistics.gd")

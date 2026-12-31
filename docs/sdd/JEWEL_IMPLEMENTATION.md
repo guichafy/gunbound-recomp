@@ -76,6 +76,16 @@ com checksGodot nem evidência estática com execuçãoPE.
   existente: a queda visual de piloto segue a ponte offline já existente,
   sem alegação de reprodução integral do drop doPE. Ator esperando não
   atira/usa item/move nem colide; os turnos dele passam para agenda avançar.
+- Emenda de 31/12/2026, [iniciativa de retorno](LAN_REVIEW_2026_12_31.md).
+  Na escolha do X, uma iniciativa abaixo de 10 unidades nativas fixa o atraso
+  em 10. Nos demais casos vale metade do custo do tiro, truncada. A agenda
+  e a prévia usam a segunda menor iniciativa entre os assentos participantes,
+  incluindo empates, após cobrar o turno em curso. Somam o atraso a essa base
+  e substituem o valor do piloto na volta. Vale também no treino.
+  Adaptações do porte incluem usar o último tiro do próprio piloto com tempo
+  e atributos, T1 a zero segundos antes do primeiro disparo e a mesma base
+  para retornos simultâneos. O cálculo exato de todos os modificadores do
+  cliente e a ordem de duas aterrissagens simultâneas continuam sem prova.
 - StreamCRT privado reproduz a fórmula e ordens inicial/reposição, sem
   reproduzir consumos globais de ofuscação/UI do cliente inteiro.
 - `JewelCombat` usa triplosP/D/aspecto de shell nativo onde já portados

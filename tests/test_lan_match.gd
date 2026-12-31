@@ -274,6 +274,152 @@ func check_plan() -> void:
 	plan.spawns[0] = Vector2.INF
 	check(LanMatch.resolve(plan).is_empty(), "Nonfinite spawn rejected before loading")
 
+func check_combat_sync() -> void:
+	rng.seed = 46
+	for field in ["ice", "mine", "jewel", "weather", "visual"]:
+		begin(room(1, "solo" if field == "ice" else "jewel", [7]))
+		var guest = nodes[1].model
+		match field:
+			"ice": Match.IceEffects.t2(guest.actors[0], 1)
+			"mine", "visual":
+				for node in nodes:
+					node.model.mines.append(preload("res://scripts/raon_effect.gd").create_mine({}, Vector2(400, 300), 0, 7))
+				if field == "mine":
+					guest.mines[0].pos.x += 50
+				else:
+					guest.mines[0].state = "active"
+					guest.jewel_state.entities[0].pose_age += 1.0
+			"jewel": guest.jewel_state.entities[0].damage += 50
+			"weather": guest.weather.random_cursor += 3
+		for _frame in 15:
+			frame()
+		settle()
+		if field == "visual":
+			check(nodes[1].repairs == 0, "Presentation alone needs no repair")
+		else:
+			check(nodes[1].repairs == 1 and equal(), "Repair restores %s before the next shot" % field)
+
+func check_calendar() -> void:
+	for size in range(1, 5):
+		rng.seed = 46
+		var plan := LanMatch.plan(room(size, "solo", [7]), rng, func(_equipment): return [])
+		var model := Match.new()
+		model.start_config(LanMatch.resolve(bytes_to_var(var_to_bytes(plan))))
+		var period := size * 2
+		var opening := []
+		var next: String = model.weather.queue[1].type
+		var seed_before: int = model.weather.crt_seed
+		if size == 4:
+			model.weather.calendar[1] = 4
+			next = "thor"
+		var y: int = model.weather.thor.pos.y
+		for turn in range(1, period + 3):
+			if turn > 1:
+				model.pass_turn()
+			opening.append(model.active)
+			check(model.weather.random_cursor == (3 if turn <= period else 6), "Calendar at %d/%d" % [turn, period])
+			check((model.weather.crt_seed == seed_before) == (turn < period), "Wind prepared at the last seat")
+			if turn > period:
+				check(model.weather.queue[0].type == next, "Forecast becomes current")
+			if size == 4:
+				check(model.weather.thor.pos.y == (y if turn <= period else y + 40), "Thor moves once at the boundary")
+		if size == 2:
+			check(opening.slice(0, 5) == [3, 0, 1, 2, 3], "Opening draw and ties stay unchanged")
+
+func check_return_in_transit() -> void:
+	rng.seed = 46
+	begin(room(2, "jewel", [2]))
+	for _frame in 6:
+		frame()
+	settle()
+	var leader = nodes[0]
+	var model = leader.model
+	var waiting := 1
+	for node in nodes:
+		Match.MatchMode.fall(node.model, waiting)
+	var pilot = nodes[waiting]
+	var actions := LanMatch.Actions.new(pilot)
+	check(actions.choose_respawn(550.0), "Waiting pilot chooses X once")
+	var packet: Dictionary = bytes_to_var(links.pop_back()[3])
+	leader.receive(leader.ids[model.active], {"type": "act", "turn": 1, "action": ["pass"]})
+	leader.advance(LanMatch.STEP)
+	settle()
+	check(pilot.return_pending(), "A pass shows the unconfirmed choice")
+	leader.receive(leader.ids[waiting], packet)
+	leader.advance(LanMatch.STEP)
+	settle()
+	check(not pilot.return_pending(), "Confirmation clears the notice")
+	var actor: Dictionary = model.actors[waiting]
+	check(actor.jewel_respawn_turn == model.total_turns + 2 and actor.jewel_respawn_x == 550 and equal(), "Return survives a pass in transit")
+	leader.receive(pilot.ids[waiting], packet)
+	leader.advance(LanMatch.STEP)
+	check(not LanMatch.Actions.new(pilot).choose_respawn(700.0), "One choice per fall")
+	model.pass_turn()
+	model.pass_turn()
+	Match.MatchMode.fall(model, waiting)
+	leader.receive(pilot.ids[waiting], packet)
+	leader.advance(LanMatch.STEP)
+	check(actor.jewel_respawn_turn == -1, "Previous choice cannot cross falls")
+	leader.leave(leader.ids[waiting])
+	leader.receive(leader.ids[waiting], {"type": "act", "turn": model.total_turns, "action": ["respawn", 400.0]})
+	leader.advance(LanMatch.STEP)
+	check(actor.left and actor.jewel_respawn_turn == -1, "Departure cancels a return in the same step")
+
+func check_return_order() -> void:
+	var plan := LanMatch.plan(room(2, "jewel", [2]), rng, func(_equipment): return [])
+	for ticks in [9, 10]:
+		var model := Match.new()
+		model.start_config(LanMatch.resolve(plan))
+		model.active = 0
+		Match.MatchMode.fall(model, 1)
+		model.actors[1].ready = ticks / 75.0
+		if ticks == 10:
+			var before := MatchState.signature(model)
+			model.actors[1].ready = 9.0 / 75.0
+			check(before != MatchState.signature(model), "Signature distinguishes both sides of the return threshold")
+			model.actors[1].ready = ticks / 75.0
+		check(model.choose_respawn(1, 550.0), "Return selected")
+		model.pass_turn()
+		model.active = 0
+		model.actors[1].ready = 1.0
+		model.actors[2].ready = 4.0
+		model.actors[3].ready = 4.0
+		if ticks == 10:
+			Match.MatchMode.leave(model, 3)
+			model.actors[3].ready = 0.0
+		var expected: float = 4.0 + (10.0 / 75.0 if ticks == 9 else model.weapon_rules(1, 0).delay / 2.0)
+		var preview := model.initiative_preview(0)
+		var returning: Dictionary = preview.filter(func(row): return row.actor == 1)[0]
+		check(preview[0].actor == 2 and model.actors[1].ready == 1.0, "Preview reorders without changing the model")
+		check(is_equal_approx(returning.ready, expected), "Preview and schedule use the same return cost")
+		model.pass_turn()
+		check(model.active == 2 and is_equal_approx(model.actors[1].ready, expected), "Return replaces pass delay at %d native ticks" % ticks)
+
+	var pair := Match.new()
+	pair.start_config(LanMatch.resolve(plan))
+	for seat in [1, 2]:
+		Match.MatchMode.fall(pair, seat)
+		pair.choose_respawn(seat, 400.0 * seat)
+	pair.pass_turn()
+	pair.active = 0
+	for actor in pair.actors:
+		actor.ready = 4.0
+	pair.actors[3].ready = 15.0
+	pair.pass_turn()
+	for seat in [1, 2]:
+		check(is_equal_approx(pair.actors[seat].ready, 4.0 + 10.0 / 75.0), "Simultaneous returns share the tied second value")
+
+	var shooter := Match.new()
+	shooter.start_config(LanMatch.resolve(plan))
+	var index := shooter.active
+	shooter.actors[index].ready = 15.0
+	shooter.turn_time -= 3.0
+	check(shooter.fire(45.0, 50.0, 1), "Pilot fires T2 before falling")
+	Match.MatchMode.fall(shooter, index)
+	check(shooter.choose_respawn(index, 550.0), "Shooter chooses during flight")
+	var cost: int = shooter.weapon_rules(index, 1).cost + 30
+	check(shooter.actors[index].jewel_return_ticks == cost * 5, "Half of the pilot's T2 including three seconds")
+
 func run() -> void:
 	rng.seed = 77
 	check_play()
@@ -283,4 +429,8 @@ func run() -> void:
 	check_sync()
 	check_plan()
 	check_final()
+	check_combat_sync()
+	check_calendar()
+	check_return_in_transit()
+	check_return_order()
 	finish("LAN MATCH CHECKS")

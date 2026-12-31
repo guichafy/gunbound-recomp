@@ -41,6 +41,7 @@ var _commands: Array = []
 var _checks: Array = []
 var _known := 0
 var _turn: int
+var _return_sent := -1
 var _repairing := false
 var _asked := {}
 var _closed := false
@@ -118,12 +119,26 @@ func ready() -> void:
 
 # ---------------------------------------------------------------- commands
 
+## A return belongs to one fall, even when a pass overtakes the click.
+## The Administrator still issues TurnActions for the current step only.
+func _request_turn(index: int, action: Array) -> int:
+	if action[0] == "respawn":
+		return model.actors[index].jewel_fall_turn
+	return model.total_turns
+
+func return_pending() -> bool:
+	if _return_sent < 0 or _return_sent >= model.total_turns or finished():
+		return false
+	var actor: Dictionary = model.actors[seat]
+	return actor.jewel_waiting and actor.jewel_fall_turn <= _return_sent and actor.jewel_respawn_turn < 0 and not actor.get("left", false)
+
 ## Player input. The Administrator's own commands wait for the same queue.
 func request(action: Array) -> void:
+	var turn := _request_turn(seat, action)
 	if admin:
-		_incoming.append([seat, model.total_turns, action])
+		_incoming.append([seat, turn, action])
 	else:
-		send.emit({"type": "act", "turn": model.total_turns, "action": action})
+		send.emit({"type": "act", "turn": turn, "action": action})
 
 ## Somebody left the room: the mobile leaves the match.
 func leave(id: int) -> void:
@@ -223,7 +238,7 @@ func _lead(delta: float) -> void:
 				commands.append([step, index, ["leave"]])
 		_left.clear()
 		for row in _incoming:
-			if row[1] == model.total_turns and _apply(row[0], row[2]):
+			if row[1] == _request_turn(row[0], row[2]) and _apply(row[0], row[2]):
 				commands.append([step, row[0], row[2]])
 		_incoming.clear()
 		if _run_step():
@@ -374,5 +389,6 @@ class Actions extends RefCounted:
 		var actor: Dictionary = _match.model.actors[_match.seat]
 		if not actor.jewel_waiting or actor.jewel_respawn_turn >= 0 or actor.get("left", false):
 			return false
+		_match._return_sent = _turn
 		_match.request(["respawn", x])
 		return true

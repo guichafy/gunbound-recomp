@@ -287,6 +287,7 @@ const MESSAGES := {
 	"Começa quando os times estão completos e todos prontos.": "Starts when both teams are complete and everyone is ready.",
 	"Partida em andamento. Espere terminar.": "Match in progress. Wait for it to end.",
 	"A partida dessa sala já começou.": "The match in this room has already started.",
+	"Aguardando confirmação do retorno…": "Waiting for respawn confirmation…",
 	"Esperando os outros jogadores carregarem…": "Waiting for the other players to load…",
 	"A partida continua. Volte à janela para jogar.": "The match goes on. Return to the window to play.",
 	"Seu mobile sai da partida, sem XP nem gold.": "Your mobile leaves the match, with no XP or gold.",

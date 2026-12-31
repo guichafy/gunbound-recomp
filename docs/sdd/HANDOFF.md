@@ -1,5 +1,27 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## LAN com protocolo 4 (31/12/2026)
+
+[Revisão](LAN_REVIEW_2026_12_31.md) na base `74659cdc`, Ghidra 12.2.
+[Cinco correções](LAN_MULTIPLAYER.md) implementadas. A ordem inicial ficou
+como o usuário pediu. Todos precisam atualizar para o protocolo 4.
+O [retorno JEWEL](JEWEL_IMPLEMENTATION.md) também usa a nova iniciativa
+no treino. Antes do primeiro disparo, a referência de custo é T1 a zero segundos.
+
+Validação local no Godot 4.7.2 Linux sem janela, projeto mínimo e perfil
+isolado. Cópias dos arquivos alterados conferidas com `cmp`. Passaram 632
+verificações, com uma instância de cada vez.
+
+- `test_lan_match` 143 na seleção curta, excluídos `check_play` e `check_repair`.
+  Inclui quatro reparos induzidos, abertura, previsão, Thor e retorno em trânsito.
+- `test_lan_room` 83 com UDP e ENet na mesma máquina, `test_jewel_match` 17,
+  `test_turn_actions` 12 e `test_i18n` 377.
+- Sonda adicional no controlador com sala cheia antes da livre, recusa após
+  a coleta e criação e remoção do aviso. Sem validação visual da cena completa.
+
+Partidas completas e bateria ampla ficam para o CI. Pendentes o teste físico
+entre macOS e Windows e a comparação em execução com o cliente Windows.
+
 ## Revisão do PR #100 — REQ-LAN-1, 3, 4 e 6 (31/12/2026)
 
 [Protocolo 3](LAN_MULTIPLAYER.md#revisão-do-pr-100-31122026). Ready vinculado

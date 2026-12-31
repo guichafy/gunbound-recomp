@@ -19,6 +19,26 @@ em computadores reais.
 O usuário aprovou a proposta em 29/12/2026. A partida só começa com todas as
 vagas ocupadas por pessoas prontas; a CPU não completa times.
 
+## Protocolo 4 (REQ-LAN-1, 2, 4 e 6)
+
+Correções da [revisão de 31/12](LAN_REVIEW_2026_12_31.md), com testes
+em `test_lan_match` e `test_lan_room`. Todos precisam atualizar o jogo.
+Permanecem os times intercalados, o sorteio de abertura e o desempate por assento.
+
+- A assinatura confere resistência, minas, joias e próximo clima. Relógios
+  puramente visuais ficam de fora. A iniciativa é arredondada em unidades
+  do cliente para distinguir 9 de 10 na escolha de retorno.
+- O período do clima e de Thor é a quantidade inicial de pilotos. Uma saída
+  mantém esse período. A oscilação do vento continua a cada turno.
+- Só em `act/respawn`, `turn` identifica o turno da queda. O Administrador
+  valida a queda e emite o comando no passo atual. Se um passe ultrapassa
+  o clique, um aviso fica visível até a confirmação. Outra queda invalida
+  o pacote anterior. O prazo de duas trocas começa na aceitação do X.
+- A [iniciativa de retorno](JEWEL_IMPLEMENTATION.md) substitui a anterior
+  na prévia e na agenda antes da escolha do próximo piloto.
+- Go To entra na primeira sala compatível, aberta e com vaga. Durante 1,5 s
+  aguarda outras respostas do mesmo endereço antes de explicar uma recusa.
+
 ## Sala em rede (REQ-LAN-2, 3 e 6)
 
 - **Create** pergunta entre sala em rede e treino contra CPU. No Android abre
@@ -94,7 +114,7 @@ O 1×1 conserva as regras próprias de bloqueio, nascimento e direção inicial.
 
 ## Revisão do PR #100 (31/12/2026)
 
-O protocolo 3 altera a confirmação da sala e a assinatura da partida. Uma sala com
+O protocolo 3 alterou a confirmação da sala e a assinatura da partida. Uma sala com
 outro protocolo aparece como incompatível mesmo com a mesma versão do aplicativo.
 
 - O convidado confere se o turno mudou no mesmo passo que no Administrador.

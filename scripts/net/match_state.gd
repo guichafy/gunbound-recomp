@@ -77,7 +77,8 @@ static func _valid_actor(actor, local: Dictionary) -> bool:
 	if not actor is Dictionary or actor.get("vehicle") != local.vehicle:
 		return false
 	for key in ["pos", "facing", "hp", "max_hp", "shield", "max_shield", "ready", "turns", "ss_lock", "items", "turn_item",
-			"attributes", "gold_state", "native_resistance", "jewel_mode", "jewel_waiting", "jewel_respawn_turn", "jewel_respawn_x"]:
+			"attributes", "gold_state", "native_resistance", "jewel_mode", "jewel_waiting", "jewel_respawn_turn", "jewel_respawn_x",
+			"jewel_fall_turn", "jewel_shot_ticks", "jewel_return_ticks"]:
 		if typeof(actor.get(key)) != typeof(local[key]):
 			return false
 	if not actor.pos.is_finite() or actor.items.size() != local.items.size() or not actor.gold_state.get("gold") is int:
@@ -91,14 +92,34 @@ static func _valid_actor(actor, local: Dictionary) -> bool:
 ## Short signature of what decides the match. Rounded, because the last digits
 ## of a sine may differ between systems without changing the game.
 static func signature(model) -> int:
-	var rows: Array = [model.total_turns, model.active, model.phase, model.winner, model.rng.state, roundi(model.wind.x * 10.0), roundi(model.wind.y * 10.0)]
+	var scale: float = model.TurnTable.TICKS_PER_DELAY
+	var rows: Array = [model.total_turns, model.active, model.phase, model.winner, model.rng.state,
+		roundi(model.clock * scale), roundi(model.wind.x * 10.0), roundi(model.wind.y * 10.0)]
 	for actor in model.actors:
-		rows.append([roundi(actor.pos.x * 4.0), roundi(actor.pos.y * 4.0), int(actor.hp), int(actor.shield), roundi(float(actor.ready) * 10.0),
+		rows.append([roundi(actor.pos.x * 4.0), roundi(actor.pos.y * 4.0), int(actor.hp), int(actor.shield), roundi(float(actor.ready) * scale),
 			actor.facing, actor.ss_lock, actor.items, actor.turn_item, actor.get("left", false), actor.gold_state,
-			actor.jewel_waiting, actor.jewel_respawn_turn, actor.jewel_respawn_x])
+			actor.native_resistance, actor.get("invulnerable", false), actor.jewel_waiting, actor.jewel_respawn_turn, actor.jewel_respawn_x,
+			actor.jewel_fall_turn, actor.jewel_shot_ticks, actor.jewel_return_ticks])
 	rows.append(model.next_command)
-	rows.append(model.jewel_state.get("scores", []))
-	rows.append(model.mines.size())
+	var weather = model.weather
+	var thor: Dictionary = weather.thor
+	rows.append([weather.period, weather.last_turn, weather.calendar, weather.random_table, weather.random_cursor,
+		weather.crt_seed, weather.wind_angle, weather.wind_force, weather.next_wind_force, weather.next_wind_delta,
+		weather.queue[0].type, weather.columns, weather.next_id, thor.active, thor.pos, thor.level, thor.xp])
+	for mine in model.mines:
+		var state: Dictionary = mine.duplicate()
+		for key in ["previous_pos", "slope", "age", "mine_ticks", "state", "state_tick", "state_age"]:
+			state.erase(key)
+		state.debt = roundi(float(mine.get("debt", 0.0)) * 1000.0)
+		rows.append(state)
+	var jewels: Dictionary = model.jewel_state
+	if not jewels.is_empty():
+		rows.append([jewels.scores, jewels.teams, jewels.finished, jewels.rng, jewels.turn, jewels.terrain_owner, roundi(jewels.clock * 1000.0)])
+		for entity in jewels.entities:
+			# A drop from the normal pose changes who gets credit for the jewel.
+			rows.append([entity.slot, entity.type, entity.pos, entity.damage, entity.resistance, entity.owner,
+				entity.drop, entity.removed, entity.drift, entity.fall, entity.get("jd_motion_debt", 0),
+				entity.pose, entity.pose_tick if entity.pose == "damage" else 0])
 	rows.append(hash(model.terrain.cells))
 	rows.append(hash(model.terrain.native_cells))
 	return hash(rows)

@@ -6,6 +6,8 @@ const Mobiles = preload("res://scripts/mobiles.gd")
 const DelayUnits = preload("res://scripts/delay_units.gd")
 # Delay units are the original ones ÷ 7.5 (delay_units.gd, MAGE_0_4.md).
 const DELAY_SCALE := DelayUnits.SCALE
+# The client's initiative cells store ten ticks per cost unit (0x45d581).
+const TICKS_PER_DELAY := 10.0 * DELAY_SCALE
 # NetworkObjectParameters.TurnSkipDelayCost (ADR-076): passing pays no time term.
 const PASS_COST := 200.0 / DELAY_SCALE
 # Whole seconds charged for a CPU shot instead of its real search time (ADR-076).
@@ -56,12 +58,29 @@ static func standing_teams(model) -> Array:
 static func decided(model) -> bool:
 	return standing_teams(model).size() < 2
 
+# 0x4257b0 includes ties. Simultaneous returns use the same pre-return queue.
+static func _next_order(model, ready: Array, first: int) -> Array:
+	var participants := seats(model)
+	var queue := order(ready, model.clock, first, participants)
+	if model.jewel_state.is_empty() or queue.size() < 2:
+		return queue
+	var changed := false
+	for index in participants:
+		var actor: Dictionary = model.actors[index]
+		if actor.jewel_waiting and actor.jewel_respawn_turn >= 0 and actor.jewel_respawn_turn <= model.total_turns + 1:
+			ready[index] = queue[1].ready + actor.jewel_return_ticks / TICKS_PER_DELAY
+			changed = true
+	return order(ready, model.clock, first, participants) if changed else queue
+
 static func schedule(model, index: int, delay: float) -> void:
 	# The turn is over: item effects are dismissed (also after a pass, ADR-058).
 	model.actors[index].turn_item = ""
-	model.actors[index].ready = maxf(float(model.actors[index].ready), model.clock) + delay
+	var ready := readiness(model)
+	ready[index] = maxf(ready[index], model.clock) + delay
 	# Equal readiness favours the next seat: no strict alternation (REQ-06).
-	model.active = order(readiness(model), model.clock, after(model, index), seats(model))[0].actor
+	model.active = _next_order(model, ready, after(model, index))[0].actor
+	for seat in ready.size():
+		model.actors[seat].ready = ready[seat]
 	model.clock = float(model.actors[model.active].ready)
 	model.begin_turn()
 
@@ -88,6 +107,19 @@ static func shot_cost(model, index: int, weapon: int, elapsed: int) -> float:
 	var time_term := float(elapsed * int(vehicle.get("time_delay", 0))) / DELAY_SCALE
 	return float(model.weapon_rules(index, weapon).delay) + float(vehicle.delay) + time_term
 
+static func shot_ticks(model, index: int, weapon: int, elapsed: int) -> int:
+	return roundi(shot_cost(model, index, weapon, elapsed) * TICKS_PER_DELAY)
+
+static func return_ticks(model, index: int) -> int:
+	var actor: Dictionary = model.actors[index]
+	if roundi(actor.ready * TICKS_PER_DELAY) < 10:
+		return 10
+	# Use the pilot's own shot, or T1 at zero seconds before the first shot.
+	var ticks: int = actor.jewel_shot_ticks
+	if ticks == 0:
+		ticks = shot_ticks(model, index, 0, 0)
+	return ticks >> 1
+
 static func initiative_preview(model, weapon: int) -> Array:
 	var ready := readiness(model)
 	if model.phase in [model.PHASE_AIM, model.PHASE_FLIGHT, model.PHASE_SETTLE]:
@@ -96,7 +128,7 @@ static func initiative_preview(model, weapon: int) -> Array:
 		# SortTurnOrderByDelay previews with the live clock; after firing the spent time is fixed.
 		var elapsed: int = elapsed_seconds(model) if model.phase == model.PHASE_AIM else int(model.shot_elapsed)
 		ready[model.active] = maxf(ready[model.active], model.clock) + shot_cost(model, model.active, selected, elapsed)
-	return order(ready, model.clock, after(model, model.active), seats(model))
+	return _next_order(model, ready, after(model, model.active))
 
 ## Order by current readiness only (no pending shot), same tie rule as schedule().
 static func current_order(model) -> Array:
