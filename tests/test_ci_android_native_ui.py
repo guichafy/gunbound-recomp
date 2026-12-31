@@ -94,6 +94,14 @@ class NativeUITests(unittest.TestCase):
                 moved=Image.new('RGB',image.size,(0,0,0));moved.paste(image.crop((1060,96,1118,155)),(40,200))
                 self.assertTrue(any(42<=r['left']<=47 and 202<=r['top']<=207 for r in m.control_regions(moved)))
 
+    def test_jewel_camera_broken_outline_preserves_other_controls(self):
+        m = self.module()
+        with Image.open(FIXTURE.with_name('jewel_camera_api36.png')) as image:
+            regions = m.control_regions(image)
+        for x, y in [(1064, 100), (1120, 700)]:
+            hits = [r for r in regions if abs(r['left']-x) <= 2 and abs(r['top']-y) <= 2]
+            self.assertEqual(len(hits), 1, (x, y))
+
     def test_resume_panel_is_detected_from_pixels_and_can_move(self):
         m=self.module()
         with Image.open(ROOT/'tests/fixtures/android_ui/resume_api36.png') as image:

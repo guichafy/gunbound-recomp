@@ -22,3 +22,8 @@ then requires the resume caption and its OCR rectangle before any tap.
 backgrounds and OFF/ON captions used to validate contour-derived control OCR.
 They come from the same candidate and dedicated API36 emulator. Tests also
 move the controls to ensure recognition does not depend on screen positions.
+
+`jewel_camera_api36.png` is the unmodified `final-api36/jewel-camera-active.png`
+from Android evidence in GitHub Actions run 53019550202 (PR 103, f7cd1f66).
+The ON label is visible, but the camera outline breaks against the moving
+background. The observer must still find it alongside the PASS control.
