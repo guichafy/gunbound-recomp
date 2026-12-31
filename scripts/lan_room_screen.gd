@@ -1,6 +1,7 @@
 extends "res://scripts/menu_screen.gd"
 ## Room on the local network: the training room with eight seats, teams and
 ## Ready. It only shows `RoomState` and sends requests through `actions`.
+const Tokens = preload("res://scripts/design/tokens.gd")
 const RoomState = preload("res://scripts/net/room_state.gd")
 const OFFLINE_NODES := ["PlayerSlot", "CpuSlot", "PlayerReady", "CpuReady", "PlayerTeamRank", "RoomMasterKey", "CpuDetail", "RoomSize"]
 const READY_FRAME := 3
@@ -10,7 +11,8 @@ var title_label: Label
 var title_input: LineEdit
 var capacity_label: Label
 var admin_icon: TextureRect
-var size_button: Button
+var size_button: TextureButton
+var size_label: Label
 var ready_button: TextureButton
 var ready_word: Label
 var team_button: TextureButton
@@ -81,14 +83,23 @@ func build_centre(stage: Control, weather_label: String) -> void:
 		var node = stage.get_node_or_null(key)
 		if node != null:
 			node.visible = false
-	size_button = ui.button(stage, "", Vector2(403, 225), Vector2(81, 24), func(): actions.request.call("size", room.next_size()), false)
-	size_button.name = "LanRoomSize"
-	size_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	size_button.add_theme_font_size_override("font_size", 11)
-	size_button.custom_minimum_size = Vector2.ZERO
-	size_button.size = Vector2(81, 24)
-	room_buttons.append(size_button)
-	admin_controls.assign([size_button, mode_button, stage.get_node("MapPrevious"), stage.get_node("MapNext"), stage.get_node("MapSide")])
+	size_button = setting_button("LanRoomSize", Vector2(403,225))
+	paint_setting(size_button, "room_size")
+	size_button.pressed.connect(func(): actions.request.call("size", room.next_size()))
+	size_button.draw.connect(draw_size)
+	size_label = caption(size_button, "", Vector2.ZERO, size_button.size, Tokens.size("apoio"), Tokens.color("tinta"), true)
+	size_label.add_theme_constant_override("outline_size", 0)
+	size_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	size_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	admin_controls.assign([mode_button, stage.get_node("MapPrevious"), map_next])
+
+func draw_size() -> void:
+	if not size_label.visible:
+		return
+	# Stretch a clean column over the baked 1:1 before drawing larger teams.
+	var frame := room_art.frame("room_size", setting_frame(size_button))
+	var density := frame.get_width() / 81.0
+	size_button.draw_texture_rect_region(frame, Rect2(19,0,43,24), Rect2(17*density,0,density,frame.get_height()))
 
 func build_bar(stage: Control) -> void:
 	super.build_bar(stage)
@@ -134,7 +145,9 @@ func show_room(next, id: int) -> void:
 	owner_label.text = admin.name
 	owner_label.tooltip_text = admin.name
 	admin_icon.texture = Ranks.icon(admin.rank, true)
-	size_button.text = "%d vs %d" % [room.size, room.size]
+	size_label.text = "%d vs %d" % [room.size, room.size]
+	size_label.visible = room.size != 1
+	size_button.queue_redraw()
 	size_button.tooltip_text = I18n.text("Tamanho da sala: de 1vs1 a 4vs4.")
 	show_mode(room.mode)
 	refresh_map(room.map)
@@ -162,11 +175,11 @@ func status_text(leading: bool, mine: Dictionary) -> String:
 func refresh_access() -> void:
 	if room == null or popup_open():
 		return
-	var leading := my_id == RoomState.ADMIN
+	var locked: bool = my_id != RoomState.ADMIN or room.playing
 	for button in admin_controls:
-		button.disabled = not leading
-	if Maps.get_map(room.map).is_empty():
-		stage.get_node("MapSide").disabled = true
+		button.disabled = locked
+	size_button.disabled = locked or room.next_size() == room.size
+	sync_map_access()
 	var mine: Dictionary = room.find(my_id)
 	team_button.disabled = mine.is_empty() or room.team(1 - int(mine.team)).size() >= room.size
 	start_button.disabled = not room.can_start()

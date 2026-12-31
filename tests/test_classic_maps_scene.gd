@@ -47,7 +47,7 @@ func run() -> void:
 	for id in Maps.available_ids():
 		scene.select_map(id)
 		if Maps.get_map(id).type=="B":
-			check(scene.menu.stage.get_node("RoomMapSide").texture.resource_path.ends_with("bside.png"),"Native sideB plaque "+id)
+			check(scene.menu.stage.get_node("MapSide").texture_normal.resource_path.ends_with("bside.png"),"Native sideB plaque "+id)
 		var cave_name = scene.menu.map_preview.get_node_or_null("MapFixedName")
 		check(cave_name!=null and cave_name.visible==(int(Maps.get_map(id).stage_index)%11==0),"Fixed Cave name distinct from Random "+id)
 		scene.begin_loading()

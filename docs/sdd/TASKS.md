@@ -1,5 +1,12 @@
 # Entregas e próximos trabalhos
 
+## Controles da sala — REQ-MAPS-45.3 e REQ-LAN-3
+
+- [x] Reproduzir as setas cinzas e os cliques indevidos na prévia.
+- [x] Alinhar desenho, permissões e retorno do modal no treino e na sala LAN
+  ([ADR-183](DECISIONS.md)). 519 verificações Godot e seis testes Python
+  passaram. Capturas em clássico e beta com estados de sala simulados.
+
 ## Multiplayer em rede local — REQ-LAN-1 a 6 (29/12/2026)
 
 - [x] Regras de equipe de 1vs1 a 4vs4 no modelo ([ADR-180](DECISIONS.md)).

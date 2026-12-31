@@ -39,7 +39,7 @@ func check_admin() -> void:
 	scene.menu.title_input.focus_exited.emit()
 	var state = scene.lan.room.state
 	check(state.size == 2 and state.mode != before[1] and state.map != before[0] and state.title == "Sala da turma", "Controls change the room")
-	check(scene.menu.size_button.text == "2 vs 2" and scene.menu.capacity_label.text == "1/4", "Screen follows the room")
+	check(scene.menu.size_label.visible and scene.menu.size_label.text == "2 vs 2" and scene.menu.capacity_label.text == "1/4", "Screen follows the room")
 	check([scene.room_map_id, scene.room_mode] == before, "Training choices stay apart")
 	for name in ["Bia", "Caio", "Duda"]:
 		var guest := LanRoom.new()

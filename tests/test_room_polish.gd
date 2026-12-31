@@ -55,8 +55,11 @@ func run() -> void:
 			var sample: Image = restored.texture.get_image()
 			check(sample.get_pixel(0,0)==Color8(238,153,65),"Counter backdrop uses native orange instead of black")
 		check(panel.climate_weights[i].get_theme_color("font_color")==Color.WHITE,"Weather counter text stays white")
-	for key in ["PlayerReady","CpuReady","RoomMasterKey","RoomMode","RoomSize","RoomMapSide","RoomDeath","RoomItems"]:
+	for key in ["PlayerReady","CpuReady","RoomMasterKey","RoomMode","RoomSize","MapSide","RoomDeath","RoomItems"]:
 		check(stage.get_node_or_null(key)!=null,"Native room indicator exists: "+key)
+	for key in ["RoomSize", "RoomDeath", "RoomItems"]:
+		var plate = stage.get_node(key)
+		check(plate is TextureRect and plate.texture.region.position.x == 0, key + " stays blue without a button")
 	for key in ["PlayerReady","CpuReady"]:
 		var marker: TextureRect = stage.get_node_or_null(key)
 		if marker!=null:
@@ -84,8 +87,42 @@ func run() -> void:
 	var arrows := []
 	for n in stage.get_children():
 		if n is TextureButton and n.texture_normal is AtlasTexture and n.texture_normal.atlas.resource_path.contains("b_ready_map"):arrows.append(n)
-	check(arrows.is_empty(),"Duplicate bottom map arrows removed")
-	check(stage.get_node_or_null("MapPrevious")!=null and stage.get_node_or_null("MapNext")!=null,"Map controls use original side-arrow locations")
+	check(arrows.size() == 2, "One visible arrow pair, no duplicate below the map")
+	for spec in [["MapPrevious", "mapprev", 334], ["MapNext", "mapnext", 466]]:
+		var arrow = stage.get_node(spec[0])
+		check(arrow is TextureButton and arrow.get_rect().get_center() == Vector2(spec[2], 106), "Arrow covers the grey background at " + spec[0])
+		if arrow is TextureButton:
+			check(arrow.texture_normal.atlas.resource_path.ends_with("b_ready_" + spec[1] + ".png"), "Correct arrow direction")
+			var frames := [arrow.texture_normal, arrow.texture_hover, arrow.texture_pressed, arrow.texture_disabled]
+			for i in 4:
+				check(frames[i].region == Rect2(112 * i, 0, 112, 112), "Arrow state %d" % i)
+	click(stage.get_node("MapNext").get_global_rect().get_center())
+	check(scene.room_map_id == "nirvana_a", "Next advances once without selecting Random")
+	click(stage.get_node("MapPrevious").get_global_rect().get_center())
+	check(scene.room_map_id == "miramo_town_a", "Previous returns to Miramo")
+	var side = stage.get_node("MapSide")
+	check(side is TextureButton and side.texture_disabled.region == Rect2(972, 0, 324, 96), "A SIDE uses its disabled frame")
+	click(side.get_global_rect().get_center())
+	check(scene.room_map_id == "miramo_town_b", "Side changes without changing map family")
+	var motion := InputEventMouseMotion.new()
+	motion.position = side.get_global_rect().get_center()
+	root.push_input(motion)
+	await process_frame
+	check(side.material.get_shader_parameter("state") == 1, "B SIDE hover uses client frame 1")
+	var press := InputEventMouseButton.new()
+	press.position = motion.position
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	root.push_input(press)
+	await process_frame
+	check(side.material.get_shader_parameter("state") == 2, "B SIDE press uses client frame 2")
+	press.pressed = false
+	root.push_input(press)
+	click(panel.map_preview.get_global_rect().get_center())
+	panel.open_settings()
+	panel.cancel_popup()
+	check(scene.room_map_id == "random" and side.disabled, "Random keeps side disabled after a popup")
+	scene.select_map("miramo_town_a")
 	var rng_state: int = scene.room_rng.state
 	scene.select_vehicle(-2)
 	scene.select_cpu_vehicle(-2)
@@ -128,6 +165,35 @@ func run() -> void:
 		check(art.frame("room_status",3).region==Rect2(57,0,19,40) and art.frame("room_status",3).atlas.resource_path.begins_with("res://assets/classic/room/status/"),"Invalid ReadyHD falls back to native frame6")
 		check(art.frame("room_death",0).region==Rect2(0,0,81,24),"Map plaque fallback keeps native window")
 	art.status_art.catalog = status_baseline
+	var room = preload("res://scripts/net/room_state.gd").new()
+	room.join(1, {"name": "Ana"})
+	room.join(2, {"name": "Bia"})
+	var lan = preload("res://scripts/lan_room_screen.gd").new()
+	var requests := []
+	scene.show_menu(lan, {"select_map": func(id): requests.append(id)})
+	room.map = "miramo_town_b"
+	lan.show_room(room, 2)
+	await process_frame
+	for key in ["MapPrevious", "MapNext", "MapSide", "RoomMapPreview"]:
+		click(lan.stage.get_node(key).get_global_rect().get_center())
+	check(requests.is_empty(), "Guest sends no map changes, including Random")
+	requests.clear()
+	check(lan.size_button is TextureButton and lan.size_button.disabled, "Guest sees the disabled classic size control")
+	check(lan.side_button.disabled and lan.side_button.material != null, "B SIDE has a grey disabled state")
+	room.size = 4
+	for id in range(3, 8):
+		room.join(id, {"name": "Pilot%d" % id})
+	lan.show_room(room, 1)
+	check(lan.size_button.disabled, "Size stays locked when only 4 vs 4 fits")
+	room.leave(7)
+	lan.show_room(room, 1)
+	check(not lan.size_button.disabled, "Size unlocks once smaller teams fit")
+	click(lan.map_preview.get_global_rect().get_center())
+	check(requests == ["random"], "Administrator can still choose Random")
+	requests.clear()
+	lan.present_loading()
+	click(lan.map_preview.get_global_rect().get_center())
+	check(requests.is_empty(), "Loading blocks the preview too")
 	scene.free()
 	for p in [PATH,PATH.get_basename()+"-options.json"]:DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	finish("ROOM POLISH CHECKS")

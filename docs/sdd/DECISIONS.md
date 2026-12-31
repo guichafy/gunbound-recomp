@@ -1,5 +1,22 @@
 # Registro de decisões
 
+## ADR-183 — Controles da sala de partida (31/12/2026)
+
+REQ-02/12/19/20, REQ-MAPS-45.3 e REQ-LAN-3. Com vários mapas, fica
+superada a apresentação inativa da ADR-106. Da ADR-107 permanecem as
+placas azuis fixas de 1:1 no treino, NO DEATH e BASIC, conforme escolha
+do usuário. O modo, o lado e o tamanho na LAN refletem as ações permitidas.
+
+| Controle | Fonte e decisão | Verificação |
+| --- | --- | --- |
+| Setas | No [manifesto](../../assets/classic/manifest.json), `b_ready_mapprev` e `b_ready_mapnext` têm quatro quadros de 28×28. Ordem inferida por comparação com os botões EPA. Centralizar em (334,106) e (466,106) e recortar os cantos opacos sobre a prévia. | Dois sentidos, um clique por mudança, realce, pressão e bloqueio |
+| Lado | [A SIDE](../../assets/classic/room/status/catalog.json) tem quatro quadros. De B SIDE, o [importador](../../scripts/import_classic_maps.py) traz só o primeiro. Realce, pressão e cinza de B são adaptações do porte. | Random bloqueia o lado mesmo após fechar o modal. O convidado não envia alterações pela prévia. |
+| Tamanho | Usar os quatro estados de 1:1. Para 2 a 4 por time, cobrir os dígitos com uma coluna da moldura e mostrar o tamanho da LAN. | Só o administrador pode mudar, se outro tamanho comportar os times. |
+
+Mesma origem XFS da [sala clássica](ROOM_REFERENCE_LAYOUT.md). Nenhuma
+mudança de protocolo, sorteio ou regra da partida. O teste de regressão é
+[test_room_polish](../../tests/test_room_polish.gd).
+
 ## ADR-SS-01 — Iluminação do cenário no tiro especial
 
 REQ-19/20/44/45. Seguir a [ordem de desenho do cliente](SS_SKY.md).
