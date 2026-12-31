@@ -60,6 +60,9 @@ var weather_buttons: Array[Button] = []
 var room_buttons: Array[BaseButton] = []
 var stage: Control
 var map_preview: TextureRect
+var map_next: TextureButton
+var side_button: TextureButton
+var b_side_material := ShaderMaterial.new()
 var grid_buttons: Array[TextureButton] = []
 var grid_keys: Array[String] = []
 var vehicle_info: Label
@@ -248,7 +251,6 @@ func build_centre(stage: Control, weather_label: String) -> void:
 	cave_title.region = Rect2(13,4,44,14)
 	texture_rect(fixed_name,"CaveTitle",cave_title,Vector2(37,2),Vector2(44,14))
 	map_preview.mouse_filter = Control.MOUSE_FILTER_PASS
-	map_preview.tooltip_text = "Miramo Town A — mapa fixo do treino"
 	climate_weights.clear()
 	# O fundo original contém poços pretos. Repor somente essa base com uma
 	# amostra laranja limpa da textura ativa; os Labels não têm fundo próprio.
@@ -263,58 +265,78 @@ func build_centre(stage: Control, weather_label: String) -> void:
 		counter.mouse_filter = Control.MOUSE_FILTER_PASS
 		climate_weights.append(counter)
 	refresh_climate()
-	# The source preview/backdrop already draws the sole arrow pair. Transparent
-	# controls sit exactly over them; no duplicate graphics below the preview.
-	var previous := ghost(stage,Rect2(322,94,24,24),func():cycle_map(-1),I18n.text("Mapa anterior"))
-	var following := ghost(stage,Rect2(454,94,24,24),func():cycle_map(1),I18n.text("Próximo mapa"))
-	previous.name = "MapPrevious"
-	following.name = "MapNext"
-	room_buttons.append(previous)
-	room_buttons.append(following)
-	mode_button = TextureButton.new()
-	mode_button.name = "RoomMode"
-	mode_button.position = Vector2(317,225)
-	mode_button.ignore_texture_size = true
-	mode_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	mode_button.focus_mode = Control.FOCUS_NONE
-	mode_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	stage.add_child(mode_button)
-	mode_button.size = Vector2(81,24)
+	# Cover the grey arrows baked into both the backdrop and the preview.
+	map_arrow("MapPrevious", "b_ready_mapprev", Vector2(320,92), -1, "Mapa anterior")
+	map_next = map_arrow("MapNext", "b_ready_mapnext", Vector2(452,92), 1, "Próximo mapa")
+	mode_button = setting_button("RoomMode", Vector2(317,225))
 	mode_button.pressed.connect(func(): actions.set_mode.call("solo" if room_mode == "jewel" else "jewel"))
-	room_buttons.append(mode_button)
 	show_mode(room_mode)
 	# As demais placas conservam o treino offline de dois atores.
 	for data in [
 		["RoomSize","room_size",Vector2(403,225),"Um piloto contra uma máquina."],
-		["RoomMapSide","room_map_side",Vector2(317,255),"Miramo Town A."],
 		["RoomDeath","room_death",Vector2(403,255),"Sem morte súbita."],
 		["RoomItems","room_items",Vector2(317,285),"Itens básicos — seis slots de equipamento."],
 	]:
 		var plate := texture_rect(stage,data[0],room_art.frame(data[1],0),data[2],Vector2(81,24))
 		plate.mouse_filter = Control.MOUSE_FILTER_PASS
 		plate.tooltip_text = data[3]
-	var side_button := ghost(stage,Rect2(317,255,81,24),toggle_map_side,I18n.text("Trocar lado A/B do mapa"))
-	side_button.name = "MapSide"
-	room_buttons.append(side_button)
-	# Clicking the existing preview selects the explicit offline Random choice.
+	side_button = setting_button("MapSide", Vector2(317,255))
+	side_button.pressed.connect(toggle_map_side)
+	b_side_material.shader = preload("res://scripts/room_b_side.gdshader")
+	side_button.draw.connect(func(): b_side_material.set_shader_parameter("state", setting_frame(side_button)))
 	map_preview.gui_input.connect(func(event):
-		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+		if not map_next.disabled and event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
 			if actions.has("select_map"):actions.select_map.call("random")
 	)
 	weather_caption = caption(stage, weather_label, Vector2(312, 329), Vector2(176, 14), 10, Color("9dffe2"), true)
 	refresh_map(map_id)
 
+func map_arrow(key: String, art: String, at: Vector2, direction: int, tip: String) -> TextureButton:
+	var button: TextureButton = chrome.button(stage, art, at)
+	var mask := ShaderMaterial.new()
+	mask.shader = preload("res://scripts/room_map_arrow.gdshader")
+	button.material = mask
+	button.name = key
+	button.tooltip_text = I18n.text(tip)
+	button.pressed.connect(cycle_map.bind(direction))
+	room_buttons.append(button)
+	return button
+
+func setting_button(key: String, at: Vector2) -> TextureButton:
+	var button := TextureButton.new()
+	button.name = key
+	button.position = at
+	button.ignore_texture_size = true
+	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	stage.add_child(button)
+	button.size = Vector2(81,24)
+	room_buttons.append(button)
+	return button
+
+# Godot numbers press before hover, the client stores hover before press.
+func setting_frame(button: BaseButton) -> int:
+	match button.get_draw_mode():
+		BaseButton.DRAW_HOVER: return 1
+		BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED: return 2
+		BaseButton.DRAW_DISABLED: return 3
+	return 0
+
+func paint_setting(button: TextureButton, key: String) -> void:
+	var frames := []
+	for index in 4:
+		frames.append(jewel_art.room_frame("jewel", index) if key == "jewel" else room_art.frame(key, index))
+	button.texture_normal = frames[0]
+	button.texture_hover = frames[1]
+	button.texture_pressed = frames[2]
+	button.texture_disabled = frames[3]
+
 func show_mode(value: String) -> void:
 	room_mode = "jewel" if value == "jewel" else "solo"
 	if mode_button == null:
 		return
-	var frames: Array = []
-	for index in 4:
-		frames.append(jewel_art.room_frame(room_mode,index) if room_mode == "jewel" and jewel_art != null else room_art.frame("room_mode",index))
-	mode_button.texture_normal = frames[0]
-	mode_button.texture_hover = frames[1]
-	mode_button.texture_pressed = frames[2]
-	mode_button.texture_disabled = frames[3]
+	paint_setting(mode_button, "jewel" if room_mode == "jewel" and jewel_art != null else "room_mode")
 	mode_button.tooltip_text = "JEWEL" if room_mode == "jewel" else "SOLO"
 
 func build_grid(stage: Control) -> void:
@@ -666,6 +688,7 @@ func show_popup(kind: String, popup: Panel) -> void:
 	popup.visible = true
 	for button in room_buttons:
 		button.disabled = true
+	sync_map_access()
 
 func close_popup() -> void:
 	popup_kind = ""
@@ -675,6 +698,7 @@ func close_popup() -> void:
 		nickname_input.release_focus()
 	for button in room_buttons:
 		button.disabled = false
+	sync_map_access()
 	sync_item_scroll()
 
 func show_vehicle(id: int) -> void:
@@ -829,20 +853,32 @@ func refresh_map(id: String) -> void:
 	map_id = id
 	var map := Maps.get_map(id)
 	map_preview.get_node("MapFixedName").visible = not map.is_empty() and int(map.stage_index)%11==0
-	var side_control = stage.get_node_or_null("MapSide")
-	var side_plate = stage.get_node_or_null("RoomMapSide")
-	if side_control!=null:side_control.disabled = map.is_empty()
-	if side_plate!=null:side_plate.modulate.a = 0.35 if map.is_empty() else 1.0
+	map_preview.texture = room_art.frame("room_maps", int(map.get("room_frame", 0)))
+	if map.get("type") == "B":
+		side_button.material = b_side_material
+		side_button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		side_button.texture_normal = Art.texture("res://assets/xfs/maps/ui/bside.png")
+		side_button.texture_hover = null
+		side_button.texture_pressed = null
+		side_button.texture_disabled = null
+	else:
+		side_button.material = null
+		side_button.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
+		paint_setting(side_button, "room_map_side")
+	sync_map_access()
+	refresh_climate()
+
+func sync_map_access() -> void:
+	var map := Maps.get_map(map_id)
+	side_button.disabled = map_next.disabled or map.is_empty()
+	side_button.tooltip_text = "" if side_button.disabled else I18n.text("Trocar lado A/B do mapa")
+	map_preview.mouse_default_cursor_shape = Control.CURSOR_ARROW if map_next.disabled else Control.CURSOR_POINTING_HAND
 	if map.is_empty():
-		map_preview.texture = room_art.frame("room_maps",0)
 		map_preview.tooltip_text = I18n.text("Mapa e lado aleatórios — definidos ao iniciar")
 	else:
-		map_preview.texture = room_art.frame("room_maps",int(map.room_frame))
-		map_preview.tooltip_text = str(map.name)+" "+str(map.type)+" — "+I18n.text("Clique no mapa: aleatório")
-		var side = stage.get_node_or_null("RoomMapSide")
-		if side!=null:
-			side.texture = Art.texture("res://assets/xfs/maps/ui/bside.png") if map.type=="B" else room_art.frame("room_map_side",0)
-	refresh_climate()
+		map_preview.tooltip_text = str(map.name) + " " + str(map.type)
+		if not map_next.disabled:
+			map_preview.tooltip_text += " — " + I18n.text("Clique no mapa: aleatório")
 
 func refresh_climate() -> void:
 	# Same global stage/calendar contract as Match.start, including Random slots.
@@ -861,6 +897,7 @@ func refresh_climate() -> void:
 func present_loading() -> void:
 	for button in room_buttons:
 		button.disabled = true
+	sync_map_access()
 
 func show_random(side: String) -> void:
 	if side=="cpu":

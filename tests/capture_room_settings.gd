@@ -85,14 +85,19 @@ func run() -> void:
 	var held_again := await snap()
 	var plate_paths := {}
 	var stage: Node = view.menu.figures.get_parent()
-	for key in ["PlayerReady","CpuReady","RoomMasterKey","RoomMode","RoomSize","RoomMapSide","RoomDeath","RoomItems"]:
-		plate_paths[key] = stage.get_node(key).texture.atlas.resource_path
+	for key in ["PlayerReady","CpuReady","RoomMasterKey","RoomMode","RoomSize","MapSide","RoomDeath","RoomItems"]:
+		var plate = stage.get_node(key)
+		plate_paths[key] = (plate.texture_normal if plate is TextureButton else plate.texture).atlas.resource_path
 	var status = view.menu.room_art.status_art
 	var catalog: Dictionary = status.catalog.duplicate(true)
 	status.catalog = {}
 	for key in plate_paths:
-		var art_key: String = {"PlayerReady":"room_status","CpuReady":"room_status","RoomMasterKey":"room_master_key","RoomMode":"room_mode","RoomSize":"room_size","RoomMapSide":"room_map_side","RoomDeath":"room_death","RoomItems":"room_items"}[key]
-		stage.get_node(key).texture = view.menu.room_art.frame(art_key,3 if key in ["PlayerReady","CpuReady"] else 0)
+		var art_key: String = {"PlayerReady":"room_status","CpuReady":"room_status","RoomMasterKey":"room_master_key","RoomMode":"room_mode","RoomSize":"room_size","MapSide":"room_map_side","RoomDeath":"room_death","RoomItems":"room_items"}[key]
+		var plate = stage.get_node(key)
+		if plate is TextureButton:
+			view.menu.paint_setting(plate, art_key)
+		else:
+			plate.texture = view.menu.room_art.frame(art_key,3 if key in ["PlayerReady","CpuReady"] else 0)
 	await snap("room-native-indicators")
 	status.catalog = catalog
 	var report := {"size":[first.get_width(),first.get_height()],"roster":17,"visible_native_gold_header_pixels":native_gold_pixels,"orange_counter_bases":orange_centres,"cpu_difficulty":view.menu.cpu_detail.text,"anchors_fixed":stationary,"idle_variants":variants.size(),"held_time_identical":held.get_data()==held_again.get_data(),"mobile_names_hidden":not view.menu.player_mobile.visible and not view.menu.cpu_mobile.visible,"indicator_textures":plate_paths}

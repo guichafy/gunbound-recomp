@@ -13,6 +13,22 @@ de `test_lan_room`, 52 de `test_lan_scene`, 46 dos casos focais de `test_lan_mat
 4vs4, as partidas completas e os pacotes ficam para o CI. Faltam duas máquinas
 físicas com macOS e Windows e firewall ativo.
 
+## Controles da sala — REQ-MAPS-45.3 e REQ-LAN-3 (31/12/2026)
+
+[ADR-183](DECISIONS.md). `menu_screen.gd` cobre as setas cinzas da prévia
+com os botões do cliente. `MapSide` reúne figura e clique, e Random bloqueia
+o lado. `lan_room_screen.gd` limita os controles ao administrador. Os efeitos
+de B SIDE e a legenda dos times maiores são adaptações.
+
+Godot 4.7.2 no Linux, perfil isolado, 491 verificações em `test_room_polish`,
+`test_room_ui`, `test_room_settings`, `test_jewel_scene` e `test_match_loading`.
+A revisão acrescentou 28 verificações de administrador e convidado de
+`test_lan_scene` na mesma máquina, sem iniciar a batalha. Passaram também
+seis testes de `test_new_graphics_assets.py`. Capturas locais
+em 1920×1080 com llvmpipe, clássico e beta, com ponteiro simulado no treino
+e estados locais de administrador e convidado. Sem execução do cliente Windows
+ou teste entre computadores. Matrizes, partidas e pacotes ficam para o CI.
+
 ## Multiplayer em rede local — REQ-LAN-1 a 6 (29/12/2026)
 
 O lobby acha e abre salas na rede (ADR-181) e a partida de 1vs1 a 4vs4 corre igual

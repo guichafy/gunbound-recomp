@@ -1,5 +1,14 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Controles de configuração da sala
+
+REQ-02/12/19/20, REQ-MAPS-45.3 e REQ-LAN-3. Mostrar na própria prévia
+um par de setas com estado normal, realce, pressão e bloqueio. Modo, lado
+e tamanho em rede devem indicar quando aceitam cliques. Random bloqueia o
+lado. Na LAN só o administrador pode alterar as escolhas, inclusive pela
+prévia. No treino, 1:1, NO DEATH e BASIC permanecem azuis como indicadores
+sem efeito de clique. Preservar as opções e o ciclo de mapas existentes.
+
 ## Multiplayer em rede local
 
 REQ-LAN-1 a REQ-LAN-6, [LAN_MULTIPLAYER.md](LAN_MULTIPLAYER.md). Sala e
