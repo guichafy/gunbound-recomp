@@ -169,9 +169,118 @@ func check_rules() -> void:
 	for junk in [null, {}, {"pilots": [], "teams": [], "spawns": [], "seed": 1, "mode": "solo", "map_id": "x"}]:
 		check(LanMatch.resolve(junk).is_empty(), "Refuses a broken plan")
 
+func check_turn_boundaries() -> void:
+	begin(room(1, "solo", [2]))
+	var leader = nodes[0]
+	var model = leader.model
+	leader.receive(11, {"type": "loaded"})
+	leader.advance(LanMatch.STEP)
+	var pilot: int = model.active
+	leader.receive(leader.ids[pilot], {"type": "act", "turn": 1, "action": ["walk", 1]})
+	leader.advance(LanMatch.STEP)
+	check(leader.walk == 1, "Walking from the first step continues while held")
+	leader.receive(leader.ids[pilot], {"type": "act", "turn": 1, "action": ["walk", 1]})
+	leader.receive(leader.ids[pilot], {"type": "act", "turn": 1, "action": ["pass"]})
+	leader.advance(LanMatch.STEP)
+	check(model.active != pilot and model.movement_left == model.movement_budget(), "Passing never moves the next pilot")
+	settle()
+	check(model.fire(45.0, 50.0, 0), "Shot in progress")
+	Match.MatchMode.leave(model, pilot)
+	model.finish_gold_shot()
+	check(model.actors[model.active].gold_state.gold == 0, "A disconnect is not a kill for the shot in flight")
+
+	begin(room(2, "jewel", [2]))
+	for _frame in 6:
+		frame()
+	settle()
+	leader = nodes[0]
+	model = leader.model
+	var waiting: int = model.active
+	var departed: int = (waiting + 1) % 4
+	var computer = nodes[waiting]
+	var actions := LanMatch.Actions.new(computer)
+	leader.leave(leader.ids[departed])
+	leader.receive(leader.ids[waiting], {"type": "act", "turn": 1, "action": ["pass"]})
+	leader.advance(LanMatch.STEP)
+	settle()
+	check(model.current_order().all(func(entry): return entry.actor != departed), "Departed JEWEL seat leaves the queue")
+	check(model.active != departed and model.total_turns == 2 and equal(), "No extra JEWEL turn after a disconnect")
+	Match.MatchMode.fall(computer.model, waiting)
+	check(not actions.choose_respawn(300.0), "A stale turn cannot request a JEWEL return")
+	check(LanMatch.Actions.new(computer).choose_respawn(300.0), "A fresh controller can return during another pilot's turn")
+
+func check_sync() -> void:
+	begin(room(1, "solo", [2]))
+	var leader = nodes[0]
+	var guest = nodes[1]
+	for _frame in 6:
+		frame()
+	settle()
+	var model = guest.model
+	var before := MatchState.pack(model)
+	leader.model.weather.random_cursor += 1
+	var invalid := MatchState.pack(leader.model)
+	var raw: Dictionary = bytes_to_var(invalid.bytes.decompress(invalid.size, FileAccess.COMPRESSION_ZSTD))
+	var actor: Dictionary = raw.model.actors[0]
+	raw.model.actors[0] = {"vehicle": actor.vehicle, "pos": actor.pos}
+	var partial := var_to_bytes(raw)
+	check(not MatchState.unpack(model, {"size": partial.size(), "bytes": partial.compress(FileAccess.COMPRESSION_ZSTD)}), "Incomplete actor cannot replace a live pilot")
+	check(MatchState.pack(model) == before, "Incomplete actor leaves the local state intact")
+	raw.model.actors[0] = actor
+	raw.model.erase("active")
+	var bytes := var_to_bytes(raw)
+	check(not MatchState.unpack(model, {"size": bytes.size(), "bytes": bytes.compress(FileAccess.COMPRESSION_ZSTD)}) and MatchState.pack(model) == before, "Rejected repair preserves the weather too")
+	leader.model.weather.random_cursor -= 1
+	model.actors[0].facing *= -1
+	check(MatchState.signature(model) != MatchState.signature(leader.model), "A different firing direction needs repair")
+	model.actors[0].facing *= -1
+	model.events.clear()
+	model.actors[0].hp = 0
+	leader.advance(0.05)
+	settle()
+	check(guest.repairs == 1 and not model.events.any(func(event): return event.type == "finished"), "A guest cannot award an unconfirmed result")
+	leader.advance(0.05)
+	settle()
+	check(model.phase == Match.PHASE_AIM and equal(), "An early local finish recovers the live match")
+
+	guest.receive(1, {"type": "steps", "until": guest.step + 1, "commands": [false], "checks": []})
+	guest.advance(LanMatch.STEP)
+	check(guest.step == leader.step and guest.repairs == 2, "Malformed command batch cannot advance the clock")
+	guest.receive(1, {"type": "state", "step": guest.step, "walk": 0, "data": {}})
+	check(guest.sync_failed, "Unusable repair reports failure instead of waiting forever")
+
+func check_final() -> void:
+	begin(room(1, "solo", [2]))
+	for _frame in 6:
+		frame()
+	settle()
+	var leader = nodes[0]
+	var guest = nodes[1]
+	guest.model.events.clear()
+	guest.model.actors[0].gold_state.gold = 100
+	leader.leave(leader.ids[1])
+	leader.advance(0.05)
+	settle()
+	leader.advance(0.05)
+	check(guest.step == leader.step and equal(), "Final correction freezes both computers at the same step")
+	check(guest.repairs == 1 and guest.model.events.filter(func(event): return event.type == "finished").size() == 1, "Exactly one confirmed result after final repair")
+
+func check_plan() -> void:
+	var plan := LanMatch.plan(room(1, "solo", [2]), rng, func(_equipment): return [])
+	for change in [{"rank": null}, {"id": 1}, {"vehicle": 999}]:
+		var invalid := plan.duplicate(true)
+		invalid.pilots[1].merge(change, true)
+		check(LanMatch.resolve(invalid).is_empty(), "Invalid pilot rejected before loading: %s" % str(change))
+	plan.spawns[0] = Vector2.INF
+	check(LanMatch.resolve(plan).is_empty(), "Nonfinite spawn rejected before loading")
+
 func run() -> void:
 	rng.seed = 77
 	check_play()
 	check_repair()
 	check_rules()
+	check_turn_boundaries()
+	check_sync()
+	check_plan()
+	check_final()
 	finish("LAN MATCH CHECKS")

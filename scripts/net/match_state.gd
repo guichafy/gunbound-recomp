@@ -15,16 +15,18 @@ static func _read(object: Object, skipped: Array) -> Dictionary:
 			result[key] = object.get(key)
 	return result
 
-static func _write(object: Object, data: Dictionary, skipped: Array) -> bool:
+static func _matches(object: Object, data: Dictionary, skipped: Array) -> bool:
 	for key in fields(object):
 		if key in skipped:
 			continue
 		if not data.has(key) or typeof(data[key]) != typeof(object.get(key)):
 			return false
+	return true
+
+static func _write(object: Object, data: Dictionary, skipped: Array) -> void:
 	for key in fields(object):
 		if key not in skipped:
 			object.set(key, data[key])
-	return true
 
 static func pack(model) -> Dictionary:
 	var raw := var_to_bytes({
@@ -34,14 +36,14 @@ static func pack(model) -> Dictionary:
 	})
 	return {"size": raw.size(), "bytes": raw.compress(FileAccess.COMPRESSION_ZSTD)}
 
-## False leaves the match as it was, except for unreadable inner data.
+## Validate both objects before mutating either one.
 static func unpack(model, data) -> bool:
 	if not data is Dictionary or not data.get("size") is int or not data.get("bytes") is PackedByteArray:
 		return false
 	if data.size <= 0 or data.size > SIZE_LIMIT:
 		return false
 	var raw: PackedByteArray = data.bytes.decompress(data.size, FileAccess.COMPRESSION_ZSTD)
-	if raw.size() < 4:
+	if raw.size() != data.size or raw.size() < 4:
 		return false
 	var state = bytes_to_var(raw)
 	if not state is Dictionary:
@@ -53,11 +55,37 @@ static func unpack(model, data) -> bool:
 		return false
 	if state.cells.size() != model.terrain.cells.size() or state.native.size() != model.terrain.native_cells.size():
 		return false
-	if not _write(model.weather, state.weather, []) or not _write(model, state.model, LOCAL_FIELDS):
+	if not _matches(model.weather, state.weather, []) or not _matches(model, state.model, LOCAL_FIELDS):
 		return false
+	var next: Dictionary = state.model
+	if next.map_id != model.map_id or next.mode != model.mode or next.teams != model.teams or next.difficulty != model.difficulty:
+		return false
+	var count: int = model.actors.size()
+	if next.active < 0 or next.active >= count or next.actors.size() != count or next.next_command.size() != count or next.last_shots.size() != count:
+		return false
+	for index in count:
+		if not _valid_actor(next.actors[index], model.actors[index]):
+			return false
+	_write(model.weather, state.weather, [])
+	_write(model, next, LOCAL_FIELDS)
 	model.rng.seed = state.seed
 	model.rng.state = state.rng
 	model.terrain.replace_masks(state.cells, state.native)
+	return true
+
+static func _valid_actor(actor, local: Dictionary) -> bool:
+	if not actor is Dictionary or actor.get("vehicle") != local.vehicle:
+		return false
+	for key in ["pos", "facing", "hp", "max_hp", "shield", "max_shield", "ready", "turns", "ss_lock", "items", "turn_item",
+			"attributes", "gold_state", "native_resistance", "jewel_mode", "jewel_waiting", "jewel_respawn_turn", "jewel_respawn_x"]:
+		if typeof(actor.get(key)) != typeof(local[key]):
+			return false
+	if not actor.pos.is_finite() or actor.items.size() != local.items.size() or not actor.gold_state.get("gold") is int:
+		return false
+	for slot in actor.items.size():
+		var item = actor.items[slot]
+		if not item is Dictionary or item.get("id") != local.items[slot].id or not item.get("used") is bool:
+			return false
 	return true
 
 ## Short signature of what decides the match. Rounded, because the last digits
@@ -66,8 +94,11 @@ static func signature(model) -> int:
 	var rows: Array = [model.total_turns, model.active, model.phase, model.winner, model.rng.state, roundi(model.wind.x * 10.0), roundi(model.wind.y * 10.0)]
 	for actor in model.actors:
 		rows.append([roundi(actor.pos.x * 4.0), roundi(actor.pos.y * 4.0), int(actor.hp), int(actor.shield), roundi(float(actor.ready) * 10.0),
-			int(actor.ss_lock), bool(actor.get("jewel_waiting", false)), int(actor.gold_state.gold)])
+			actor.facing, actor.ss_lock, actor.items, actor.turn_item, actor.get("left", false), actor.gold_state,
+			actor.jewel_waiting, actor.jewel_respawn_turn, actor.jewel_respawn_x])
+	rows.append(model.next_command)
 	rows.append(model.jewel_state.get("scores", []))
 	rows.append(model.mines.size())
+	rows.append(hash(model.terrain.cells))
 	rows.append(hash(model.terrain.native_cells))
 	return hash(rows)

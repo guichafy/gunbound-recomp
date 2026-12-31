@@ -98,7 +98,7 @@ func request(key: String, value) -> void:
 		if state.apply(RoomState.ADMIN, [key, value]):
 			_publish()
 	else:
-		_send(RoomState.ADMIN, {"type": "request", "action": [key, value]})
+		_send(RoomState.ADMIN, {"type": "request", "action": [key, value], "rules": state.rules()})
 
 func poll(delta: float) -> void:
 	if _peer == null:
@@ -170,6 +170,9 @@ func _receive(from: int, data: Dictionary) -> void:
 			"hello":
 				_welcome(from, data)
 			"request":
+				# Ready may already be in flight when the Administrator changes the room.
+				if data.get("action") is Array and data.action == ["ready", true] and data.get("rules") != state.rules():
+					return
 				if state.apply(from, data.get("action")):
 					_publish()
 			_:

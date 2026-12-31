@@ -7,6 +7,7 @@
 - [x] Fechar com o usuário o [desenho da rede](LAN_MULTIPLAYER.md).
 - [x] Sala em rede: busca, entrada, times, Ready e poderes do Administrador (ADR-181).
 - [x] Batalha em rede, HUD, loading e resultado para até oito pilotos (ADR-182).
+- [x] Revisar o PR #100 e corrigir Ready, movimento, quedas e confirmação do resultado no protocolo 3.
 - [ ] Testar sala e batalha em macOS e Windows reais, com o firewall ligado.
 - [ ] Levar a rede local ao Android.
 

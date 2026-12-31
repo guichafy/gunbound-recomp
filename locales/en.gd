@@ -261,6 +261,7 @@ const MESSAGES := {
 	"A sala está cheia.": "The room is full.",
 	"A sala usa outra versão do jogo.\nTodos precisam da mesma versão.": "The room uses another game version.\nEveryone needs the same version.",
 	"A sala foi fechada.": "The room was closed.",
+	"Não foi possível sincronizar a partida.": "Could not synchronize the match.",
 	"Não foi possível abrir a sala neste computador.": "Could not open the room on this computer.",
 	"Nenhuma sala respondeu nesse endereço.": "No room answered at that address.",
 	"Digite um endereço como 192.168.0.10.": "Type an address such as 192.168.0.10.",

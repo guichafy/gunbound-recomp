@@ -29,8 +29,9 @@ vagas ocupadas por pessoas prontas; a CPU não completa times.
 - **Entrada:** ENet nas portas 27930 a 27933. O Administrador aplica os pedidos e
   devolve a sala inteira. Ele é o único com a versão final do estado.
 - **Regras** em `scripts/net/room_state.gd`: entra no time com menos gente;
-  mudar mapa, tipo, tamanho, time, mobile ou itens desfaz o Ready; a sala não
-  encolhe abaixo do número de ocupantes.
+  mudar mapa, tipo ou tamanho desfaz o Ready de todos. A confirmação traz essas
+  três escolhas para o Administrador rejeitar um Ready atrasado. Time, mobile e
+  itens desfazem o Ready do próprio piloto. A sala só encolhe se todos couberem.
 - **Versão diferente:** a sala aparece marcada e não aceita entrada.
 - **Quedas:** sair avisa na hora. Uma queda silenciosa leva até uns 17 s para ser
   notada, folga para quem está carregando ou arrastando a janela. Se o
@@ -55,6 +56,7 @@ Limite: redes que isolam aparelhos (Wi-Fi de visitantes) impedem até o Go To.
   (`scripts/net/match_state.gd`). Quem diverge recebe o estado inteiro e continua.
   Isso cobre diferenças de arredondamento entre sistemas.
 - **Comandos:** só o piloto da vez comanda, com exceção do retorno no JEWEL.
+  O movimento contínuo termina na troca de turno, inclusive ao passar a vez.
 - **Janela:** trocar de janela ou abrir opções não pausa. Fora da janela aparece um
   aviso e, na vez do piloto, o sistema chama a atenção para o jogo.
 - **Quedas:** quem sai perde o mobile e o time continua. No JEWEL o mobile não
@@ -89,6 +91,24 @@ continua como a entrada do 1×1 e mantém a ordem dos sorteios.
 - **CPU:** mira no adversário vivo mais próximo. Não há tática de equipe.
 
 O 1×1 conserva as regras próprias de bloqueio, nascimento e direção inicial.
+
+## Revisão do PR #100 (31/12/2026)
+
+O protocolo 3 altera a confirmação da sala e a assinatura da partida. Uma sala com
+outro protocolo aparece como incompatível mesmo com a mesma versão do aplicativo.
+
+- O convidado confere se o turno mudou no mesmo passo que no Administrador.
+  Uma divergência no fim bloqueia resultado e recompensa até a correção. Se
+  o Administrador cair nesse intervalo, o convidado volta ao lobby sem prêmio.
+- A assinatura considera também direção, inventário, comando, retorno JEWEL,
+  ouro e as duas máscaras de terreno. O reparo valida modelo, clima e estrutura
+  dos pilotos antes de gravar. Se o reparo for inválido, a tela avisa e sai da sala.
+- Uma saída durante um tiro não conta como abate. No JEWEL quem saiu deixa a
+  fila sem consumir turnos de clima ou de retorno dos demais.
+
+Regressões em `test_lan_room` (Ready em trânsito), `test_lan_match` (passos,
+quedas, reparos e resultado) e `test_lan_scene` (perda do Administrador antes
+da confirmação). O protocolo continua destinado a uma rede local de confiança.
 
 ## Validação local (29/12/2026)
 

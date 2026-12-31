@@ -153,6 +153,8 @@ func show_pause(host) -> void:
 func show_result(host) -> void:
 	if host.screen != "match" or host.model.phase != Match.PHASE_FINISHED:
 		return
+	if host.lan.battle != null and not host.lan.battle.finished():
+		return
 	open("result")
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	var network: bool = host.lan.battle != null

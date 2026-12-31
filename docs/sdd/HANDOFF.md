@@ -1,5 +1,18 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Revisão do PR #100 — REQ-LAN-1, 3, 4 e 6 (31/12/2026)
+
+[Protocolo 3](LAN_MULTIPLAYER.md#revisão-do-pr-100-31122026). Ready vinculado
+às regras da sala, movimento limitado ao turno e saída sem abate ou turno extra.
+O convidado só exibe e premia um resultado confirmado pelo Administrador.
+
+Godot 4.7.2 no Linux, sem janela e com perfil isolado. Passaram 73 verificações
+de `test_lan_room`, 52 de `test_lan_scene`, 46 dos casos focais de `test_lan_match`
+(regras, turnos, plano, reparo e fim), 37 de `test_result_screen` e 424 de
+`test_i18n`, `test_settings_i18n` e `test_lobby_settings`. A matriz de duelos e
+4vs4, as partidas completas e os pacotes ficam para o CI. Faltam duas máquinas
+físicas com macOS e Windows e firewall ativo.
+
 ## Multiplayer em rede local — REQ-LAN-1 a 6 (29/12/2026)
 
 O lobby acha e abre salas na rede (ADR-181) e a partida de 1vs1 a 4vs4 corre igual

@@ -48,9 +48,12 @@ static func leave(model, index: int) -> bool:
 	if bool(actor.get("left",false)):return false
 	actor.left=true
 	model.events.append({"type":"left","actor":index,"position":actor.pos})
-	if model.mode!=JEWEL:
-		actor.hp=0
-		return true
+	# A disconnect during flight earns neither a kill nor a friendly-fire penalty.
+	if actor.hp>0 and not model.shot_gold.is_empty():
+		model.shot_gold.dead[index]=true
+	actor.hp=0
+	actor.out=true
+	if model.mode!=JEWEL:return true
 	actor.jewel_waiting=true
 	actor.invulnerable=true
 	actor.jewel_respawn_turn=-1
