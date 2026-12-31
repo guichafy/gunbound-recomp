@@ -15,6 +15,8 @@
 - [x] Sala em rede: busca, entrada, times, Ready e poderes do Administrador (ADR-181).
 - [x] Batalha em rede, HUD, loading e resultado para até oito pilotos (ADR-182).
 - [x] Revisar o PR #100 e corrigir Ready, movimento, quedas e confirmação do resultado no protocolo 3.
+- [x] [Comparar clima, iniciativa e retorno JEWEL com o cliente e revisar sincronização e Go To](LAN_REVIEW_2026_12_31.md). Ordem inicial mantida por decisão do usuário.
+- [x] Implementar as cinco correções no protocolo 4 e conferir os casos curtos no Godot 4.7.2.
 - [ ] Testar sala e batalha em macOS e Windows reais, com o firewall ligado.
 - [ ] Levar a rede local ao Android.
 

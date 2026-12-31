@@ -2851,3 +2851,13 @@ O Administrador confirma também o passo em que a partida termina. Uma
 divergência local não pode conceder XP ou gold antes da correção, pois a
 gravação do perfil persiste mesmo que a partida volte ao turno anterior.
 O [protocolo 3](LAN_MULTIPLAYER.md) separa essas regras das salas anteriores.
+
+## Emenda às ADR-180 a ADR-182 — Protocolo 4 e retorno JEWEL (31/12/2026)
+
+REQ-LAN-1, 2, 4 e 6. A [revisão do cliente](LAN_REVIEW_2026_12_31.md)
+motivou o calendário pelo total inicial de pilotos e a iniciativa na volta.
+O usuário preservou a ordem inicial. A intenção de retorno vale por queda,
+pois o piloto pode escolher X durante a vez de outra pessoa. Os comandos
+continuam vinculados à sessão e ao turno de aplicação. A assinatura inclui
+os dados de combate que podem mudar o próximo tiro. O [protocolo 4](LAN_MULTIPLAYER.md)
+separa essas regras das salas anteriores. O Go To prioriza uma sala com vaga.

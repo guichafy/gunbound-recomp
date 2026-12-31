@@ -3,7 +3,7 @@ extends RefCounted
 ## Several rooms on one computer take the next pair of ports.
 const APP := "gunbound-recomp"
 ## Raise on any change to messages or match rules between equal versions.
-const PROTOCOL := 3
+const PROTOCOL := 4
 const SEARCH := 27910
 const GAME := 27930
 const COUNT := 4

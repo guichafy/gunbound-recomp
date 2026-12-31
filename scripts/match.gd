@@ -230,6 +230,7 @@ func start_config(config: Dictionary, mask = null) -> bool:
 	last_shots = actors.map(func(_actor): return {})
 	# The native calendar is global; MageWeather retains its historical name.
 	weather = MageWeather.new()
+	weather.period = actors.size()
 	var preset: Array = ALL_WEATHER if config.weather == "all" else PROCEDURAL_WEATHER
 	if not map_id.is_empty():
 		var stage: Dictionary = Maps.get_map(map_id)
@@ -591,6 +592,8 @@ func fire(angle: float, power: float, weapon: int) -> bool:
 	shot_weapon = weapon
 	shot_actor = active
 	shot_elapsed = TurnTable.elapsed_seconds(self)
+	if mode == MatchMode.JEWEL:
+		actors[active].jewel_shot_ticks = TurnTable.shot_ticks(self, active, weapon, shot_elapsed)
 	if Mobiles.is_special(actors[active].vehicle, weapon):
 		actors[active].ss_lock = int(actors[active].ss_lock) + Mobiles.SS_LOCK
 	var limits := aim_limits(active, weapon)

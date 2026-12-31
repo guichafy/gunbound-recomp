@@ -70,6 +70,23 @@ func check_cleaning() -> void:
 	for junk in ["", "{}", "[]", "{\"app\":\"gunbound-recomp\",\"uid\":\"a\"}", "x".repeat(3000)]:
 		check(not browser.receive(junk.to_utf8_buffer(), "10.0.0.1") and browser.rooms.is_empty(), "Broken answer is ignored")
 
+func check_direct() -> void:
+	var browser := Browser.new()
+	var address := "192.168.0.15"
+	var previous := {"app": Ports.APP, "uid": "old", "protocol": 3, "version": browser.version,
+		"port": Ports.GAME, "open": true, "players": 1, "size": 1}
+	browser.receive(JSON.stringify(previous).to_utf8_buffer(), address)
+	check(not browser.at(address).compatible, "Protocol 3 cannot join a protocol 4 battle")
+	var free := {"address": address, "open": true, "compatible": true, "players": 1, "size": 1}
+	for change in [{"players": 2}, {"open": false}, {"compatible": false}]:
+		var other := free.merged(change, true)
+		browser.rooms = {"free": free, "other": other}
+		check(browser.at(address) == free, "Go To keeps the room with space")
+		browser.rooms = {"other": other}
+		check(browser.at(address, false).is_empty() and browser.at(address) == other, "Wait before reporting an unavailable room")
+		browser.rooms.free = free
+		check(browser.at(address, false) == free, "Go To accepts a later room with space")
+
 func check_network() -> void:
 	var admin := LanRoom.new()
 	check(admin.host(pilot("Admin"), "Sala do teste", {"size": 1, "mode": "jewel"}, "9.9") == OK, "Room opens")
@@ -142,5 +159,6 @@ func check_network() -> void:
 func run() -> void:
 	check_rules()
 	check_cleaning()
+	check_direct()
 	await check_network()
 	finish("LAN ROOM CHECKS")

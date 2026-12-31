@@ -54,7 +54,8 @@ func poll(delta: float) -> void:
 		show_reason("sync")
 		return
 	if battle != null:
-		_show_waiting()
+		_show_waiting("WaitingPilots", "Esperando os outros jogadores carregarem…", not battle.running)
+		_show_waiting("WaitingReturn", "Aguardando confirmação do retorno…", battle.return_pending())
 	if browser != null:
 		browser.poll(delta)
 		if not direct.is_empty():
@@ -181,10 +182,10 @@ func go_to(text: String) -> void:
 	host.ui.button(_dialog("Sala em rede", "Procurando a sala…"), "CANCELAR", Vector2(32, 148), Vector2(456, 46), host.close_overlay)
 
 func _follow_direct(delta: float) -> void:
-	var found: Dictionary = browser.at(direct)
 	direct_wait -= delta
 	# One computer may hold two rooms: give the one that fits time to answer.
-	if not found.is_empty() and (found.compatible or direct_wait < DIRECT_LIMIT - 1.5):
+	var found: Dictionary = browser.at(direct, direct_wait < DIRECT_LIMIT - 1.5)
+	if not found.is_empty():
 		direct = ""
 		join(found)
 	elif direct_wait <= 0.0:
@@ -316,14 +317,14 @@ func leave_result() -> void:
 	else:
 		game.get_ref().show_lobby()
 
-func _show_waiting() -> void:
+func _show_waiting(key: String, text: String, waiting: bool) -> void:
 	var host = game.get_ref()
-	var notice = host.root.get_node_or_null("WaitingPilots")
-	if battle.running and notice != null:
-		notice.name = "OldWaitingPilots"
+	var notice = host.root.get_node_or_null(key)
+	if not waiting and notice != null:
+		notice.name = "Old" + key
 		notice.queue_free()
-	elif not battle.running and notice == null and host.screen == "match":
-		host.network_notice("WaitingPilots", "Esperando os outros jogadores carregarem…", 200.0)
+	elif waiting and notice == null and host.screen == "match":
+		host.network_notice(key, text, 200.0)
 
 func address() -> String:
 	if not room.admin:

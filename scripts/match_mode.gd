@@ -14,6 +14,9 @@ static func setup(model, value: String) -> void:
 		actor.jewel_waiting=false
 		actor.jewel_respawn_turn=-1
 		actor.jewel_respawn_x=0.0
+		actor.jewel_fall_turn=-1
+		actor.jewel_shot_ticks=0
+		actor.jewel_return_ticks=0
 	model.jewel_state=model.JewelRules.initial(model.terrain,int(model.rng.seed)) if model.mode==JEWEL else {}
 	if model.mode==JEWEL:model.jewel_state.teams=model.teams.duplicate()
 
@@ -21,6 +24,7 @@ static func fall(model, index: int) -> bool:
 	if model.mode!=JEWEL:return false
 	var actor: Dictionary=model.actors[index]
 	if bool(actor.jewel_waiting):return true
+	actor.jewel_fall_turn=model.total_turns
 	actor.jewel_waiting=true
 	actor.invulnerable=true
 	actor.jewel_respawn_turn=-1
@@ -37,6 +41,7 @@ static func choose_respawn(model, index: int, x: float) -> bool:
 	if bool(actor.get("left",false)) or not bool(actor.jewel_waiting) or int(actor.jewel_respawn_turn)>=0:return false
 	actor.jewel_respawn_x=clampf(floorf(x),model.WORLD_MARGIN,model.terrain.world_size().x-model.WORLD_MARGIN)
 	actor.jewel_respawn_turn=model.total_turns+2
+	actor.jewel_return_ticks=model.TurnTable.return_ticks(model,index)
 	model.events.append({"type":"jewel_return_selected","actor":index,"position":Vector2(actor.jewel_respawn_x,0)})
 	return true
 
