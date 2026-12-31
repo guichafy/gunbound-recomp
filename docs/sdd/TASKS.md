@@ -18,6 +18,7 @@
 - [x] [Comparar clima, iniciativa e retorno JEWEL com o cliente e revisar sincronização e Go To](LAN_REVIEW_2026_12_31.md). Ordem inicial mantida por decisão do usuário.
 - [x] Implementar as cinco correções no protocolo 4 e conferir os casos curtos no Godot 4.7.2.
 - [x] Corrigir a detecção do botão de câmera no smoke Android com a captura do JEWEL do PR #103.
+- [x] Igualar o custo de retorno JEWEL na previsão e no tiro real para humanos e CPU no PR #103.
 - [ ] Testar sala e batalha em macOS e Windows reais, com o firewall ligado.
 - [ ] Levar a rede local ao Android.
 

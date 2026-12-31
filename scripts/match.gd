@@ -582,6 +582,13 @@ func current_order() -> Array:
 func initiative_preview(weapon: int) -> Array:
 	return TurnTable.initiative_preview(self, weapon)
 
+func record_shot(weapon: int) -> void:
+	shot_weapon = weapon
+	shot_actor = active
+	shot_elapsed = TurnTable.elapsed_seconds(self)
+	if mode == MatchMode.JEWEL:
+		actors[active].jewel_shot_ticks = TurnTable.shot_ticks(self, active, weapon, shot_elapsed)
+
 func fire(angle: float, power: float, weapon: int) -> bool:
 	if not can_act(active) or not is_finite(angle) or not is_finite(power):
 		return false
@@ -589,11 +596,7 @@ func fire(angle: float, power: float, weapon: int) -> bool:
 		return false
 	if Mobiles.is_special(actors[active].vehicle, weapon) and not can_use_special(active):
 		return false
-	shot_weapon = weapon
-	shot_actor = active
-	shot_elapsed = TurnTable.elapsed_seconds(self)
-	if mode == MatchMode.JEWEL:
-		actors[active].jewel_shot_ticks = TurnTable.shot_ticks(self, active, weapon, shot_elapsed)
+	record_shot(weapon)
 	if Mobiles.is_special(actors[active].vehicle, weapon):
 		actors[active].ss_lock = int(actors[active].ss_lock) + Mobiles.SS_LOCK
 	var limits := aim_limits(active, weapon)

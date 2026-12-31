@@ -9,6 +9,16 @@ func game(kind: int = 2, mode: String = "jewel"):
 	return model
 
 func run() -> void:
+	for shooter in 2:
+		var live = game()
+		live.active = shooter
+		live.turn_time -= 5.0
+		var prediction = Snapshot.capture(live)
+		Snapshot.arm(prediction, shooter, 1, live.shot_shells(shooter, 35, 55, 1))
+		check(live.actors[shooter].jewel_shot_ticks == 0, "Prediction keeps the live return cost private")
+		check(live.fire(35, 55, 1), "JEWEL T2 accepted")
+		check(prediction.actors == live.actors and prediction.shot_elapsed == live.shot_elapsed,
+			"Predicted return cost matches the shot clock for seat %d" % shooter)
 	var model = game()
 	check(model.mode=="jewel", "Explicit JEWEL mode")
 	check(not model.jewel_state.entities.is_empty(), "Initial entities")
