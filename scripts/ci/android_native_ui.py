@@ -23,10 +23,14 @@ def bright_panels(image: Image.Image):
 
 def control_regions(image: Image.Image):
     gray=cv2.cvtColor(np.asarray(image.convert('RGB')),cv2.COLOR_RGB2GRAY)
-    contours,_=cv2.findContours(cv2.Canny(gray,50,100),cv2.RETR_LIST,cv2.CHAIN_APPROX_SIMPLE)
+    edges=cv2.Canny(gray,50,100)
+    contours,_=cv2.findContours(edges,cv2.RETR_LIST,cv2.CHAIN_APPROX_SIMPLE)
+    # Bridge small gaps against moving scenery without losing nearby separate buttons.
+    closed=cv2.morphologyEx(edges,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
+    repaired,_=cv2.findContours(closed,cv2.RETR_LIST,cv2.CHAIN_APPROX_SIMPLE)
     candidates=[]
     minimum=max(20,min(image.size)*.025);maximum=min(image.size)*.22
-    for contour in contours:
+    for contour in (*contours,*repaired):
         x,y,w,h=cv2.boundingRect(contour)
         if minimum<w<maximum and minimum<h<maximum and .75<w/h<1.3 and cv2.contourArea(contour)>w*h*.75:
             candidates.append(dict(left=x,top=y,width=w,height=h))

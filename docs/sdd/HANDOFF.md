@@ -1,5 +1,15 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Android no PR #103 (31/12/2026)
+
+Na [execução 53019550202](https://github.com/guichafy/gunbound-recomp/actions/runs/53019550202/job/164169590729),
+o botão CAMERA ON estava visível no JEWEL da API 36. O contorno interrompido
+impediu o recorte para OCR. O observador também procura contornos com lacunas
+fechadas em 3×3, mantendo a leitura original e a exigência da legenda.
+A captura real reproduziu a falha e passou após o ajuste, inclusive com
+Tesseract. As 54 verificações Python das duas suítes de interface Android
+e o Ruff dos arquivos alterados passaram. A nova rodada nos emuladores cabe ao CI.
+
 ## LAN com protocolo 4 (31/12/2026)
 
 [Revisão](LAN_REVIEW_2026_12_31.md) na base `74659cdc`, Ghidra 12.2.
