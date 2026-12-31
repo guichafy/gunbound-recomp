@@ -41,6 +41,15 @@ func check_rules() -> void:
 	for id in [7, 8, 9]:
 		room.apply(id, ["ready", true])
 	check(room.can_start(), "Complete and ready teams can start")
+	for change in [["map", RoomState.Maps.DEFAULT], ["mode", "solo"], ["size", 3]]:
+		check(room.apply(1, change) and room.team(1).all(func(member): return not member.ready), "New %s clears Ready" % change[0])
+		for id in [7, 8, 9]:
+			room.apply(id, ["ready", true])
+		room.apply(1, change)
+		check(room.find(7).ready, "Same %s keeps Ready" % change[0])
+	room.apply(1, ["size", 2])
+	for id in [7, 8, 9]:
+		room.apply(id, ["ready", true])
 	check(room.apply(7, ["vehicle", 5]) and not room.can_start(), "A new mobile asks for a new Ready")
 	check(room.leave(8) and not room.leave(8), "Leaving frees the seat once")
 	for junk in [null, 3, [], ["ready"], ["ready", 1], ["team", 5], ["team", "a"], ["items", 3], [1, 2], ["size", 9], ["map", "nope"], ["zzz", 1]]:
@@ -83,6 +92,15 @@ func check_network() -> void:
 	check(await pump(func(): return guest.joined), "Guest enters")
 	check(guest.state.pack() == admin.state.pack() and guest.me().name == "Bia" and guest.me().team == 1, "Both see the same room")
 	guest.request("title", "Minha")
+	var starts: Array = []
+	var state := admin.state
+	admin.changed.connect(func(): starts.append(state.can_start()))
+	guest.request("ready", true)
+	admin.request("mode", "solo")
+	# Reliable delivery puts the vehicle change after the old Ready.
+	guest.request("vehicle", 2)
+	check(await pump(func(): return guest.me().vehicle == 2 and guest.state.mode == "solo"), "Updated room reaches the guest")
+	check(not starts.has(true), "Ready sent before a mode change cannot start the new game")
 	guest.request("ready", true)
 	check(await pump(func(): return admin.state.can_start()), "Ready arrives")
 	check(admin.state.title == "Sala do teste", "Guest title request is refused")

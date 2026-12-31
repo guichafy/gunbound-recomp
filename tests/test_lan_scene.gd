@@ -220,6 +220,15 @@ func check_battle_as_guest() -> void:
 		scene.move_left.set_pressed_no_signal(true)
 		return absf(scene.model.actors[1].pos.x - before) > 5.0, 8.0), "The guest walks through the Administrator")
 	var matches: int = scene.profile.matches
+	# The guest alone thinks it won, and loses the Administrator before repair.
+	scene.model.actors[0].hp = 0
+	check(await wait(func():
+		if scene.lan.battle.repairs > 0:
+			return true
+		other.match.advance(scene.get_process_delta_time())
+		return false), "Premature result requests a repair")
+	scene.show_result()
+	check(scene.overlays.kind != "result", "Unconfirmed result stays hidden")
 	admin.close()
 	check(await wait(func(): return scene.screen == "lobby") and scene.overlays.kind == "lan", "Administrator gone: the match ends with a reason")
 	check(scene.profile.matches == matches and scene.lan.battle == null, "No XP for an interrupted match")

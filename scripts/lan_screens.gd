@@ -15,6 +15,7 @@ const REASONS := {
 	"version": "A sala usa outra versão do jogo.\nTodos precisam da mesma versão.",
 	"playing": "A partida dessa sala já começou.",
 	"closed": "A sala foi fechada.",
+	"sync": "Não foi possível sincronizar a partida.",
 	"port": "Não foi possível abrir a sala neste computador.",
 	"search": "Nenhuma sala respondeu nesse endereço.",
 	"address": "Digite um endereço como 192.168.0.10.",
@@ -48,6 +49,10 @@ func poll(delta: float) -> void:
 			leave_room()
 	if room != null:
 		room.poll(delta)
+	if battle != null and battle.sync_failed:
+		game.get_ref().show_lobby()
+		show_reason("sync")
+		return
 	if battle != null:
 		_show_waiting()
 	if browser != null:
@@ -216,7 +221,7 @@ func _on_room_closed(reason: String) -> void:
 	room = null
 	var host = game.get_ref()
 	# A finished match keeps its result on screen; OK then returns to the lobby.
-	if battle != null and host.model.phase == host.Match.PHASE_FINISHED:
+	if battle != null and battle.finished():
 		return
 	if host.menu is RoomScreen or battle != null:
 		host.show_lobby()
@@ -258,7 +263,8 @@ func _on_started(next: Dictionary) -> void:
 	var host = game.get_ref()
 	var config := LanMatch.resolve(next)
 	if config.is_empty() or not next.pilots.any(func(pilot): return pilot.id == room.my_id()):
-		_on_room_closed("closed")
+		host.show_lobby()
+		show_reason("sync")
 		return
 	plan = next
 	_gone.clear()

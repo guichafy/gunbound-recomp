@@ -109,8 +109,11 @@ func can_start() -> bool:
 func set_playing(value: bool) -> void:
 	playing = value
 	if not playing:
-		for member in members:
-			member.ready = false
+		_clear_ready()
+
+func _clear_ready() -> void:
+	for member in members:
+		member.ready = false
 
 ## One request from `id`. Returns whether the room changed.
 func apply(id: int, action) -> bool:
@@ -142,7 +145,12 @@ func apply(id: int, action) -> bool:
 	member.ready = false
 	return true
 
+## The shared choices a guest confirms with Ready.
+func rules() -> Array:
+	return [map, mode, size]
+
 func _administer(key: String, value) -> bool:
+	var previous := rules()
 	match key:
 		"title":
 			title = clean_text(value, TITLE_LIMIT, title)
@@ -160,6 +168,8 @@ func _administer(key: String, value) -> bool:
 			size = value
 		_:
 			return false
+	if previous != rules():
+		_clear_ready()
 	return true
 
 func pack() -> Dictionary:

@@ -7,12 +7,12 @@ TestClient for **GunBound Thor's Hammer**) and
 The goal is to preserve the original game, bring it to multiple platforms, and build new
 features on that foundation.
 
-The current implementation covers the client: **offline 1v1 training against the CPU on
-macOS**, across 22 classic map sides (11 native worlds), with all 16 mobiles, items, weather, the classic lobby, room,
-and Avatar Shop.
+Play **offline 1v1 training against the CPU** or **LAN matches from 1v1 to 4v4**
+on macOS and Windows. The game includes 22 classic map sides across 11 worlds,
+16 mobiles, items, weather, the classic lobby, room and Avatar Shop.
 
 > **GunBound** is a third-party trademark. This is a study prototype with code published on GitHub.
-> No application releases have been published in this repository; macOS builds are local and not notarized.
+> See [Desktop CI and releases](#desktop-ci-and-releases) for package checks and signing.
 > The port still includes documented adaptations and does not claim full parity with the original client.
 
 <img src="docs/readme/shot.gif" width="720" alt="Bigfoot fires its four-bomb T1 at Mage on Miramo Town while wearing an original avatar">
@@ -42,7 +42,8 @@ with its own profile. See [Local accounts](docs/sdd/LOCAL_LOGIN.md).
    Administrator and picks the title, map, mode and size (1vs1 to 4vs4).
 3. The others see the room in the lobby, choose it and press **Join**. If it does
    not appear, use **Go To** with the address shown in the room.
-4. Each guest presses **Ready**. The Administrator starts when both teams are full.
+4. Each guest presses **Ready**. Changing the map, mode or team size clears everyone's
+   confirmation. The Administrator starts when both teams are full and ready.
 
 Allow local network access if the system or firewall asks. Details:
 [LAN multiplayer](docs/sdd/LAN_MULTIPLAYER.md) (Portuguese).
@@ -52,7 +53,7 @@ Allow local network access if the system or firewall asks. Details:
 1. **Fidelity.** Reproduce the **proven** behavior of the original client and server rather
    than reinventing the game.
 2. **Cross-platform support.** Use the same foundation for macOS, Windows, Linux, Android,
-   and iOS. Only macOS is currently exported and validated.
+   and iOS. LAN play currently targets macOS and Windows.
 3. **Extensions.** Add new features on top of the faithful port, explicitly identified as
    extensions and without altering the original behavior.
 
@@ -82,8 +83,8 @@ The full methodology is in [docs/PORTE.md](docs/PORTE.md).
 | | |
 |---|---|
 | Source version | **0.20.5** (single source of truth: `application/config/version` in `project.godot`) |
-| Playable flow | Local desktop login → Lobby → 1v1 room → 5-second transition showing the map and spawns → match on the selected classic map → the client's WIN/LOSE window, with OK returning to the room; shop and local profile |
-| Validation | Results, dates, and limits for each change are recorded in [HANDOFF](docs/sdd/HANDOFF.md). The full harness includes Godot suites, Python tests, and 29 matches; `--quick` skips the long match suites. Earlier results do not validate later changes |
+| Playable flow | Local desktop login → Lobby → training or LAN room → 5-second transition showing the map and spawns → match on the selected classic map → the client's WIN/LOSE window, with OK returning to the room; shop and local profile |
+| Validation | Results, dates, and limits for each change are recorded in [HANDOFF](docs/sdd/HANDOFF.md). The full harness includes Godot suites, Python tests, and 103 matches. Earlier results do not validate later changes |
 | Exported application | Local build at `builds/Gunbound Recomp.app`, excluded from Git. The exported 0.20.5 build does not include all subsequent `main` changes; re-export and verify its signature as described in [Development](docs/DESENVOLVIMENTO.md) |
 
 ## TODOs
@@ -165,10 +166,9 @@ Porting plans: [BATTLE_MOBILE_FAMILY_PLANS](docs/sdd/BATTLE_MOBILE_FAMILY_PLANS.
 ### Roadmap
 
 1. Desktop adjustments after feedback: balance, CPU behavior, controls, and presentation.
-2. Windows and Linux builds. The engine also keeps Android and iOS exports possible.
-3. Server rewrite (jglim/gunbound-server) and multiplayer: authority, synchronization,
-   rooms, reconnection, and security.
-4. Ranking (removed from offline training), 2v2, and other match formats.
+2. Linux builds and LAN testing on physical macOS and Windows computers with firewalls enabled.
+3. Dedicated server rewrite (jglim/gunbound-server), online multiplayer, reconnection and security.
+4. Ranking and additional match formats.
 5. Mobile: touch interface, Android, iOS, and shared progress.
 6. Accounts, campaign, and distribution.
 7. Visual modernization of mobiles and avatars.
@@ -187,8 +187,7 @@ Native Windows execution is verified by the hosted pipeline; local validation wa
 
 Requirements: Git, Godot **4.7.2**, and Python 3 for tooling and validation scripts.
 The commands below use the macOS installation at `/Applications/Godot.app`; adjust the
-executable path if Godot is installed elsewhere. Windows, Linux, Android, and iOS builds
-have not yet been validated.
+executable path if Godot is installed elsewhere.
 
 ```bash
 git clone https://github.com/guichafy/gunbound-recomp.git

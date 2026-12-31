@@ -2826,3 +2826,11 @@ Emenda a ADR-179: em rede a perda de foco avisa e não pausa.
 Rejeitados: enviar posições a cada quadro, porque exigiria outro caminho para
 terreno, tiros e efeitos; e aplicar o comando do convidado antes da confirmação,
 porque desfazer um tiro seria visível. [Detalhes](LAN_MULTIPLAYER.md).
+
+## Emenda às ADR-181 e ADR-182 — Confirmação na LAN (31/12/2026)
+
+REQ-LAN-1, 3, 4 e 6. O Ready confirma as regras vistas pelo convidado.
+O Administrador confirma também o passo em que a partida termina. Uma
+divergência local não pode conceder XP ou gold antes da correção, pois a
+gravação do perfil persiste mesmo que a partida volte ao turno anterior.
+O [protocolo 3](LAN_MULTIPLAYER.md) separa essas regras das salas anteriores.

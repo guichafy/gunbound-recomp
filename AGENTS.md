@@ -47,10 +47,13 @@ nova do jogo precisa de versão em `assets/hd/beta/art.json` ou de motivo em
 `tests/test_new_graphics_assets.py`. Leia
 [DESIGN_SYSTEM](docs/sdd/DESIGN_SYSTEM.md) e ADR-170 a ADR-176.
 
-## Estado atual do treino offline
+## Treino offline e rede local
 
-A sala mantém um jogador e uma CPU. O modelo aceita dois controles locais
-para testes. O loading e a batalha usam a mesma configuração de partida.
+O treino mantém um jogador e uma CPU. O modelo aceita dois controles locais
+para testes. Na [rede local](docs/sdd/LAN_MULTIPLAYER.md),
+dois times completos de 1 a 4 pessoas jogam em macOS ou Windows. O loading e a
+batalha usam a mesma configuração. A tela usa `model.seat` para o piloto local.
+Ao mudar mensagens ou regras da partida, atualize `PROTOCOL` em `scripts/net/lan_ports.gd`.
 Consulte [participantes e comandos](docs/sdd/PARTICIPANTS_77.md) e
 [mídia e CI](docs/sdd/MEDIA_CI_76_78.md) antes de usar caminhos ou números
 de testes de entregas antigas. Rede, autenticação e publicação dependem
@@ -82,8 +85,8 @@ TestClient do cliente Thor's Hammer) e
 [jglim/gunbound-server](https://github.com/jglim/gunbound-server) (emulador do
 servidor). A meta é manter o comportamento original e, sobre essa base, dar
 suporte multiplataforma (macOS, Windows, Linux, Android e iOS) e permitir novas
-funcionalidades. A etapa atual cobre o cliente em treino offline 1×1; servidor,
-rede e multiplayer seguem no roadmap e só entram com pedido do usuário.
+funcionalidades. O cliente oferece treino offline 1×1 e multiplayer em LAN.
+Servidor dedicado e jogo pela internet dependem de pedido explícito do usuário.
 Extensões e modernizações são declaradas como tais, nunca misturadas ao porte fiel.
 
 ## Escopo de fontes — ADR-132
@@ -151,14 +154,14 @@ Protótipo 0.20.5 em Godot 4.7.2 + GDScript (versão única em
 `application/config/version` do `project.godot`), identidade "Gunbound Recomp"
 (app/ZIP/bundle renomeados; documentos históricos citam o nome anterior
 "Brisa de Aço"). Escopo:
-desktop macOS, treino offline 1×1 contra CPU. O elenco jogável é o dos 16
+treino offline 1×1 contra CPU e rede local de 1×1 a 4×4. O elenco jogável é o dos 16
 mobiles do cliente (REQ-45, ADR-083): IDs 1 Mage, 2 Bigfoot e 3 Nak preservados;
 4–16 são Armor, Trico, Boomer, Raon, Lightning, JD, ASate, Ice, Turtle, Grub,
 Dragon, Knight e Aduka, com arte original. Bigfoot e Mage usam a arte original conforme a restauração 0.20.3;
 derivados HD anteriores preservados em disco. Escaravelho foi removido por solicitação do usuário.
 O perfil recomeçou na pasta `app_userdata/Gunbound Recomp`, sem migração.
-Ranking foi explicitamente retirado. Rede, contas, multiplayer e mobile estão
-no roadmap; não os implemente sem uma nova solicitação. A engine deve preservar
+Ranking foi explicitamente retirado. Extensões de rede, contas, multiplayer
+e mobile dependem de uma nova solicitação. A engine deve preservar
 a possibilidade de exportar para macOS, Windows, Linux, Android e iOS.
 O usuário quer aprender com o resultado e validar um protótipo funcional.
 
