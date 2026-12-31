@@ -1,5 +1,15 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Áudio de test_comfort no PR #103 (31/12/2026)
+
+No [grupo 0 do macOS](https://github.com/guichafy/gunbound-recomp/actions/runs/53034593501/job/164219454741),
+as 58 verificações passaram, mas o Godot encerrou com um recurso em uso.
+Em um lobby mínimo no Linux com Godot 4.7.2 e WAV silencioso, as três aberturas
+iniciaram áudio que ainda existia no fechamento e já não aparecia no player.
+O teste agora silencia o som antes de entrar na árvore. A mesma sonda passou
+de três falhas para zero em sete verificações, sem aviso de vazamento.
+A suíte completa no macOS ficou para o CI.
+
 ## Previsão JEWEL no PR #103 (31/12/2026)
 
 O [grupo 0 do Windows](https://github.com/guichafy/gunbound-recomp/actions/runs/53022785165/job/164180327928)
