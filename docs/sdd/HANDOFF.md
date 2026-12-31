@@ -1,5 +1,19 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Previsão JEWEL no PR #103 (31/12/2026)
+
+O [grupo 0 do Windows](https://github.com/guichafy/gunbound-recomp/actions/runs/53022785165/job/164180327928)
+detectou diferença entre pilotos reais e previstos em `test_jewel_integration`.
+Reprodução com Mage T1 no Linux encontrou só `jewel_shot_ticks` diferente
+(7500 no disparo e 0 na previsão). A cópia passa a guardar o relógio do turno.
+Ao armar a previsão, o modelo registra o mesmo custo do disparo real para o
+piloto simulado, incluindo o tempo fixo da CPU. O protocolo 4 continua igual.
+
+Godot 4.7.2 em projeto mínimo isolado, 273 verificações sem falhas.
+`test_jewel_match` 23, `test_classic_flight_parity` 78, `test_turn_actions` 12,
+seleção curta de LAN 143 e sondas de Mage T1 e CPU JEWEL 4 e 13.
+A comparação completa das 48 armas ficou para o CI, sem alterar a asserção.
+
 ## Android no PR #103 (31/12/2026)
 
 Na [execução 53019550202](https://github.com/guichafy/gunbound-recomp/actions/runs/53019550202/job/164169590729),

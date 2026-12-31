@@ -6,7 +6,7 @@ extends RefCounted
 
 const FLIGHT_FIELDS := [
 	"terrain", "actors", "teams", "controllers", "total_turns", "mode", "jewel_state", "wind", "weather",
-	"shot_actor", "shot_weapon", "projectiles", "phase",
+	"active", "turn_time", "shot_actor", "shot_weapon", "shot_elapsed", "projectiles", "phase",
 	"flight_elapsed", "events", "resolve_wait", "shot_gold", "mines", "volleys", "battle_effects", "satellites", "spark_tick"
 ]
 
@@ -17,6 +17,7 @@ static func capture(source):
 	sim.controllers = source.controllers.duplicate()
 	sim.teams = source.teams.duplicate()
 	sim.total_turns = source.total_turns
+	sim.turn_time = source.turn_time
 	sim.mode=source.mode
 	sim.jewel_state=source.jewel_state.duplicate(true)
 	sim.map_id=source.map_id
@@ -34,8 +35,8 @@ static func capture(source):
 
 static func arm(sim, shot_actor: int, shot_weapon: int, shells: Array) -> void:
 	sim.shot_gold = {}
-	sim.shot_actor = shot_actor
-	sim.shot_weapon = shot_weapon
+	sim.active = shot_actor
+	sim.record_shot(shot_weapon)
 	sim.projectiles = shells
 	sim.volleys = sim.second_volley(shells)
 	sim.phase = sim.PHASE_FLIGHT
