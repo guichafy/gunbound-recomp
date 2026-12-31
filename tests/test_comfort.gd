@@ -32,9 +32,11 @@ func button(node: Node, text: String) -> BaseButton:
 func open_game() -> Node:
 	var scene = load("res://scenes/main.tscn").instantiate()
 	scene.profile = Profile.new(PROFILE)
+	# Muting after _ready hides the lobby playback before close_game can track it.
+	scene.sound = load("res://scripts/sound.gd").new()
+	scene.sound.muted = true
 	root.add_child(scene)
 	scene.set_process(false)
-	scene.sound.muted = true
 	scene.opening = 0
 	return scene
 
