@@ -8,6 +8,7 @@ func run() -> void:
 		for key in hd.pieces:
 			var first: Dictionary = hd.piece(key,0)
 			check(not first.is_empty() and first.source.has_area(), "Valid HD source "+key)
+			check(first.native.get_center().is_equal_approx(hd.rectangle(hd.pieces[key].native_rect).get_center()), "HD piece stays over its native window "+key)
 			check(first.source.size.x >= first.native.size.x*4 and first.source.size.y >= first.native.size.y*4, "At least4x native pixel density "+key)
 			var registered := true
 			for frame in range(22):

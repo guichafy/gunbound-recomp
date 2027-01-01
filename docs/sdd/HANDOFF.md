@@ -1,5 +1,30 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Encaixe do piloto (01/01/2027)
+
+[ADR-185](DECISIONS.md). O piloto ficava 5 px acima e à frente do lugar do
+cliente em 14 mobiles, 1 px acima no Nak e 5 px acima no Aduka. Na destruição,
+15 mobiles ainda o desenhavam, com pontos inválidos. Cabeças e bandeiras HD
+ficavam em média 1,3 px abaixo das nativas, com casos de 4 a 7 px. Agora a
+média fica abaixo de 0,4 px por eixo. O assento dos corpos novos já seguia o nativo.
+
+Orbiting Moon ficava parada nos novos gráficos. As duas esferas agora giram
+pela trilha do cliente, a menos de 1 px do centro nativo nos 44 passos medidos.
+O OpenCV 5.1 regravaria outras 538 trilhas de `motion.json` com valores
+diferentes. Por isso, só as da lua entraram no arquivo.
+
+`test_roster` falhava na segunda execução porque deixava
+`roster-test-profile-options.json` em `.tools`. Agora apaga perfil e opções no
+início e no fim.
+
+Godot 4.7.2 no Linux, um processo por vez. `test_avatar_mount` compara a montagem
+com os campos originais (207 falhas antes, 248 verificações agora). Passaram
+também `test_xfs_hd_migration` 2886, `test_new_graphics` 1957,
+`test_mobiles_hd_beta` 980 e as suítes de avatar, loja, sala e mobiles.
+Capturas com renderizador por software. `test_aduka_assets` e
+`test_lightning_assets` não rodaram por falta do XFS e do PE em `.tools`.
+Bateria completa e pacotes ficam para o CI, e falta o aceite visual do usuário.
+
 ## Escala do Nak (01/01/2027)
 
 [ADR-184](DECISIONS.md). O Nak era o único dos 16 mobiles ampliado, 1,18× nos

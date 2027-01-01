@@ -27,10 +27,6 @@ const SEQUENCES := {
 # emotion1: the bubble-gum bubble of the idle Nak, every BUBBLE_PERIOD seconds.
 const BUBBLE := [301, 320, 20.0]
 const BUBBLE_PERIOD := 6.0
-# The fork's Nak RiderPivot.json is the raw client rider point (hotspot + frame
-# fields). For Bigfoot and Mage the fork's values sit (+7, +5) and (+2, +4) px
-# from that raw point to fit its avatar registration; Nak takes the mean.
-const RIDER_ADJUST := Vector2(5, 4)
 const SHOT_FPS := 20.0
 const LEGACY := "res://assets/openbound/nak"
 const FOLDER := "res://assets/classic/mobiles/nak"
@@ -135,7 +131,7 @@ func _set_sheet_texture(name: String, art: CanvasTexture) -> void:
 	_sheet_list(name)[_sheet_slot(name)] = art
 
 func rider_offset(frame: int) -> Vector2:
-	return super.rider_offset(frame) + RIDER_ADJUST
+	return super.rider_offset(frame) + RIDER_ORIGIN
 
 func frame_index(pose: String, age: float, weapon: int, low_health: bool) -> int:
 	if pose == "ice":

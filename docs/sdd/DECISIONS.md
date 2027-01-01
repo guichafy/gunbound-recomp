@@ -1,5 +1,26 @@
 # Registro de decisões
 
+## ADR-185 — Piloto no encaixe do cliente (01/01/2027)
+
+REQ-19/20/39/45 e REQ-HD-BETA. Quatro defeitos de apresentação, sem mudança
+de regra, colisão ou imagem. A loja ganha só os dois últimos ajustes.
+
+| Comportamento | Fonte | Decisão |
+| --- | --- | --- |
+| Posição do piloto | No PE fixado, `45b7d6..45b7f0` soma só o hotspot da peça, o ponto do piloto no quadro e o hotspot do mobile | As peças de `AvatarArt` guardam (−5,−5) próprio. `MobileSprite.RIDER_ORIGIN` (5,5) o desfaz na montagem. Substitui o (5,4) do Nak. |
+| Piloto na destruição | `4c34aa` pula AvataTexture no estado EPA 14, dentro do laço geral dos atores | `rider_visible` vale para os 16 mobiles, não só para o Lightning. Os pontos desses quadros são inválidos. |
+| Peças HD do avatar | Comparação da silhueta com a nativa | Centralizar cada peça na janela nativa. Antes, a diferença de proporção a puxava para a origem do corpo. |
+| Órbita de Orbiting Moon | Centro de cada esfera, quadro a quadro, em `mg00019` e `fg00019` | Desenhar as duas esferas separadas, cada uma na própria trilha. Antes, a peça HD ficava parada e com 50% de opacidade. |
+
+No Aduka, `rider_adjust` passa de (8,0) para (3,0). O piloto continua no eixo
+do mobile, como o usuário pediu na ADR-123, e desce os mesmos 5 px dos outros.
+Esse ajuste segue como adaptação. A figura Random conserva o registro próprio.
+
+Orbiting Moon é a única peça com dois corpos soltos, e uma transformação só
+não descreve a órbita. `motion.json` passa a ter `orbits`, com o recorte de
+cada esfera na folha HD, e uma trilha por esfera, medida nos 22 quadros do
+cliente. O tamanho das esferas segue a escala da peça. A imagem não muda.
+
 ## ADR-184 — Nak na escala comum dos mobiles (01/01/2027)
 
 REQ-43 e REQ-HD-BETA. `nak_sprite.gd` usava a largura opaca do idle (51)

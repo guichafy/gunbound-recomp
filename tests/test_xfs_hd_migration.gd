@@ -39,6 +39,9 @@ func run() -> void:
 		var entry: Dictionary=art.xfs_hd.layers[key]
 		var data: Dictionary=art.xfs_hd.piece(entry.key,int(entry.layer))
 		check(not data.is_empty() and data.target.has_area() and data.source.has_area(),"Registered wearable/effect loads at real resolution: "+key)
+		if not data.is_empty() and not ["attachment","contour_glow","overlay_base","light_curve"].any(func(bound): return entry.has(bound)):
+			var native: Rect2=art.xfs_hd.rectangle(entry.native_rect)
+			check(data.target.get_center().is_equal_approx(native.get_center()),"HD piece stays over its native window: "+key)
 	var real_items:=0
 	var real_layers:=0
 	for candidate in catalog.entries.values():
@@ -51,7 +54,25 @@ func run() -> void:
 		var gear: Dictionary=catalog.defaults(gender)
 		gear[str(int(candidate.category))]=candidate.key
 		var equipped: Array=art.sample(gear,0.5).filter(func(piece): return int(piece.category)==int(candidate.category))
-		check(equipped.size()==candidate.layers.size() and equipped.all(func(piece): return piece.hd and piece.has("xfs_layer")),"Actual equipped renderer has no hidden native/legacy fallback: "+candidate.key)
+		var drawn_layers:={}
+		for part in equipped:drawn_layers[part.get("xfs_layer")]=true
+		check(drawn_layers.size()==candidate.layers.size() and equipped.all(func(piece): return piece.hd and piece.has("xfs_layer")),"Actual equipped renderer has no hidden native/legacy fallback: "+candidate.key)
+	# Orbiting Moon: two balls on their own paths, one full turn in 22 frames.
+	for key in ["xfs:0:2:19","xfs:1:2:19"]:
+		var gear: Dictionary=catalog.defaults(int(key.get_slice(":",1)))
+		gear["2"]=key
+		var moon:=func(source,age: float) -> Array: return source.sample(gear,age).filter(func(piece): return int(piece.category)==2)
+		for step in range(44):
+			var age:=(step+0.01)/10.0
+			var balls: Array=moon.call(art,age)
+			check(balls.size()==2,"Both balls are drawn: %s/%d"%[key,step])
+			if balls.size()!=2:break
+			var spans: Array=balls.map(func(ball): return ball.motion*ball.target)
+			var native: Rect2=moon.call(native_art,age)[0].target
+			check(spans[0].merge(spans[1]).get_center().distance_to(native.get_center())<1.0,"The balls follow the client orbit: %s/%d"%[key,step])
+			check(balls.all(func(ball): return ball.opacity==1.0),"The balls are solid as in the client")
+			if step==0:check(spans[0].position.y<spans[1].position.y,"The dark ball starts on top: "+key)
+			if step==11:check(spans[0].position.y>spans[1].position.y,"The balls swap places half a turn later: "+key)
 	check(real_items==550 and real_layers==629,"Coverage retains all 550 real avatars and 629 layers")
 	check(art.xfs_hd.portraits.size()==532,"All 532 remaining portraits are registered separately from the 18 previous ones")
 	var devil: Dictionary=art.xfs_hd.layers["xfs:0:0:71|layer:1"]

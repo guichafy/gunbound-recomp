@@ -54,3 +54,6 @@ antes/depois no mesmo relógio, piloto padrão e Great Devil. Comparação em
 na mesma pasta. Sala e amostras inspecionadas; orientação da ADR-122 mantida.
 Sem erro de script nos logs. Sem nova versão, app/PCK, commit ou push;
 aceite visual da centralização pendente.
+
+A [ADR-185](DECISIONS.md) corrigiu a origem comum das peças. O ajuste passou a
+(3,0), com o mesmo X centralizado e o piloto 5 px mais baixo.

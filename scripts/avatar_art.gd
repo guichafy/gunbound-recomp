@@ -58,7 +58,10 @@ func sample(equipment: Dictionary, age: float, staring: bool = false) -> Array:
 					var data: Dictionary=xfs_hd.piece(item.key,index)
 					var part: Dictionary={"category":category,"frame":0,"texture":data.paint,"source":data.source,"target":data.target,"hd":true,"effect":data.effect,"opacity":data.opacity,"xfs_layer":index,"motion":xfs_hd.motion(item.key,index,age)}
 					if data.has("mesh"):part.mesh=data.mesh
-					if data.draw_behind:
+					var bodies: Array=xfs_hd.orbit(data,item.key,index,age)
+					if not bodies.is_empty():
+						hd_group.append_array(bodies.map(func(body): return part.merged(body,true)))
+					elif data.draw_behind:
 						hd_group.push_front(part)
 					else:
 						hd_group.append(part)

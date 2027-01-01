@@ -1,5 +1,14 @@
 # Entregas e próximos trabalhos
 
+## Encaixe do piloto — REQ-19/20/39/45 e REQ-HD-BETA (01/01/2027)
+
+- [x] Comparar os 16 mobiles e as peças HD do avatar com a soma do cliente.
+- [x] Corrigir encaixe, destruição e registro das peças HD ([ADR-185](DECISIONS.md)).
+- [x] Conferir 14 combinações de pose por mobile nos dois modos gráficos.
+- [ ] Bateria completa no CI e aceite visual do usuário.
+- [x] Animar a órbita de Orbiting Moon nos novos gráficos.
+- [x] Isolar `test_roster`. A segunda execução no mesmo checkout falhava.
+
 ## Escala do Nak — REQ-43 e REQ-HD-BETA (01/01/2027)
 
 - [x] Medir os 16 mobiles contra o cliente nos dois modos gráficos. Só o Nak divergia.

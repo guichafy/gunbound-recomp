@@ -8,6 +8,9 @@ const SHOT_KEYS := ["S1", "S2", "SS"]
 # The original default rider (body + head) ships once, in the Bigfoot folder.
 const LEGACY_RIDER := "res://assets/openbound/bigfoot/"
 const EFFECT_FPS := 30.0
+# AvatarArt keeps its pieces 5 px up and left of the client origin. The client
+# adds only the piece, rider and mobile hotspots (45b7d6), so mounts undo it.
+const RIDER_ORIGIN := Vector2(5, 5)
 var original_art := false
 var native_animation := false
 var cell: Vector2
@@ -111,6 +114,11 @@ func frame_index(pose: String, age: float, weapon: int, low_health: bool) -> int
 func frame_rect(index: int) -> Rect2:
 	return Rect2(Vector2(index % COLUMNS, int(index / COLUMNS)) * cell * density, cell * density)
 
+## The client skips every avatar in EPA state 14, dead (4c34aa): the rider points
+## of those frames are not valid.
+static func rider_visible(pose: String) -> bool:
+	return pose != "destroyed"
+
 ## `request` is a SpritePose: position, width, facing and the animation state.
 func draw(view: Node2D, request) -> void:
 	if not original_art and hd_rig.draw(view, request):
@@ -129,6 +137,10 @@ func draw(view: Node2D, request) -> void:
 	var ground := 24.0 if width < 150.0 else width * 0.23
 	view.draw_set_transform(pos, rotation, Vector2(-facing, 1))
 	var rect := Rect2(Vector2(-pivot.x * amount, ground - contact_y * amount), cell * amount)
+	if not rider_visible(str(request.pose)):
+		view.draw_texture_rect_region(paint_texture,rect,frame_rect(frame),color)
+		view.draw_set_transform(Vector2.ZERO)
+		return
 	var rider := rider_offset(frame)
 	var origin := Vector2(0, ground - (contact_y - pivot.y) * amount)
 	if not avatar_context.is_empty():

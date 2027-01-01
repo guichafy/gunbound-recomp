@@ -63,7 +63,8 @@ const LOOKS := {
 	14: {"kind": "dragon", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/dragon", "rig": {}, "projectile": {}, "using": {}},
 	15: {"kind": "knight", "sprite": "res://scripts/classic_sprite.gd", "beta": "res://assets/hd/beta/mobiles/knight", "rig": {}, "projectile": {}, "using": {}},
 	# Room figures face inward by the rider; Aduka shoots in the opposite direction.
-	16: {"kind": "aduka", "sprite": "res://scripts/aduka_sprite.gd", "beta": "res://assets/hd/beta/mobiles/aduka", "native_animation": true, "room_facing": -1, "rider_adjust": Vector2(8,0), "rig": {}, "projectile": {}, "using": {}},
+	# rider_adjust keeps the rider on the hull axis as the user asked (ADR-123).
+	16: {"kind": "aduka", "sprite": "res://scripts/aduka_sprite.gd", "beta": "res://assets/hd/beta/mobiles/aduka", "native_animation": true, "room_facing": -1, "rider_adjust": Vector2(3,0), "rig": {}, "projectile": {}, "using": {}},
 }
 
 static func ids() -> Array:

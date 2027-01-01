@@ -544,7 +544,7 @@ cliente original (jglim/gunbound-launcher TestClient, baixado com autorização 
 LZHUF de 4 KB) e `scripts/import_nak_assets.py`. S2 `burrow` (vy ÷ 2, sobe 2×
 gravidade, explode no primeiro pixel livre) e SS `ghost` (só mobiles) ficam no
 laço comum do `match.gd`. `nak_sprite.gd` espelha o desenho (atira pela cauda),
-bolha `emotion1` no idle e RIDER_ADJUST (+5,+4). Sem HD ainda (usuário adiou a
+bolha `emotion1` no idle. Encaixe do piloto comum (ADR-185). Sem HD ainda (usuário adiou a
 geração): `HD_KINDS` do rig/projéteis só Bigfoot/Mage; miras Nak 1×. Dúvidas
 sobre o cliente original: perguntar ao usuário. Teste test_nak.gd; captura
 tests/capture_nak.gd (docs/nak). Seeds 91–93 de test_matches jogam com o Nak.
