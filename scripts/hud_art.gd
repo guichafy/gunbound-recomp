@@ -679,10 +679,11 @@ func draw_crosshair(view: CanvasItem, model, offset: Vector2, state: Dictionary)
 	var sectors := wedge_sectors(int(model.actors[model.seat].vehicle), int(state.weapon))
 	if sectors.is_empty():
 		blit(view, wedge, Rect2(Vector2.ZERO, original_size(wedge)), Rect2(-original_size(wedge) * 0.5, original_size(wedge)))
-	for sector: Vector3 in sectors:
+	for sector: Vector4 in sectors:
 		# The sheet points left and up; the corners sit just outside its ring.
 		var corners := PackedVector2Array([Vector2.ZERO, -44.0 * Vector2.from_angle(deg_to_rad(sector.x)), -44.0 * Vector2.from_angle(deg_to_rad(sector.y))])
-		var uv := PackedVector2Array([Vector2(0.5, 0.5), Vector2(0.5, 0.5) + corners[1] / original_size(wedge), Vector2(0.5, 0.5) + corners[2] / original_size(wedge)])
+		var turn := deg_to_rad(-sector.w)
+		var uv := PackedVector2Array([Vector2(0.5, 0.5), Vector2(0.5, 0.5) + corners[1].rotated(turn) / original_size(wedge), Vector2(0.5, 0.5) + corners[2].rotated(turn) / original_size(wedge)])
 		view.draw_colored_polygon(corners, Color(1, 1, 1, sector.z), uv, textures[wedge])
 	var direction: Vector2 = model.shot_velocity(model.seat, float(state.aim), 100.0, int(state.weapon)).normalized()
 	view.draw_set_transform(center + direction * POINTER_OFFSET, direction.angle() + PI * 0.5)
@@ -695,14 +696,18 @@ func draw_crosshair(view: CanvasItem, model, offset: Vector2, state: Dictionary)
 
 ## The Bigfoot and Nak sheets paint the whole arc in one green. The others that
 ## have an 80% part (Mobiles.true_aim) already show it at half the opacity.
-## Angles from, to and opacity of each sector; empty when the sheet is enough.
+## Angles from, to, opacity and turn of each sector; empty when the sheet is enough.
 static func wedge_sectors(vehicle: int, weapon: int) -> Array:
 	var limits := Mobiles.aim_limits(vehicle, weapon)
 	var zone := Mobiles.true_aim(vehicle, weapon)
+	if vehicle == 9:
+		# The JD sheets paint 10-40. Two turned copies: one gives the lower edge, the other the upper.
+		var middle := (limits.x + limits.y) * 0.5
+		return [Vector4(limits.x - 4, middle, 1.0, limits.x - 10), Vector4(middle, limits.y + 4, 1.0, limits.y - 40)]
 	if vehicle not in [2, 3] or zone == limits:
 		return []
 	# The sheets run a few degrees past the legal arc.
-	return [Vector3(limits.x - 4, zone.x, 0.5), Vector3(zone.x, zone.y, 1.0), Vector3(zone.y, limits.y + 4, 0.5)]
+	return [Vector4(limits.x - 4, zone.x, 0.5, 0), Vector4(zone.x, zone.y, 1.0, 0), Vector4(zone.y, limits.y + 4, 0.5, 0)]
 
 ## Crosshair.CalculateHUDAngle: angle of the real shot direction over the horizon.
 static func hud_angle(model, angle: float, weapon: int, index: int = 0) -> int:

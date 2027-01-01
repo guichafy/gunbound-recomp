@@ -47,6 +47,9 @@ faltavam no porte.
   sempre 100%.
 - A mira de Bigfoot e Nak em T1 e T2 mostrava um verde só. Agora a parte de 80%
   aparece com metade da opacidade, como nos outros mobiles.
+- As folhas do JD pintam de 10 a 40, mas o alcance é de 15 a 55. O HUD desenha a
+  mesma folha duas vezes, girada, e cobre o alcance nos dois modos gráficos. As
+  outras 45 folhas já batiam com o catálogo. Nenhuma imagem mudou.
 
 ## Diferenças declaradas
 
@@ -62,8 +65,6 @@ faltavam no porte.
   identificado o que o liga, e por isso ele não foi portado.
 - `45f840` tem um terceiro bônus, pelo sinal `bfd3` do atirador. Ele começa
   desligado e nenhum item em `4cc5c0` o liga. Também não foi portado.
-- A folha de mira do JD só desenha até cerca de 40°, mas o alcance vai de 15 a 55.
-  É um problema de arte anterior a esta mudança.
 - A CPU escolhe o tiro pela distância ao alvo. Ela sofre a redução de 80%, mas não
   procura a faixa clara.
 

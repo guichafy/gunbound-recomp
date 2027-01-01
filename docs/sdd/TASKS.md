@@ -5,10 +5,11 @@
 - [x] Executar no PE as funções de mira, itens, escudo, EMP, Vida e Bunge.
 - [x] Aplicar as quatro mudanças aprovadas ([ADR-186](DECISIONS.md), [regras](TURN_RULES.md)).
 - [x] Mostrar a faixa de 80% na mira de Bigfoot e Nak.
-- [ ] Bateria completa e partidas no CI.
+- [x] Bateria completa e 103 partidas por plataforma no CI do PR #110.
+- [x] Cobrir o alcance de 15 a 55 na mira do JD, nos dois modos gráficos.
 - [ ] Partida em rede com o protocolo 5 em computadores reais.
 - [ ] Identificar o sinal `5b818` do cliente, que soma 15% à explosão.
-- [ ] Decidir se a CPU deve preferir a faixa clara e corrigir a folha de mira do JD.
+- [ ] Decidir se a CPU deve preferir a faixa clara.
 
 ## Encaixe do piloto — REQ-19/20/39/45 e REQ-HD-BETA (01/01/2027)
 
