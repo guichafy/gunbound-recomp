@@ -234,6 +234,32 @@ class AndroidUISmokeTests(unittest.TestCase):
                 self.assertEqual(calls[dropped],calls[dropped+1])
                 self.assertEqual(len(calls),5)
 
+    def test_only_reads_repeat_when_the_transport_drops_after_the_answer(self):
+        spec=importlib.util.spec_from_file_location('android_ui_test',PATH)
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        import subprocess
+        from unittest import mock
+        reads=[('shell','getprop','ro.product.cpu.abi'),('exec-out','screencap','-p'),('shell','dumpsys','input_method'),
+               ('shell','pidof','app'),('logcat','-d','--pid=1')]
+        actions=[('shell','input','tap','1','1'),('shell','input','keyevent','KEYCODE_BACK'),('shell','am','start','-W','-n','app/.Main'),
+                 ('shell','am','force-stop','app'),('install','-r','a.apk'),('uninstall','app'),('logcat','-c')]
+        for code in (255,1):
+            for args in reads+actions:
+                calls=[]
+                def adb(command,**_):
+                    calls.append(tuple(command[3:]))
+                    if calls.count(args)==1 and calls[-1]==args:
+                        raise subprocess.CalledProcessError(code,command,output='x86_64')
+                    return 'x86_64'
+                with self.subTest(args=args,code=code),mock.patch.object(m.subprocess,'check_output',adb):
+                    device=m.Device.__new__(m.Device);device.adb='adb';device.serial='emulator-5554'
+                    if args in reads and code==255:
+                        self.assertEqual(device.run(*args),'x86_64')
+                        self.assertEqual(calls,[args,('wait-for-device',),args])
+                    else:
+                        with self.assertRaises(RuntimeError):device.run(*args)
+                        self.assertEqual(calls,[args])
+
     def test_camera_pan_reobserves_a_turn_reset_before_one_bounded_new_gesture(self):
         spec=importlib.util.spec_from_file_location('android_ui_test',PATH)
         m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)

@@ -22,7 +22,7 @@
 - [x] Silenciar o lobby antes de iniciar a cena em `test_comfort` e verificar as três aberturas em isolamento.
 - [x] Cancelar a carga do tiro ao sair da janela em rede (01/01/2027).
 - [x] Chamar a atenção fora da janela quando a sala pode começar e quando a partida abre.
-- [x] Repetir também a limpeza do arquivo de janela quando a conexão cai no smoke Android do PR #106.
+- [x] Repetir uma vez as leituras e a limpeza quando a conexão cai no smoke Android do PR #106.
 - [ ] Testar sala e batalha em macOS e Windows reais, com o firewall ligado.
 - [ ] Levar a rede local ao Android.
 
