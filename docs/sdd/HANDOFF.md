@@ -13,6 +13,17 @@ suítes, sem falhas, com 3.379 em `test_mobiles_hd_beta`. Passaram também os te
 Python de cobertura de arte e do manifesto. Bateria completa, partidas e pacotes
 ficam para o CI, e falta o aceite do usuário. O aplicativo exportado não foi refeito.
 
+O [primeiro CI do PR #113](https://github.com/guichafy/gunbound-recomp/actions/runs/53211503553)
+falhou só em `test_ci_smoke`, em macOS e Windows. Se a batalha abrisse com as folhas
+ainda em leitura, um redesenho durante a espera recolhia a mesma folha e o jogo podia
+fechar. `Game.take_battle_sheets` agora espera antes de mudar a tela. O teste novo
+reproduziu a queda antes da correção. Depois dela, nove suítes curtas passaram com
+5.588 verificações, com `test_ci_smoke` limitado a três núcleos como no CI.
+
+O [CI seguinte](https://github.com/guichafy/gunbound-recomp/actions/runs/53225615263)
+passou inteiro. Depois do rebase sobre a ADR-189, os 466 scripts compilam, oito suítes
+curtas passam com 5.619 verificações e o smoke passa no pacote exportado no Linux.
+
 Pendência: no Android, a sala ainda recria o sprite a cada troca.
 
 ## CPU por dificuldade e bônus de 15% (01/01/2027)
