@@ -1,5 +1,18 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Escala do Nak (01/01/2027)
+
+[ADR-184](DECISIONS.md). O Nak era o único dos 16 mobiles ampliado, 1,18× nos
+dois modos gráficos. O idle de 51×33 do cliente saía com 60×38,8 e agora sai
+com 51×33. A arte nova mede 49,8×33,5. Nenhuma imagem ou regra mudou.
+
+Godot 4.7.2 no Linux, um processo por vez e perfil isolado. Passaram 1600
+verificações em `test_mobiles_hd_beta` 980 (falhava só no Nak antes do ajuste),
+`test_nak` 68, `test_roster` 79, `test_avatar_mount` 24, `test_room_rider` 410
+e `test_original_mobiles` 39. Sala e batalha comparadas em capturas com
+renderizador por software. Bateria completa e pacotes ficam para o CI, e falta
+o aceite visual do usuário. O aplicativo exportado não foi refeito.
+
 ## Carga ao sair da janela na LAN — REQ-LAN-5 (01/01/2027)
 
 Auditoria da rotina agendada. Em rede, trocar de janela com o tiro carregando
