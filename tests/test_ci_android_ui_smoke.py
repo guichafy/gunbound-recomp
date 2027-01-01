@@ -430,6 +430,20 @@ class AndroidUISmokeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.text_target('text\nCREATE\n',r'CREATE')
 
+    def test_label_read_twice_at_the_same_place_is_one_target(self):
+        spec=importlib.util.spec_from_file_location('android_ui_test',PATH)
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        header='level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n'
+        # Real rows from run 53150774624: a tornado behind the only PAUSE button.
+        scenery='5\t1\t19\t1\t1\t3\t3685\t299\t106\t140\t64.641190\tpause\n'
+        label='5\t1\t19\t1\t1\t4\t3678\t357\t108\t27\t96.510521\tPAUSE\n'
+        for rows in (scenery+label,label+scenery):
+            target=m.text_target(header+rows,r'PAUSE|PAUSA')
+            self.assertEqual((target['left'],target['top'],target['width'],target['height']),(3678,357,108,27))
+        elsewhere=label.replace('\t3678\t357\t','\t3678\t2160\t')
+        with self.assertRaisesRegex(ValueError,'ambiguous'):
+            m.text_target(header+scenery+label+elsewhere,r'PAUSE|PAUSA')
+
     def test_native_pause_popup_requires_option_content_and_ok(self):
         import re
         spec=importlib.util.spec_from_file_location('android_ui_test',PATH)
