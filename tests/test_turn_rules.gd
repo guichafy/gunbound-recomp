@@ -23,6 +23,7 @@ func run() -> void:
 	test_network_state()
 	test_zones()
 	test_zone_art()
+	test_range_art()
 	test_zone_damage()
 	test_zone_prediction()
 	test_item_percent()
@@ -155,13 +156,43 @@ func test_zone_art() -> void:
 			for angle in range(int(limits.x) + 2, int(limits.y) - 1):
 				if mini(absi(angle - int(zone[0])), absi(angle - int(zone[1]))) < 2:
 					continue
-				var shown := image.get_pixelv(Vector2(41.5, 41.5) - 32.0 * Vector2.from_angle(deg_to_rad(angle))).a8
-				for sector in HudArt.wedge_sectors(id, weapon):
-					if angle >= sector.x and angle <= sector.y:
-						shown = int(shown * sector.z)
+				var shown := drawn(image, HudArt.wedge_sectors(id, weapon), angle)
 				if absi(shown - (100 if angle > int(zone[0]) and angle < int(zone[1]) else 50)) > 3:
 					wrong.append([angle, shown])
 			check(wrong.is_empty(), "The aim sheet of mobile %d weapon %d shows the zone %s; wrong at %s" % [id, weapon, zone, wrong])
+
+## The arc on screen is the legal aim of every shot, in both graphics modes.
+func test_range_art() -> void:
+	var hud = HudArt.new()
+	for folder in ["res://assets/openbound/hud/%s.png", "res://assets/hd/beta/art/openbound/hud/%s.webp"]:
+		for id in Mobiles.PLAYABLE:
+			var model = arena(id)
+			for weapon in 3:
+				# The new sheets are imported as images, the classic ones as textures.
+				var sheet = load(folder % hud.crosshair_name(model, 0, weapon).get_basename())
+				var image: Image = sheet if sheet is Image else sheet.get_image()
+				if image.is_compressed():
+					image.decompress()
+				var limits: Vector2 = Mobiles.aim_limits(id, weapon)
+				var wrong: Array = []
+				for angle in range(0, 91):
+					# One degree of raster at the ends, as in test_hud.
+					if mini(absi(angle - int(limits.x)), absi(angle - int(limits.y))) < 2:
+						continue
+					if (drawn(image, HudArt.wedge_sectors(id, weapon), angle) > 25) != (angle > limits.x and angle < limits.y):
+						wrong.append(angle)
+				check(wrong.is_empty(), "%s covers the legal aim %s; wrong at %s" % [folder % hud.crosshair_name(model, 0, weapon).get_basename(), limits, wrong])
+
+## Opacity that draw_crosshair shows at a local angle.
+func drawn(image: Image, sectors: Array, angle: float) -> int:
+	var opacity := 1.0 if sectors.is_empty() else 0.0
+	var turn := 0.0
+	for sector: Vector4 in sectors:
+		if angle >= sector.x and angle <= sector.y:
+			opacity = sector.z
+			turn = sector.w
+	var scale := image.get_width() / 83.0
+	return int(opacity * image.get_pixelv(scale * (Vector2(41.5, 41.5) - 32.0 * Vector2.from_angle(deg_to_rad(angle - turn)))).a8)
 
 ## The same shell inside and outside the zone. 80% enters before the other passes.
 func test_zone_damage() -> void:

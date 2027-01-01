@@ -1,5 +1,18 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Alcance da mira do JD (01/01/2027)
+
+REQ-TURN-3. As folhas de mira do JD pintam de 10 a 40, mas o tiro vai de 15 a 55.
+O jogador não via os últimos 15° e via 5° que não podia usar. `wedge_sectors`
+desenha a mesma folha duas vezes, girada, nos dois modos gráficos. Imagens, regras
+e protocolo iguais. As outras 45 folhas batem com o catálogo.
+
+Godot 4.7.2 no Linux, um processo por vez e perfil isolado. `test_turn_rules`
+compara agora a mira dos 16 mobiles com o alcance nos dois modos (6 falhas antes,
+todas no JD, e 507 verificações sem falha depois). Passaram também `test_hud` 533 e
+`test_new_graphics` 1957. Captura por software nos dois sentidos, com o ponteiro em
+15 e 55. Bateria completa e pacotes ficam para o CI.
+
 ## Dano, escudo, vida e itens por rodada (01/01/2027)
 
 REQ-TURN-1 a 4 e [ADR-186](DECISIONS.md). O usuário aprovou quatro mudanças para
@@ -19,9 +32,12 @@ isolado.
 
 Valores esperados de testes antigos mudaram de propósito, com prova no cliente.
 
-Pendências: bateria completa, partidas e pacotes no CI, partida em rede com o
-protocolo 5 em computadores reais, sinal `5b818` do cliente, folha de mira do JD e
-preferência da CPU pela faixa clara. O equilíbrio não foi medido em partidas.
+O CI do PR #110 passou em macOS e Windows, com 103 partidas e 98.883 verificações
+por plataforma, e no smoke Android.
+
+Pendências: partida em rede com o protocolo 5 em computadores reais, sinal `5b818`
+do cliente e preferência da CPU pela faixa clara. O equilíbrio não foi medido em
+partidas.
 
 ## Android no PR #105 (01/01/2027)
 

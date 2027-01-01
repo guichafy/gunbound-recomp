@@ -1442,7 +1442,7 @@ porcentagem da loja.
   o escudo máximo e nunca abaixo de zero. O EMP suspende quatro regenerações.
 - **REQ-TURN-2.** Nenhum mobile ganha vida por turno.
 - **REQ-TURN-3.** Fora da faixa clara da mira o tiro causa 80% do dano, também para
-  a CPU. A mira mostra as duas faixas.
+  a CPU. A mira mostra as duas faixas e todo o alcance permitido de cada tiro.
 - **REQ-TURN-4.** Power Up, Blood, Energy Up, Bunge Shot e o atributo Vida usam os
   valores do cliente, com as descrições corretas em português e inglês.
 - Aceite: `test_turn_rules` compara os 16 mobiles com valores obtidos do PE, e a
