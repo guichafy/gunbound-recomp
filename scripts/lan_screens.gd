@@ -29,6 +29,7 @@ var plan := {}
 var battle = null
 var direct := ""
 var direct_wait := 0.0
+var _startable := false
 var _gone: Array = []
 var _early: Array = []
 
@@ -194,6 +195,7 @@ func _follow_direct(delta: float) -> void:
 
 func _open(next) -> void:
 	room = next
+	_startable = false
 	room.changed.connect(_on_room_changed)
 	room.closed.connect(_on_room_closed)
 	room.started.connect(_on_started)
@@ -211,7 +213,13 @@ func _open(next) -> void:
 
 func _on_room_changed() -> void:
 	var host = game.get_ref()
-	if not in_room() or not plan.is_empty():
+	if not in_room():
+		return
+	var startable: bool = room.admin and room.state.can_start()
+	if startable and not _startable:
+		host.call_attention()
+	_startable = startable
+	if not plan.is_empty():
 		return
 	if host.menu is RoomScreen:
 		host.menu.show_room(room.state, room.my_id())
@@ -273,6 +281,7 @@ func _on_started(next: Dictionary) -> void:
 	if host.menu.popup_open():
 		host.menu.cancel_popup()
 	host.open_loading(config)
+	host.call_attention()
 
 func my_seat() -> int:
 	return 0 if plan.is_empty() else maxi(0, _ids().find(room.my_id()))

@@ -2841,6 +2841,9 @@ bytes. A assinatura por turno e o envio do estado inteiro corrigem uma divergên
 `Match.seat` diz qual piloto é o deste computador. Só a tela o lê.
 Emenda a ADR-179: em rede a perda de foco avisa e não pausa.
 Emenda de 01/01/2027, REQ-LAN-5: a perda de foco também cancela a carga sem atirar.
+Fora da janela, o sistema chama o jogador também na sala: o Administrador quando
+todos estão prontos e os demais quando a partida abre. É extensão do porte, sem
+som nem opção nova; o cliente não define esse aviso.
 Rejeitados: enviar posições a cada quadro, porque exigiria outro caminho para
 terreno, tiros e efeitos; e aplicar o comando do convidado antes da confirmação,
 porque desfazer um tiro seria visível. [Detalhes](LAN_MULTIPLAYER.md).

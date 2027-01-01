@@ -149,8 +149,12 @@ func check_battle() -> void:
 	var other := computer(guest)
 	guest.join("127.0.0.1", scene.lan.room.port, pilot("Bia"), scene.version())
 	await wait(func(): return guest.joined)
+	scene.focused = false
+	var calls: int = scene.attention_calls
 	guest.request("ready", true)
 	check(await wait(func(): return not scene.menu.start_button.disabled), "Start opens when everyone is ready")
+	check(scene.attention_calls == calls + 1, "The Administrator is called once when the room can start")
+	scene.focused = true
 	scene.menu.start_button.pressed.emit()
 	check(scene.screen == "loading" and scene.loading_view.find_children("SpawnName*", "", false, false).size() == 2, "Loading names every pilot")
 	# The guest is ready long before this computer.
@@ -217,8 +221,11 @@ func check_battle_as_guest() -> void:
 	await wait(func(): return scene.menu is RoomScreen)
 	scene.menu.ready_button.pressed.emit()
 	await wait(func(): return admin.state.can_start())
+	scene.focused = false
+	var calls: int = scene.attention_calls
 	admin.start(LanMatch.plan(admin.state, scene.room_rng, func(_equipment): return []))
-	await wait(skip_loading)
+	check(await wait(skip_loading) and scene.attention_calls == calls + 1, "The guest is called when the match opens")
+	scene.focused = true
 	check(await wait(func():
 		other.match.advance(scene.get_process_delta_time())
 		return in_battle()), "The guest plays too")

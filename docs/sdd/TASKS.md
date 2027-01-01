@@ -21,6 +21,7 @@
 - [x] Igualar o custo de retorno JEWEL na previsão e no tiro real para humanos e CPU no PR #103.
 - [x] Silenciar o lobby antes de iniciar a cena em `test_comfort` e verificar as três aberturas em isolamento.
 - [x] Cancelar a carga do tiro ao sair da janela em rede (01/01/2027).
+- [x] Chamar a atenção fora da janela quando a sala pode começar e quando a partida abre.
 - [ ] Testar sala e batalha em macOS e Windows reais, com o firewall ligado.
 - [ ] Levar a rede local ao Android.
 

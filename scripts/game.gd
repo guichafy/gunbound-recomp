@@ -129,6 +129,8 @@ var match_seed := -1
 var paused := false
 # Desktop focus and the window mode in use (ADR-179).
 var focused := true
+## Test API (test_lan_scene): times the player was called back to the window.
+var attention_calls := 0
 var window_fullscreen := true
 var elapsed := 0.0
 # CPU turn (REQ-32): worker-thread aim search, presentation wait, fire.
@@ -854,8 +856,8 @@ func consume_events() -> void:
 					# HUD.GrantTurn resets the strength bar; the marker keeps the last shot.
 					aim.power = 0.0
 				sound.play_turn(event.actor == model.seat)
-				if lan.battle != null and event.actor == model.seat and not focused:
-					get_window().request_attention()
+				if lan.battle != null and event.actor == model.seat:
+					call_attention()
 				if aim.weapon == Match.SPECIAL_WEAPON and not model.can_use_special(model.seat):
 					aim.weapon = 0
 			"fire":
@@ -1724,6 +1726,13 @@ func set_focused(value: bool) -> void:
 		return
 	if not value and screen == "match" and model.phase != Match.PHASE_FINISHED and not overlays.is_open():
 		overlays.show_focus_pause(self)
+
+## Network room and match: others wait while the player is in another window.
+func call_attention() -> void:
+	if focused:
+		return
+	attention_calls += 1
+	get_window().request_attention()
 
 ## The others keep playing, so a network match only warns (REQ-LAN-5).
 func show_focus_warning(away: bool) -> void:
