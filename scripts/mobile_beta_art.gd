@@ -5,9 +5,56 @@ extends RefCounted
 const DENSITY := 3.0
 const ATLAS := "CharacterSpritesheet.png"
 const LIGHT := "CharacterSpritesheetLight.png"
+const IDLE := "Idle.png"
+const IDLE_LIGHT := "IdleLight.png"
 
 static func load_sheet(root: String, kind: String, folder: String, meta: Dictionary, native: Texture2D) -> Texture2D:
 	return validated(root, read_catalog(root), kind, folder, meta, native)
+
+## Only the idle frames, for the screens that draw nothing else: a few percent of
+## the sheet (scripts/build_mobile_idle_hd.py). Empty when it disagrees.
+static func load_idle(root: String, kind: String, folder: String) -> Dictionary:
+	return validated_idle(root, read_catalog(root), kind, folder)
+
+static func validated_idle(root: String, catalog: Dictionary, kind: String, folder: String) -> Dictionary:
+	var entry = catalog.get("idle")
+	if not entry is Dictionary or not matches(catalog, kind, folder) or not entry.get("frames") is Array or entry.frames.is_empty():
+		return {}
+	var body := idle_sheet(root + "/" + IDLE, entry, catalog.get("sha256"))
+	return {"texture": body, "frames": PackedInt32Array(entry.frames)} if body != null else {}
+
+## Hull light of the same frames; only the Grub has any in the idle.
+static func load_idle_light(root: String, kind: String, folder: String) -> Texture2D:
+	var catalog := read_catalog(root)
+	var idle = catalog.get("idle")
+	if not idle is Dictionary or not idle.get("light") is Dictionary or not catalog.get("light") is Dictionary or not matches(catalog, kind, folder):
+		return null
+	return idle_sheet(root + "/" + IDLE_LIGHT, idle.light, catalog.light.get("sha256"))
+
+static func idle_sheet(path: String, entry: Dictionary, source_sha256: Variant) -> Texture2D:
+	if source_sha256 == null or entry.get("source_sha256") != source_sha256 or not ResourceLoader.exists(path):
+		return null
+	var sheet: Texture2D = load(path)
+	return sheet if sheet != null and entry.get("size") == [sheet.get_size().x, sheet.get_size().y] else null
+
+## Battle bodies take hundreds of milliseconds to read: the loading screen asks
+## for them on a worker. Each path must then go through fetch or release.
+static func request(root: String) -> Array:
+	var paths: Array = [root + "/" + ATLAS, root + "/" + LIGHT].filter(func(path): return ResourceLoader.exists(path))
+	for path in paths:
+		ResourceLoader.load_threaded_request(path)
+	return paths
+
+static func requested(path: String) -> bool:
+	return ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+
+static func fetch(path: String) -> Texture2D:
+	return ResourceLoader.load_threaded_get(path) if requested(path) else load(path)
+
+static func release(paths: Array) -> void:
+	for path in paths:
+		if requested(path):
+			ResourceLoader.load_threaded_get(path)
 
 ## A mobile may have new shots before its new body.
 static func has_body(root: String) -> bool:
@@ -33,7 +80,7 @@ static func validated_light(root: String, catalog: Dictionary, kind: String, fol
 	var size: Vector2 = load(native_path).get_size()
 	if entry.get("cell") != info.get("cell") or entry.get("source_size") != [size.x, size.y] or entry.get("size") != [size.x * DENSITY, size.y * DENSITY]:
 		return null
-	var light: Texture2D = load(path)
+	var light := fetch(path)
 	return light if light != null and light.get_size() == size * DENSITY else null
 
 ## Redesigned sheets are always reduced on screen, unlike the nearest native pixels.
@@ -123,5 +170,5 @@ static func validated(root: String, catalog: Dictionary, kind: String, folder: S
 	var path := root + "/" + ATLAS
 	if not ResourceLoader.exists(path):
 		return null
-	var sheet: Texture2D = load(path)
+	var sheet := fetch(path)
 	return sheet if sheet != null and sheet.get_size() == size * DENSITY else null

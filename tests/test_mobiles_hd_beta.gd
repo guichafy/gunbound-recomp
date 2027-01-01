@@ -19,6 +19,7 @@ func run() -> void:
 	check_options()
 	check_sprites()
 	check_lights()
+	check_idle()
 	check_shots()
 	check_catalog()
 	await check_scene()
@@ -102,6 +103,45 @@ func check_lights() -> void:
 	nak.set_beta(true)
 	var after: Dictionary = nak.hull_light_layer(pose)
 	check(after.target == before.target and after.transform == before.transform and after.source == Rect2(before.source.position * BetaArt.DENSITY, before.source.size * BetaArt.DENSITY), "The new light covers the same place")
+
+## The room and the loading draw only the idle, so they load only its frames.
+func check_idle() -> void:
+	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites(BETA_IDS)
+	for id in BETA_IDS:
+		var sprite = sprites[id]
+		var root_folder := str(Looks.look(id).beta)
+		var catalog := BetaArt.read_catalog(root_folder)
+		var texture: Texture2D = sprite.texture
+		var light = sprite.get("hull_light")
+		sprite.set_beta(true, true)
+		check(sprite.beta and sprite.texture.resource_path == root_folder + "/Idle.png" and sprite.density == BetaArt.DENSITY, "Mobile %d shows the idle strip" % id)
+		check(sprite.paint_texture.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS and sprite.texture.get_image().has_mipmaps(), "Mobile %d strip is reduced with mipmaps" % id)
+		var strip: Vector2 = sprite.texture.get_size()
+		check(strip.x * strip.y * 6 < float(catalog.size[0]) * float(catalog.size[1]), "Mobile %d strip is a fraction of the sheet" % id)
+		var cells := {}
+		for step in 140:
+			var frame: int = sprite.frame_index("idle", step / 20.0, 0, false)
+			cells[frame] = sprite.frame_rect(frame)
+			check(frame in Array(sprite.sheet_frames) and Rect2(Vector2.ZERO, strip).encloses(cells[frame]), "Mobile %d frame %d is in the strip" % [id, frame])
+		check(cells.values().all(func(rect): return cells.values().count(rect) == 1), "Mobile %d has one cell per idle frame" % id)
+		check(catalog.idle.source_sha256 == catalog.sha256 and FileAccess.get_sha256(root_folder + "/Idle.png") == catalog.idle.sha256, "Mobile %d strip comes from the sheet in use" % id)
+		if id == 13:
+			check(sprite.hull_light.diffuse_texture.resource_path == root_folder + "/IdleLight.png" and sprite.light_density == BetaArt.DENSITY, "The Grub strip brings its light")
+			check(catalog.idle.light.source_sha256 == catalog.light.sha256 and FileAccess.get_sha256(root_folder + "/IdleLight.png") == catalog.idle.light.sha256, "The Grub light strip comes from the light in use")
+		# One of each: common sprite, own sprite, strip off the first row, own light.
+		if id in [2, 3, 5, 13]:
+			sprite.set_beta(true)
+			check(sprite.texture.resource_path == root_folder + "/CharacterSpritesheet.png" and sprite.sheet_frames.is_empty(), "Mobile %d enters the battle with every pose" % id)
+			if id in LIGHT_IDS:
+				check(sprite.hull_light.diffuse_texture.resource_path == root_folder + "/" + BetaArt.LIGHT, "Mobile %d enters the battle with its light" % id)
+			sprite.set_beta(true, true)
+			check(sprite.texture.resource_path == root_folder + "/Idle.png", "Mobile %d goes back to the strip" % id)
+		sprite.set_beta(false)
+		check(sprite.texture == texture and sprite.get("hull_light") == light and sprite.sheet_frames.is_empty(), "Mobile %d returns from the strip to the same original" % id)
+		for change in [{"size": [1, 1]}, {"frames": []}, {"source_sha256": "other"}]:
+			var broken: Dictionary = catalog.duplicate(true)
+			broken.idle.merge(change, true)
+			check(BetaArt.validated_idle(root_folder, broken, Looks.look(id).kind, "res://assets/classic/mobiles/" + str(Looks.look(id).kind)).is_empty(), "Mobile %d refuses a strip with another %s" % [id, change.keys()[0]])
 
 func check_shots() -> void:
 	var sprites: Dictionary = load("res://scripts/game.gd").build_sprites(SHOT_IDS)
@@ -253,6 +293,13 @@ func bodies(scene) -> Array:
 	held.sort()
 	return held
 
+## Distinct files the bodies in use come from.
+func held_files(scene) -> Array:
+	var files := {}
+	for id in bodies(scene):
+		files[str(scene.sprites[id].texture.resource_path).get_file()] = true
+	return files.keys()
+
 func no_body(scene) -> bool:
 	return bodies(scene).is_empty()
 
@@ -270,6 +317,7 @@ func check_room(scene) -> void:
 	await process_frame
 	await process_frame
 	check(bodies(scene) == [5, 11], "Another pick loads its body and releases the previous one")
+	check(held_files(scene) == ["Idle.png"], "The room holds only the idle strips")
 	scene.sprites.erase(11)
 	check(scene.sprite_for(11).beta, "A sprite built later follows the option")
 	scene.select_cpu_vehicle(scene.RoomChoice.RANDOM)
@@ -277,9 +325,13 @@ func check_room(scene) -> void:
 	check(bodies(scene) == [11], "The Random card needs no body")
 	scene.select_cpu_vehicle(14)
 	scene.begin_loading()
-	check(scene.screen == "loading" and bodies(scene) == [11, 14], "The loading keeps both figures")
+	check(scene.screen == "loading" and bodies(scene) == [11, 14] and held_files(scene) == ["Idle.png"], "The loading keeps both figures")
+	var sheets: Array = [11, 14].map(func(id): return str(Looks.look(id).beta) + "/CharacterSpritesheet.png")
+	var pending := func(path): return ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+	check(sheets.all(pending), "The loading reads the battle bodies in the background")
 	scene.show_lobby()
 	check(no_body(scene), "The lobby releases the bodies")
+	check(not sheets.any(pending), "Leaving the loading drops the battle bodies")
 	scene.options.new_graphics = false
 	scene.apply_options()
 
@@ -318,7 +370,7 @@ func check_scene() -> void:
 	scene.cpu_vehicle = 14
 	scene.show_menu()
 	scene.start_match()
-	check(bodies(scene) == [2, 14], "The battle loads the bodies of its mobiles")
+	check(bodies(scene) == [2, 14] and held_files(scene) == ["CharacterSpritesheet.png"], "The battle loads the bodies of its mobiles")
 	check(not scene.sprite_for(2).beta_shots.is_empty(), "The battle loads the shots of its mobiles")
 	check(not scene.sprite_for(14).beta_shots.is_empty() and scene.weather_art.dragon_sparks.art != null, "The Dragon in the battle brings its sparks")
 	scene.options.new_graphics = false

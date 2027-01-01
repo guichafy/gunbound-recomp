@@ -1,5 +1,13 @@
 # Entregas e próximos trabalhos
 
+## Troca de mobile na sala — REQ-HD-BETA (01/01/2027)
+
+- [x] Medir a travada e separar leitura, envio à GPU e desenho.
+- [x] Usar só os quadros do idle na sala e no loading ([medidas](MOBILES_HD_BETA.md)).
+- [x] Ler os corpos da batalha em segundo plano durante o loading.
+- [ ] Bateria completa no CI e aceite do usuário.
+- [ ] Decidir se o Android deve manter mais sprites na memória para trocar sem pausa.
+
 ## Otimização do CI e estratégia de testes — Pacote A + B / ADR-187 (01/01/2027)
 
 - [x] Diagnosticar gargalos reais das execuções de CI dos PRs #110/#111 e registrar [CI_SPEEDUP_AB](CI_SPEEDUP_AB.md) e [ADR-187](DECISIONS.md).

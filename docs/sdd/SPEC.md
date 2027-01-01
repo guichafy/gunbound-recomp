@@ -1428,8 +1428,10 @@ para o jogo todo, não só para Dragon e Bigfoot.
 8. O cristal do JD usa a folha do Raon. Em partidas com JD e sem Raon, só essa folha
    nova é carregada.
 9. O corpo novo é carregado só para os mobiles que a tela desenha: os da
-   partida, os do loading e as duas figuras da sala. Nas outras telas nenhum
-   fica na memória de vídeo.
+   partida, os do loading e as figuras da sala. Nas outras telas nenhum
+   fica na memória de vídeo. Sala e loading carregam só os quadros do idle, e
+   trocar de mobile na sala não pode travar o jogo. A folha completa é lida
+   durante o loading (emenda de 01/01/2027).
 10. A luz do casco de Nak e Grub (`CharacterSpritesheetLight.png`) acompanha o corpo
    novo, na mesma grade e com a mesma soma. Sem ela, a luz original continua em uso.
 

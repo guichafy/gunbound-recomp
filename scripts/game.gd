@@ -43,6 +43,7 @@ const UIFactory = preload("res://scripts/ui.gd")
 const Sound = preload("res://scripts/sound.gd")
 const BattleArt = preload("res://scripts/battle_art.gd")
 const MobileLooks = preload("res://scripts/mobile_looks.gd")
+const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 const SpritePose = preload("res://scripts/sprite_pose.gd")
 const Maps = preload("res://scripts/maps.gd")
 const MatchConfig = preload("res://scripts/match_config.gd")
@@ -154,6 +155,8 @@ var weapon_buttons: Array[TextureButton] = []
 # Own turns until the SS returns (HUD ampliado).
 var ss_count: Label
 var queue_entries: Array = []
+# New battle bodies being read behind the loading screen.
+var battle_sheets: Array = []
 # One sprite per mobile, from the presentation catalog (ADR-081).
 var sprites := initial_sprites(OS.has_feature("android"))
 
@@ -514,8 +517,12 @@ func open_loading(config: Dictionary) -> void:
 		menu.refresh_map(context.map_id)
 	loading_elapsed = 0.0
 	screen = "loading"
-	# The Random card is known here: its body loads behind this screen.
+	# The Random card is known here. This screen still draws only the idle; the
+	# battle bodies load behind it.
 	apply_mobile_bodies()
+	if options.new_graphics:
+		for id in shown_mobiles():
+			battle_sheets.append_array(BetaArt.request(str(MobileLooks.look(id).beta)))
 	menu.present_loading()
 	loading_view = LoadingView.new()
 	menu.stage.add_child(loading_view)
@@ -1053,8 +1060,8 @@ func shown_mobiles() -> Array:
 	return []
 
 ## The optional redesign follows the saved choice (ADR-HD-BETA). Its sheets are
-## large: only the mobiles on screen hold the body, and only the ones in the
-## battle hold shots and explosions.
+## large: only the mobiles on screen hold the body, only the ones in the battle
+## hold every pose, shots and explosions; the other screens draw the idle strip.
 ## Everything the screens draw follows the same choice (ADR-170). The art objects
 ## keep their textures, so a change rebuilds them; a battle keeps what it opened
 ## with. Controls already on screen are rebuilt by refresh_art.
@@ -1100,7 +1107,6 @@ func apply_mobile_art() -> void:
 				sprites[id].set_beta_shots(enabled, ["crystal.png"])
 			else:
 				sprites[id].set_beta_shots(enabled and id in fighting)
-	const BetaArt = preload("res://scripts/mobile_beta_art.gd")
 	var kinds: Array = fighting.map(func(id): return MobileLooks.look(id).kind) if enabled else []
 	weather_art.dragon_sparks.set_art(BetaArt.load_sparks(MobileLooks.by_kind("dragon").beta) if "dragon" in kinds else null)
 	weather_art.lightning_beam_art.set_art(BetaArt.load_effects(MobileLooks.by_kind("lightning").beta).get("Lightning.png") if "lightning" in kinds else null)
@@ -1109,7 +1115,11 @@ func apply_mobile_bodies() -> void:
 	var shown: Array = shown_mobiles() if options != null and options.new_graphics else []
 	for id in sprites:
 		if sprites[id].has_method("set_beta"):
-			sprites[id].set_beta(id in shown)
+			sprites[id].set_beta(id in shown, screen != "match")
+	# The battle took its sheets above; a loading that was abandoned drops them.
+	if screen != "loading":
+		BetaArt.release(battle_sheets)
+		battle_sheets.clear()
 
 func apply_options() -> void:
 	apply_mobile_art()

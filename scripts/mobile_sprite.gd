@@ -22,6 +22,8 @@ var texture: Texture2D
 var paint_texture: CanvasTexture
 # Texels per native atlas pixel; only source rectangles use it (ADR-115).
 var density := 1.0
+# Native frame of each cell while the sheet holds only the idle; empty = all.
+var sheet_frames := PackedInt32Array()
 var rider_body: CanvasTexture
 var rider_head: CanvasTexture
 var rider_offsets: Array = []
@@ -112,6 +114,8 @@ func frame_index(pose: String, age: float, weapon: int, low_health: bool) -> int
 	return int(sequence[0]) + (step % count if sequence[3] else mini(step, count - 1))
 
 func frame_rect(index: int) -> Rect2:
+	if not sheet_frames.is_empty():
+		index = maxi(0, sheet_frames.find(index))
 	return Rect2(Vector2(index % COLUMNS, int(index / COLUMNS)) * cell * density, cell * density)
 
 ## The client skips every avatar in EPA state 14, dead (4c34aa): the rider points

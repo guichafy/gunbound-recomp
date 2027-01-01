@@ -143,5 +143,35 @@
     "source/bigfoot_lights.png": "61fe9b1711d48c5b352166307b5f237f0c08d59fce69018141cc9e711869eb17",
     "source/bigfoot_blast.png": "ad7099152e8715c3d5cabc443531e7c20581e92e8a5949aad9c7c1d87f2324ac",
     "source/bigfoot_blast_special.png": "f04b50acbd210c4c6dcd85e6072948f8643b030bd33dc548b7344cd7a3c0be47"
+  },
+  "idle": {
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "size": [
+      5160,
+      195
+    ],
+    "source_sha256": "beefe10f657e6e2173033ba24de6d3fec8e4ac79a5815db8d472f79c5415e4fa",
+    "sha256": "beb2cbdec3415d7a7481e9122c734ee7476be78a0a098b185864cfb6781eef7b"
   }
 }

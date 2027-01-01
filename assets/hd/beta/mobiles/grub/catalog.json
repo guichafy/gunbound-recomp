@@ -294,5 +294,43 @@
     ],
     "method": "native light enlarged on the native grid, cut by the stripes of the new body",
     "sha256": "d2ebd7c26900d50ab8408739c58e42e85dafd05b9d142522921254619b623266"
+  },
+  "idle": {
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "size": [
+      4560,
+      177
+    ],
+    "source_sha256": "bf13cbb8035bacda12d8c9fe18c9daaf7ec1bd9a9a870abb8d2224742cc7d043",
+    "sha256": "85cdbf8eb60978deb737d9f5fdbb9a3733669fa3b1fba4d1772cf917888935ea",
+    "light": {
+      "size": [
+        5460,
+        348
+      ],
+      "source_sha256": "d2ebd7c26900d50ab8408739c58e42e85dafd05b9d142522921254619b623266",
+      "sha256": "b26f52052d0ad5154d9890b4d675a60e0dc9e36a903a9afd7246d3285d911032"
+    }
   }
 }
