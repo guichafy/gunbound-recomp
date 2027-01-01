@@ -258,7 +258,7 @@ def keyboard_visible(dump: str) -> bool:
 
 
 class AdbDisconnected(RuntimeError):
-    """The emulator transport dropped; only read-only commands may repeat."""
+    """The emulator transport dropped; only repeatable commands may run again."""
 
 
 class Device:
@@ -286,6 +286,15 @@ class Device:
             # adb exits 255 without a message when the emulator transport drops.
             kind=AdbDisconnected if error.returncode==255 and not output.strip() else RuntimeError
             raise kind(f'adb {self.serial} failed ({error.returncode}):\n{output[-4000:]}') from None
+
+    def run_repeatable(self,*args):
+        """One repeat after a dropped transport. Never for input: only for
+        commands whose second run leaves the same result."""
+        try:
+            return self.run(*args)
+        except AdbDisconnected:
+            self.run('wait-for-device')
+            return self.run(*args)
 
     def install(self, apk: Path) -> None:
         api = self.run('shell', 'getprop', 'ro.build.version.sdk').strip()
@@ -485,20 +494,14 @@ class Device:
 
     def system_tip_target(self):
         path='/data/local/tmp/gunbound-ci-window.xml'
-        self.run('shell','rm','-f',path)
+        self.run_repeatable('shell','rm','-f',path)
         try:
-            try:
-                self.run('shell','uiautomator','dump','--compressed',path)
-                xml=self.run('shell','cat',path)
-            except AdbDisconnected:
-                # Read-only, so one repeat after the transport returns is safe.
-                self.run('wait-for-device')
-                self.run('shell','uiautomator','dump','--compressed',path)
-                xml=self.run('shell','cat',path)
+            self.run_repeatable('shell','uiautomator','dump','--compressed',path)
+            xml=self.run_repeatable('shell','cat',path)
             (self.output/'system-window.xml').write_text(xml)
             return system_tip_target(xml)
         finally:
-            self.run('shell','rm','-f',path)
+            self.run_repeatable('shell','rm','-f',path)
 
     def dismiss_system_tips(self,label='system-fullscreen-tip'):
         target=self.system_tip_target()

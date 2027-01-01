@@ -213,6 +213,27 @@ class AndroidUISmokeTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):device.run('shell','input','tap','1','1')
             self.assertEqual(len(calls),1)
 
+    def test_window_cleanup_survives_a_transport_drop_at_any_command(self):
+        spec=importlib.util.spec_from_file_location('android_ui_test',PATH)
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        import subprocess
+        import tempfile
+        from unittest import mock
+        # Before the dump, dump, cat and the final cleanup.
+        for dropped in range(4):
+            calls=[]
+            def adb(command,**_):
+                if 'wait-for-device' not in command:
+                    calls.append(command[3:])
+                    if len(calls)==dropped+1:
+                        raise subprocess.CalledProcessError(255,command,output='')
+                return '<hierarchy/>' if 'cat' in command else ''
+            with self.subTest(dropped=dropped),tempfile.TemporaryDirectory() as folder,mock.patch.object(m.subprocess,'check_output',adb):
+                device=m.Device.__new__(m.Device);device.adb='adb';device.serial='emulator-5554';device.output=Path(folder)
+                self.assertIsNone(device.system_tip_target())
+                self.assertEqual(calls[dropped],calls[dropped+1])
+                self.assertEqual(len(calls),5)
+
     def test_camera_pan_reobserves_a_turn_reset_before_one_bounded_new_gesture(self):
         spec=importlib.util.spec_from_file_location('android_ui_test',PATH)
         m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
