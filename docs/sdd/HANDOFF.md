@@ -14,8 +14,11 @@ entrada na sala do Hedgewars, sem uso de código ou arte.
 
 No [primeiro CI do PR #106](https://github.com/guichafy/gunbound-recomp/actions/runs/53135883952/job/164542915716),
 o smoke da API 24 parou porque a conexão do `adb` caiu ao remover o arquivo
-temporário da leitura da janela. A repetição única agora cobre também a limpeza
-desse arquivo (`run_repeatable`). Toques continuam sem repetição.
+temporário da leitura da janela. [No segundo](https://github.com/guichafy/gunbound-recomp/actions/runs/53139091805/job/164552936512),
+o roteiro inteiro passou e a queda veio na última leitura, já com a resposta
+recebida. `Device.run` agora repete uma vez qualquer comando da lista
+`REPEATABLE`, só de leitura e limpeza, quando o `adb` sai com 255. Toques,
+abertura do app e instalação continuam sem repetição.
 
 Godot 4.7.2 no Linux, sem janela e com perfil isolado: `test_lan_scene`,
 `test_comfort`, `test_aiming` e `test_lan_room` passaram. Bateria completa,

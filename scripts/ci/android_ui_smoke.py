@@ -258,7 +258,14 @@ def keyboard_visible(dump: str) -> bool:
 
 
 class AdbDisconnected(RuntimeError):
-    """The emulator transport dropped; only repeatable commands may run again."""
+    """The emulator transport dropped; only REPEATABLE commands may run again."""
+
+
+# Commands whose second run leaves the device as the first one did. Input,
+# launches and installs stay out: a second Back could navigate twice.
+REPEATABLE=(('exec-out','screencap','-p'),('logcat','-d'),('shell','am','get-current-user'),('shell','cat'),
+            ('shell','cmd','package','list'),('shell','cmd','package','resolve-activity'),('shell','dumpsys'),
+            ('shell','getprop'),('shell','pidof'),('shell','pm','list'),('shell','rm','-f'),('shell','uiautomator','dump'))
 
 
 class Device:
@@ -276,25 +283,24 @@ class Device:
 
     def run(self,*args,raw=False):
         try:
+            return self.run_once(*args,raw=raw)
+        except AdbDisconnected:
+            if not any(args[:len(prefix)]==prefix for prefix in REPEATABLE):
+                raise
+            self.run_once('wait-for-device')
+            return self.run_once(*args,raw=raw)
+
+    def run_once(self,*args,raw=False):
+        try:
             return subprocess.check_output([self.adb,'-s',self.serial,*args],timeout=120,text=not raw,stderr=subprocess.STDOUT)
         except subprocess.CalledProcessError as error:
             output=error.output or ''
             if isinstance(output,bytes):
                 output=output.decode('utf-8',errors='replace')
-            # Never retry input: a failed transport may still have delivered
-            # the event, and a second Back could navigate twice.
-            # adb exits 255 without a message when the emulator transport drops.
-            kind=AdbDisconnected if error.returncode==255 and not output.strip() else RuntimeError
+            # adb exits 255 when the transport drops before the exit status,
+            # even if the whole answer had already arrived.
+            kind=AdbDisconnected if error.returncode==255 else RuntimeError
             raise kind(f'adb {self.serial} failed ({error.returncode}):\n{output[-4000:]}') from None
-
-    def run_repeatable(self,*args):
-        """One repeat after a dropped transport. Never for input: only for
-        commands whose second run leaves the same result."""
-        try:
-            return self.run(*args)
-        except AdbDisconnected:
-            self.run('wait-for-device')
-            return self.run(*args)
 
     def install(self, apk: Path) -> None:
         api = self.run('shell', 'getprop', 'ro.build.version.sdk').strip()
@@ -494,14 +500,14 @@ class Device:
 
     def system_tip_target(self):
         path='/data/local/tmp/gunbound-ci-window.xml'
-        self.run_repeatable('shell','rm','-f',path)
+        self.run('shell','rm','-f',path)
         try:
-            self.run_repeatable('shell','uiautomator','dump','--compressed',path)
-            xml=self.run_repeatable('shell','cat',path)
+            self.run('shell','uiautomator','dump','--compressed',path)
+            xml=self.run('shell','cat',path)
             (self.output/'system-window.xml').write_text(xml)
             return system_tip_target(xml)
         finally:
-            self.run_repeatable('shell','rm','-f',path)
+            self.run('shell','rm','-f',path)
 
     def dismiss_system_tips(self,label='system-fullscreen-tip'):
         target=self.system_tip_target()
