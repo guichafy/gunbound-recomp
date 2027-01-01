@@ -165,6 +165,19 @@ func check_battle() -> void:
 	check(not scene.paused and scene.root.get_node_or_null("FocusWarning") != null, "Losing focus warns and does not pause")
 	scene.set_focused(true)
 	check(scene.root.get_node_or_null("FocusWarning") == null, "Coming back removes the warning")
+	check(await wait(func():
+		advance.call()
+		if scene.model.active != 0:
+			LanMatch.Actions.new(battle).pass_turn()
+		return scene.player_can_act()), "The turn reaches this computer")
+	# The key release never arrives from another window.
+	scene.begin_charge()
+	var charging: bool = scene.aim.charging
+	scene.set_focused(false)
+	check(charging and not scene.aim.charging, "Losing focus drops the charge")
+	scene.aim.tick(scene, 3.0)
+	check(scene.model.phase == Match.PHASE_AIM and scene.player_can_act(), "Nothing is fired from another window")
+	scene.set_focused(true)
 	scene.show_options()
 	check(not scene.paused and not scene.player_can_act(), "Options block the controls, not the match")
 	scene.close_overlay()

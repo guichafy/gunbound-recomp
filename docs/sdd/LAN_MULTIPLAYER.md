@@ -79,6 +79,8 @@ Limite: redes que isolam aparelhos (Wi-Fi de visitantes) impedem até o Go To.
   O movimento contínuo termina na troca de turno, inclusive ao passar a vez.
 - **Janela:** trocar de janela ou abrir opções não pausa. Fora da janela aparece um
   aviso e, na vez do piloto, o sistema chama a atenção para o jogo.
+  Sair da janela cancela a carga em andamento sem atirar, como na pausa do treino:
+  a soltura da tecla não chega ao jogo e o tiro sairia sozinho a 100%.
 - **Quedas:** quem sai perde o mobile e o time continua. No JEWEL o mobile não
   volta. Um time sem pilotos perde. Se o Administrador sai, a partida acaba sem
   XP nem gold e todos voltam ao lobby.

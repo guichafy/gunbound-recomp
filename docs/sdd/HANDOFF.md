@@ -1,5 +1,17 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Carga ao sair da janela na LAN — REQ-LAN-5 (01/01/2027)
+
+Auditoria da rotina agendada. Em rede, trocar de janela com o tiro carregando
+não cancelava a carga, e o tiro saía sozinho a 100%. `Game.set_focused` agora
+solta a carga, como a pausa do treino já fazia. `test_lan_scene` reproduziu o
+disparo antes da correção. Protocolo, física e turnos iguais.
+
+Godot 4.7.2 no Linux, sem janela e com perfil isolado: `test_lan_scene`,
+`test_comfort`, `test_aiming` e `test_lan_room` passaram. Bateria completa,
+partidas e pacotes ficam para o CI. Falta conferir a troca real de janela em
+macOS e Windows.
+
 ## Áudio de test_comfort no PR #103 (31/12/2026)
 
 No [grupo 0 do macOS](https://github.com/guichafy/gunbound-recomp/actions/runs/53034593501/job/164219454741),
