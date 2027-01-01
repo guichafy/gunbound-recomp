@@ -1,5 +1,20 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Troca de mobile na sala (01/01/2027)
+
+REQ-HD-BETA. Com “New Graphics (beta)” ligada, cada escolha na sala parava o jogo de
+274 a 778 ms para ler a folha completa do mobile. A sala e o loading agora usam
+`Idle.png`, só com os quadros do idle, e o pior quadro medido ficou entre 15 e 33 ms.
+As folhas da batalha são lidas durante o loading. Regras, protocolo e imagens
+existentes iguais. Causa, medidas e limites em [MOBILES_HD_BETA](MOBILES_HD_BETA.md).
+
+Godot 4.7.2 no Linux, um processo por vez e perfil isolado: 6.468 verificações em dez
+suítes, sem falhas, com 3.379 em `test_mobiles_hd_beta`. Passaram também os testes
+Python de cobertura de arte e do manifesto. Bateria completa, partidas e pacotes
+ficam para o CI, e falta o aceite do usuário. O aplicativo exportado não foi refeito.
+
+Pendência: no Android, a sala ainda recria o sprite a cada troca.
+
 ## CPU por dificuldade e bônus de 15% (01/01/2027)
 
 REQ-08, REQ-TURN-3 e [ADR-189](DECISIONS.md). Normal e Precisa escolhem o tiro de

@@ -129,5 +129,35 @@
     "source/dragon_blast.png": "f9b58075e786a716e8663197326042881732ed88919f80b5eaa24bf6d41fd952",
     "source/dragon_blast_special.png": "14ec9668b56a51917ad014c9c5d9c0b6cabfbaa610deac22215b1714d7790795",
     "source/dragon_sparks.png": "5fb8070eb475262e7306b0b06a80fbd60973eff71d38c044223b430bf47aed7c"
+  },
+  "idle": {
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "size": [
+      4920,
+      228
+    ],
+    "source_sha256": "c462ea44647418bf73eb7aa2ab46179f825a824ef44eaefe6996f3a6b45f70d5",
+    "sha256": "93f420335cbd54f0aff8c07787db828a0267c26a26fe07b92cfda0311ef4a670"
   }
 }

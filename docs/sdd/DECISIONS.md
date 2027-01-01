@@ -2807,6 +2807,13 @@ GPT: é a luz original ampliada e, no Grub, recortada pelas listras do corpo nov
 faixas translúcidas do Grub conservam a transparência do original. O usuário aprovou
 o lote 4 em 24/12/2026, o que completa o corpo dos 16 mobiles.
 
+Emenda de 01/01/2027, troca de mobile na sala: o usuário relatou travada ao escolher
+outro mobile. A folha completa era lida a cada troca para desenhar só o idle. Sala e
+loading passam a usar uma faixa com esses quadros, recortada da folha, e a completa é
+lida em segundo plano durante o loading. Rejeitadas: só ler em outra thread, porque o
+envio à GPU ainda parava o jogo por até 144 ms, e guardar as folhas já vistas, que
+somam de 49 a 268 MB por mobile. Medidas em [MOBILES_HD_BETA.md](MOBILES_HD_BETA.md).
+
 ## ADR-169 — Recuperar a tela após retorno rápido no Android (24/12/2026)
 
 O `GLSurfaceView` do Godot 4.7.2 não espera a thread de desenho quando o

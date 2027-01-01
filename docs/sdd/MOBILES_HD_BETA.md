@@ -21,6 +21,14 @@ Cada corpo novo ocupa de 49 a 268 MB de memória de vídeo. Por isso
 loading ou as duas figuras da sala) e `Game.apply_mobile_bodies` liga o corpo só
 neles. Lobby e loja não carregam nenhum. A carta Random não tem corpo novo.
 
+Sala e loading só desenham o idle e usam `Idle.png`, com os mesmos pixels da folha
+completa e 4 a 10% do tamanho. O campo `idle` do catálogo lista os quadros, e
+`MobileSprite.sheet_frames` leva cada quadro nativo à sua célula. O Grub tem também
+`IdleLight.png`; no Nak a luz do casco é vazia nesses quadros. Durante o loading,
+`BetaArt.request` lê as folhas completas em segundo plano para a batalha.
+Ao mudar um `CharacterSpritesheet.png`, rode `python3 scripts/build_mobile_idle_hd.py`.
+`test_mobiles_hd_beta` falha se a faixa não vier da folha em uso.
+
 `MobileLooks` declara a pasta em `beta`. `mobile_beta_art.gd` valida
 catálogo, hash do `frames.json`, grade e tamanho. Qualquer divergência
 mantém o original daquele mobile.
@@ -275,7 +283,7 @@ Corpos, lote 1 (Armor, Trico e Ice), no mesmo dia:
   (acima, atual; abaixo, novo).
 - Carga e memória do corpo: Bigfoot 209 ms e 123 MB; Armor 277 ms e 247 MB; Trico
   251 ms e 126 MB; Ice 234 ms e 119 MB; Dragon 277 ms e 154 MB. Com a opção ligada,
-  escolher na sala um mobile de corpo novo tem essa pausa.
+  escolher na sala um mobile de corpo novo tem essa pausa (resolvido em 01/01/2027, abaixo).
 - Na batalha Armor contra Trico, a opção ligada somou 555 MB, com corpos e tiros.
 
 Corpos, lote 2 (Boomer, ASate, Turtle e Knight), no mesmo dia:
@@ -305,6 +313,26 @@ Corpos, lote 4 (Mage, Nak e Grub), no mesmo dia:
 - Carga e memória do corpo: Mage 223 ms e 111 MB; Nak 336 ms e 268 MB; Grub 377 ms e
   262 MB. Nak e Grub somam a luz do casco, uma folha maior que a do corpo.
 - Na batalha Grub contra Mage, a opção ligada somou 616 MB, com corpos e tiros.
+
+## Troca de mobile na sala (01/01/2027)
+
+Cada escolha lia a folha completa na thread principal, dentro do desenho, e soltava a
+anterior. Medido com Godot 4.7.2 no Linux, Intel UHD 630, janela de 1280×800:
+
+| Pior quadro | Antes | Agora |
+| --- | --- | --- |
+| Troca de mobile, opção ligada | 274 a 778 ms (6 mobiles) | 15 a 33 ms (16 mobiles) |
+| Troca de mobile, opção desligada | 8 a 18 ms | mesmo código |
+| Entrada na batalha, já aquecida (antes simulado com as folhas na memória) | 476 a 482 ms | 463 ms |
+
+- Só mover a leitura para outra thread deixava 54 a 144 ms na thread principal, pelo
+  envio da textura à GPU. Essa pausa agora ocorre no loading, em um quadro por folha.
+- A figura da faixa e a da folha completa diferem no máximo 18 em 255, com média de
+  0,07, por causa dos mipmaps. Comparados os 16 mobiles em três instantes do idle.
+- As 17 imagens somam 7,8 MB no repositório.
+- No caminho do Android, a sala recria o sprite nativo a cada troca para poupar
+  memória. Simulado neste computador, custa 45 a 95 ms, e cerca de 470 ms no Bigfoot,
+  pela suavização 4×. Não mudou nesta entrega nem foi medido em aparelho.
 
 ## Limites
 

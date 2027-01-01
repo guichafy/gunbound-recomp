@@ -101,23 +101,28 @@ func load_smooth(root: String) -> void:
 
 ## Swap the body for the optional redesign, or give back the exact resources
 ## it replaced. The sheet loads on demand and is released when turned off.
-func set_beta(enabled: bool) -> void:
-	if enabled == beta:
+## `idle_only` takes the small strip of the room and loading figures.
+func set_beta(enabled: bool, idle_only: bool = false) -> void:
+	if enabled == beta and (not enabled or idle_only != sheet_frames.is_empty()):
 		return
-	if not enabled:
+	if beta:
 		texture = original_body.texture
 		paint_texture = original_body.paint
 		density = original_body.density
+		sheet_frames = PackedInt32Array()
 		original_body = {}
 		beta = false
+	if not enabled:
 		return
 	var art := str(preload("res://scripts/mobile_looks.gd").by_kind(mobile_kind).get("beta", ""))
 	if art.is_empty() or not BetaArt.has_body(art):
 		return
-	var sheet_texture := BetaArt.load_sheet(art, mobile_kind, asset_folder, meta, load(asset_folder + "/" + BetaArt.ATLAS))
+	var idle := BetaArt.load_idle(art, mobile_kind, asset_folder) if idle_only else {}
+	var sheet_texture: Texture2D = idle.get("texture") if idle_only else BetaArt.load_sheet(art, mobile_kind, asset_folder, meta, load(asset_folder + "/" + BetaArt.ATLAS))
 	if sheet_texture == null:
 		return
 	original_body = {"texture": texture, "paint": paint_texture, "density": density}
+	sheet_frames = idle.get("frames", PackedInt32Array())
 	texture = sheet_texture
 	paint_texture = BetaArt.canvas(sheet_texture)
 	density = BetaArt.DENSITY

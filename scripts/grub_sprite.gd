@@ -24,18 +24,21 @@ func setup(kind: String) -> void:
 		hull_light = pixel_texture(load(path))
 
 ## The hull light follows the body; without its own new sheet it stays original.
-func set_beta(enabled: bool) -> void:
-	var before := beta
-	super.set_beta(enabled)
-	if beta == before:
+## The idle strip keeps frames 0 to 19 in place, for the body and for the light.
+func set_beta(enabled: bool, idle_only: bool = false) -> void:
+	var before := texture
+	super.set_beta(enabled, idle_only)
+	if texture == before:
 		return
-	if not beta:
+	if original_light != null:
 		hull_light = original_light
 		original_light = null
 		light_density = 1.0
+	if not beta:
 		return
 	original_light = hull_light
-	var art := BetaArt.load_light(str(preload("res://scripts/mobile_looks.gd").by_kind(mobile_kind).beta), mobile_kind, asset_folder, meta)
+	var root := str(preload("res://scripts/mobile_looks.gd").by_kind(mobile_kind).beta)
+	var art: Texture2D = BetaArt.load_idle_light(root, mobile_kind, asset_folder) if idle_only else BetaArt.load_light(root, mobile_kind, asset_folder, meta)
 	if art != null:
 		hull_light = BetaArt.canvas(art)
 		light_density = BetaArt.DENSITY

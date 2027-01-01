@@ -67,30 +67,34 @@ func _init() -> void:
 		hull_light = pixel_texture(load(FOLDER + "/CharacterSpritesheetLight.png"))
 
 ## Same contract as ClassicSprite.set_beta: swaps the body and its hull light, or
-## gives back the exact resources they replaced.
-func set_beta(enabled: bool) -> void:
-	if enabled == beta:
+## gives back the exact resources they replaced. The light is empty in the idle.
+func set_beta(enabled: bool, idle_only: bool = false) -> void:
+	if enabled == beta and (not enabled or idle_only != sheet_frames.is_empty()):
 		return
-	if not enabled:
+	if beta:
 		texture = original_body.texture
 		paint_texture = original_body.paint
 		density = original_body.density
 		hull_light = original_body.light
 		sheet_density.erase(BetaArt.LIGHT)
+		sheet_frames = PackedInt32Array()
 		original_body = {}
 		beta = false
+	if not enabled:
 		return
 	var art := str(preload("res://scripts/mobile_looks.gd").by_kind("nak").beta)
 	if not BetaArt.has_body(art):
 		return
-	var sheet_texture := BetaArt.load_sheet(art, "nak", FOLDER, body_meta(), load(FOLDER + "/" + BetaArt.ATLAS))
+	var idle := BetaArt.load_idle(art, "nak", FOLDER) if idle_only else {}
+	var sheet_texture: Texture2D = idle.get("texture") if idle_only else BetaArt.load_sheet(art, "nak", FOLDER, body_meta(), load(FOLDER + "/" + BetaArt.ATLAS))
 	if sheet_texture == null:
 		return
 	original_body = {"texture": texture, "paint": paint_texture, "density": density, "light": hull_light}
 	texture = sheet_texture
 	paint_texture = BetaArt.canvas(sheet_texture)
 	density = BetaArt.DENSITY
-	var light := BetaArt.load_light(art, "nak", FOLDER, meta)
+	sheet_frames = idle.get("frames", PackedInt32Array())
+	var light := BetaArt.load_light(art, "nak", FOLDER, meta) if not idle_only else null
 	if light != null:
 		hull_light = BetaArt.canvas(light)
 		sheet_density[BetaArt.LIGHT] = BetaArt.DENSITY
