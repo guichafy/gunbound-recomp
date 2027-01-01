@@ -1,5 +1,14 @@
 # Registro de decisões
 
+## ADR-184 — Nak na escala comum dos mobiles (01/01/2027)
+
+REQ-43 e REQ-HD-BETA. `nak_sprite.gd` usava a largura opaca do idle (51)
+como casco, e o desenho saía com 60/51 do tamanho do cliente, piloto
+incluído. Usar 60, como `ClassicSprite`: um pixel do cliente por pixel do
+mundo, nos dois modos gráficos. A folha nova já seguia a grade nativa e não
+muda. Regras e caixa de colisão (46×30) ficam iguais. O teste de regressão é
+[test_mobiles_hd_beta](../../tests/test_mobiles_hd_beta.gd), nos 16 mobiles.
+
 ## ADR-183 — Controles da sala de partida (31/12/2026)
 
 REQ-02/12/19/20, REQ-MAPS-45.3 e REQ-LAN-3. Com vários mapas, fica

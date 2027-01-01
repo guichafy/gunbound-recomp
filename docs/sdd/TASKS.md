@@ -1,5 +1,11 @@
 # Entregas e próximos trabalhos
 
+## Escala do Nak — REQ-43 e REQ-HD-BETA (01/01/2027)
+
+- [x] Medir os 16 mobiles contra o cliente nos dois modos gráficos. Só o Nak divergia.
+- [x] Corrigir a escala do corpo, da luz e do piloto ([ADR-184](DECISIONS.md)).
+- [ ] Bateria completa no CI e aceite visual do usuário.
+
 ## Controles da sala — REQ-MAPS-45.3 e REQ-LAN-3
 
 - [x] Reproduzir as setas cinzas e os cliques indevidos na prévia.

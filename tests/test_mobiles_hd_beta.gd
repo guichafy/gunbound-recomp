@@ -59,6 +59,7 @@ func check_sprites() -> void:
 			var source: Rect2 = sprite.frame_rect(index)
 			rects.append(Rect2(source.position / density, source.size / density))
 		check(not texture.resource_path.contains("/beta/"), "Mobile %d starts with its current art" % id)
+		check(sprite.hull_width == 60.0, "Mobile %d draws one client pixel per world pixel" % id)
 		sprite.set_beta(true)
 		check(sprite.beta and sprite.texture.resource_path == str(Looks.look(id).beta) + "/CharacterSpritesheet.png", "Mobile %d switches to the redesign" % id)
 		check(sprite.density == BetaArt.DENSITY and sprite.texture.get_size() == texture.get_size() / density * BetaArt.DENSITY, "Mobile %d keeps the native grid" % id)

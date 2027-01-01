@@ -59,7 +59,8 @@ var hull_light: Texture2D
 var hull_view := 0
 
 func _init() -> void:
-	configure(FOLDER, CELL, PIVOT, SEQUENCES, 51.0, 53.0, "", LEGACY)
+	# Shared 60 hull (as ClassicSprite): one client pixel per world pixel.
+	configure(FOLDER, CELL, PIVOT, SEQUENCES, 60.0, 53.0, "", LEGACY)
 	meta = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + "/frames.json"))
 	load_shot_assets(FOLDER, LEGACY)
 	for name in ["Bullet1", "Bullet2", "Bullet3"]:
