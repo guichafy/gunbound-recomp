@@ -63,16 +63,15 @@ static func prepare(shell: Dictionary, actor: Dictionary) -> void:
 	var power: int = [254, 118, 350][weapon]
 	var dimension: int = [48, 42, 46][weapon]
 	shell.damage = power + Physics.quot(3 * Attributes.points(actor, Attributes.ATTACK), count)
-	shell.boomer_diameter = dimension + Physics.quot(Physics.quot(Attributes.points(actor, Attributes.DIG), 2), count)
+	shell.boomer_diameter = Items.blast_dimension(actor, dimension + Physics.quot(Physics.quot(Attributes.points(actor, Attributes.DIG), 2), count))
 	shell.blast_radius = float(shell.boomer_diameter) * 0.5
-	shell.boomer_crater_percent = 100 + int(Items.dig(str(actor.get("turn_item", ""))))
 
 static func parameters(shell: Dictionary, actor: Dictionary) -> Dictionary:
 	var weapon := int(shell.weapon)
 	return {"power": int(shell.damage), "dimension": int(shell.boomer_diameter),
 		"aspect": [124, 114, 120][weapon], "flags": 2,
 		"weather_bonus": int(shell.get("native_force", 0)),
-		"percent": 100 + int(Items.attack(str(actor.get("turn_item", ""))))}
+		"percent": Items.percent(actor)}
 
 static func seed(shell: Dictionary) -> void:
 	var vx := int(shell.fp_velocity.x)

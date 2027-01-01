@@ -93,7 +93,7 @@ static func definitions() -> Dictionary:
 		# S1 theta, P+10; S2 frames 1/6/11/16 (theta+1,P+10) (theta+1,P-10)
 		# (theta-1,P+10) (theta-1,P-10); SS theta, P+10. S1/S2 are spark trails;
 		# the SS Explode 0x46ca60 calls five children in from the upper half circle.
-		14: _dragon(_body("Dragon", "dragon", 1000, 0, 0, 10, false, Vector2(40, 34), 25.0, 0.0, false,
+		14: _dragon(_body("Dragon", "dragon", 1000, 0, 0, 10, true, Vector2(40, 34), 25.0, 0.0, false,
 			[shot("Tiro 1", 290, 29, 800, {"flight": "dragon_sparks", "shells": [{"spawn": 0.0, "angle": 0.0, "power": 0.0, "native_power": 10}]}),
 			shot("Tiro 2", 200, 27, 950, {"flight": "dragon_sparks", "shells": [
 				{"spawn": 0.0, "angle": 0.0, "power": 0.0, "native_angle": 1, "native_power": 10},
@@ -120,12 +120,11 @@ static func definitions() -> Dictionary:
 
 ## Grub emits after the clamp: the +/- offsets of MainAction are not aim-limited.
 ## The type-12 row and CreateMobile (0x41c360) hold no per-turn heal and no flat
-## 35/70. Moon uses the defense flags already on the native body (bit 2 → 8%).
+## 35/70. Moon uses the defense flags already on the native body (bit 2 → 8%),
+## the same organic bit that gives Energy Up its extra 5% ("bionic" here).
 ## The movement box is the PE body, 28×24 (row [0]/[1], catalog bodies["13"]).
 static func _grub(body: Dictionary) -> Dictionary:
 	body.spread_after_clamp = true
-	body.bionic = false
-	body.hp_regen = 0
 	body.protection = 0
 	return body
 
@@ -137,7 +136,7 @@ static func _dragon(body: Dictionary) -> Dictionary:
 static func _body(label: String, kind: String, hp: int, shield: int, shield_regen: int, time_delay: int, bionic: bool, box: Vector2, stance: float, beacon: float, smoke: bool, weapons: Array, aims: Array, summary: String, rear: bool = false) -> Dictionary:
 	return {
 		"name": label, "kind": kind, "hp": hp, "move": 90.0, "delay": 0.0, "time_delay": time_delay,
-		"color": Color("f2d48a"), "shield": shield, "shield_regen": shield_regen, "hp_regen": 10 if bionic else 0,
+		"color": Color("f2d48a"), "shield": shield, "shield_regen": shield_regen,
 		"protection": 70 if bionic else 35, "box": box, "box_offset": Vector2(0, 10 if stance >= 23.0 else 0),
 		"stance": stance, "beacon_delay": beacon, "smoke": smoke, "bionic": bionic, "rear": rear,
 		"weapons": weapons, "aim_limits": aims, "spread_after_clamp": false, "generic_trail": false,

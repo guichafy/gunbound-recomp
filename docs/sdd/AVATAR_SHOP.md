@@ -136,6 +136,9 @@ na próxima partida; a partida copia atributos e não consulta o perfil vivo.
 Aplicar os modificadores originais sobre os valores/regras atuais do protótipo;
 não substituir toda a balística/falloff/resistências neste corte.
 
+**Substituído em parte pela ADR-186:** Health soma 10 de vida por ponto e
+Regeneration soma pontos ao escudo só no turno próprio. Ver [TURN_RULES.md](TURN_RULES.md).
+
 | Atributo | Efeito encontrado no C# a portar |
 |---|---|
 | Attack / Defense | dano de projétil × (1 + (Attack do atirador − Defense do alvo) / 100), truncado; aplicar antes da absorção de escudo |

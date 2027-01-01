@@ -16,11 +16,10 @@ static func prepare(shell: Dictionary, actor: Dictionary) -> void:
 		return
 	# 41da80, divisor one. All three material cells agree in this DAT.
 	shell.damage = POWER + 3 * Attributes.points(actor, Attributes.ATTACK)
-	shell.armor_dimension = DIMENSION + Physics.quot(Attributes.points(actor, Attributes.DIG), 2)
+	shell.armor_dimension = Items.blast_dimension(actor, DIMENSION + Physics.quot(Attributes.points(actor, Attributes.DIG), 2))
 	shell.blast_radius = Physics.quot(int(shell.armor_dimension), 2)
-	shell.armor_crater_percent = 100 + int(Items.dig(str(actor.get("turn_item",""))))
 
 static func parameters(shell: Dictionary, actor: Dictionary) -> Dictionary:
 	return {"power": int(shell.damage), "dimension": int(shell.get("armor_dimension", DIMENSION)),
 		"aspect": ASPECT, "flags": FLAGS, "weather_bonus": int(shell.get("native_force",0)),
-		"percent": 100 + int(Items.attack(str(actor.get("turn_item",""))))}
+		"percent": Items.percent(actor)}

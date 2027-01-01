@@ -22,6 +22,7 @@ static func prepare(projectile: Dictionary, actor: Dictionary) -> void:
 	var data: Dictionary=catalog.weapons[int(projectile.weapon)]
 	projectile.damage=int(data.power)+3*Attributes.points(actor,Attributes.ATTACK)
 	projectile.lightning_dimension=int(data.dimension)+Physics.quot(Attributes.points(actor,Attributes.DIG),2)
+	# 431d90 ignores Bunge. The wider crater stays as an adaptation.
 	projectile.lightning_crater_percent=100+int(Items.dig(str(actor.get("turn_item",""))))
 	projectile.blast_radius=Physics.quot(int(projectile.lightning_dimension),2)
 	projectile.skip_actors=int(projectile.weapon)<2
@@ -34,7 +35,7 @@ static func blast_parameters(actor: Dictionary, divisor: int = 1) -> Dictionary:
 	return {"power":Physics.quot(int(source.power)+3*Attributes.points(actor,Attributes.ATTACK),divisor),
 		"dimension":Physics.quot(int(source.dimension)+Physics.quot(Attributes.points(actor,Attributes.DIG),2),divisor),
 		"aspect":int(source.aspect),"flags":int(source.flags),"weather_bonus":0,
-		"percent":100+int(Items.attack(str(actor.get("turn_item",""))))}
+		"percent":Items.percent(actor)}
 
 ## First original solid pixel, scanning downward from y0, including holes
 ## outside X before a diagonal enters the map. No mobile intersection here.

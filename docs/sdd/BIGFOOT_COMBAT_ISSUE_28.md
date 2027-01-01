@@ -28,7 +28,7 @@ graphics.xfs a52f9f468bb1c6d772bfa0431ec436b0c515a7cebc490c6970e55c7dffb20f08.
 | dano |45db20: raio dimensão/2+10; dx×100/aspect truncado, sqrt, falloff×1000, potência, percent, bônus+Force/2, vulnerabilidade/resistência|comprovado; Shared.amount, HP/shield terminal do treino preservados|
 | cratera |4e4450 midpoint, dimensão/2 inteira, largura horizontal truncada antes×2, borda direita exclusiva|comprovado; Shared.crater_spans e terrain.carve_native|
 | clima |455cc0 amostra Force/Tornado/Electricity;4572b0/48e1d0 tratam eletricidade e Thor antes do blast, divisor4/6/8|comprovado; reutilizar efeitos nativos compartilhados; calendário/Moon/Eclipse global existente|
-| itens |Dual/Dual+ usam emissão comum, PowerUp/Bunge conservam percentuais offline, Thunder conserva anexo atual, Teleport sinalizador comum|adaptações explícitas; não reivindicar ativação de itens do PE|
+| itens |Dual/Dual+ usam emissão comum, PowerUp/Bunge conservam percentuais offline (valores do cliente desde a ADR-186), Thunder conserva anexo atual, Teleport sinalizador comum|adaptações explícitas; não reivindicar ativação de itens do PE|
 | geometria do ator |hotspot/apoio/muzzle vigentes e terreno procedural/visuais do treino|ponte declarada; não remodelar mobile nem origem nesta issue|
 
 Fixtures independentes executam MainAction e41da80 reais em Unicorn2.1.4,

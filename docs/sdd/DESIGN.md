@@ -329,7 +329,7 @@ na inicialização principal, antes da buscaCPU. Período2 e seeds locais são
 entradas do treino. Outras duplas continuam usandoWeather.
 
 `Match.begin_turn` avança o calendário, aplica a limpeza de colunas e a
-transiçãoThor/Eclipse, executa regen comum e depois Moon no ator ativo.
+transiçãoThor/Eclipse, regenera o escudo e depois aplica Moon, ambos só no ator ativo.
 `MageWeatherEffects.impact` roda antes da cratera/EMP/blast do Mage, enfileira
 choque no consumidor comumLightning e usaAdukaEffect paraThor com divisor
 explícito. NívelThor é atualizado no próximo turno neste modo.
@@ -796,7 +796,8 @@ helicoidal passa por `Combat.sample_position`; `hit_pos` é posição física re
 do componente, independente da interpolação visual do veículo.
 
 Escudo integra o estado do modelo, absorve explosões antes de HP e regenera no
-turno próprio até220+HPperdido. EMP zera escudo próximo antes da explosão. HUD
+turno próprio até o máximo do mobile (ADR-186). EMP zera escudo próximo antes da
+explosão e suspende quatro regenerações. HUD
 mostra barra azul/valor e usa os limites de mira. Eventos carregam veículo de
 origem para escolher Fx/áudio mesmo após mudança de turno. Carga da CPU acompanha
 plano/arma; recuo usa `last_shots`. Morte Mage completa25quadros antes do resultado.
@@ -976,7 +977,7 @@ acelerada) e entrega um `hud_state()`; `match.gd` não mudou.
   `actors[i].turn_item`. `shot_shells` monta Dual/Dual+/Teleport/Thunder e é a
   única fonte de projéteis de `fire` e `predict_shot`. Cada projétil leva
   `weapon`, `volley`, `beacon` e `wind_scale`; `explode` lê a arma do projétil,
-  o ataque (Power Up/Blood) e o cavar (Bunge Shot); `land_beacon` teletransporta.
+  `Items.percent` (faixa da mira, Power Up/Blood) e `Items.blast_dimension` (Bunge Shot); `land_beacon` teletransporta.
   `TurnTable.schedule` limpa o item ao fim do turno.
 - `damage.gd`: multiplicador de ataque após o decaimento, truncado.
 - Cena: `item_bar.gd` (EquippedButtonBar/UseItemAction/GrantTurn/LockItem),

@@ -32,10 +32,9 @@ func configure_turn(model, weapon: int, angle: float, category: String, strength
 	model.rng.seed = 42
 	model.actors[0].hp = 200
 	model.actors[1].hp = 300
-	var healing: int = int(Mobiles.definition(int(model.actors[0].vehicle)).hp_regen)
 	var moon_percent := 8 if (int(Shared.body(model.actors[0]).flags) & 2) != 0 else 3
 	var maximum := int(model.actors[0].max_hp)
-	var hp_without_moon := mini(maximum, 200 + healing)
+	var hp_without_moon := 200
 	var hp_with_moon := mini(maximum, hp_without_moon + Physics.quot(maximum * moon_percent, 100))
 	var inventory := Items.sanitize(["dual", "dual_plus"]).map(func(id): return {"id": id, "used": false})
 	model.actors[0].items = inventory.duplicate(true)
@@ -120,7 +119,7 @@ func compare_flight(base, shooter: int, weapon: int, category: String, strength:
 	var hp: int = model.actors[1].hp
 	var shield: int = model.actors[1].shield
 	var sim = Snapshot.capture(model)
-	var shells: Array = model.shot_shells(0, angle, POWER, weapon)
+	var shells: Array = sim.shot_shells(0, angle, POWER, weapon)
 	Snapshot.arm(sim, 0, weapon, shells)
 	model.events.clear()
 	var fired: bool = model.fire(angle, POWER, weapon)

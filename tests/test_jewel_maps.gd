@@ -90,7 +90,7 @@ func shot_case(model, angle: float, power: float, weapon: int, label: String) ->
 	check(prediction.jewel_scores.size()==2 and typeof(prediction.jewel_scores[0])==TYPE_INT and typeof(prediction.jewel_scores[1])==TYPE_INT,label+": complete integer team scores")
 	assert_live(model,baseline,label+" prediction")
 	var simulation=Snapshot.capture(model)
-	Snapshot.arm(simulation,actor_index,weapon,model.shot_shells(actor_index,angle,power,weapon))
+	Snapshot.arm(simulation,actor_index,weapon,simulation.shot_shells(actor_index,angle,power,weapon))
 	check(model.fire(angle,power,weapon),label+": legal shot accepted")
 	var closest: Dictionary={}
 	var distance := INF

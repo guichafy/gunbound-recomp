@@ -20,9 +20,10 @@ static func apply_instant(model, actor: Dictionary, rules: Dictionary, event: Di
 			actor.hp = mini(int(actor.max_hp), before + int(minf(float(actor.max_hp), float(actor.max_hp) * percent / 100.0)))
 			event["amount"] = int(actor.hp) - before
 		"health_cost":
-			# Blood: energy for attack; it never brings the mobile to 0.
+			# Blood: energy for attack; it never brings the mobile to 0. 4cc5c0
+			# truncates the cost, not the remaining energy.
 			var before := int(actor.hp)
-			actor.hp = maxi(1, int(float(actor.hp) - float(actor.max_hp) * float(rules.health_cost) / 100.0))
+			actor.hp = maxi(1, before - int(float(actor.max_hp) * float(rules.health_cost) / 100.0))
 			event["amount"] = int(actor.hp) - before
 		"ally_swap":
 			# Trades places with the most injured standing ally. The 1×1 has none.

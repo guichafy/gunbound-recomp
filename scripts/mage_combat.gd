@@ -7,6 +7,8 @@ const Attributes = preload("res://scripts/player_attributes.gd")
 const Physics = preload("res://scripts/classic_ballistics.gd")
 const Items = preload("res://scripts/items.gd")
 const Damage = preload("res://scripts/damage.gd")
+# 48db8d: own turns without shield regeneration, even if the shield was empty.
+const EMP_PAUSE := 4
 static var catalog: Dictionary = {}
 
 static func warmup() -> void:
@@ -24,17 +26,15 @@ static func prepare(projectile: Dictionary, actor: Dictionary) -> void:
 	# before adding it to each component, with signed IDIV truncation.
 	var divisor := 2 if int(projectile.weapon)==1 else 1
 	projectile.damage = int(data.power)+Physics.quot(3*Attributes.points(actor,Attributes.ATTACK),divisor)
-	projectile.mage_dimension = int(data.dimension)+Physics.quot(Physics.quot(Attributes.points(actor,Attributes.DIG),2),divisor)
+	projectile.mage_dimension = Items.blast_dimension(actor,int(data.dimension)+Physics.quot(Physics.quot(Attributes.points(actor,Attributes.DIG),2),divisor))
 	projectile.blast_radius = Physics.quot(int(projectile.mage_dimension),2)
-	# Keep the authorized offline item effects until native activation is ported.
-	projectile.mage_crater_percent = 100+int(Items.dig(str(actor.get("turn_item",""))))
 
 static func parameters(projectile: Dictionary, actor: Dictionary) -> Dictionary:
 	var source: Dictionary = catalog.weapons[int(projectile.weapon)]
 	return {"power":int(projectile.damage),"dimension":int(projectile.mage_dimension),
 		"aspect":int(source.aspect),"flags":IceEffects.attack_mask(1,int(projectile.weapon)),
 		"weather_bonus":int(projectile.get("native_force",0)),
-		"percent":100+int(Items.attack(str(actor.get("turn_item",""))))}
+		"percent":Items.percent(actor)}
 
 static func apply(actors: Array, events: Array, impact: Vector2i, projectile: Dictionary, actor: Dictionary) -> int:
 	var data: Dictionary = catalog.weapons[int(projectile.weapon)]
@@ -50,6 +50,7 @@ static func apply(actors: Array, events: Array, impact: Vector2i, projectile: Di
 			if delta.length_squared()<int(data.emp)*int(data.emp):
 				var shield := int(target.shield)
 				target.shield = 0
+				target.shield_pause = EMP_PAUSE
 				if shield>0:
 					removed_shield += shield
 					events.append({"type":"shield_damage","actor":index,"amount":shield,"position":target.pos,"kind":"emp"})

@@ -31,6 +31,7 @@ Full HD usando Codex gpt-image." (2026-10-12)
 
 ### REQ-35 — Itens usáveis no turno
 
+Valores de efeito vigentes pela [ADR-186](TURN_RULES.md); entre parênteses, o valor da 0.13.
 Desde o ADR-076 os custos seguem a coluna de delay do `itemdata.dat` original; entre parênteses, o valor anterior do C#.
 Delay em unidades do protótipo: custo original ÷ 7,5 (mesma conversão de
 Mage/Bigfoot, ADR-058). `ItemDelay` do jogador = `Attributes.points(actor, 5)` desde a 0.14.3
@@ -41,14 +42,14 @@ Mage/Bigfoot, ADR-058). `ItemDelay` do jogador = `Attributes.points(actor, 5)` d
 | Dual | 2 | 600 → 80 | Dispara duas vezes o tiro selecionado; o 2º começa 1 s após o último lançamento do 1º |
 | Dual+ | 2 | 250 → 33,33 (C# 450) | 1º = tiro selecionado; 2º = S2 se S1, senão S1 |
 | Thunder | 2 | 200 → 26,67 | Todo projétil do turno ganha a propriedade elétrica (não acumula com a coluna Elétrico) |
-| Energy Up 2 | 2 | 300 → 40 (C# 350) | Cura 30 % da vida máxima (sem escudo); Bionic +3 % (nenhum dos dois mobiles) |
+| Energy Up 2 | 2 | 300 → 40 (C# 350) | Cura 25 % da vida máxima, 30 % nos orgânicos (30 % e 33 %); sem escudo |
 | Team Teleport | 2 | 50 → 6,67 | Troca com o aliado mais ferido; sem aliado no 1×1: só chamas e som |
 | Teleport | 2 | 100 → 13,33 (C# 150) | O tiro vira um sinalizador; o mobile vai para onde ele toca o chão |
-| Blood | 1 | 0 → 0 | Ataque +33 % no turno; perde 8 % da vida máxima (nunca abaixo de 1) |
-| Bunge Shot | 1 | 50 → 6,67 (C# 80) | Cratera × 1,25 (dano e raio de dano inalterados) |
-| Power Up | 1 | 150 → 20 | Ataque +30 % no turno |
+| Blood | 1 | 0 → 0 | Ataque +20 % no turno (33 %); perde 8 % da vida máxima (nunca abaixo de 1) |
+| Bunge Shot | 1 | 50 → 6,67 (C# 80) | Cratera e alcance do dano × 1,25 (só a cratera) |
+| Power Up | 1 | 150 → 20 | Ataque +20 % no turno (30 %) |
 | Change Wind | 1 | 150 → 20 (C# 120) | Ângulo do vento + 180° (força igual) |
-| Energy Up 1 | 1 | 100 → 13,33 | Cura 12 % da vida máxima (sem escudo) |
+| Energy Up 1 | 1 | 100 → 13,33 | Cura 15 % da vida máxima, 20 % nos orgânicos (12 % e 15 %); sem escudo |
 
 Regras de uso (HUD.cs/Mobile.cs):
 
@@ -78,9 +79,10 @@ Física e dano (Projectile.cs / Mobile.cs):
   do 2º = 1 s + maior `spawn` do 1º, depois os próprios `spawn` do 2º
   (InteractionTime, então SpawnTime). O delay de turno cobra só a arma
   selecionada, mais o custo do item.
-- Power Up/Blood: dano final por alvo × (1 + Attack/100), truncado, depois do
-  decaimento por distância e dos climas Força/Fraqueza/Espelho.
-- Bunge Shot: só o raio da cratera × 1,25.
+- Power Up/Blood: soma 20 % à porcentagem do tiro, que é 100 na faixa clara da
+  mira e 80 fora dela (120 e 96).
+- Bunge Shot: dimensão da explosão × 1,25 antes do dano e da cratera. Raios,
+  eletricidade anexa e minas ampliam só a cratera.
 - Teleport: um sinalizador único no lugar do tiro (salvas não se repetem),
   velocidade × 14/10 (massa 14 → 10), vento × 0, colide só com o terreno,
   sem dano nem cratera. Ao tocar, o mobile vai para o ponto de contato,

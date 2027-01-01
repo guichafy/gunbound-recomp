@@ -40,6 +40,7 @@ externo nem confundimos SDD com desenvolvimento conduzido por subagentes.
 | [MAGE_0_4.md](MAGE_0_4.md) | Mage: assets, ataques, escudo, adaptações e validação 0.4 |
 | [BIGFOOT_ATTACKS_0_5.md](BIGFOOT_ATTACKS_0_5.md) | T1/T2/SS Bigfoot: emitter, regras, áudio/Fx e validação 0.5 |
 | [ITEMS_0_13.md](ITEMS_0_13.md) | Itens de batalha: regras herdadas, Select Item, arte HD e validação 0.13 |
+| [TURN_RULES.md](TURN_RULES.md) | Dano, escudo, vida e itens por rodada: regra vigente, prova no cliente e diferenças declaradas |
 | [QUALITY_REVIEW.md](QUALITY_REVIEW.md) | Revisão de qualidade 0.18.6: achados P1–P4, plano, portões e escopo reduzido |
 | [AVATAR_CLASSIC_CATALOG.md](AVATAR_CLASSIC_CATALOG.md) | Catálogo clássico versão 280 e códigos do servidor (REQ-46) |
 

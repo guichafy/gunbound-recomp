@@ -87,17 +87,14 @@ static func prepare(projectile: Dictionary, actor: Dictionary) -> void:
 	if int(projectile.get("vehicle",0))!=16 or int(projectile.weapon)!=0:
 		return
 	projectile.damage = int(catalog.t1.power)+3*Attributes.points(actor,Attributes.ATTACK)
-	projectile.aduka_dimension = int(catalog.t1.dimension)+Physics.quot(Attributes.points(actor,Attributes.DIG),2)
-	# Existing offline item contract is retained until its own native item
-	# activation path is ported; it must not silently spend Bunge for no effect.
-	projectile.aduka_crater_percent = 100+int(Items.dig(str(actor.get("turn_item",""))))
+	projectile.aduka_dimension = Items.blast_dimension(actor,int(catalog.t1.dimension)+Physics.quot(Attributes.points(actor,Attributes.DIG),2))
 	projectile.blast_radius = Physics.quot(int(projectile.aduka_dimension),2)
 
 static func t1_parameters(projectile: Dictionary, actor: Dictionary) -> Dictionary:
 	return {"power":int(projectile.damage),"dimension":int(projectile.get("aduka_dimension",64)),
 		"aspect":int(catalog.t1.aspect),"flags":IceEffects.attack_mask(16,0),
 		"weather_bonus":int(projectile.get("native_force",0)),
-		"percent":100+int(Items.attack(str(actor.get("turn_item",""))))}
+		"percent":Items.percent(actor)}
 
 static func point_contact(point: Vector2i, terrain, actors: Array, ground: bool = true, bodies: bool = true, model = null) -> Dictionary:
 	if ground and terrain.native_solid(point):

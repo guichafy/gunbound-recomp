@@ -27,9 +27,8 @@ static func prepare(projectile: Dictionary, actor: Dictionary) -> void:
 	# divides by the caller's divisor. Both branches of 471fd0 push 4 on T2.
 	var divisor := 4 if int(projectile.weapon) == 1 else 1
 	projectile.damage = int(data.power) + Physics.quot(3 * Attributes.points(actor, Attributes.ATTACK), divisor)
-	projectile.grub_dimension = int(data.dimension) + Physics.quot(Physics.quot(Attributes.points(actor, Attributes.DIG), 2), divisor)
+	projectile.grub_dimension = Items.blast_dimension(actor, int(data.dimension) + Physics.quot(Physics.quot(Attributes.points(actor, Attributes.DIG), 2), divisor))
 	projectile.blast_radius = Physics.quot(int(projectile.grub_dimension), 2)
-	projectile.grub_crater_percent = 100 + int(Items.dig(str(actor.get("turn_item", ""))))
 
 static func parameters(projectile: Dictionary, actor: Dictionary) -> Dictionary:
 	if not projectile.has("grub_dimension"):
@@ -38,13 +37,12 @@ static func parameters(projectile: Dictionary, actor: Dictionary) -> Dictionary:
 	return {"power": int(projectile.damage), "dimension": int(projectile.grub_dimension),
 		"aspect": int(source.aspect), "flags": int(source.flags),
 		"weather_bonus": int(projectile.get("native_force", 0)),
-		"percent": 100 + int(Items.attack(str(actor.get("turn_item", ""))))}
+		"percent": Items.percent(actor)}
 
 static func crater_spans(projectile: Dictionary, center: Vector2i) -> Array[Vector3i]:
 	assert(projectile.has("grub_dimension"), "parameters() prepares the shell before the crater")
 	var source: Dictionary = catalog.weapons[int(projectile.weapon)]
-	var dimension := Physics.quot(int(projectile.grub_dimension) * int(projectile.get("grub_crater_percent", 100)), 100)
-	return Shared.crater_spans(center, dimension, int(source.aspect))
+	return Shared.crater_spans(center, int(projectile.grub_dimension), int(source.aspect))
 
 static func apply(actors: Array, events: Array, impact: Vector2i, projectile: Dictionary, actor: Dictionary) -> int:
 	return Shared.apply(actors, events, impact, parameters(projectile, actor))

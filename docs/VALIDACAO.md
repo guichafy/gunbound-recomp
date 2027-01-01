@@ -50,7 +50,7 @@ completa de mouse/áudio. Dados/adaptações em `sdd/BIGFOOT_ATTACKS_0_5.md`.
 Bigfoot inicia contra Mage. Verifique o adversário com piloto/atlas original e
 barra azul de escudo. Selecione Mage no menu para testar mira15–50°, laser1,
 dois lasers em hélice no tiro2 e orbe EMP no especial. Escudo absorve dano antes
-da vida, regenera20 por turno próprio e reinicia em220 na revanche. Pausa congela
+da vida, regenera30 por turno próprio, até220, e reinicia em220 na revanche. Pausa congela
 lasers/animações, inclusive quando a CPU carrega. Mage tem760 de vida/movimento90.
 
 181 checks e oito partidas passaram (seeds81–88,24/10/8/17/17/8/29/19 tiros).

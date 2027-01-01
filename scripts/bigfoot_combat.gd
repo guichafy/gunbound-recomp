@@ -24,13 +24,11 @@ static func prepare(shell: Dictionary, actor: Dictionary) -> void:
 	# Three material cells are identical in this pinned DAT. Divide only the
 	# attribute additions; never divide the base power by the salvo size.
 	shell.damage = POWER[weapon] + Physics.quot(3 * Attributes.points(actor,Attributes.ATTACK),DIVISOR[weapon])
-	shell.bigfoot_dimension = DIMENSION[weapon] + Physics.quot(Physics.quot(Attributes.points(actor,Attributes.DIG),2),DIVISOR[weapon])
+	shell.bigfoot_dimension = Items.blast_dimension(actor,DIMENSION[weapon] + Physics.quot(Physics.quot(Attributes.points(actor,Attributes.DIG),2),DIVISOR[weapon]))
 	shell.blast_radius = Physics.quot(int(shell.bigfoot_dimension),2)
-	# Explicit offline item bridge, as for Mage/Boomer/Grub.
-	shell.bigfoot_crater_percent = 100 + int(Items.dig(str(actor.get("turn_item",""))))
 
 static func parameters(shell: Dictionary, actor: Dictionary) -> Dictionary:
 	return {"power":int(shell.damage),"dimension":int(shell.bigfoot_dimension),
 		"aspect":ASPECT[int(shell.weapon)],"flags":8,
 		"weather_bonus":int(shell.get("native_force",0)),
-		"percent":100 + int(Items.attack(str(actor.get("turn_item",""))))}
+		"percent":Items.percent(actor)}

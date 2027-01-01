@@ -39,13 +39,14 @@ func test_row() -> void:
 		var limits := Mobiles.aim_limits(13, weapon)
 		check(limits == Vector2(float(row[[4, 10, 16][weapon]]), float(row[[3, 9, 15][weapon]])), "aim limits of weapon %d come from [4]/[3] style pairs" % weapon)
 	check(int(Mobiles.definition(13).time_delay) == int(row[29]), "time factor [29]")
-	# No 10 / 70 in the row or in CreateMobile: the bionic pair is gone for the Grub only.
+	# No 10 / 70 in the row or in CreateMobile. "bionic" is the organic defense bit 2,
+	# which Energy Up reads in 4cc5c0.
 	var grub: Dictionary = Mobiles.definition(13)
-	check(int(grub.hp_regen) == 0 and int(grub.protection) == 0 and not bool(grub.bionic), "Grub has no per-turn heal and no flat protection number")
+	check(int(grub.protection) == 0 and bool(grub.bionic), "Grub is organic and has no flat protection number")
 	check(grub.box == Vector2(28, 24), "movement box is the PE body 28x24")
-	for other in [5, 6, 11, 12]:
+	for other in Mobiles.PLAYABLE:
 		var spec: Dictionary = Mobiles.definition(other)
-		check(bool(spec.bionic) and int(spec.hp_regen) == 10 and int(spec.protection) == 70, "mobile %d keeps the shared bionic adaptation (out of scope)" % other)
+		check(bool(spec.bionic) == (other in [5, 6, 11, 12, 13, 14]), "mobile %d organic flag" % other)
 
 func test_emission() -> void:
 	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/grub_emission_native.json"))
@@ -247,7 +248,7 @@ func test_moon_and_no_turn_heal() -> void:
 	model.actors[0].hp = 500
 	model.actors[0].max_hp = 1000
 	Mobiles.regenerate(model.actors[0])
-	check(int(model.actors[0].hp) == 500, "a turn does not heal the Grub (hp_regen 0)")
+	check(int(model.actors[0].hp) == 500, "a turn does not heal the Grub")
 	model.weather.queue = [{"type": "protection"}]
 	var gained := int(model.weather.moon_heal(model.actors[0]))
 	check(gained == 80 and int(model.actors[0].hp) == 580, "Moon heals 8 percent because defense flags bit 2 is set (%d)" % gained)

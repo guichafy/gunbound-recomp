@@ -49,8 +49,9 @@ func sample(model, actors: Array, thor: Dictionary, weapon: int, weather: String
 	var hp := int(target.hp)
 	var shield := int(target.shield)
 	var impact := Shared.center(target) - delta
-	var angle_limit: Vector2 = model.aim_limits(0, weapon)
-	var shells: Array = model.shot_shells(0, angle_limit.x, 50, weapon)
+	# The native side runs at 100 percent: aim inside the bright zone.
+	var zone := Mobiles.true_aim(int(model.actors[0].vehicle), weapon)
+	var shells: Array = model.shot_shells(0, zone.x, 50, weapon)
 	var shell: Dictionary = shells[0]
 	model.launch_projectile(shell)
 	shell.pos = Vector2(impact)

@@ -25,7 +25,7 @@ static func run(check: Callable, extensive: bool = true) -> int:
 				var prediction: Dictionary = model.predict_shot(0,45,30,weapon)
 				check.call(model.terrain.native_cells==before,label+"prediction preserves live terrain")
 				var simulation = Snapshot.capture(model)
-				Snapshot.arm(simulation,0,weapon,model.shot_shells(0,45,30,weapon))
+				Snapshot.arm(simulation,0,weapon,simulation.shot_shells(0,45,30,weapon))
 				check.call(model.fire(45,30,weapon),label+"shot accepted")
 				var closest: Dictionary = {}
 				var distance := INF

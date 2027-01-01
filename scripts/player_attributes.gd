@@ -38,8 +38,9 @@ static func with_equipment(base: Array, bonuses: Array) -> Array:
 	return result
 static func damage(base: int, attack: int, defense: int) -> int:
 	return maxi(0, int(base * (1.0 + (attack - defense) / 100.0)))
+## 41c360: ten energy per point, not a percentage of the mobile.
 static func health(base: int, points: int) -> int:
-	return int(base * (1.0 + points / 100.0))
+	return base + 10 * points
 static func heal(base: int, points: int) -> int:
 	return int(base * (1.0 + points / 100.0))
 static func delay(original: int, points: int) -> float:

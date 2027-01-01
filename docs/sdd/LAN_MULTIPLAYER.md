@@ -19,6 +19,12 @@ em computadores reais.
 O usuário aprovou a proposta em 29/12/2026. A partida só começa com todas as
 vagas ocupadas por pessoas prontas; a CPU não completa times.
 
+## Protocolo 5 (REQ-LAN-4 e REQ-TURN-1 a 4)
+
+As [regras de dano, escudo e itens](TURN_RULES.md) mudaram em 01/01/2027. A pausa
+do escudo entra na assinatura e no reparo da partida, e a faixa de mira entra no
+reparo. Todos precisam atualizar o jogo. O restante do protocolo 4 não mudou.
+
 ## Protocolo 4 (REQ-LAN-1, 2, 4 e 6)
 
 Correções da [revisão de 31/12](LAN_REVIEW_2026_12_31.md), com testes
