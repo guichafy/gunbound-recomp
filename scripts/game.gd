@@ -1717,6 +1717,9 @@ func confirm_platform_resume() -> void:
 func set_focused(value: bool) -> void:
 	focused = value
 	if lan.battle != null:
+		# The key or button release never arrives here: drop the charge, as the pause does.
+		if not value:
+			aim.charging = false
 		show_focus_warning(not value)
 		return
 	if not value and screen == "match" and model.phase != Match.PHASE_FINISHED and not overlays.is_open():
