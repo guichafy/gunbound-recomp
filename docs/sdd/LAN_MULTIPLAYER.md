@@ -13,7 +13,7 @@ em computadores reais.
 | REQ-LAN-2 | Salas abertas na rede aparecem sozinhas no lobby; Go To aceita o endereço | Implementado (macOS e Windows) |
 | REQ-LAN-3 | Só o Administrador muda título, mapa, tipo de jogo e tamanho (1vs1 a 4vs4) | Implementado |
 | REQ-LAN-4 | Todos jogam a mesma partida, com a ordem definida pelo Administrador | Implementado |
-| REQ-LAN-5 | Em rede, trocar de janela avisa e não pausa | Implementado |
+| REQ-LAN-5 | Em rede, trocar de janela avisa e não pausa; o sistema chama o jogador quando os outros dependem dele | Implementado |
 | REQ-LAN-6 | Queda de jogador, queda do Administrador e versões diferentes têm resposta clara | Implementado |
 
 O usuário aprovou a proposta em 29/12/2026. A partida só começa com todas as
@@ -78,7 +78,8 @@ Limite: redes que isolam aparelhos (Wi-Fi de visitantes) impedem até o Go To.
 - **Comandos:** só o piloto da vez comanda, com exceção do retorno no JEWEL.
   O movimento contínuo termina na troca de turno, inclusive ao passar a vez.
 - **Janela:** trocar de janela ou abrir opções não pausa. Fora da janela aparece um
-  aviso e, na vez do piloto, o sistema chama a atenção para o jogo.
+  aviso. O sistema chama a atenção para o jogo em três momentos: a sala pode
+  começar (só o Administrador), a partida abriu e chegou a vez do piloto.
   Sair da janela cancela a carga em andamento sem atirar, como na pausa do treino:
   a soltura da tecla não chega ao jogo e o tiro sairia sozinho a 100%.
 - **Quedas:** quem sai perde o mobile e o time continua. No JEWEL o mobile não

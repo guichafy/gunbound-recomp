@@ -7,6 +7,11 @@ não cancelava a carga, e o tiro saía sozinho a 100%. `Game.set_focused` agora
 solta a carga, como a pausa do treino já fazia. `test_lan_scene` reproduziu o
 disparo antes da correção. Protocolo, física e turnos iguais.
 
+Extensão na mesma entrega: `Game.call_attention` chama o jogador que está em
+outra janela quando a sala pode começar (Administrador) e quando a partida
+abre. Antes isso só acontecia na vez do piloto. O conceito veio do aviso de
+entrada na sala do Hedgewars, sem uso de código ou arte.
+
 Godot 4.7.2 no Linux, sem janela e com perfil isolado: `test_lan_scene`,
 `test_comfort`, `test_aiming` e `test_lan_room` passaram. Bateria completa,
 partidas e pacotes ficam para o CI. Falta conferir a troca real de janela em
