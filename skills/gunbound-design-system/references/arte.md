@@ -13,7 +13,10 @@ NumPy e OpenCV (`.tools/venv`). Os arquivos de trabalho ficam em `.tools/arte`.
    transparência e atualiza `art.json`.
 5. Copie as folhas aprovadas para `source/folhas` em WebP, com o pedido em `.txt`.
    Sem folha em `.tools/arte/gen`, a montagem lê as guardadas.
-6. Importe o projeto e compare os dois modos no jogo.
+6. Importe o projeto e compare os dois modos no jogo. PNG acima de 200 KB em
+   `assets/hd/beta/mobiles` ou `assets/hd/avatars/xfs` usa `compress/mode=1` e
+   `compress/lossy_quality=0.9` no `.import` (ADR-188), menos as faixas `Idle*.png`, que
+   ficam sem perdas. Depois, importe de novo.
 
 Mapas: `mapas.py` e `montar_mapas.py`. Balanço dos avatares: `movimento.py`.
 `interface.py [botoes|lobby|sala|loja|batalha]` regrava as peças retas e a

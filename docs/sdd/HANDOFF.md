@@ -62,6 +62,23 @@ Windows e Android. Falta o usuário jogar nos três níveis para confirmar o equ
 Os outros dois sinais sem dono do cliente também foram fechados: `bfd3` (+25% do
 atirador) e `bfd6` (−20% no alvo) nunca são ligados ([prova](TURN_RULES.md)).
 
+## Tamanho do pacote (01/01/2027)
+
+[ADR-188](DECISIONS.md). O PCK caiu de 681 para 357 MB. O ZIP do Windows foi de 702 para
+380 MB, medido com o executável da 0.34.3. O do macOS deve cair de 725 para cerca
+de 400 MB, uma projeção, porque a exportação precisa de um Mac.
+
+Comparação arquivo a arquivo com o PCK publicado da 0.34.3: mudaram só as 121 folhas
+da arte nova, além de versão, cenas e quebras de linha de dois shaders. Em 41 dessas
+folhas, tamanho e transparência são iguais.
+
+Godot 4.7.2 no Linux, um processo por vez e perfil isolado. O smoke completo passou
+com o PCK novo fora do checkout (16 mobiles, 48 tiros, mapas, JEWEL e novos gráficos).
+Passaram 12 suítes com 7.241 verificações, entre elas `test_mobiles_hd_beta` 980,
+`test_new_graphics` 1957 e `test_xfs_hd_migration` 2886. Os 15 testes de
+`test_xfs_import` não rodaram por falta de `avatar.xfs`. Bateria completa, pacotes de
+macOS, Windows e Android ficam para o CI, e falta o aceite visual do usuário.
+
 ## Otimização do CI e estratégia de testes — Pacote A + B / ADR-187 (01/01/2027)
 
 Pacote A + B aprovado pelo usuário para reduzir o tempo de parede do CI de ~40 min

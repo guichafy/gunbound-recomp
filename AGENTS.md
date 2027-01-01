@@ -431,7 +431,7 @@ Ler PERF_LIMITS_0_11.md. Busca da CPU: begin_cpu_plan (principal) →
 search_cpu_plan (WorkerThreadPool, só o retrato) → finish_cpu_plan; plano
 idêntico a choose_cpu_shot (wrapper dos testes). Nunca ler estado vivo na
 thread; descartar com discard_cpu_search. BGM: faixas do cliente por tela
-(ADR-153, acima); `Theme*` do OpenBound só como fallback de `stage*`.
+(ADR-153, acima); `Theme*` do OpenBound só como fallback de `stage*`, fora do pacote (ADR-188).
 Popup HD pela folha options de build_hud_hd.py. Teste test_performance.gd.
 
 ## Modo de mira 0.12 — estado atual

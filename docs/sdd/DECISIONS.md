@@ -50,6 +50,34 @@ distância ao centro pesa mais que os 20%. [Medidas](CPU_TACTICS.md).
 cliente o liga, e inventar uma regra afastaria o porte do original.
 [Prova](TURN_RULES.md).
 
+## ADR-188 — Pacote menor: perda leve na arte nova e reservas de fora (01/01/2027)
+
+O usuário pediu para reduzir o tamanho do jogo. O ZIP do macOS foi de 278 MB (0.27.2)
+para 725 MB (0.34.3). Corpos e tiros novos somavam 407 dos 681 MB do PCK, em WebP
+sem perdas e com mipmaps.
+
+- As 121 folhas com mais de 200 KB em `assets/hd/beta/mobiles` e
+  `assets/hd/avatars/xfs` são importadas com perda, qualidade 0,90. Os PNG não mudam e
+  a transparência continua sem perdas. Em 0,80 já apareciam manchas.
+- As 17 faixas `Idle*.png` ficam sem perdas. A sala lê uma a cada troca de mobile, na
+  thread principal. Com perda, a leitura média iria de 9 para 15 ms, e a do Grub, que lê
+  duas, de 20 para 39 ms, para poupar só 6 MB.
+- Não entram no pacote `assets/hd/shop`, `maps`, `hud` e `items`, cinco PNG antigos de
+  `assets/hd` e `assets/openbound/music`. Nenhum código do jogo carrega as imagens.
+  Os arquivos seguem no repositório.
+- As faixas `Theme*` eram reserva da ADR-133 para uma música do cliente ausente ou
+  inválida. As duas iam no mesmo PCK. **Substitui** essa reserva só no pacote, onde a
+  batalha ficaria sem música nesse caso.
+
+Com “New Graphics (beta)” desligada, a arte é idêntica byte a byte à anterior.
+
+**Consequência.** Cada corpo novo leva cerca de 30% mais tempo para ser lido, de 40 a
+110 ms a mais na máquina de teste. A leitura ocorre em segundo plano, durante o loading.
+
+**Rejeitados.** Mais esforço sem perdas reduzia 4% a 9% e deixava a compressão até 18 vezes
+mais lenta. Perda nas folhas do modo clássico mudaria a arte que a opção desligada
+promete manter.
+
 ## ADR-187 — CI rápido em Linux, paralelismo local e previsão sem cópia de terreno (01/01/2027)
 
 REQ-01/32/45/52 e REQ-ANDROID-V1. O usuário aprovou o pacote A + B após a
