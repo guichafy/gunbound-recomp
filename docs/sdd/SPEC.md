@@ -768,7 +768,7 @@ guardam o histórico e, em caso de dúvida, vale a seção mais nova indicada aq
 | REQ-05 | Vida, dano, queda e resultado | MOBILE_PARITY, BATTLE_RULES_AUDIT, BATTLE_FIDELITY_0_20 | Vigente; autoria/Gold de minas corrigidos; deriva na queda ADR-077 |
 | REQ-06 | Iniciativa por atraso, turno de 30 s, passe | BATTLE_RULES_AUDIT | Vigente; custo por tempo gasto e passe 200 ÷ 7, 5 (REQ-44) |
 | REQ-07 | Três tiros; SS aberto no 1º turno, trava de 4 turnos | MOBILE_PARITY, TURTLE_ANIMATION_FIX | Vigente; Turtle divide após abertura, sem impacto aéreo |
-| REQ-08 | CPU com as mesmas regras e três dificuldades | PERF_LIMITS_0_11, BATTLE_RULES_AUDIT, CPU_TACTICS | Vigente; CPU anda e usa itens pela ADR-168 (adaptação) |
+| REQ-08 | CPU com as mesmas regras e três dificuldades | PERF_LIMITS_0_11, BATTLE_RULES_AUDIT, CPU_TACTICS | Vigente; CPU anda e usa itens pela ADR-168 e mira pelo dano acima do Leve pela ADR-189 (adaptações) |
 | REQ-09 | Pausa, ajuda, resultado, revanche e menu | HUD_0_10 | Vigente; resultado e revanche substituídos pela janela nativa de REQ-50 |
 | REQ-10 | Perfil local sem duplicar recompensa | AVATAR_SHOP, AVATAR_HD_MIGRATION | Vigente; saldo de teste ADR-080 |
 | REQ-11 | Arte original própria | — | Substituído por REQ-19/20 |

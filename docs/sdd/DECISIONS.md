@@ -1,5 +1,32 @@
 # Registro de decisões
 
+## ADR-189 — CPU mira pelo dano e bônus de 15% desligado (01/01/2027)
+
+REQ-08 e REQ-TURN-3. Duas pendências da ADR-186.
+
+**CPU.** O usuário pediu que a CPU melhore conforme a dificuldade. Ela escolhia o
+tiro que caía mais perto e perdia 20% do dano fora da faixa clara.
+
+| Nível | Mira | Caminhada |
+| --- | --- | --- |
+| Leve | Impacto mais perto, como antes | Como antes |
+| Normal | Maior dano previsto | Como antes |
+| Precisa | Maior dano previsto | Até o ponto de maior dano previsto |
+
+`predict_shot` devolve `damage`: vida e escudo tirados do adversário, menos a
+perda do próprio time. O valor sai do voo simulado e já inclui faixa da mira,
+distância, todos os projéteis e quedas. Erros de mira, itens, sorteios e a escolha
+da arma não mudaram. `choose_cpu_shot` continua pela distância, e por isso as 103
+partidas de regressão não mudam. O JEWEL mantém a pontuação própria.
+
+**Rejeitado:** só preferir a faixa clara. Medido em 24 cenários, o dano por tiro
+caiu de 90,0 para 85,2 no Normal e subiu de 149,7 para 152,2 na Precisa, porque a
+distância ao centro pesa mais que os 20%. [Medidas](CPU_TACTICS.md).
+
+**Bônus de 15% na explosão.** O sinal `5b818` fica sem porte. Nenhum caminho do
+cliente o liga, e inventar uma regra afastaria o porte do original.
+[Prova](TURN_RULES.md).
+
 ## ADR-187 — CI rápido em Linux, paralelismo local e previsão sem cópia de terreno (01/01/2027)
 
 REQ-01/32/45/52 e REQ-ANDROID-V1. O usuário aprovou o pacote A + B após a

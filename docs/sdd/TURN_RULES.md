@@ -59,14 +59,30 @@ faltavam no porte.
   como já era. O cliente ignora o item nesses três casos.
 - **Cura limitada à vida máxima**, regra mantida.
 
+## Bônus de 15% na explosão: existe no código, mas nada o liga
+
+O sinal `5b818` do mundo soma 15% às dimensões da explosão em seis rotinas
+(`42d7d5`, `42f0ec`, `42fef1`, `4310e3`, `431fbb`, `438f33`). Todas as
+referências a esse endereço no desmonte do PE foram conferidas.
+
+| Onde | O que grava |
+| --- | --- |
+| Construtor `416349`, início da partida `4bc678` e reinício do turno `43cf9e` | Sempre falso |
+| Tiro recebido pela rede, `4b5f0e`, `4b78f2` e `4b7b6d` | Verdadeiro só se o byte após o vento for 1 |
+| Tiro enviado, `460bcf`, `461282` e `4bb49a` | O byte é sempre 0 |
+
+Os três envios montam as mensagens `8403`, `c400` e `c409`. Portanto, entre
+clientes originais o bônus nunca acontece. O servidor de referência não trata essas
+mensagens. Nenhum item, mapa, clima, HUD ou efeito lê ou liga o sinal. O jogo já se
+comporta como o cliente, e a [ADR-189](DECISIONS.md) mantém o bônus fora.
+
+Limite: a conclusão vale para este PE. Um servidor comercial poderia enviar o byte
+1, mas não há registro disso nas fontes do projeto.
+
 ## Sem resposta
 
-- O sinal `5b818` do mundo soma 15% às dimensões da explosão no cliente. Não foi
-  identificado o que o liga, e por isso ele não foi portado.
 - `45f840` tem um terceiro bônus, pelo sinal `bfd3` do atirador. Ele começa
   desligado e nenhum item em `4cc5c0` o liga. Também não foi portado.
-- A CPU escolhe o tiro pela distância ao alvo. Ela sofre a redução de 80%, mas não
-  procura a faixa clara.
 
 ## Prova
 

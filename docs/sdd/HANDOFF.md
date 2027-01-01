@@ -1,5 +1,25 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## CPU por dificuldade e bônus de 15% (01/01/2027)
+
+REQ-08, REQ-TURN-3 e [ADR-189](DECISIONS.md). Normal e Precisa escolhem o tiro de
+maior dano previsto, e a Precisa também anda para isso. Leve não mudou.
+`predict_shot` devolve `damage`. O bônus de 15% na explosão existe no cliente, mas
+nada o liga, e continua fora ([prova](TURN_RULES.md)). Protocolo, itens, sorteios e
+`choose_cpu_shot` iguais.
+
+Godot 4.7.2 no Linux, um processo por vez e perfil isolado. 31 suítes curtas sem
+falha, entre elas `test_cpu_tactics` 56, `test_jewel_maps` 4504 e `test_map_combat`
+8472. As duas últimas e o smoke do pacote comparam também o dano previsto com o
+voo real. [Medidas do dano por tiro](CPU_TACTICS.md).
+
+Depois do rebase sobre a ADR-187, a previsão reaproveita o terreno e continua
+devolvendo o mesmo `damage`. Os 466 scripts compilam e 36 suítes curtas passam,
+entre elas `test_prediction_cache` 84 e as três acima.
+
+Pendências: bateria completa e 103 partidas no CI, e o usuário jogar nos três
+níveis para confirmar o equilíbrio.
+
 ## Otimização do CI e estratégia de testes — Pacote A + B / ADR-187 (01/01/2027)
 
 Pacote A + B aprovado pelo usuário para reduzir o tempo de parede do CI de ~40 min
@@ -77,7 +97,7 @@ Godot 4.7.2 no Linux, um processo por vez e perfil isolado. `test_turn_rules`
 compara agora a mira dos 16 mobiles com o alcance nos dois modos (6 falhas antes,
 todas no JD, e 507 verificações sem falha depois). Passaram também `test_hud` 533 e
 `test_new_graphics` 1957. Captura por software nos dois sentidos, com o ponteiro em
-15 e 55. Bateria completa e pacotes ficam para o CI.
+15 e 55. O CI do PR #111 passou, com 103 partidas e 98.979 verificações por plataforma.
 
 ## Dano, escudo, vida e itens por rodada (01/01/2027)
 
@@ -101,9 +121,8 @@ Valores esperados de testes antigos mudaram de propósito, com prova no cliente.
 O CI do PR #110 passou em macOS e Windows, com 103 partidas e 98.883 verificações
 por plataforma, e no smoke Android.
 
-Pendências: partida em rede com o protocolo 5 em computadores reais, sinal `5b818`
-do cliente e preferência da CPU pela faixa clara. O equilíbrio não foi medido em
-partidas.
+Pendência: partida em rede com o protocolo 5 em computadores reais. O equilíbrio
+não foi medido em partidas.
 
 ## Android no PR #105 (01/01/2027)
 

@@ -595,6 +595,11 @@ func predict_shot(index: int, angle: float, power: float, weapon: int) -> Dictio
 		if simulation.phase != PHASE_FLIGHT:
 			break
 	if closest.is_empty():closest={"position":muzzle(index,angle,weapon),"actor":-1,"hit":false}
+	# Energy and shield the shot takes from the foes, minus its own team's loss.
+	closest.damage = 0.0
+	for other in actors.size():
+		var lost := float(actors[other].hp) + float(actors[other].shield) - float(simulation.actors[other].hp) - float(simulation.actors[other].shield)
+		closest.damage += -lost if same_team(index, other) else lost
 	if mode==MatchMode.JEWEL:
 		# Bunge can leave a live Jewel falling after the last shell. Evaluate
 		# its physical consequences, without scheduling a turn or replacement.

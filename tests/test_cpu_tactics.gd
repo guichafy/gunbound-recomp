@@ -9,6 +9,7 @@ const Actions = preload("res://scripts/turn_actions.gd")
 const Tactics = preload("res://scripts/cpu_tactics.gd")
 const Items = preload("res://scripts/items.gd")
 const Maps = preload("res://scripts/maps.gd")
+const CpuPlanner = preload("res://scripts/cpu_planner.gd")
 
 ## Procedural arena, CPU opening, calm weather.
 func cpu_first(loadout: Array, seed_value: int = 7):
@@ -26,6 +27,7 @@ func cpu_first(loadout: Array, seed_value: int = 7):
 
 func run() -> void:
 	items()
+	damage_aim()
 	movement()
 	matches()
 	finish("CPU TACTICS CHECKS")
@@ -77,6 +79,56 @@ func items() -> void:
 	if float(plan.score) <= Tactics.HIT_SCORE:
 		check(actions.use_item(Tactics.attack_slot(model, plan)) and actions.fire(plan.angle, plan.power, plan.weapon), "Shot item then the planned shot")
 		check(model.events.any(func(e): return e.type == "fire" and e.item == "dual"), "The fired shot carries Dual")
+
+## ADR-189: Trico on the flat arena. 50°/64 lands closer but outside the bright
+## arc (80%); 40°/72 lands inside it and hurts more.
+const CLOSER := [50, 64]
+const STRONGER := [40, 72]
+
+func trico_first(difficulty: int):
+	var model = Match.new()
+	model.start(2, difficulty, 7, "", "original", null, [], [], [], Match.PLAYER, 5)
+	model.weather.wind_force = 0
+	model.weather.columns.clear()
+	model.weather.queue[0].type = "wind"
+	model.wind = Vector2.ZERO
+	model.pass_turn()
+	model.actors[Match.CPU].items = [{"id": "dual", "used": false}]
+	return model
+
+func energy(model, index: int) -> float:
+	return float(model.actors[index].hp) + float(model.actors[index].shield)
+
+func damage_aim() -> void:
+	for difficulty in 3:
+		var model = trico_first(difficulty)
+		var plan: Dictionary = Tactics.begin_aim(model)
+		plan.weapon = 0
+		plan.best_score = INF
+		for cell in [CLOSER, STRONGER]:
+			CpuPlanner.score(plan, cell[0], float(cell[1]))
+		var expected: Array = CLOSER if difficulty == 0 else STRONGER
+		check(int(plan.best.angle) == expected[0], "Level %d aims for %s" % [difficulty, "the closest impact" if difficulty == 0 else "the most damage"])
+		check(Tactics.attack_slot(model, {"weapon": 0, "score": -90.0, "hit": false}) == -1, "Level %d: damage without touching the mobile takes no shot item" % difficulty)
+	for cell in [CLOSER, STRONGER]:
+		var model = trico_first(2)
+		var predicted: Dictionary = model.predict_shot(Match.CPU, cell[0], cell[1], 0)
+		var before := energy(model, Match.PLAYER)
+		model.fire(cell[0], cell[1], 0)
+		for frame in 1200:
+			model.tick(1.0 / 60.0)
+			if model.phase != Match.PHASE_FLIGHT:
+				break
+		var dealt := before - energy(model, Match.PLAYER)
+		check(dealt > 0.0 and is_equal_approx(float(predicted.get("damage", 0.0)), dealt), "Predicted damage is the real one at %d degrees" % cell[0])
+	var hurt = trico_first(2)
+	check(float(hurt.predict_shot(Match.CPU, 50, 0, 0).get("damage", 0.0)) < 0.0, "Damage to the shooter counts against the shot")
+	for difficulty in [1, 2]:
+		var model = trico_first(difficulty)
+		var move: Dictionary = Tactics.begin_move(model)
+		move.candidates.resize(1)
+		Tactics.search_move(move)
+		check((float(move.scores[0]) < -20.0) == (difficulty == 2), "Only the accurate CPU compares spots by damage (level %d)" % difficulty)
 
 func movement() -> void:
 	check(Tactics.choose([100.0, 90.0, 20.0]) == 2, "Walk when a spot gains enough")
