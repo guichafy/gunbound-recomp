@@ -22,6 +22,8 @@ static func run(check: Callable, extensive: bool = true) -> int:
 				check.call(model.map_id==id,label+"identity")
 				var before: PackedByteArray = model.terrain.native_cells.duplicate()
 				var target: Vector2 = model.actors[1].pos
+				var energy := func(index: int) -> float: return float(model.actors[index].hp)+float(model.actors[index].shield)
+				var full := [energy.call(0),energy.call(1)]
 				var prediction: Dictionary = model.predict_shot(0,45,30,weapon)
 				check.call(model.terrain.native_cells==before,label+"prediction preserves live terrain")
 				var simulation = Snapshot.capture(model)
@@ -42,6 +44,7 @@ static func run(check: Callable, extensive: bool = true) -> int:
 					model.events.clear()
 					if model.phase!=Match.PHASE_FLIGHT:break
 				check.call(model.phase!=Match.PHASE_FLIGHT,label+"flight terminates")
+				closest.damage = float(full[1])-energy.call(1)-(float(full[0])-energy.call(0))
 				check.call(prediction==closest,label+"prediction matches real endpoint")
 				check.call(model.terrain.cells==simulation.terrain.cells and model.terrain.native_cells==simulation.terrain.native_cells,label+"prediction masks match")
 				for index in 2:

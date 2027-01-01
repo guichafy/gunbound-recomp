@@ -82,3 +82,43 @@ item da CPU não aparecia em lugar nenhum além da pose UsingItem.
 - A cena mostra o nome do item usado pela CPU (e o ganho de energia) acima do
   mobile, pois ela não tem barra de itens na tela. Adaptação de apresentação.
 - `test_cpu_tactics` (45 checks) exige caminhada e itens numa partida comum.
+
+## Mira pelo dano, por dificuldade — ADR-189 (01/01/2027)
+
+O usuário pediu que a CPU melhore conforme a dificuldade, porque ela perdia 20% do
+dano fora da faixa clara da mira. Continua sendo **adaptação declarada**.
+
+| Nível | Escolha do tiro | Escolha do lugar |
+| --- | --- | --- |
+| Leve | Impacto mais perto do alvo | Impacto mais perto do alvo |
+| Normal | Maior dano previsto | Impacto mais perto do alvo |
+| Precisa | Maior dano previsto | Maior dano previsto |
+
+- O dano previsto é a vida e o escudo que o voo simulado tira do adversário, menos
+  a perda da própria CPU. Ele já inclui a faixa da mira, então a CPU a procura
+  quando compensa. Sem tiro que cause dano, vale a distância.
+- `CpuTactics` liga o critério (`by_damage`). `choose_cpu_shot`, os sorteios, os
+  erros de mira e a escolha da arma não mudam. O JEWEL mantém a pontuação própria.
+- O item de tiro continua exigindo que a mira prevista toque o mobile.
+
+### Medidas
+
+Arena Miramo A contra o Mage, com os erros de mira de cada nível e sem os primeiros
+tiros imprecisos da Precisa. Dano por tiro e parte dos tiros na faixa de 100%.
+
+| Critério, 8 mobiles com faixa parcial (144 tiros por nível) | Normal | Precisa |
+| --- | --- | --- |
+| Mais perto do alvo, como antes | 90,0 (38%) | 149,7 (42%) |
+| Preferir a faixa clara | 85,2 (65%) | 152,2 (77%) |
+| Maior dano previsto | 97,9 (77%) | 171,4 (83%) |
+
+| Turno completo, 16 mobiles (256 tiros por nível) | Normal | Precisa |
+| --- | --- | --- |
+| Antes | 79,6 | 115,6 |
+| Mirar pelo dano | 81,7 | 148,3 |
+| Mirar e andar pelo dano | 93,6 | 149,7 |
+
+Uma segunda amostra de 256 tiros comparou só a caminhada: 80,0 contra 90,2 no
+Normal e 136,7 contra 146,0 na Precisa. Andar pelo dano ficou só na Precisa para
+separar os níveis. São amostras pequenas em um mapa: indicam a direção, não o
+equilíbrio de partidas inteiras.

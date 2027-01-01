@@ -56,7 +56,8 @@ static func search(plan: Dictionary) -> void:
 			if angle >= limits.x and angle <= limits.y and power >= float(plan.min_power) and power <= Combat.MAX_POWER:
 				score(plan, angle, power)
 
-## Predicts one grid cell on the plan snapshot and keeps it if it lands closer.
+## Predicts one grid cell on the plan snapshot and keeps it if it lands closer
+## or, with `by_damage`, if it hurts more.
 static func score(plan: Dictionary, angle: int, power: float) -> void:
 	var index: int = plan.actor
 	var impact: Dictionary = plan.snapshot.predict_shot(index, angle, power, plan.weapon)
@@ -73,6 +74,9 @@ static func score(plan: Dictionary, angle: int, power: float) -> void:
 		var score_delta := int(impact.jewel_scores[team])-int(plan.jewel_baseline[team])
 		var enemy_delta := int(impact.jewel_scores[1-team])-int(plan.jewel_baseline[1-team])
 		distance=distance*0.01-1000.0*(score_delta-enemy_delta)-10.0*(float(impact.jewel_damage)-float(plan.jewel_progress))
+	elif bool(plan.get("by_damage", false)) and float(impact.damage) > 0.0:
+		# CpuTactics, ADR-189: below every distance; the distance breaks ties.
+		distance = distance * 0.001 - float(impact.damage)
 	elif int(impact.actor) >= 0 and not plan.snapshot.same_team(index, int(impact.actor)):
 		distance -= 20.0
 	elif plan.snapshot.mode!="jewel" and plan.snapshot.same_team(index, int(impact.actor)):

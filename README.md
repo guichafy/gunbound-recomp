@@ -157,7 +157,7 @@ Per-mobile status is tracked in [docs/MOBILES.md](docs/MOBILES.md). Detailed tas
   ported. Boomer and Grub have recent reviews, with limits and adaptations in the records above.
 - Shared damage, collision, terrain support, and wall handling. These remain adapted
   outside the families already reviewed.
-- The CPU does not move or use items. Mouse Speed remains disabled.
+- Mouse Speed remains disabled.
 - Falling after teleporting under a ceiling does not cause damage.
 - Manual application checklist: [docs/VALIDACAO.md](docs/VALIDACAO.md).
 

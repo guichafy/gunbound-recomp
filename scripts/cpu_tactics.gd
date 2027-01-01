@@ -82,7 +82,7 @@ static func attack_slot(model, plan: Dictionary) -> int:
 	var index: int = model.active
 	if plan.is_empty() or not model.is_cpu(index) or model.difficulty == EASY:
 		return -1
-	if not bool(plan.get("hit", false)) and float(plan.get("score", INF)) > HIT_SCORE:
+	if not bool(plan.get("hit", float(plan.get("score", INF)) <= HIT_SCORE)):
 		return -1
 	if model.Mobiles.is_special(model.actors[index].vehicle, int(plan.weapon)):
 		return -1
@@ -102,10 +102,12 @@ static func aim_scale(model) -> float:
 		return 1.0
 	return ACCURATE_SCALE[turn]
 
-## CpuPlanner.begin plus the scale of this turn. Same RNG draws.
+## CpuPlanner.begin plus the scale of this turn. Same RNG draws. Above the easy
+## level the CPU looks for the most damage, so it also seeks the bright aim arc.
 static func begin_aim(model) -> Dictionary:
 	var plan: Dictionary = model.begin_cpu_plan()
 	plan.error_scale = aim_scale(model)
+	plan.by_damage = model.difficulty != EASY
 	return plan
 
 ## Snapshot of the spots the CPU can reach this turn. No RNG.
@@ -138,6 +140,7 @@ static func begin_move(model) -> Dictionary:
 	return {"session": model.session_id, "turn": model.total_turns, "actor": index, "target": target,
 		"budget": float(model.movement_left), "limits": model.aim_limits(index, 0), "min_power": model.minimum_power(index),
 		"gain": EASY_MOVE_GAIN if model.difficulty == EASY else MOVE_GAIN,
+		"by_damage": model.difficulty == ACCURATE,
 		"candidates": candidates, "best": 0, "scores": []}
 
 ## Scores each spot with the S1 coarse grid on its own snapshot. Worker-safe.
@@ -147,7 +150,7 @@ static func search_move(plan: Dictionary) -> void:
 	var scores: Array = []
 	for candidate in plan.candidates:
 		var probe := {"actor": plan.actor, "weapon": 0, "snapshot": candidate.snapshot, "target": plan.target,
-			"best_score": INF, "best": {}}
+			"by_damage": plan.by_damage, "best_score": INF, "best": {}}
 		for angle in _angles(plan.limits):
 			for power in range(maxi(4, int(ceil(float(plan.min_power)))), 101, MOVE_POWER_STEP):
 				CpuPlanner.score(probe, angle, float(power))

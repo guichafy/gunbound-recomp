@@ -19,8 +19,9 @@
 - [x] Bateria completa e 103 partidas por plataforma no CI do PR #110.
 - [x] Cobrir o alcance de 15 a 55 na mira do JD, nos dois modos gráficos.
 - [ ] Partida em rede com o protocolo 5 em computadores reais.
-- [ ] Identificar o sinal `5b818` do cliente, que soma 15% à explosão.
-- [ ] Decidir se a CPU deve preferir a faixa clara.
+- [x] Identificar o sinal `5b818`, que soma 15% à explosão. Nada no cliente o liga ([prova](TURN_RULES.md)).
+- [x] Melhorar a mira da CPU por dificuldade ([ADR-189](DECISIONS.md), [medidas](CPU_TACTICS.md)).
+- [ ] Jogar contra a CPU nos três níveis e confirmar o equilíbrio.
 
 ## Encaixe do piloto — REQ-19/20/39/45 e REQ-HD-BETA (01/01/2027)
 

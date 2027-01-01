@@ -82,6 +82,9 @@ func objective_on_map(model, label: String) -> void:
 	check(copy.check_end() and copy.winner==0 and model.winner==-1,label+": copied JEWEL result cannot finish live match")
 	check(not model.check_end(),label+": initial JEWEL cannot end from pilot HP")
 
+func energy(actors: Array, index: int) -> float:
+	return float(actors[index].hp)+float(actors[index].shield)
+
 func shot_case(model, angle: float, power: float, weapon: int, label: String) -> void:
 	var actor_index: int=model.active
 	var baseline := key_state(model)
@@ -115,6 +118,7 @@ func shot_case(model, angle: float, power: float, weapon: int, label: String) ->
 		model.events.clear()
 		simulation.events.clear()
 	if closest.is_empty():closest={"position":model.muzzle(actor_index,angle,weapon),"actor":-1,"hit":false}
+	closest.damage=energy(baseline.actors,1-actor_index)-energy(model.actors,1-actor_index)-energy(baseline.actors,actor_index)+energy(model.actors,actor_index)
 	closest.jewel_scores=model.jewel_state.scores.duplicate()
 	closest.jewel_damage=Objective.progress(model.jewel_state,actor_index)
 	closest.jewel_blockage=Objective.blocked_resistance(model.jewel_state)
