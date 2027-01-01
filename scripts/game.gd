@@ -282,6 +282,8 @@ func read_room_nickname() -> bool:
 
 ## Drops the room controls after replace_root has queued them for deletion.
 func _clear_front() -> void:
+	# A loading that was abandoned drops its sheets.
+	take_battle_sheets()
 	jewel_art.glow.clear()
 	if overlays.kind=="settings":
 		overlays.close()
@@ -537,7 +539,17 @@ func select_map(id: String) -> void:
 	room_map_id = id
 	if menu!=null:menu.refresh_map(id)
 
+## Waits for the bodies asked by the loading; they live while the result is held.
+## load_threaded_get runs pending redraws, so nothing may be half changed here and
+## a nested call must find the list empty.
+func take_battle_sheets() -> Array:
+	var paths := battle_sheets
+	battle_sheets = []
+	return paths.map(func(path): return ResourceLoader.load_threaded_get(path))
+
 func start_match() -> void:
+	# Held until the sprites take them from the cache below.
+	var _sheets := take_battle_sheets()
 	# Loading already saved the room nickname before hiding the controls.
 	if read_room_nickname() or (screen == "loading" and not profile.last_save_ok):
 		profile.save_profile()
@@ -1116,10 +1128,6 @@ func apply_mobile_bodies() -> void:
 	for id in sprites:
 		if sprites[id].has_method("set_beta"):
 			sprites[id].set_beta(id in shown, screen != "match")
-	# The battle took its sheets above; a loading that was abandoned drops them.
-	if screen != "loading":
-		BetaArt.release(battle_sheets)
-		battle_sheets.clear()
 
 func apply_options() -> void:
 	apply_mobile_art()

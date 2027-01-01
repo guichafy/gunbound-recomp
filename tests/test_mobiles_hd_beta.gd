@@ -332,6 +332,18 @@ func check_room(scene) -> void:
 	scene.show_lobby()
 	check(no_body(scene), "The lobby releases the bodies")
 	check(not sheets.any(pending), "Leaving the loading drops the battle bodies")
+	# A slow computer opens the battle with the bodies still being read. The wait
+	# runs the pending redraws, which must not collect the same sheets.
+	scene.vehicle = 4
+	scene.cpu_vehicle = 8
+	scene.show_menu()
+	await process_frame
+	await process_frame
+	scene.begin_loading()
+	scene._tick_loading(10.0)
+	check(scene.screen == "match" and bodies(scene) == [4, 8] and held_files(scene) == ["CharacterSpritesheet.png"], "The battle waits for bodies still being read")
+	check(scene.battle_sheets.is_empty(), "The battle collects every sheet of the loading")
+	scene.show_lobby()
 	scene.options.new_graphics = false
 	scene.apply_options()
 

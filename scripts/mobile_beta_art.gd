@@ -38,23 +38,12 @@ static func idle_sheet(path: String, entry: Dictionary, source_sha256: Variant) 
 	return sheet if sheet != null and entry.get("size") == [sheet.get_size().x, sheet.get_size().y] else null
 
 ## Battle bodies take hundreds of milliseconds to read: the loading screen asks
-## for them on a worker. Each path must then go through fetch or release.
+## for them on a worker. Each path must then be collected (Game.take_battle_sheets).
 static func request(root: String) -> Array:
 	var paths: Array = [root + "/" + ATLAS, root + "/" + LIGHT].filter(func(path): return ResourceLoader.exists(path))
 	for path in paths:
 		ResourceLoader.load_threaded_request(path)
 	return paths
-
-static func requested(path: String) -> bool:
-	return ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
-
-static func fetch(path: String) -> Texture2D:
-	return ResourceLoader.load_threaded_get(path) if requested(path) else load(path)
-
-static func release(paths: Array) -> void:
-	for path in paths:
-		if requested(path):
-			ResourceLoader.load_threaded_get(path)
 
 ## A mobile may have new shots before its new body.
 static func has_body(root: String) -> bool:
@@ -80,7 +69,7 @@ static func validated_light(root: String, catalog: Dictionary, kind: String, fol
 	var size: Vector2 = load(native_path).get_size()
 	if entry.get("cell") != info.get("cell") or entry.get("source_size") != [size.x, size.y] or entry.get("size") != [size.x * DENSITY, size.y * DENSITY]:
 		return null
-	var light := fetch(path)
+	var light: Texture2D = load(path)
 	return light if light != null and light.get_size() == size * DENSITY else null
 
 ## Redesigned sheets are always reduced on screen, unlike the nearest native pixels.
@@ -170,5 +159,5 @@ static func validated(root: String, catalog: Dictionary, kind: String, folder: S
 	var path := root + "/" + ATLAS
 	if not ResourceLoader.exists(path):
 		return null
-	var sheet := fetch(path)
+	var sheet: Texture2D = load(path)
 	return sheet if sheet != null and sheet.get_size() == size * DENSITY else null

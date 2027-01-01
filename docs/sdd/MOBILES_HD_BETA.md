@@ -26,6 +26,10 @@ completa e 4 a 10% do tamanho. O campo `idle` do catálogo lista os quadros, e
 `MobileSprite.sheet_frames` leva cada quadro nativo à sua célula. O Grub tem também
 `IdleLight.png`; no Nak a luz do casco é vazia nesses quadros. Durante o loading,
 `BetaArt.request` lê as folhas completas em segundo plano para a batalha.
+`Game.take_battle_sheets` as recolhe antes de a tela mudar: no Godot 4.7.2,
+`load_threaded_get` executa os redesenhos pendentes enquanto espera, e um deles
+recolhia a mesma folha no meio da troca de corpo. O jogo fechava se a leitura não
+terminasse a tempo.
 Ao mudar um `CharacterSpritesheet.png`, rode `python3 scripts/build_mobile_idle_hd.py`.
 `test_mobiles_hd_beta` falha se a faixa não vier da folha em uso.
 
