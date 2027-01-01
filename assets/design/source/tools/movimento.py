@@ -3,7 +3,8 @@
 A peça HD é um desenho único. Este script compara cada quadro nativo com o
 quadro que serviu de referência e guarda a transformação afim correspondente.
 O jogo aplica essa transformação à peça HD: o balanço é o do original, sem
-gerar desenho novo. Saída: assets/hd/avatars/xfs/motion.json
+gerar desenho novo. Em ORBITAS, a peça tem corpos soltos e cada um segue o
+seu próprio caminho. Saída: assets/hd/avatars/xfs/motion.json
 """
 import json
 from multiprocessing import Pool
@@ -15,6 +16,8 @@ from PIL import Image
 
 RAIZ = Path(__file__).resolve().parents[4]
 Z, LADO, ORIGEM = 4, 200, (110, 130)
+# Peças com dois corpos que giram em volta da cabeça (Orbiting Moon).
+ORBITAS = ("xfs:0:2:19|layer:0", "xfs:1:2:19|layer:0")
 _folhas = {}
 
 
@@ -96,10 +99,38 @@ def peca(args):
     return chave, saida, antes, depois
 
 
+def corpos(imagem):
+    """Os dois corpos opacos da imagem, do mais escuro ao mais claro: caixa e centro."""
+    solido = (imagem[..., 3] > 127).astype(np.uint8)
+    _, rotulos, medidas, centros = cv2.connectedComponentsWithStats(solido)
+    maiores = sorted(range(1, len(medidas)), key=lambda n: -medidas[n][cv2.CC_STAT_AREA])[:2]
+    assert len(maiores) == 2, "a peça não tem dois corpos separados"
+    maiores.sort(key=lambda n: imagem[..., :3][rotulos == n].mean())
+    return [([int(v) for v in medidas[n][:4]], centros[n] + 0.5) for n in maiores]
+
+
+def orbita(camada, fonte, entrada, caminho):
+    """Recorte de cada corpo na folha HD e o centro dele em cada quadro nativo."""
+    x, y, w, h = entrada["region"]
+    recortes = [[x + c[0], y + c[1], c[2], c[3]] for c, _ in corpos(folha(caminho)[y:y + h, x:x + w])]
+    metade = len(camada["frames"]) // 2
+    ini = fonte // metade * metade
+    # A janela do jogo e o recorte do quadro diferem por um deslocamento fixo.
+    base = np.array(entrada["native_rect"][:2]) - camada["frames"][fonte]["offset"]
+    trilhas = [[], []]
+    for i in range(ini, ini + metade):
+        f = camada["frames"][i]
+        a, b, c, d = map(int, f["region"])
+        for trilha, (_, centro) in zip(trilhas, corpos(folha(camada["atlas"])[b:b + d, a:a + c])):
+            trilha.append([1, 0, 0, 1, *(round(float(v), 4) for v in base + f["offset"] + centro)])
+    return recortes, trilhas
+
+
 def principal():
     itens = {r["key"]: r for r in json.loads((RAIZ / "assets/xfs/avatars/catalog.json").read_text())["records"]}
-    pecas = json.loads((RAIZ / "assets/hd/avatars/xfs/catalog.json").read_text())["layers"]
-    lote = [(k, itens[v["key"]]["layers"][v["layer"]], v["source_frame"], v["native_rect"]) for k, v in pecas.items() if v["key"] in itens]
+    catalogo = json.loads((RAIZ / "assets/hd/avatars/xfs/catalog.json").read_text())
+    pecas = catalogo["layers"]
+    lote = [(k, itens[v["key"]]["layers"][v["layer"]], v["source_frame"], v["native_rect"]) for k, v in pecas.items() if v["key"] in itens and k not in ORBITAS]
     with Pool(8) as pool:
         feitos = pool.map(peca, lote, chunksize=8)
     a, d = sum(f[2] for f in feitos), sum(f[3] for f in feitos)
@@ -108,8 +139,13 @@ def principal():
     print([(f[0], round(f[3] / (f[2] + 1), 2)) for f in piores])
     parado = [1, 0, 0, 1, 0, 0]
     dados = {k: s for k, s, _, _ in feitos if any(q != parado for q in s)}
+    recortes = {}
+    for k in ORBITAS:
+        v = pecas[k]
+        recortes[k], trilhas = orbita(itens[v["key"]]["layers"][v["layer"]], v["source_frame"], v, catalogo["sheets"][v["sheet"]]["file"])
+        dados.update({f"{k}|orbit:{n}": t for n, t in enumerate(trilhas)})
     (RAIZ / "assets/hd/avatars/xfs/motion.json").write_text(
-        '{"version":1,"frames":{\n' + ",\n".join(f'{json.dumps(k)}:{json.dumps(v, separators=(",", ":"))}' for k, v in sorted(dados.items())) + "\n}}\n")
+        '{"version":1,"orbits":' + json.dumps(recortes, separators=(",", ":")) + ',"frames":{\n' + ",\n".join(f'{json.dumps(k)}:{json.dumps(v, separators=(",", ":"))}' for k, v in sorted(dados.items())) + "\n}}\n")
     print("com movimento", len(dados))
 
 

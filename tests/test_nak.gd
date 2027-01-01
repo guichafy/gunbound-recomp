@@ -134,7 +134,7 @@ func _initialize() -> void:
 	# Original frames: tank3.epa states, bubble idle, mirrored tail aim.
 	var sprite = load("res://scripts/nak_sprite.gd").new()
 	check(sprite.texture.get_size() == Vector2(74 * 20, 57 * 20), "Atlas holds 392 frames in 20 columns")
-	check(sprite.rider_offsets.size() == 392 and sprite.rider_offset(0) == Vector2(-9, -23) + sprite.RIDER_ADJUST, "RiderPivot covers every frame, with the fork registration offset")
+	check(sprite.rider_offsets.size() == 392 and sprite.rider_offset(0) == Vector2(-9, -23) + sprite.RIDER_ORIGIN, "RiderPivot covers every frame, on the shared piece origin")
 	for pose in sprite.SEQUENCES:
 		var sequence: Array = sprite.SEQUENCES[pose]
 		check(int(sequence[0]) >= 0 and int(sequence[1]) <= 391 and int(sequence[0]) <= int(sequence[1]), "Sequence %s inside the atlas" % pose)

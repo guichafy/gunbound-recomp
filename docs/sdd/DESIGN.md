@@ -509,7 +509,7 @@ permanecem explícitos no registro da auditoria.
 
 `ClassicSprite` lê `MobileLooks.rider_adjust` antes de configurar a montagem
 e soma a constante ao RiderPivot no consumidor `rider_offset`. Só Aduka
-declara(+8,0); outros clássicos usam zero. Compensação ocorre antes do mesmo
+declara(+3,0) desde a ADR-185; outros clássicos usam zero. Compensação ocorre antes do mesmo
 espelho/escala/inclinação do casco, sem alterar fontes, direção ou variações
 animadas. `ADUKA_CENTER.md` delimita a adaptação solicitada.
 

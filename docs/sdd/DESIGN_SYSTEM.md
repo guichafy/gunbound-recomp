@@ -61,7 +61,8 @@ A batalha mantém o quadro 16:10; em monitor 16:9 ela tem faixas pretas laterais
   mesmas crateras.
 - `assets/hd/avatars/xfs/motion.json` guarda, por quadro, a transformação que
   leva a peça ao quadro de referência, medida na animação do cliente. Assim a
-  peça HD balança no mesmo ritmo.
+  peça HD balança no mesmo ritmo. Em `orbits` ficam as peças de corpos soltos,
+  cada um com o próprio recorte e a própria trilha.
 
 ## Base visual
 

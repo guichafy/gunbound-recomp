@@ -31,7 +31,7 @@ func run() -> void:
 		check(parts[0] == Rect2(source.position * 4, source.size * 4), name + " source rectangle scales by density")
 		check(parts[1] == Rect2(-Vector2(info.origin[0], info.origin[1]), cell), name + " destination and origin stay native")
 	check(bigfoot.projectile_sheet({}, 1) == "Bullet2.png" and bigfoot.effect_sheets({"weapon": 1}) == ["Flame2.png"], "Shot and impact selection unchanged")
-	check(bigfoot.rider_offset(254) == Vector2(meta.rider[254][0], meta.rider[254][1]), "Rider pivot stays native")
+	check(bigfoot.rider_offset(254) == Vector2(meta.rider[254][0], meta.rider[254][1]) + bigfoot.RIDER_ORIGIN, "Rider pivot stays native")
 	for id in sprites:
 		if id == 2 or not sprites[id] is Classic:
 			continue

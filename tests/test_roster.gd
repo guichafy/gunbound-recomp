@@ -1,4 +1,11 @@
 extends "res://tests/support/suite.gd"
+const PROFILE := "res://.tools/roster-test-profile.json"
+
+## The options keep the last room, so a leftover file changes the next run.
+func clean() -> void:
+	for path in [PROFILE, PROFILE.get_basename() + "-options.json"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
 func run() -> void:
 	var Match = load("res://scripts/match.gd")
 	var model = Match.new()
@@ -18,8 +25,9 @@ func run() -> void:
 	for invalid in [0, -1, 99]:
 		model.start(invalid, 1, 42)
 		check(model.actors[0].vehicle == 2 and model.actors[1].vehicle == 1, "Removed/invalid ID normalizes to Bigfoot rather than resurrecting a vehicle")
+	clean()
 	var view = load("res://scenes/main.tscn").instantiate()
-	view.profile = load("res://scripts/profile.gd").new("res://.tools/roster-test-profile.json")
+	view.profile = load("res://scripts/profile.gd").new(PROFILE)
 	root.add_child(view)
 	view.set_process(false)
 	view.sound.muted = true
@@ -86,5 +94,5 @@ func run() -> void:
 		check(rig.pilot.region(0, 0) == Rect2(271, 153, 703, 977), "Occlusion preserves the approved pilot registration frame")
 	view.queue_free()
 	await process_frame
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("res://.tools/roster-test-profile.json"))
+	clean()
 	finish("ROSTER/SIDE PILOT CHECKS")

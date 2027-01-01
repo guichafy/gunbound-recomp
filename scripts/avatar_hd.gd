@@ -51,11 +51,9 @@ func piece(key: String, frame: int) -> Dictionary:
 	for number in raw_pivot:
 		if not (number is int or number is float) or not is_finite(float(number)):
 			return {}
-	var pivot := Vector2(float(raw_pivot[0]),float(raw_pivot[1]))
-	var registration := (pivot-native.position)/native.size
 	var fitted := source.size*minf(native.size.x/source.size.x,native.size.y/source.size.y)
-	# Preserve both intrinsic aspect and the original pivot's normalized location.
-	native = Rect2(pivot-fitted*registration,fitted)
+	# Preserve the intrinsic aspect, centered over the original window.
+	native = Rect2(native.get_center()-fitted*0.5,fitted)
 	var offsets = entry.get("offsets")
 	if not offsets is Array or offsets.size()!=22:
 		return {}

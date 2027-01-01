@@ -10,6 +10,8 @@ var curved_lights: Dictionary={}
 ## How each native piece sways, measured by assets/design/source/tools/movimento.py.
 const MOTION := "res://assets/hd/avatars/xfs/motion.json"
 static var motions: Dictionary={}
+## Pieces made of loose bodies (Orbiting Moon): the region of each one.
+static var orbits: Dictionary={}
 static func motion_frames(key: String, index: int) -> Array:
 	if motions.is_empty():
 		motions={"":[]}
@@ -17,6 +19,7 @@ static func motion_frames(key: String, index: int) -> Array:
 			var data=JSON.parse_string(FileAccess.get_file_as_string(MOTION))
 			if data is Dictionary and data.get("version")==1 and data.get("frames") is Dictionary:
 				motions=data.frames
+				orbits=data.get("orbits",{})
 				motions[""]=[]
 	return motions.get(key+"|layer:"+str(index),[])
 ## Same 10 fps ping-pong as the native frames; in between, the two neighbours blend.
@@ -25,7 +28,19 @@ func motion(key: String, index: int, age: float) -> Transform2D:
 	for bound in ["attachment","contour_glow","overlay_base","light_curve"]:
 		if entry.has(bound):
 			index=0
-	var frames:=motion_frames(key,index)
+	return _blend(motion_frames(key,index),age)
+## Each loose body at the scale of its piece, carried along its own client path.
+## Empty for every other piece.
+func orbit(data: Dictionary, key: String, index: int, age: float) -> Array:
+	motion_frames(key,index)
+	var name:=key+"|layer:"+str(index)
+	var result: Array=[]
+	for region in orbits.get(name,[]):
+		var source:=rectangle(region)
+		var size: Vector2=source.size*data.target.size/data.source.size
+		result.append({"source":source,"target":Rect2(-size*0.5,size),"opacity":1.0,"motion":_blend(motions.get(name+"|orbit:"+str(result.size()),[]),age)})
+	return result
+func _blend(frames: Array, age: float) -> Transform2D:
 	if frames.is_empty():
 		return Transform2D.IDENTITY
 	var clock:=maxf(0.0,age)*10.0
@@ -105,8 +120,7 @@ func piece(key: String, index: int) -> Dictionary:
 	# A single reference window fixes registration for all poses and clocks.
 	# Never recenter anatomy using the original per-frame alpha bounds.
 	var fitted: Vector2=data.source.size*minf(native.size.x/data.source.size.x,native.size.y/data.source.size.y)
-	var registration := -native.position/native.size
-	data.target=Rect2(-fitted*registration,fitted)
+	data.target=Rect2(native.get_center()-fitted*0.5,fitted)
 	if entry.has("attachment"):
 		# Light attachment is measured on the selected HD anatomy, not the
 		# alpha center of an unrelated frontal frame or a changing silhouette.

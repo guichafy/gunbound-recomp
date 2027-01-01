@@ -14,7 +14,7 @@ class SoundProbe extends RefCounted:
 func run() -> void:
 	var sprite = Game.build_sprites()[16]
 	check(sprite.get_script().resource_path == "res://scripts/aduka_sprite.gd", "Active Aduka has its family renderer")
-	check(sprite.rider_offset(0) == Vector2(0,-23) and sprite.rear, "Approved centered rider and rear firing survive the audit")
+	check(sprite.rider_offset(0) == Vector2(0,-18) and sprite.rear, "Approved centered rider and rear firing survive the audit")
 	check(sprite.frame_index("recoil",0.1,1,false) == 267, "T2 first emission uses the third EPA fire2 frame")
 	check(sprite.frame_index("recoil",0.3,1,false) == 267, "T2 second emission repeats the EPA recoil")
 	for weapon in 3:

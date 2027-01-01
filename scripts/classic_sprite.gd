@@ -210,7 +210,7 @@ func draw(view: Node2D, request) -> void:
 
 func rider_offset(frame: int) -> Vector2:
 	# ADR-123: constant registration correction, preserving each EPA pose's motion.
-	return super.rider_offset(frame) + rider_adjust
+	return super.rider_offset(frame) + RIDER_ORIGIN + rider_adjust
 
 func sheet(name: String) -> Dictionary:
 	return meta.sheets.get(name, {})
