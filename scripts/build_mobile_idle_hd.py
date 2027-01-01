@@ -32,8 +32,8 @@ def strip(source, target, cell, scale, frames):
     result.save(target, optimize=True)
     settings = Path(f'{target}.import')
     if not settings.exists():
-        # O Godot completa uid e destino; os parâmetros são os da folha.
-        params = Path(f'{source}.import').read_text(encoding='utf-8').split('[params]')[1]
+        # O Godot completa uid e destino; os parâmetros são os da folha, mas sem perdas (ADR-188).
+        params = Path(f'{source}.import').read_text(encoding='utf-8').split('[params]')[1].replace('compress/mode=1', 'compress/mode=0')
         settings.write_text('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]' + params, encoding='utf-8')
     return {'size': list(result.size), 'source_sha256': sha256(source), 'sha256': sha256(target)}
 

@@ -50,6 +50,13 @@ def png_size(path):
     return struct.unpack(">II", path.read_bytes()[16:24])
 
 
+# Fora dos pacotes: reservas e telas antigas que nenhum código do jogo carrega (ADR-188).
+NOT_PACKED = {
+    "assets/hd/shop/*", "assets/hd/maps/*", "assets/hd/hud/*", "assets/hd/items/*", "assets/openbound/music/*",
+    "assets/hd/bigfoot.png", "assets/hd/mage.png", "assets/hd/rider.png", "assets/hd/heroes.png", "assets/hd/pilot_seated.png",
+}
+
+
 class NewGraphicsAssets(unittest.TestCase):
     def test_every_entry_matches_its_original(self):
         self.assertGreater(len(ART), 600)
@@ -131,6 +138,30 @@ class NewGraphicsAssets(unittest.TestCase):
                 self.assertIn(name, line)
         for line in excludes:
             self.assertIn("assets/design/source/*", line)
+
+    def test_packages_skip_art_the_game_does_not_load(self):
+        lines = (ROOT / "export_presets.cfg").read_text().splitlines()
+        excludes = [line.split('"')[1].split(",") for line in lines if line.startswith("exclude_filter=")]
+        self.assertEqual(len(excludes), 3)
+        for patterns in excludes:
+            self.assertLessEqual(NOT_PACKED, set(patterns))
+
+    def test_large_sheets_are_packed_with_loss(self):
+        """Sem perdas, estas folhas somavam 450 dos 681 MB do pacote (ADR-188).
+
+        As faixas Idle são lidas a cada troca na sala e ficam sem perdas, que é mais rápido.
+        """
+        for folder in ("assets/hd/beta/mobiles", "assets/hd/avatars/xfs"):
+            for path in sorted((ROOT / folder).rglob("*.png")):
+                if "source" in path.relative_to(ROOT / folder).parts or path.stat().st_size <= 200 * 1024:
+                    continue
+                with self.subTest(path.relative_to(ROOT).as_posix()):
+                    settings = Path(str(path) + ".import").read_text()
+                    if path.name.startswith("Idle"):
+                        self.assertIn("compress/mode=0\n", settings)
+                        continue
+                    self.assertIn("compress/mode=1\n", settings)
+                    self.assertIn("compress/lossy_quality=0.9\n", settings)
 
 
 if __name__ == "__main__":

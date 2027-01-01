@@ -8,6 +8,7 @@ const LOBBY_MUSIC := "channel"
 const ROOM_MUSIC := "ready"
 const BATTLE_MUSIC := ["stage1", "stage2", "stage3", "stage4", "stage5", "stage6"]
 # Fallback only when a native stage track is missing or invalid (ADR-133).
+# Packages leave these files out (ADR-188): there the battle would be silent.
 const LEGACY_MUSIC := ["ThemeBeta-1", "ThemeBeta-2", "ThemeS1-1", "ThemeS1-2", "ThemeS1-3", "ThemeS1-4"]
 var streams: Dictionary = {}
 var players: Array[AudioStreamPlayer] = []

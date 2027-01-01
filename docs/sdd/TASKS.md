@@ -16,6 +16,13 @@
 - [ ] Bateria completa no CI e aceite do usuário.
 - [ ] Decidir se o Android deve manter mais sprites na memória para trocar sem pausa.
 
+## Tamanho do pacote — REQ-HD-BETA e REQ-DS-1/3 (01/01/2027)
+
+- [x] Medir o PCK publicado por pasta e isolar o aumento da 0.28.0.
+- [x] Comprimir as folhas grandes da arte nova e tirar reservas sem uso ([ADR-188](DECISIONS.md)).
+- [x] Comparar os dois pacotes e rodar o smoke completo no PCK novo.
+- [ ] Bateria completa e pacotes no CI, e aceite visual do usuário.
+
 ## Otimização do CI e estratégia de testes — Pacote A + B / ADR-187 (01/01/2027)
 
 - [x] Diagnosticar gargalos reais das execuções de CI dos PRs #110/#111 e registrar [CI_SPEEDUP_AB](CI_SPEEDUP_AB.md) e [ADR-187](DECISIONS.md).
