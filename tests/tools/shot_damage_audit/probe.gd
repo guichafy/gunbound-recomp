@@ -102,4 +102,4 @@ func run() -> void:
 	var real := flight(armor, 10.0, 25.0, 0, 50)
 	var replay := flight(armor, 10.0, 25.0, 0, 50, true)
 	print("REPRO ", JSON.stringify({"real": real, "snapshot": replay, "equal": real == replay}))
-	quit(0 if real == replay and real.hp_lost == 149 else 2)
+	quit(0 if real == replay and real.hp_lost == 119 else 2)

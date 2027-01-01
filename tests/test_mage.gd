@@ -31,7 +31,7 @@ func _initialize() -> void:
 	check(model.actors[1].shield == 30, "Mage regenerates 30 shield on its own turn")
 	model.actors[1].shield = 260
 	model.begin_turn()
-	check(model.actors[1].shield == 237, "Shield cap compensates missing health as in the fork")
+	check(model.actors[1].shield == 220, "Missing health does not raise the shield cap (439e40)")
 	model.start(1, 1, 43)
 	model.fire(80, 65, 1)
 	check(model.last_shots[0].angle == 50.0, "Mage clamps aim to original 50 degree maximum")

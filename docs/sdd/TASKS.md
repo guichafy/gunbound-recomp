@@ -1,5 +1,15 @@
 # Entregas e próximos trabalhos
 
+## Dano, escudo, vida e itens por rodada — REQ-TURN-1 a 4 (01/01/2027)
+
+- [x] Executar no PE as funções de mira, itens, escudo, EMP, Vida e Bunge.
+- [x] Aplicar as quatro mudanças aprovadas ([ADR-186](DECISIONS.md), [regras](TURN_RULES.md)).
+- [x] Mostrar a faixa de 80% na mira de Bigfoot e Nak.
+- [ ] Bateria completa e partidas no CI.
+- [ ] Partida em rede com o protocolo 5 em computadores reais.
+- [ ] Identificar o sinal `5b818` do cliente, que soma 15% à explosão.
+- [ ] Decidir se a CPU deve preferir a faixa clara e corrigir a folha de mira do JD.
+
 ## Encaixe do piloto — REQ-19/20/39/45 e REQ-HD-BETA (01/01/2027)
 
 - [x] Comparar os 16 mobiles e as peças HD do avatar com a soma do cliente.

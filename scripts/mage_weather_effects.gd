@@ -25,8 +25,9 @@ static func shell_divisor(projectile: Dictionary) -> int:
 
 ## 431d90 calls41da80 with divisor1, then40ab20 divides the complete
 ## power/dimension cells by2.17e4 is the percentage, not accumulated Force15c0;
-## the new blast starts without the parent's Force bonus.
-## Item percentages retain the explicitly authorized offline item bridge.
+## the new blast starts without the parent's Force bonus. The percentage holds
+## the aim zone and the item (45f840). 431d90 ignores Bunge; the wider crater
+## below stays as an adaptation.
 static func parameters(_projectile: Dictionary, actor: Dictionary) -> Dictionary:
 	return Lightning.blast_parameters(actor,ELECTRIC_DIVISOR)
 

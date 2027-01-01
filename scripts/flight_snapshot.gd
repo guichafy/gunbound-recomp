@@ -33,6 +33,8 @@ static func capture(source):
 	sim.satellites = source.satellites.duplicate(true)
 	return sim
 
+## Build `shells` with sim.shot_shells(), or capture after the live call: it also
+## stamps the aim zone of the shot on its shooter.
 static func arm(sim, shot_actor: int, shot_weapon: int, shells: Array) -> void:
 	sim.shot_gold = {}
 	sim.active = shot_actor

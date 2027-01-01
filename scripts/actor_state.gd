@@ -15,6 +15,9 @@ static func create(vehicle: int, position: Vector2, facing: int, max_health: int
 		"ready": 0.0, "turns": 0, "ss_lock": 0, "tilt": 0.0,
 		# Item bar (EquippedButtonBar) and the item acting this turn.
 		"items": bar, "turn_item": "",
+		# EMP: own turns left without shield regeneration (c2ac). Aim zone of the
+		# current shot (651c), shared by every shell and child of it.
+		"shield_pause": 0, "true_aim": true,
 		"attributes": attributes, "gold_state": {"gold": 0, "enemy_damage": 0},
 		"native_resistance": [0,0,0,0],
 	}

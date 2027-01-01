@@ -286,9 +286,8 @@ func begin_turn() -> void:
 			weather.disturb_wind(rng)
 		if total_turns > 1 and (total_turns - 1) % 2 == 0:
 			apply_weather(weather.next_round(rng))
-	for actor in actors:
-		if not bool(actor.get("out", false)):
-			Mobiles.regenerate(actor)
+	if not bool(actors[active].get("out", false)):
+		Mobiles.regenerate(actors[active])
 	if native_climate:
 		weather.moon_heal(actors[active])
 	actors[active].ss_lock = maxi(int(actors[active].ss_lock) - 1, 0)
@@ -488,6 +487,11 @@ func projectile_parameters(index: int, angle: float, power: float, weapon: int) 
 ## fire() and predict_shot() both build from here, so the CPU sees the same flight.
 func shot_shells(index: int, angle: float, power: float, weapon: int) -> Array:
 	var item: String = str(actors[index].get("turn_item", ""))
+	# 651c: one aim-zone flag per shot, from the selected weapon.
+	var limits := aim_limits(index, weapon)
+	var zone := Mobiles.true_aim(int(actors[index].vehicle), weapon)
+	var aimed := roundi(clampf(angle, limits.x, limits.y))
+	actors[index].true_aim = aimed >= zone.x and aimed <= zone.y
 	var shells := projectile_parameters(index, angle, power, weapon)
 	if item.is_empty():
 		return shells
@@ -533,10 +537,10 @@ func seed_projectile(projectile: Dictionary) -> void:
 		GrubFlight.begin(projectile, grub_kind)
 
 func predict_shot(index: int, angle: float, power: float, weapon: int) -> Dictionary:
-	var shells := shot_shells(index, angle, power, weapon)
 	# Weather, Thor and salvo craters change the flight: always run the real
 	# flight loop on isolated copies of mask, actors, wind and weather.
 	var simulation = FlightSnapshot.capture(self)
+	var shells: Array = simulation.shot_shells(index, angle, power, weapon)
 	FlightSnapshot.arm(simulation, index, weapon, shells)
 	var closest: Dictionary = {}
 	var distance := INF
@@ -1031,25 +1035,13 @@ func explode(position: Vector2, collided_actor: int = -1, projectile: Dictionary
 	elif common_impact:
 		native_data = ShotImpact.parameters(projectile, actors[shot_actor])
 		radius = float(native_data.dimension) * 0.5
-	var crater_percent := int(projectile.get("mage_crater_percent",100)) if native_mage else int(projectile.get("aduka_crater_percent",100))
-	if native_armor:
-		crater_percent = int(projectile.get("armor_crater_percent",100))
-	elif native_boomer:
-		crater_percent = int(projectile.get("boomer_crater_percent",100))
-	elif native_bigfoot:
-		crater_percent = int(projectile.get("bigfoot_crater_percent",100))
-	elif native_ice:
-		crater_percent = int(projectile.get("ice_crater_percent",100))
-	elif common_impact:
-		crater_percent = int(projectile.impact_crater_percent)
-	var crater_dimension := Physics.quot(int(native_data.get("dimension",0))*crater_percent,100)
 	var removed: int
-	if common_impact and crater_dimension <= 0:
+	if common_impact and int(native_data.dimension) <= 0:
 		removed = 0
 	elif native_grub:
 		removed = terrain.carve_native(GrubCombat.crater_spans(projectile,Vector2i(position)))
 	elif not native_data.is_empty():
-		removed = terrain.carve_native(AdukaCombat.crater_spans(Vector2i(position),crater_dimension,int(native_data.aspect)))
+		removed = terrain.carve_native(AdukaCombat.crater_spans(Vector2i(position),int(native_data.dimension),int(native_data.aspect)))
 	else:
 		removed = terrain.carve(position, Attributes.crater(radius, Attributes.points(actors[shot_actor], Attributes.DIG) + int(Items.dig(item))))
 	var heading := PI * 0.5
@@ -1068,7 +1060,7 @@ func explode(position: Vector2, collided_actor: int = -1, projectile: Dictionary
 	elif not native_data.is_empty():
 		AdukaCombat.apply(actors,events,Vector2i(position),native_data)
 	else:
-		Damage.blast(actors,events,position, radius, float(maxi(0, int(projectile.get("damage", weapon.damage)))), float(weapon.get("emp", 0)), Items.attack(item), shot_actor,IceEffects.attack_mask(int(projectile.get("vehicle",actors[shot_actor].vehicle)),weapon_index))
+		Damage.blast(actors,events,position, radius, float(maxi(0, int(projectile.get("damage", weapon.damage)))), float(weapon.get("emp", 0)), Items.percent(actors[shot_actor]) - 100, shot_actor,IceEffects.attack_mask(int(projectile.get("vehicle",actors[shot_actor].vehicle)),weapon_index))
 	if not projectile.is_empty():
 		ClassicFlight.bolts(self, projectile, position)
 		ClassicFlight.plant_mine(self, projectile, position)

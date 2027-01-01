@@ -153,8 +153,9 @@ func test_interactions() -> void:
 					check(not NativeWeather.active(shell),"Beacon keeps its distinct terrain-only physics")
 					continue
 				var data := Bigfoot.parameters(shell,m.actors[0])
-				check(int(data.percent)==(130 if item=="power_up" else (133 if item=="blood" else 100)),"Offline attack percentage bridge")
-				check(int(shell.bigfoot_crater_percent)==(125 if item=="bunge_shot" else 100),"Bunge dimension percentage bridge")
+				check(int(data.percent)==(120 if item in ["power_up","blood"] else 100),"45f840 attack percentage")
+				var base: int=[52,40,48][int(shell.weapon)]
+				check(int(data.dimension)==([65,50,60][int(shell.weapon)] if item=="bunge_shot" else base),"Bunge widens crater and damage by a quarter")
 				if int(shell.volley)==1:
 					check(float(shell.pose_start_at)>1.0 and int(shell.damage)==[86,70,92][int(shell.weapon)],"Dual second weapon owns native damage and separate clock")
 	# Isolate each attachment in the real impact path and count attribution only

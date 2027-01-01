@@ -17,7 +17,8 @@ Fork `cb2fc197dd6b0498390219750ca6251bf0582d63`, `Unit/Mage.cs`,
   vida. Regenera 20 no início do turno próprio, até `760 - HP + 220`, como o fork.
   Queda continua causando dano de vida/eliminando; escudo não impede cair.
   **Substituído (ADR-076):** 730 HP e 30 de regeneração do escudo
-  (`characterdata.dat`), em todo início de turno (ADR-066); queda curta não fere.
+  (`characterdata.dat`), só no início do turno próprio e até 220
+  (ADR-186); queda curta não fere.
 - Mira local 15–50°, S1 um laser (150/raio25), S2 dois lasers em hélice (200 por
   componente/raio25), SS orbe com explosão e EMP que zera escudo até raio100.
 - O construtor executado de SS no fork usa dano S2=200, embora exista constante

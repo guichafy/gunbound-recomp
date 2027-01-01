@@ -76,7 +76,7 @@ static func unpack(model, data) -> bool:
 static func _valid_actor(actor, local: Dictionary) -> bool:
 	if not actor is Dictionary or actor.get("vehicle") != local.vehicle:
 		return false
-	for key in ["pos", "facing", "hp", "max_hp", "shield", "max_shield", "ready", "turns", "ss_lock", "items", "turn_item",
+	for key in ["pos", "facing", "hp", "max_hp", "shield", "max_shield", "ready", "turns", "ss_lock", "items", "turn_item", "shield_pause", "true_aim",
 			"attributes", "gold_state", "native_resistance", "jewel_mode", "jewel_waiting", "jewel_respawn_turn", "jewel_respawn_x",
 			"jewel_fall_turn", "jewel_shot_ticks", "jewel_return_ticks"]:
 		if typeof(actor.get(key)) != typeof(local[key]):
@@ -96,7 +96,7 @@ static func signature(model) -> int:
 	var rows: Array = [model.total_turns, model.active, model.phase, model.winner, model.rng.state,
 		roundi(model.clock * scale), roundi(model.wind.x * 10.0), roundi(model.wind.y * 10.0)]
 	for actor in model.actors:
-		rows.append([roundi(actor.pos.x * 4.0), roundi(actor.pos.y * 4.0), int(actor.hp), int(actor.shield), roundi(float(actor.ready) * scale),
+		rows.append([roundi(actor.pos.x * 4.0), roundi(actor.pos.y * 4.0), int(actor.hp), int(actor.shield), int(actor.shield_pause), roundi(float(actor.ready) * scale),
 			actor.facing, actor.ss_lock, actor.items, actor.turn_item, actor.get("left", false), actor.gold_state,
 			actor.native_resistance, actor.get("invulnerable", false), actor.jewel_waiting, actor.jewel_respawn_turn, actor.jewel_respawn_x,
 			actor.jewel_fall_turn, actor.jewel_shot_ticks, actor.jewel_return_ticks])

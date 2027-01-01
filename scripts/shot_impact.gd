@@ -45,12 +45,15 @@ static func prepare(shell: Dictionary, actor: Dictionary) -> void:
 		# 432850 scales all three material cells after initialization.
 		power = Physics.quot(power * 70, 100)
 		dimension = Physics.quot(dimension * 60, 100)
+	if bool(shell.get("raon_mine",false)):
+		# 4375f0/437870 ignore Bunge. The wider crater stays as an adaptation.
+		shell.impact_crater_percent = 100 + int(Items.dig(str(actor.get("turn_item",""))))
+	else:
+		dimension = Items.blast_dimension(actor, dimension)
 	shell.damage = power
 	shell.impact_dimension = dimension
 	shell.blast_radius = dimension * 0.5
-	var item := str(actor.get("turn_item",""))
-	shell.impact_percent = 100 + int(Items.attack(item))
-	shell.impact_crater_percent = 100 + int(Items.dig(item))
+	shell.impact_percent = Items.percent(actor)
 
 static func parameters(shell: Dictionary, actor: Dictionary) -> Dictionary:
 	if not shell.has("impact_dimension"):

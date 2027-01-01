@@ -46,7 +46,7 @@ const NAK_AIM := [Vector2(10, 50), Vector2(10, 50), Vector2(10, 50)]
 const DEFINITIONS := {
 	1: {
 		"name": "Mage", "hp": 730, "move": 90.0, "delay": 0.0, "time_delay": 10, "color": Color("a9b7ff"),
-		"shield": 220, "shield_regen": 30, "hp_regen": 0, "protection": 35,
+		"shield": 220, "shield_regen": 30, "protection": 35,
 		"box": Vector2(38, 33), "box_offset": Vector2(0, 10), "stance": 30.0,
 		"beacon_delay": 0.0, "smoke": false, "bionic": false,
 		"weapons": MAGE_WEAPONS, "aim_limits": MAGE_AIM,
@@ -56,7 +56,7 @@ const DEFINITIONS := {
 	},
 	2: {
 		"name": "Bigfoot", "hp": 1100, "move": 90.0, "delay": 0.0, "time_delay": 10, "color": Color("71c0ff"),
-		"shield": 0, "shield_regen": 0, "hp_regen": 0, "protection": 35,
+		"shield": 0, "shield_regen": 0, "protection": 35,
 		"box": Vector2(46, 40), "box_offset": Vector2(0, 10), "stance": 25.0,
 		"beacon_delay": 0.4, "smoke": true, "bionic": false,
 		"weapons": BigfootAttacks.WEAPONS, "aim_limits": BigfootAttacks.AIM_LIMITS,
@@ -66,7 +66,7 @@ const DEFINITIONS := {
 	},
 	3: {
 		"name": "Nak", "hp": 1100, "move": 90.0, "delay": 0.0, "time_delay": 10, "color": Color("f2a65a"),
-		"shield": 0, "shield_regen": 0, "hp_regen": 0, "protection": 35,
+		"shield": 0, "shield_regen": 0, "protection": 35,
 		"box": Vector2(46, 30), "box_offset": Vector2(0, 10), "stance": 25.0,
 		"beacon_delay": 0.0, "smoke": false, "bionic": false,
 		"weapons": NAK_WEAPONS, "aim_limits": NAK_AIM,
@@ -113,6 +113,18 @@ static func weapon_count(vehicle_id: int) -> int:
 static func aim_limits(vehicle_id: int, weapon_index: int) -> Vector2:
 	return ALL[vehicle_id].aim_limits[weapon_index]
 
+## 45ec30: the bright arc of the crosshair, where the shot has full damage.
+## Listed only where narrower than aim_limits, in the same angles.
+const TRUE_AIM := {
+	2: [Vector2(23, 35), Vector2(23, 35)], 3: [Vector2(15, 45), Vector2(15, 45)],
+	4: [Vector2(25, 40), Vector2(25, 40)], 5: [Vector2(20, 40), Vector2(20, 40)],
+	6: [Vector2(35, 65), Vector2(35, 65), Vector2(35, 65)], 8: [Vector2(23, 35), Vector2(23, 35)],
+	11: [Vector2(30, 60), Vector2(30, 60)], 13: [Vector2(35, 55), Vector2(35, 55)],
+}
+static func true_aim(vehicle_id: int, weapon_index: int) -> Vector2:
+	var zones: Array = TRUE_AIM.get(vehicle_id, [])
+	return zones[weapon_index] if weapon_index < zones.size() else aim_limits(vehicle_id, weapon_index)
+
 static func is_special(vehicle_id: int, weapon_index: int) -> bool:
 	return weapon_index == int(ALL[vehicle_id].special)
 
@@ -145,15 +157,15 @@ static func emission(vehicle_id: int, weapon_index: int) -> Array:
 		result.append({"spawn": 0.0, "angle": 0.0, "power": 0.0})
 	return ShotTiming.emission(vehicle_id, weapon_index, result)
 
-## Mobile.Regenerate. The shield cap reads health from before this tick's heal.
+## 439e40, on the actor's own turn: flat shield points up to the mobile's maximum
+## and no energy. An EMP skips it for four own turns. Declared difference: the
+## client lets negative Regen points take the shield below 0.
 static func regenerate(actor: Dictionary) -> void:
+	if int(actor.get("shield_pause", 0)) > 0:
+		actor.shield_pause = int(actor.shield_pause) - 1
+		return
 	var spec: Dictionary = ALL[int(actor.vehicle)]
-	var points := Attributes.points(actor, Attributes.REGEN)
-	var current_hp := int(actor.hp)
-	var cap := int(spec.shield) + int(actor.max_hp) - current_hp
-	actor.hp = mini(int(actor.max_hp), current_hp + Attributes.heal(int(spec.hp_regen), points))
-	actor.shield = mini(cap, int(actor.shield) + Attributes.heal(int(spec.shield_regen), points))
-	actor.max_shield = int(spec.shield)
+	actor.shield = clampi(int(actor.shield) + int(spec.shield_regen) + Attributes.points(actor, Attributes.REGEN), 0, int(spec.shield))
 
 static func low_health(actor: Dictionary) -> bool:
 	# Boomer 461ca0: signed current HP < integer(maximum HP / 3).

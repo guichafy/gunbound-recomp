@@ -22,7 +22,9 @@ func run() -> void:
 			"The sweep resolves the same integer contact as the pinned PE")
 		check(real.trace[1][0] == "damage" and real.trace[1][2] == real.hp_lost and real.shield_lost == 0,
 			"Reported damage matches HP lost without shield or overkill")
-	check(real.hp_lost == 149, "The resolved contact applies 149 HP, as in the pinned PE")
+	# The replay aims at 10 degrees, outside Armor's 25-40 zone: the PE gives 80%.
+	# 149/119, 164/131, 121/96, 392/313 and 25/19 are in turn_rules_native.json.
+	check(real.hp_lost == 119, "The resolved contact applies 119 HP, as in the pinned PE")
 	model.actors[1].pos.x = 250
 	var actors: Array = model.actors.duplicate(true)
 	var terrain: PackedByteArray = model.terrain.native_cells.duplicate()
@@ -68,8 +70,8 @@ func check_native_map() -> void:
 	var real := Probe.flight(model, 10.0, 25.0, 0, 188)
 	var prediction := Probe.flight(model, 10.0, 25.0, 0, 188, true)
 	check(real == prediction, "Miramo A actual and predicted hits agree")
-	check(real.done and real.launches == 1 and real.hp_lost == 164 and real.shield_lost == 0,
-		"Miramo A neutral impact delivers 164 HP with native Bigfoot tilt")
+	check(real.done and real.launches == 1 and real.hp_lost == 131 and real.shield_lost == 0,
+		"Miramo A neutral impact delivers 131 HP with native Bigfoot tilt")
 	check(not real.trace.is_empty() and Vector2(real.trace[0][2][0], real.trace[0][2][1]) == Vector2(390, 1375),
 		"Miramo A matches the controlled native contact point")
 
@@ -79,13 +81,13 @@ func check_signed_damage() -> void:
 	model.actors[1].attributes[Attributes.DEFENSE] = -50
 	model.weather.add_column("force", 240, 1.0)
 	var boosted := Probe.flight(model, 10.0, 25.0, 0, 50)
-	check(boosted.hp_lost == 392 and boosted == Probe.flight(model, 10.0, 25.0, 0, 50, true),
+	check(boosted.hp_lost == 313 and boosted == Probe.flight(model, 10.0, 25.0, 0, 50, true),
 		"Attack +50, Defense -50 and the initial Force sample match the x86 result")
 	model.actors[0].attributes[Attributes.ATTACK] = -50
 	model.actors[1].attributes[Attributes.DEFENSE] = 50
 	model.weather.columns.clear()
 	var reduced := Probe.flight(model, 10.0, 25.0, 0, 50)
-	check(reduced.hp_lost == 25 and reduced == Probe.flight(model, 10.0, 25.0, 0, 50, true),
+	check(reduced.hp_lost == 19 and reduced == Probe.flight(model, 10.0, 25.0, 0, 50, true),
 		"Attack -50 and Defense +50 match the x86 result")
 
 func check_knight_contact() -> void:
@@ -95,7 +97,7 @@ func check_knight_contact() -> void:
 		"Knight contact and damage agree in fire and snapshot")
 	check(real.trace.any(func(event): return event[0] == "explosion" and event[3] == 1),
 		"Knight still registers as the physically contacted actor")
-	check(real.hp_lost == 121 and real.shield_lost == 0,
+	check(real.hp_lost == 96 and real.shield_lost == 0,
 		"Knight normal contact matches the x86 amount at the replay's body center")
 
 func check_knight_weather() -> void:

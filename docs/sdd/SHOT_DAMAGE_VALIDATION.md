@@ -29,6 +29,9 @@ efeitos que dependem de eventos futuros são medidos em sondas específicas.
 | PE `455cc0` e `45db20`, segmento 24.8 do Godot, caixa e chão controlados | `(237,452)` | 149 HP |
 | Godot, máscara Miramo Town A e snapshot, tick 3 | `(380.301575, 1375.190430)` | 667 HP |
 
+Desde a [ADR-186](TURN_RULES.md) o jogo causa 119 HP nesse replay, porque 10° fica
+fora da faixa clara do Armor e vale 80%. Os 149 HP do PE são o valor a 100%.
+
 O caso Miramo usa Armor em `(340,1389)` e Bigfoot em `(388,1373)`, apoiados
 em `y=1414` e `y=1398`, com mira de 10°, carga de 25%, vento nulo
 e atributos zerados. O teste inicia o confronto pelo modelo normal.

@@ -33,7 +33,7 @@ func run() -> void:
 	var normal_shell: Dictionary = bunge.shot_shells(0,35,60,0)[0]
 	bunge.use_item(0)
 	var dig_shell: Dictionary = bunge.shot_shells(0,35,60,0)[0]
-	check(normal_shell.aduka_crater_percent==100 and dig_shell.aduka_crater_percent==125,"Bunge retains its explicit offline crater effect")
+	check(int(dig_shell.aduka_dimension)==int(normal_shell.aduka_dimension)*5/4,"Bunge widens crater and damage by a quarter")
 	var base: Dictionary = script.t1_parameters(normal_shell,bunge.actors[0])
 	check(script.amount(actor,Vector2i(100,108),base) == 144,"T1 center 152 × (91+4) / 100 truncates to 144")
 	check(script.amount(actor,Vector2i(100,150),base) == 0,"Strict42px boundary has zero damage")

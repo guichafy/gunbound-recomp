@@ -1,5 +1,26 @@
 # Registro de decisões
 
+## ADR-186 — Dano, escudo, vida e itens pelo cliente (01/01/2027)
+
+REQ-TURN-1 a 4. O usuário aprovou quatro mudanças, depois de ver as diferenças
+entre o porte e o PE executado no emulador. Regras e prova em
+[TURN_RULES.md](TURN_RULES.md).
+
+- Escudo regenera em pontos, só no turno próprio, até o máximo. O EMP suspende
+  quatro regenerações.
+- Sai o ganho de 10 de vida por turno de Trico, Boomer, Ice e Turtle.
+- Dano de 80% fora da faixa clara da mira, decidido uma vez por disparo.
+- Power Up, Blood, Energy Up, Bunge Shot e atributo Vida com os valores do cliente.
+
+**Substitui** a regeneração e o teto de escudo da ADR-066, os valores de
+Energy Up, Power Up, Blood e Bunge da ADR-058 e a Vida em porcentagem da ADR-059.
+
+**Diferenças aceitas.** O escudo para em zero, por escolha do usuário. Bunge em
+raio, eletricidade anexa e mina continua ampliando só a cratera.
+
+**Consequências.** O resultado das partidas simuladas muda. O protocolo da rede
+local passa a 5, porque a pausa do escudo entra na confirmação da partida.
+
 ## ADR-185 — Piloto no encaixe do cliente (01/01/2027)
 
 REQ-19/20/39/45 e REQ-HD-BETA. Quatro defeitos de apresentação, sem mudança

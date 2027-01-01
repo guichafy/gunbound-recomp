@@ -36,7 +36,8 @@ func run() -> void:
 	for vehicle in centers:
 		var model = arena(vehicle)
 		for weapon in centers[vehicle].size():
-			var shell: Dictionary = model.shot_shells(0, 30, 50, weapon)[0]
+			# 35 degrees is inside every full-power zone (ADR-186).
+			var shell: Dictionary = model.shot_shells(0, 35, 50, weapon)[0]
 			var expected: int = centers[vehicle][weapon]
 			var actual := impact(model, shell)
 			check(actual == expected, "PE center %d/%d expected %d got %d" % [vehicle, weapon, expected, actual])

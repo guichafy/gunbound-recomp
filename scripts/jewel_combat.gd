@@ -43,7 +43,7 @@ static func impact(model, position: Vector2, shell: Dictionary, data: Dictionary
 		var rules: Dictionary=model.weapon_rules(model.shot_actor,weapon)
 		shot.power=triple(int(shell.get("damage",rules.damage)))
 		shot.dimension=triple(int(float(shell.get("blast_radius",rules.radius))*2))
-		shot.percent=100+int(model.Items.attack(str(model.actors[model.shot_actor].get("turn_item",""))))
+		shot.percent=model.Items.percent(model.actors[model.shot_actor])
 		shot.force=int(shell.get("native_force",0))
 	else:
 		for key in ["power","dimension","aspect"]:shot[key]=triple(int(data[key]))

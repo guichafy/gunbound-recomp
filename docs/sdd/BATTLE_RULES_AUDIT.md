@@ -56,6 +56,10 @@ validado e descartado.
 
 ## Matriz de regras
 
+Atualização de 01/01/2027 (ADR-186): faixa de mira, escudo por turno, EMP, itens e
+atributo Vida foram comparados com o PE em execução. Valores vigentes em
+[TURN_RULES.md](TURN_RULES.md). A matriz abaixo registra o estado na data original.
+
 Os status abaixo descrevem o estado **antes** do ADR-076. O que foi aplicado
 está em "Decisões do usuário".
 

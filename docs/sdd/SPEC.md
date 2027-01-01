@@ -910,7 +910,8 @@ mobiles pendentes. Todos os assets restantes estão em `.tools/source-assets/con
 REQ-05, REQ-07 e REQ-19. O contrato vigente de escudo, regeneração, SS, dano,
 queda, caixa, sinalizador e poses está em [MOBILE_PARITY.md](MOBILE_PARITY.md)
 e na skill `skills/gunbound-mobile-port/SKILL.md`. As frases de 0.4 e 0.5 sobre
-regen só no turno próprio, SS único e queda linear ficam como histórico.
+SS único e queda linear ficam como histórico. Escudo e regeneração seguem
+[REQ-TURN-1](TURN_RULES.md) desde a ADR-186.
 
 ## Nak 0.15 — REQ-43
 
@@ -1430,3 +1431,19 @@ REQ-38..41/46/47: a loja e o inventário mostram apenas peças do gênero do pil
 e peças compartilhadas. Selecionar, experimentar e vestir nunca trocam o gênero;
 só o botão ♂/♀ troca. Nenhuma posse se perde na troca. Substitui a listagem mista
 de 08/11/2026. Contrato: `AVATAR_OFFLINE_ACCESS.md`.
+
+## Dano, escudo, vida e itens por rodada — REQ-TURN-1 a 4 (01/01/2027)
+
+Contrato, tabelas e diferenças declaradas em [TURN_RULES.md](TURN_RULES.md).
+Substitui a regeneração da REQ-42, os valores de itens da REQ-35..37 e a Vida em
+porcentagem da loja.
+
+- **REQ-TURN-1.** O escudo regenera só no turno do próprio mobile, em pontos, até
+  o escudo máximo e nunca abaixo de zero. O EMP suspende quatro regenerações.
+- **REQ-TURN-2.** Nenhum mobile ganha vida por turno.
+- **REQ-TURN-3.** Fora da faixa clara da mira o tiro causa 80% do dano, também para
+  a CPU. A mira mostra as duas faixas.
+- **REQ-TURN-4.** Power Up, Blood, Energy Up, Bunge Shot e o atributo Vida usam os
+  valores do cliente, com as descrições corretas em português e inglês.
+- Aceite: `test_turn_rules` compara os 16 mobiles com valores obtidos do PE, e a
+  previsão da CPU coincide com o disparo real.

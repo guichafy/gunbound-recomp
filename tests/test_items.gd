@@ -76,14 +76,14 @@ func run() -> void:
 	mage.hp = 400
 	mage.shield = 50
 	model.use_item(0)
-	check(int(mage.hp) == 400 + int(730 * 0.12) and int(mage.shield) == 50, "Energy Up 1 heals 12% of max health, not the shield")
+	check(int(mage.hp) == 400 + int(730 * 0.15) and int(mage.shield) == 50, "Energy Up 1 heals 15% of max health, not the shield")
 	model.actors[Match.PLAYER].turn_item = ""
 	mage.hp = 700
 	model.use_item(1)
-	check(int(mage.hp) == 730, "Energy Up 2 (30%) never exceeds max health")
-	check(events_of(model, "item").size() == 2 and int(events_of(model, "item")[0].amount) == 87, "Item events carry the healed amount")
+	check(int(mage.hp) == 730, "Energy Up 2 (25%) never exceeds max health")
+	check(events_of(model, "item").size() == 2 and int(events_of(model, "item")[0].amount) == 109, "Item events carry the healed amount")
 
-	# Blood: −8% of max health (never below 1), +33 attack.
+	# Blood: −8% of max health (never below 1), +20 attack.
 	model = fresh(2, ["blood", "blood"])
 	var bigfoot: Dictionary = model.actors[Match.PLAYER]
 	model.use_item(0)
@@ -100,12 +100,8 @@ func run() -> void:
 	var plain := int(plain_events[0].amount)
 	targets = [{"hp": 5000, "pos": Vector2(100, 100), "shield": 0}]
 	var boosted_events: Array = []
-	Damage.blast(targets, boosted_events, Vector2(110, 100), 25.0, 90.0, 0.0, 30.0)
-	check(int(boosted_events[0].amount) == int(plain * 1.3), "Power Up multiplies the final damage by 1.3")
-	targets = [{"hp": 5000, "pos": Vector2(100, 100), "shield": 0}]
-	boosted_events = []
-	Damage.blast(targets, boosted_events, Vector2(110, 100), 25.0, 90.0, 0.0, 33.0)
-	check(int(boosted_events[0].amount) == int(plain * 1.33), "Blood multiplies the final damage by 1.33")
+	Damage.blast(targets, boosted_events, Vector2(110, 100), 25.0, 90.0, 0.0, 20.0)
+	check(int(boosted_events[0].amount) == int(plain * 1.2), "Power Up and Blood multiply the final damage by 1.2")
 
 	# Power Up through explode(): the turn item reaches the blast.
 	model = fresh(2, ["power_up"])
@@ -119,9 +115,9 @@ func run() -> void:
 	model.use_item(0)
 	model.shot_actor = Match.PLAYER
 	model.explode(target + Vector2(5, 0), Match.CPU, {"damage": 90, "weapon": 0})
-	check(int(events_of(model, "damage")[0].amount) == int(base_damage * 1.3), "explode() applies the Power Up of the shooter")
+	check(int(events_of(model, "damage")[0].amount) == int(base_damage * 1.2), "explode() applies the Power Up of the shooter")
 
-	# Bunge Shot: only the crater grows by 25%.
+	# Bunge Shot: crater and damage reach grow by 25% (ADR-186).
 	model = fresh(2, ["bunge_shot"])
 	var ground := Vector2(640, model.terrain.surface_at(640) + 30.0)
 	model.shot_actor = Match.PLAYER
@@ -132,7 +128,7 @@ func run() -> void:
 	model.shot_actor = Match.PLAYER
 	model.explode(ground, -1, model.projectile_parameters(0,30,50,0)[0])
 	var bunge: Dictionary = events_of(model, "explosion")[0]
-	check(int(bunge.removed) > normal_removed and is_equal_approx(float(bunge.radius), 26.0), "Bunge Shot carves a wider crater; the damage radius is unchanged")
+	check(int(bunge.removed) > normal_removed and is_equal_approx(float(bunge.radius), 32.0), "Bunge Shot widens the crater and the blast: diameter 52 becomes 65")
 
 	# Change Wind: opposite direction, same force.
 	model = fresh(2, ["change_wind"])

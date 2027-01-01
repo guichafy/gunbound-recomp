@@ -24,16 +24,15 @@ static func prepare(shell: Dictionary, actor: Dictionary) -> void:
 		return
 	var data: Dictionary = catalog.weapons[int(shell.weapon)]
 	shell.damage = int(data.power) + 3 * Attributes.points(actor,Attributes.ATTACK)
-	shell.ice_dimension = int(data.dimension) + Physics.quot(Attributes.points(actor,Attributes.DIG),2)
+	shell.ice_dimension = Items.blast_dimension(actor,int(data.dimension) + Physics.quot(Attributes.points(actor,Attributes.DIG),2))
 	shell.blast_radius = Physics.quot(int(shell.ice_dimension),2)
-	shell.ice_crater_percent = 100 + int(Items.dig(str(actor.get("turn_item",""))))
 
 static func parameters(shell: Dictionary, actor: Dictionary) -> Dictionary:
 	var data: Dictionary = catalog.weapons[int(shell.weapon)]
 	return {"power":int(shell.damage),"dimension":int(shell.ice_dimension),
 		"aspect":int(data.aspect),"flags":int(data.flags),
 		"weather_bonus":int(shell.get("native_force",0)),
-		"percent":100 + int(Items.attack(str(actor.get("turn_item",""))))}
+		"percent":Items.percent(actor)}
 
 static func eligible(actor: Dictionary) -> bool:
 	# Native dead is an EPA action, independent of the mobile type. The model

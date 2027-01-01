@@ -390,7 +390,7 @@ func boomer_moon_eclipse() -> void:
 	model.actors[0].hp = 500
 	model.active = 0
 	model.begin_turn()
-	check(model.actors[0].hp == 590,"Moon heals 80 HP after Boomer's 10 HP regeneration")
+	check(model.actors[0].hp == 580,"Moon heals 80 HP and the turn itself heals none")
 	model.weather.calendar.fill(6)
 	model.actors[0].turn_item = "dual"
 	model.actors[1].turn_item = "dual_plus"

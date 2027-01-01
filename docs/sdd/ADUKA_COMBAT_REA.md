@@ -104,7 +104,7 @@ semP1/P2, `git diff --check` limpo; código validado por SHA no JSON de QA.
   campos, operadores e assets, mantendo495quadros originais da ADR-124.
 - Revisão independente do ASM/código corrigiu doisP2: índice negativo usa
   NEG/SUB4, flags1 suprimemY; Bunge conserva seu bônus de cratera offline
-  explícito. Regressões específicas adicionadas; revisão posterior sem P1/P2.
+  explícito (desde a ADR-186 amplia também o dano). Regressões específicas adicionadas; revisão posterior sem P1/P2.
 - GPU M4Pro/OpenGL4.1: Miramo real com3T2 visíveis, primeiroThorquadro77,
   HUD acima do feixe e saída semglow residual. Imagem antesADD, imagem alpha
   e detalhe em `docs/aduka-combat`. GaleriaT1/T2/SS:300quadros1920×1080,

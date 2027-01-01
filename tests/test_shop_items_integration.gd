@@ -20,8 +20,8 @@ func run() -> void:
 			check(is_equal_approx(float(entry.ready),104.4), "HUD includes reduced item and shot costs")
 	check(model.fire(30,45,0), "Item-enhanced attributed shot")
 	model.explode(Vector2(load("res://scripts/aduka_combat.gd").center(model.actors[1])),1,model.projectiles[0])
-	check(model.actors[1].shield==114 and model.actors[1].hp==730, "Native Bigfoot (86+90/4)=108, ×130%=140, ×(92−16)%=106")
-	check(model.shot_gold.enemy_damage==106, "Gold sees composed damage once")
+	check(model.actors[1].shield==122 and model.actors[1].hp==730, "Native Bigfoot (86+90/4)=108, ×120%=129, ×(92−16)%=98")
+	check(model.shot_gold.enemy_damage==98, "Gold sees composed damage once")
 	model = fresh(["bunge_shot"],values)
 	check(model.use_item(0), "Bunge usable with Dig points")
 	model.terrain.cells.fill(1)
@@ -29,7 +29,7 @@ func run() -> void:
 	check(not model.terrain.is_solid(Vector2(446,200)) and model.terrain.is_solid(Vector2(450,200)), "Native Dig50 gives diameter58; Bunge125% gives72; aspect134 gives horizontal48")
 	model = fresh(["energy_up_1"],[[0,50,0,0,0,0,0,0]])
 	model.actors[0].hp = 1000
-	check(model.use_item(0) and model.actors[0].hp==1198, "Item heals12% of attributed1650 max HP")
+	check(model.use_item(0) and model.actors[0].hp==1240, "Item heals15% of attributed1600 max HP")
 	model = fresh(["teleport"],[])
 	model.use_item(0)
 	model.fire(30,45,0)
@@ -46,7 +46,7 @@ func run() -> void:
 			model.wind = Vector2.ZERO
 			check(model.use_item(0), "Item used before copied flight")
 			var sim = Snapshot.capture(model)
-			Snapshot.arm(sim,0,0,model.shot_shells(0,30,45,0))
+			Snapshot.arm(sim,0,0,sim.shot_shells(0,30,45,0))
 			check(model.fire(30,45,0), "Live flight arms the same shells")
 			for tick in range(2400):
 				if model.phase != "flight":

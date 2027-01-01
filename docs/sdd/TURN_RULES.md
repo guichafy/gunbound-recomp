@@ -1,0 +1,79 @@
+# Dano, escudo, vida e itens por rodada — REQ-TURN-1 a 4
+
+O usuário pediu que ataque e defesa durante a partida sigam o cliente, com os
+efeitos de cada rodada, sem perder o equilíbrio. Ele aprovou em 01/01/2027 as
+quatro mudanças abaixo, com o escudo travado em zero. Decisão na
+[ADR-186](DECISIONS.md).
+
+## Regras
+
+| Requisito | Antes | Agora, como no cliente | Fonte no PE |
+| --- | --- | --- | --- |
+| REQ-TURN-1, escudo | Regenerava no turno de todos, em porcentagem. O teto subia com a vida perdida. | Regenera só no turno do próprio mobile, em pontos: base do DAT mais Regeneração. O teto é o escudo máximo. O EMP zera o escudo e suspende quatro regenerações do alvo. | `439e40`, `48d8e0` |
+| REQ-TURN-2, vida | Trico, Boomer, Ice e Turtle ganhavam 10 por turno. | Nenhum mobile ganha vida por turno. Lua, Proteção e itens continuam curando. | `439e40` |
+| REQ-TURN-3, mira | Dano igual em toda a mira. | 100% na faixa clara e 80% fora dela, para jogador e CPU. | `45ec30`, `45f840` |
+| REQ-TURN-4, itens e Vida | Ver a tabela seguinte. | Valores do cliente. | `4cc5c0`, `45f840`, `42d6aa`, `41c360` |
+
+| Item ou atributo | Antes | Agora |
+| --- | --- | --- |
+| Power Up | +30% de dano | +20% |
+| Blood | +33% de dano, custo de 8% da vida | +20%, mesmo custo |
+| Energy Up 1 | 12%, orgânicos 15% | 15%, orgânicos 20% |
+| Energy Up 2 | 30%, orgânicos 33% | 25%, orgânicos 30% |
+| Bunge Shot | +25% só na cratera | +25% na cratera e no alcance do dano |
+| Vida | +1% por ponto | +10 de vida por ponto |
+
+Orgânicos são Trico, Boomer, Ice, Turtle, Grub e Dragon. Os dois últimos
+faltavam no porte.
+
+## Faixa de mira
+
+Ângulos locais. Nos demais mobiles e armas a faixa clara ocupa a mira inteira.
+
+| Mobile | Armas | Faixa de 100% |
+| --- | --- | --- |
+| Bigfoot, Lightning | T1, T2 | 23–35 |
+| Nak | T1, T2 | 15–45 |
+| Armor | T1, T2 | 25–40 |
+| Trico | T1, T2 | 20–40 |
+| Boomer | T1, T2, SS | 35–65 |
+| Ice | T1, T2 | 30–60 |
+| Grub | T1, T2 | 35–55 |
+
+- A faixa é decidida uma vez por disparo, pela arma selecionada. O segundo tiro
+  do Dual+ e os projéteis filhos usam a mesma decisão (byte `651c` do atirador).
+- O item soma sobre a faixa: 120% dentro e 96% fora.
+- Raios e eletricidade (`431d90`) herdam a porcentagem. Thor (`432320`) usa
+  sempre 100%.
+- A mira de Bigfoot e Nak em T1 e T2 mostrava um verde só. Agora a parte de 80%
+  aparece com metade da opacidade, como nos outros mobiles.
+
+## Diferenças declaradas
+
+- **Escudo nunca fica negativo.** No cliente, Regeneração negativa leva o escudo
+  abaixo de zero. O usuário escolheu travar em zero.
+- **Bunge em raio, eletricidade anexa e mina** continua ampliando só a cratera,
+  como já era. O cliente ignora o item nesses três casos.
+- **Cura limitada à vida máxima**, regra mantida.
+
+## Sem resposta
+
+- O sinal `5b818` do mundo soma 15% às dimensões da explosão no cliente. Não foi
+  identificado o que o liga, e por isso ele não foi portado.
+- `45f840` tem um terceiro bônus, pelo sinal `bfd3` do atirador. Ele começa
+  desligado e nenhum item em `4cc5c0` o liga. Também não foi portado.
+- A folha de mira do JD só desenha até cerca de 40°, mas o alcance vai de 15 a 55.
+  É um problema de arte anterior a esta mudança.
+- A CPU escolhe o tiro pela distância ao alvo. Ela sofre a redução de 80%, mas não
+  procura a faixa clara.
+
+## Prova
+
+[O oráculo](../../tests/tools/turn_rules_oracle/generate.py) executa as funções do
+PE fixado e grava [a fixture](../../tests/fixtures/turn_rules_native.json). Nenhum
+valor esperado vem do porte. PE SHA-256 `4af6283d…fcde`, DAT `b7278385…ecaf`.
+[test_turn_rules](../../tests/test_turn_rules.gd) compara os 16 mobiles. Antes da
+mudança, 203 das 392 verificações falhavam.
+
+A pausa do escudo entra na confirmação da partida em rede. Ela e a faixa de mira
+entram no reparo. Por isso o protocolo passou a 5 e todos precisam atualizar.

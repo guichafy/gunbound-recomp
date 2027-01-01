@@ -7,6 +7,9 @@ REQ-05, REQ-07, REQ-19 e REQ-42. ADR-066.
 
 ## Regras que passam a valer
 
+**Substituído em parte pela ADR-186:** escudo e regeneração seguem
+[TURN_RULES.md](TURN_RULES.md). O primeiro item abaixo fica como histórico.
+
 - `Regenerate()` roda em todos os mobiles vivos ou não no início de cada turno.
   Mage soma 30 de escudo por turno de qualquer um (era 20 no C#; ADR-076 adota o `characterdata.dat`, que também dá 730 de vida), com o atributo Regeneração,
   teto `escudo base + vida máxima − vida atual` medido antes da cura de vida.

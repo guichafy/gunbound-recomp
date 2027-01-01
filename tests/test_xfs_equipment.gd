@@ -34,7 +34,7 @@ func run() -> void:
 	bonus[0]=49
 	check(model.actors[0].attributes==copied,"Changing equipment source cannot change an active match")
 	var sim=F.capture(model)
-	F.arm(sim,0,0,model.shot_shells(0,30,45,0))
+	F.arm(sim,0,0,sim.shot_shells(0,30,45,0))
 	check(model.fire(30,45,0),"Attributed XFS outfit can fire")
 	for tick in range(2400):
 		if model.phase!="flight": break

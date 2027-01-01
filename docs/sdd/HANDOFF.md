@@ -1,5 +1,28 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Dano, escudo, vida e itens por rodada (01/01/2027)
+
+REQ-TURN-1 a 4 e [ADR-186](DECISIONS.md). O usuário aprovou quatro mudanças para
+igualar as contas da partida ao cliente, com o escudo travado em zero. Regras,
+tabelas e diferenças declaradas em [TURN_RULES](TURN_RULES.md).
+
+Validação local no Linux, Godot 4.7.2 sem janela, um processo por vez e perfil
+isolado.
+
+- 75 suítes curtas com 41.276 verificações e nenhuma falha. `test_turn_rules`
+  (411) é nova. `test_cpu_tactics` leva cerca de dois minutos.
+- Impactos diretos do jogo contra o PE, 32 armas e 53.248 casos, zero diferenças.
+- Clima em mapas, 1.154 voos e 792 turnos, previsão igual ao tiro real.
+- Mira de Armor, Bigfoot e Nak conferida em captura por software, nos dois sentidos.
+- Revisão independente só de leitura, sem erro de regra. Ela encontrou três sondas
+  de auditoria e textos desatualizados, todos corrigidos.
+
+Valores esperados de testes antigos mudaram de propósito, com prova no cliente.
+
+Pendências: bateria completa, partidas e pacotes no CI, partida em rede com o
+protocolo 5 em computadores reais, sinal `5b818` do cliente, folha de mira do JD e
+preferência da CPU pela faixa clara. O equilíbrio não foi medido em partidas.
+
 ## Android no PR #105 (01/01/2027)
 
 Na [execução 53150774624](https://github.com/guichafy/gunbound-recomp/actions/runs/53150774624/job/164589665911),

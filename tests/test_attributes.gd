@@ -5,7 +5,7 @@ func run() -> void:
 	check(A.has_method("damage"), "Combat modifiers exist")
 	if failures == 0:
 		check(A.damage(200,30,20) == 220, "Attack minus defense")
-		check(A.health(760,50) == 1140, "Health")
+		check(A.health(760,50) == 1260, "Health adds 10 per point (41c360)")
 		check(A.heal(35,10) == 38, "Regeneration truncation")
 		check(is_equal_approx(A.delay(770,33),515.0/7.5), "Delay original units")
 		check(A.delay(600,50) == 40.0, "ItemDelay contract")
@@ -18,7 +18,7 @@ func run() -> void:
 				var values := [[30,50,0,30,20,0,50,0],[0,0,20,0,0,0,0,0]]
 				m.start(mobile,1,42,"","original",null,[],values)
 				values[0][1] = 0
-				check(m.actors[0].hp == (1095 if mobile == 1 else 1650), "Copied max health")
+				check(m.actors[0].hp == (1230 if mobile == 1 else 1600), "Copied max health")
 				check(m.actors[0].attributes[6] == 50, "Dig survives valid 180 point fixture")
 				check(m.actors[0].shield == (220 if mobile == 1 else 0), "Shield base")
 				m.actors[0].turns = 3
@@ -40,7 +40,7 @@ func run() -> void:
 		m.actors[0].hp = 500
 		m.actors[0].shield = 100
 		m.begin_turn()
-		check(m.actors[0].shield == 145, "Mage regen 30 times1.5")
+		check(m.actors[0].shield == 180, "Mage regen 30 plus 50 flat points (439e40)")
 		m.weather.calendar.fill(5)
 		m.begin_turn()
 		check(m.actors[0].hp == 521, "Native Moon gives3% maxHP independently of REGEN50")
