@@ -223,6 +223,13 @@ def text_target(payload: str, pattern: str) -> dict:
             right=max(first['left']+first['width'],second['left']+second['width'])
             bottom=second['top']+second['height']
             targets[(left,top,right-left,bottom-top)]=dict(left=left,top=top,width=right-left,height=bottom-top,text=text)
+    # Scenery behind a button can make OCR read its label twice. A box around
+    # the centre of a tighter one with the same word is that same label.
+    for box in sorted(targets,key=lambda box:box[2]*box[3],reverse=True):
+        if any(other!=box and target['text'].lower()==targets[box]['text'].lower()
+               and 0<=other[0]+other[2]/2-box[0]<=box[2] and 0<=other[1]+other[3]/2-box[1]<=box[3]
+               for other,target in targets.items()):
+            del targets[box]
     if len(targets)!=1:
         raise ValueError(f'OCR target {pattern!r} is '+('missing' if not targets else 'ambiguous'))
     return next(iter(targets.values()))

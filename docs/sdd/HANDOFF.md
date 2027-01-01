@@ -1,5 +1,15 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Android no PR #105 (01/01/2027)
+
+Na [execução 53150774624](https://github.com/guichafy/gunbound-recomp/actions/runs/53150774624/job/164589665911),
+o smoke da API 36 parou no JEWEL com o botão PAUSE visível. O tornado atrás dele
+fez o OCR ler a palavra duas vezes, com uma caixa dentro da outra, e o
+observador contou dois botões. `text_target` agora fica com a caixa mais justa
+quando a mesma palavra se repete no mesmo lugar. Botões separados continuam
+ambíguos. Em 658 leituras salvas dessa execução, só a que falhou mudou de
+resultado. A nova rodada nos emuladores cabe ao CI.
+
 ## Encaixe do piloto (01/01/2027)
 
 [ADR-185](DECISIONS.md). O piloto ficava 5 px acima e à frente do lugar do
