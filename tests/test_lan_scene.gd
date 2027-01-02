@@ -185,21 +185,25 @@ func check_battle() -> void:
 	scene.show_options()
 	check(not scene.paused and not scene.player_can_act(), "Options block the controls, not the match")
 	scene.close_overlay()
-	var fired := [0, 0]
 	check(await wait(func():
 		advance.call()
+		# A request is not a shot yet: both must have been fired and landed.
+		if scene.model.phase == Match.PHASE_AIM and scene.model.last_shots.all(func(shot): return not shot.is_empty()):
+			return true
 		if scene.player_can_act():
 			scene.aim.power = 40.0
 			scene.shoot()
-			fired[0] += 1
 		var actions := LanMatch.Actions.new(battle)
 		if actions.available():
 			actions.fire(50.0, 45.0, 0)
-			fired[1] += 1
-		return fired[0] > 0 and fired[1] > 0 and scene.model.phase == Match.PHASE_AIM, 20.0), "Both computers shoot")
+		return false, 20.0), "Both computers shoot")
+	# A guest may follow up to LanMatch.BUFFER steps behind: this computer waits for it.
+	scene.set_process(false)
 	check(await wait(func():
 		advance.call()
-		return same(battle), 3.0) and battle.repairs == 0, "Both see the same match")
+		return same(battle)), "Both see the same match")
+	check(battle.repairs == 0, "No computer drifted")
+	scene.set_process(true)
 	guest.close()
 	check(await wait(func(): return scene.overlays.kind == "result"), "The match ends when the other team leaves")
 	check(scene.model.winner == 0 and scene.reward > 0, "Who stayed wins")
