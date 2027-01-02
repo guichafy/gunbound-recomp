@@ -169,14 +169,16 @@ static func _sweep(cells: PackedByteArray, w: int, h: int, previous: Vector2i, c
 			var bx: int = fine_body.x if fine_body.found else x
 			var by: int = fine_body.y if fine_body.found else y
 			if strict_terrain:
-				var blocked := _terrain_sweep_1px(cells, w, h, previous, Vector2i(bx, by), include_start)
+				var hit_distance := absi(bx - previous.x) if horizontal else absi(by - previous.y)
+				var blocked := _terrain_sweep_1px(cells, w, h, previous, current, include_start, hit_distance)
 				if not blocked.is_empty():
 					return blocked
 			return {"x": bx, "y": by, "mobile": true}
 		if x < 0 or x > w - 1 or y < -0x113 or y > h - 1:
 			var clamped := Vector2i(clampi(x, 0, w - 1), clampi(y, -0x113, h - 1))
 			if strict_terrain:
-				var blocked := _terrain_sweep_1px(cells, w, h, previous, clamped, include_start)
+				var oob_distance := absi(clamped.x - previous.x) if horizontal else absi(clamped.y - previous.y)
+				var blocked := _terrain_sweep_1px(cells, w, h, previous, current, include_start, oob_distance)
 				if not blocked.is_empty():
 					return blocked
 			return {"x": clamped.x, "y": clamped.y, "mobile": false}
