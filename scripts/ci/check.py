@@ -23,16 +23,17 @@ MATCH_CASES = {
     'test_map_matches': list(range(44)),
     'test_classic_matches': list(range(1, 17)),
 }
-# Suites that time real frames; they run alone once the parallel lanes finish.
-ISOLATED_SUITES = ('test_performance',)
-# Suites that share a fixed workspace fixture directory or localhost LAN port
-# range; each group runs sequentially in its own lane while other suites run in
-# parallel across runner workers.
+# Suites that time real frames or real-time localhost ENet sync; they run alone
+# once the parallel lanes finish so competing Godot scenes never starve them.
+ISOLATED_SUITES = ('test_lan_scene', 'test_performance')
+# Long non-match suites submitted first in group 0 to avoid straggler tails.
+HEAVY_COMMON_SUITES = ('test_cpu_tactics',)
+# Suites that share a fixed workspace fixture directory; each group runs
+# sequentially in its own lane while other suites run in parallel across workers.
 SERIALIZED_SUITE_GROUPS = (
     ('test_i18n', 'test_lobby_settings', 'test_settings_i18n'),
     ('test_android_layout', 'test_android_lifecycle', 'test_android_resources', 'test_android_touch'),
     ('test_avatar_profile', 'test_avatar_continuity'),
-    ('test_lan_room', 'test_lan_scene'),
 )
 # Platform-sensitive suites kept on native macOS/Windows PR runners alongside
 # native packaging, architecture/signing checks and full extracted smoke.gd.
@@ -297,14 +298,20 @@ def schedule_common(godot, logs, profile, common, parse, workers):
                     lambda c=chunk, p=parse_profile, idx=str(index): parse_scripts(godot, logs, p, c, batch_id=idx)
                 )
     grouped = set()
+    group_tasks = {}
     for index, group in enumerate(SERIALIZED_SUITE_GROUPS):
         present = [name for name in group if name in common]
         if len(present) > 1:
             grouped.update(present)
             group_profile = profile(f'group-{index}')
-            tasks[f'group-{index}'] = lambda s=present, p=group_profile: godot_lane(godot, logs, p, s, False)
+            group_tasks[f'group-{index}'] = lambda s=present, p=group_profile: godot_lane(godot, logs, p, s, False)
+    for name in HEAVY_COMMON_SUITES:
+        if name in common and name not in grouped:
+            suite_profile = profile(name)
+            tasks[name] = lambda n=name, p=suite_profile: match_or_suite(godot, logs, p, n)
+    tasks.update(group_tasks)
     for name in common:
-        if name not in grouped:
+        if name not in grouped and name not in tasks:
             suite_profile = profile(name)
             tasks[name] = lambda n=name, p=suite_profile: match_or_suite(godot, logs, p, n)
     return tasks
@@ -394,12 +401,12 @@ def main(argv=None, *, selection=None, identity=None):
         run_parse = not args.no_parse and not custom_selection and bool(common)
         run_python = not args.no_python and not custom_selection and bool(common)
         tasks = {}
-        if common or run_parse:
-            tasks.update(schedule_common(godot, logs, profile, common, run_parse, args.workers))
         if run_python:
             python_profile = profile('python')
             py_workers = max(1, args.workers // 2)
             tasks['python'] = lambda p=python_profile, w=py_workers: python_lane(logs, p, w)
+        if common or run_parse:
+            tasks.update(schedule_common(godot, logs, profile, common, run_parse, args.workers))
         # Preserve each case's original shard identity even when scheduling
         # only a subset on this runner. Dictionary order drives the queue.
         jobs = match_jobs()

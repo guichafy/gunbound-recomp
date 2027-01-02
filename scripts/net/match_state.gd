@@ -2,7 +2,7 @@ extends RefCounted
 ## Whole battle state as plain data (REQ-LAN-4): compares computers and repairs
 ## one that drifted. Scene, controllers and session identity stay local.
 
-const LOCAL_FIELDS := ["seat", "terrain", "weather", "rng", "session_id", "events", "controllers", "cpu_thinking"]
+const LOCAL_FIELDS := ["seat", "terrain", "weather", "rng", "session_id", "events", "controllers", "cpu_thinking", "_support_revision", "_support_state"]
 const SIZE_LIMIT := 48 * 1024 * 1024
 
 static func fields(object: Object) -> Array:
@@ -71,6 +71,7 @@ static func unpack(model, data) -> bool:
 	model.rng.seed = state.seed
 	model.rng.state = state.rng
 	model.terrain.replace_masks(state.cells, state.native)
+	model.invalidate_support_cache()
 	return true
 
 static func _valid_actor(actor, local: Dictionary) -> bool:
