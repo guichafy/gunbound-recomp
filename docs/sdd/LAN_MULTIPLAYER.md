@@ -54,6 +54,9 @@ Permanecem os times intercalados, o sorteio de abertura e o desempate por assent
   em 3,5 s. A busca usa o broadcast geral e o de cada interface, supondo /24.
 - **Entrada:** ENet nas portas 27930 a 27933. O Administrador aplica os pedidos e
   devolve a sala inteira. Ele é o único com a versão final do estado.
+- **Go To** abre com o último endereço que respondeu, já selecionado para trocar.
+  Extensão declarada, para redes sem broadcast, em que o endereço era digitado
+  toda vez. Um endereço sem resposta não é guardado.
 - **Regras** em `scripts/net/room_state.gd`: entra no time com menos gente;
   mudar mapa, tipo ou tamanho desfaz o Ready de todos. A confirmação traz essas
   três escolhas para o Administrador rejeitar um Ready atrasado. Time, mobile e

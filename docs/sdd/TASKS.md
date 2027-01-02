@@ -19,6 +19,12 @@
 - [ ] No CI, confirmar as 103 partidas, automação completa, pacotes, smokes,
   aquecimento na main e tempo entre primeira falha e fim do PR.
 
+## Gravação do perfil e endereço do Go To — REQ-10 e REQ-LAN-2 (02/01/2027)
+
+- [x] Reproduzir a perda do perfil com uma gravação cortada e manter o arquivo anterior.
+- [x] Oferecer no Go To o último endereço que respondeu.
+- [ ] Bateria completa e pacotes no CI.
+
 ## Troca de mobile na sala — REQ-HD-BETA (01/01/2027)
 
 - [x] Medir a travada e separar leitura, envio à GPU e desenho.

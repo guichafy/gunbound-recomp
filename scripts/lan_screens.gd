@@ -126,11 +126,13 @@ func show_address() -> void:
 	field.name = "LanAddress"
 	field.placeholder_text = "192.168.0.10"
 	field.max_length = 15
+	field.text = host.options.lan_address
 	field.position = Vector2(32, 116)
 	card.add_child(field)
 	field.size = Vector2(456, 38)
 	field.text_submitted.connect(go_to)
 	field.grab_focus()
+	field.select_all()
 	host.ui.button(card, "ENTRAR", Vector2(32, 164), Vector2(222, 46), func(): go_to(field.text), true)
 	host.ui.button(card, "CANCELAR", Vector2(266, 164), Vector2(222, 46), host.close_overlay)
 
@@ -173,7 +175,7 @@ func join(found: Dictionary) -> void:
 
 func go_to(text: String) -> void:
 	var address := text.strip_edges()
-	if browser == null or not address.is_valid_ip_address() or address.count(".") != 3:
+	if browser == null or not game.get_ref().options.valid_address(address):
 		show_reason("address")
 		return
 	direct = address
@@ -187,6 +189,9 @@ func _follow_direct(delta: float) -> void:
 	# One computer may hold two rooms: give the one that fits time to answer.
 	var found: Dictionary = browser.at(direct, direct_wait < DIRECT_LIMIT - 1.5)
 	if not found.is_empty():
+		var options = game.get_ref().options
+		if options.lan_address != direct:
+			options.save_value("lan_address", direct)
 		direct = ""
 		join(found)
 	elif direct_wait <= 0.0:
