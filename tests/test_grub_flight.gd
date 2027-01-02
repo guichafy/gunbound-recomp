@@ -79,7 +79,7 @@ func test_strict_terrain() -> void:
 	wall.resize(160 * 160)
 	for y in 160:
 		wall[y * 160 + 41] = 1
-	var shell := {"fp_pos": Vector2i(10 << 8, 80 << 8), "fp_velocity": Vector2i(50 << 8, 0), "fp_acceleration": Vector2i.ZERO}
+	var shell := {"fp_pos": Vector2i(10 * 256, 80 * 256), "fp_velocity": Vector2i(50 * 256, 0), "fp_acceleration": Vector2i.ZERO}
 	Flight.begin(shell, Flight.T2)
 	var outcome := Flight.tick(shell, wall, 160, 160, no_mobile)
 	check(bool(outcome.ricochet) and int(shell.g_ctr) == 0 and int(shell.fp_velocity.x) < 0, "ADR-191 Grub default strict_terrain bounces off 1px wall instead of tunneling")
@@ -87,12 +87,12 @@ func test_strict_terrain() -> void:
 	var diag := PackedByteArray()
 	diag.resize(160 * 160)
 	diag[76 * 160 + 20] = 1
-	var dshell := {"fp_pos": Vector2i(10 << 8, 80 << 8), "fp_velocity": Vector2i(40 << 8, -16 << 8), "fp_acceleration": Vector2i.ZERO}
+	var dshell := {"fp_pos": Vector2i(10 * 256, 80 * 256), "fp_velocity": Vector2i(40 * 256, -16 * 256), "fp_acceleration": Vector2i.ZERO}
 	Flight.begin(dshell, Flight.T2)
 	var doutcome := Flight.tick(dshell, diag, 160, 160, no_mobile)
 	check(bool(doutcome.ricochet) and int(dshell.g_ctr) == 0, "ADR-191 Grub default strict_terrain catches rising diagonal terrain")
 	# Barrel initial_contact triggers immediate ricochet at the wall coordinate.
-	var bshell := {"fp_pos": Vector2i(50 << 8, 80 << 8), "fp_velocity": Vector2i(20 << 8, 0), "fp_acceleration": Vector2i.ZERO}
+	var bshell := {"fp_pos": Vector2i(50 * 256, 80 * 256), "fp_velocity": Vector2i(20 * 256, 0), "fp_acceleration": Vector2i.ZERO}
 	Flight.begin(bshell, Flight.T2)
 	var boutcome := Flight.tick(bshell, wall, 160, 160, no_mobile, Callable(), true, {"position": Vector2(41, 80)})
 	check(bool(boutcome.ricochet) and int(bshell.g_ctr) == 0 and int(bshell.fp_velocity.x) < 0, "ADR-191 Grub initial_contact ricochets off barrel wall")
