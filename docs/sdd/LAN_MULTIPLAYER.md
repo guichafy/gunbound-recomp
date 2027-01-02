@@ -157,6 +157,13 @@ processos: em quatro computadores virtuais e, depois, com 4% de pacotes perdidos
 10 a 70 ms de atraso. O resultado foi igual em todos. Tudo rodou em Linux x86_64;
 a igualdade entre macOS ARM e Windows ainda não foi medida.
 
+Em 01/01/2027, `test_lan_scene` falhou no Windows e no macOS do CI do PR #114. A causa
+reproduzida são duas esperas do próprio teste. O convidado pode seguir até 6 passos atrás (`BUFFER`), e o
+teste exigia o mesmo passo com os dois andando. Ele também saía com o tiro ainda no ar:
+em 28 de 400 sorteios isso passa dos 5 s de espera. Agora o Administrador para até o
+convidado alcançar, e a saída só ocorre com os dois tiros no chão. Nenhuma das 35 partidas
+da sonda, com quadros normais ou lentos, divergiu ou pediu reparo.
+
 Sala em rede: `test_lan_room` cobre regras, busca e conexão; `test_lan_scene`,
 as telas. Um roteiro temporário abriu quatro jogos, cada um em um computador
 virtual da mesma rede: dois acharam a sala por broadcast e um entrou por Go To;
