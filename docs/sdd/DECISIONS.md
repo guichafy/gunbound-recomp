@@ -1,5 +1,53 @@
 # Registro de decisões
 
+## ADR-191 — Faixa ITEM LOCKED opaca e guarda de terreno contra tiros através do mapa (02/01/2027)
+
+REQ-04/05/08/44/45/48 e REQ-HD-BETA. Duas correções de combate e HUD aprovadas
+pelo usuário após reprodução em partida real.
+
+**Faixa `ITEM LOCKED` ilegível.** `decode_gunbound_img.py` transforma RGB
+`(0, 0, 0)` em alfa 0 nos quadros `kind==0` (RGB565). Em `play_back.img`,
+`scripts/import_xfs_hud.py` já restaurava alfa 255 porque o cliente desenha a
+placa com preto opaco, mas `scripts/import_xfs_items.py` omitia esse passo em
+`playmode.img:15` (`MatchStatus.png`) e `assets/design/source/tools/folhas.py`
+omitia `MatchStatus.png` de `tapa_furos`. Como resultado, os 1.617 pixels pretos
+das letras e bordas ficavam transparentes, deixando os botões de item vazarem por
+trás do texto. Restauramos `putalpha(255)` em `MatchStatus.png`, recompomos
+`assets/hd/beta/art/xfs/items/MatchStatus.webp` sobre preto opaco e atualizamos
+`assets/xfs/items/catalog.json`, `docs/client-assets/verified-source.json`,
+`assets/hd/beta/art.json` e `tests/test_client_item_source.py`.
+
+**Tiros atravessando terreno (Opção A — adaptação declarada).** A auditoria dos
+11 mapas clássicos, das folhas beta HD e do `FlightSnapshot` confirmou que as
+máscaras de colisão não estavam corrompidas (`alpha_equals_lnd: true`, zero
+desvio > 2 px no HD). A busca em grade da CPU (`predict_shot`) apenas explorava
+duas brechas físicas reais:
+1. **Boca a 38 px (`Match.muzzle`) sem teste de cano.** Projéteis nasciam 38 px
+   além do pivô, pulando paredes finas, bordas de cratera ou tetos baixos (e
+   permitindo Teleporte além da parede). `Match.launch_projectile` agora registra
+   `barrel_origin` (`actors[owner].pos` no Boomer; `cannon_pivot` nos demais) e
+   `barrel_muzzle`, e o primeiro tick físico consome `_consume_barrel_hit` com
+   varredura exata de 1 px na máscara correspondente (`native_solid` ou
+   `is_solid`), preservando `ghost` (Nak SS) e `underground`, escavando Nak T2 na
+   parede e mantendo o Teleporte do lado do atirador.
+2. **Passo 8 e pré-incremento de `minor` na rotina `0x455cc0` / `0x49e650` /
+   `0x4857f0`.** A rotina do cliente avança `minor += stride * 8` antes de testar
+   `d = 0` e amostra a cada 8 px no eixo maior, permitindo túneis em paredes
+   finas, cristas inclinadas (como a espada central de `sea_of_hero_a`) e inícios
+   sólidos. Como adaptação declarada para priorizar colisão fiel ao terreno
+   visível, `AdukaCombat.projectile_contact` e `GrubFlight._sweep` (com
+   `strict_terrain = true` por padrão) preservam o laço nativo para amostragem
+   de clima/Força/faíscas e coordenadas em terreno contínuo, mas aplicam uma
+   guarda exata de 1 px sem deslocamento (`terrain_sweep_1px` /
+   `_terrain_sweep_1px`) quando o laço nativo termina vazio, antes de aceitar
+   contato com mobile/Jewel ou borda, e antes de aceitar um segundo terreno após
+   uma janela de passo pulada (`distance > coarse_step`). `test_grub_flight.gd`
+   passa `strict_terrain = false` para manter a conferência das 160 gravações do
+   PE e testa explicitamente o modo padrão `strict_terrain = true`.
+
+**Rede local.** `PROTOCOL` em `scripts/net/lan_ports.gd` sobe de `5` para `6`
+pela alteração na regra de colisão da partida.
+
 ## ADR-190 — Feedback e interrupção do CI de PR (01/01/2027)
 
 REQ-01/32/45/52 e REQ-ANDROID-V1. [Medições e plano](CI_SPEEDUP_AB.md#feedback-de-pr).

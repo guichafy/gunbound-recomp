@@ -53,7 +53,11 @@ def build(path):
         save(name, atlas, {'entry': entry, 'frames': len(fs), 'cell': list(cell), 'pivot': list(pivot), 'native_pivots': [list(p) for _,p in fs]})
     # Preserve the native banner aspect by padding the 35px legacy window to 38px.
     # Runtime keeps the logical hitbox and uses the whole native source region.
-    locked = decoded['playmode'][15][0]
+    # Native HUD dispatch (4eb922..4eb937) renders type-0 RGB565 plates with
+    # opaque black (same as play_back.img in import_xfs_hud.py); without this,
+    # the black dot-matrix "ITEM LOCKED" letters become transparent holes.
+    locked = decoded['playmode'][15][0].copy()
+    locked.putalpha(255)
     save('MatchStatus.png', locked, {'entry': 'playmode', 'frame': 15})
     (OUT/'catalog.json').write_text(json.dumps(catalog, indent=2)+'\n')
     print('Client items:', len(catalog['files']), 'atlases; identical legacy:', [k for k,v in catalog['files'].items() if v['matches_legacy']])

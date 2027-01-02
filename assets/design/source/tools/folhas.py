@@ -224,8 +224,8 @@ def tapa_furos(rgba):
 def abre(caminho):
     if caminho not in _abertas:
         imagem = Image.open(RAIZ / caminho).convert("RGBA")
-        # Ícones de item e o eclipse; nas letras, o furo é desenho.
-        _abertas[caminho] = Image.fromarray(tapa_furos(np.asarray(imagem))) if "/items/Item" in caminho or caminho == "assets/xfs/hud/WeatherIcons.png" else imagem
+        # Ícones de item, MatchStatus e o eclipse; nas letras soltas, o furo é desenho.
+        _abertas[caminho] = Image.fromarray(tapa_furos(np.asarray(imagem))) if "/items/Item" in caminho or caminho in ("assets/xfs/hud/WeatherIcons.png", "assets/xfs/items/MatchStatus.png") else imagem
     return _abertas[caminho]
 
 

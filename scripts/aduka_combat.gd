@@ -107,8 +107,28 @@ static func point_contact(point: Vector2i, terrain, actors: Array, ground: bool 
 		if not jewel.is_empty():return jewel
 	return {}
 
+## Exact 1px unshifted terrain sweep along [start, end] inclusive (ADR-191).
+## Prevents the native 0x455cc0 stride-8 and minor pre-increment from tunneling
+## through thin terrain, hill crests, or solid starts.
+static func terrain_sweep_1px(start: Vector2i, end: Vector2i, terrain, start_distance: int = 0, max_distance: int = -1) -> Dictionary:
+	var delta := end-start
+	var horizontal := absi(delta.y)<absi(delta.x)
+	var major := absi(delta.x if horizontal else delta.y)
+	var limit := major if max_distance<0 else mini(major,max_distance)
+	var direction := 1 if (delta.x if horizontal else delta.y)>=0 else -1
+	var start_minor := start.y if horizontal else start.x
+	var delta_minor := delta.y if horizontal else delta.x
+	for distance in range(start_distance,limit+1):
+		var minor := start_minor+(Physics.quot(delta_minor*distance,major) if major>0 else 0)
+		var point := _point(start,horizontal,direction,distance,minor)
+		if terrain.native_solid(point):
+			return {"position":Vector2(point),"actor":-1,"fraction":0.0}
+	return {}
+
 ## 455cc0 coarse8 (Lightning T1:3), then458920/458a00 refine the contact kind.
 ## Minor coordinate advances before testing the major coordinate, including d0.
+## ADR-191: an exact 1px terrain check catches terrain skipped by the native
+## coarse stride or pre-increment (both on empty sweeps and before actor hits).
 static func projectile_contact(start: Vector2i, end: Vector2i, terrain, actors: Array, projectile: Dictionary = {}, model = null) -> Dictionary:
 	var coarse_step := int(projectile.get("native_contact_stride",8))
 	var delta := end-start
@@ -130,15 +150,26 @@ static func projectile_contact(start: Vector2i, end: Vector2i, terrain, actors: 
 		var coarse := point_contact(position,terrain,actors,true,not bool(projectile.get("skip_actors",false)),model)
 		if coarse.is_empty():
 			continue
+		var resolved := coarse
 		if distance>0:
 			var fine_minor := minor-stride*coarse_step
 			for fine in range(distance-coarse_step,distance):
 				fine_minor += stride
 				var contact := point_contact(_point(start,horizontal,direction,fine,fine_minor>>16),terrain,actors,int(coarse.actor)<0 and not coarse.has("jewel"),int(coarse.actor)>=0 or coarse.has("jewel"),model)
 				if not contact.is_empty():
-					return _spark_contact_result(contact,model,spark_samples)
-		return _spark_contact_result(coarse,model,spark_samples)
-	return _spark_contact_result({},model,spark_samples)
+					resolved = contact
+					break
+		if int(resolved.actor)>=0 or resolved.has("jewel"):
+			var blocked := terrain_sweep_1px(start,Vector2i(resolved.position),terrain)
+			if not blocked.is_empty():
+				return _spark_contact_result(blocked,model,spark_samples)
+		elif distance>coarse_step:
+			var earlier := terrain_sweep_1px(start,end,terrain,0,distance-coarse_step-1)
+			if not earlier.is_empty():
+				return _spark_contact_result(earlier,model,spark_samples)
+		return _spark_contact_result(resolved,model,spark_samples)
+	var missed := terrain_sweep_1px(start,end,terrain)
+	return _spark_contact_result(missed,model,spark_samples)
 
 static func _spark_contact_result(contact: Dictionary, model, samples: PackedInt32Array) -> Dictionary:
 	if not samples.is_empty():

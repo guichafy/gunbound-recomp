@@ -52,6 +52,8 @@ class ClientItemSource(unittest.TestCase):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),record['sha256'])
             with Image.open(path) as image:
                 self.assertEqual(list(image.size),record['size'])
-        self.assertEqual(Image.open(ROOT/'assets/xfs/items/MatchStatus.png').convert('RGBA').tobytes(),self.source['playmode'][15][0].tobytes())
+        locked=self.source['playmode'][15][0].copy()
+        locked.putalpha(255)
+        self.assertEqual(Image.open(ROOT/'assets/xfs/items/MatchStatus.png').convert('RGBA').tobytes(),locked.tobytes())
 
 if __name__=='__main__':unittest.main()
