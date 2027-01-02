@@ -183,3 +183,4 @@ test_android_map_previews_assets
 test_mobiles_hd_beta
 test_new_graphics
 test_comfort
+test_prediction_cache

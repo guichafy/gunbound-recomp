@@ -26,6 +26,17 @@ var visual_rect := Rect2()
 # Topography.FirstCollidableBlockY: computed once per map, like the original.
 var first_solid_y := 0.0
 static var mask_cache := {}
+static var procedural_cache := {}
+# Single-entry cache for classic foregrounds only: speeds up repeated matches
+# on the same map without retaining multiple HD maps in mobile RAM.
+static var _last_visual_key := ""
+static var _last_visual: Image = null
+var _is_snapshot := false
+var _record_undo := false
+var _undo_cells := PackedInt32Array()
+var _undo_native := PackedInt32Array()
+var _undo_revision := 0
+var _undo_first_solid_y := 0.0
 
 func load_map(id: String, with_visual: bool = true) -> bool:
 	var map: Dictionary = Maps.get_map(id)
@@ -41,6 +52,8 @@ func load_map(id: String, with_visual: bool = true) -> bool:
 	HEIGHT = int(cached.height)
 	cells = PackedByteArray(cached.cells).duplicate()
 	native_cells = PackedByteArray()
+	_is_snapshot = false
+	_record_undo = false
 	first_solid_y = find_first_solid_y()
 	map_id = id
 	image = null
@@ -50,8 +63,17 @@ func load_map(id: String, with_visual: bool = true) -> bool:
 	visual_rect = Maps.foreground_rect(map)
 	if with_visual:
 		# Client foreground at density 1; craters edit this copy.
-		visual = original_visual(map)
-		if visual != null:
+		var base_visual: Image = null
+		if not Art.enabled:
+			var visual_key := "%s:%s" % [id, Maps.path(map, "mask")]
+			if _last_visual_key != visual_key or _last_visual == null:
+				_last_visual = original_visual(map)
+				_last_visual_key = visual_key if _last_visual != null else ""
+			base_visual = _last_visual
+		else:
+			base_visual = original_visual(map)
+		if base_visual != null:
+			visual = base_visual.duplicate()
 			visual_texture = ImageTexture.create_from_image(visual)
 	revision += 1
 	return true
@@ -104,22 +126,52 @@ func generate() -> void:
 	HEIGHT = 400
 	map_id = ""
 	native_cells = PackedByteArray()
+	_is_snapshot = false
+	_record_undo = false
 	visual = null
 	visual_texture = null
-	cells.resize(WIDTH * HEIGHT)
-	cells.fill(0)
-	image = Image.create(WIDTH, HEIGHT, false, Image.FORMAT_RGBA8)
-	image.fill(Color.TRANSPARENT)
-	for x in range(14, WIDTH - 14):
-		var world_x := float(x * SCALE)
-		var top := int((465.0 + sin(world_x * 0.009) * 22.0 + sin(world_x * 0.022) * 9.0 + 35.0 * exp(-pow((world_x - 640.0) / 180.0, 2))) / SCALE)
-		var edge := minf(float(x - 14), float(WIDTH - 15 - x))
-		var bottom := int(310.0 - maxf(0.0, 24.0 - edge) * 2.5 + sin(x * 0.026) * 7.0)
-		for y in range(top, bottom):
-			cells[y * WIDTH + x] = 1
-			image.set_pixel(x, y, ground_color(x, y, top))
+	if procedural_cache.is_empty():
+		var base_cells := PackedByteArray()
+		base_cells.resize(WIDTH * HEIGHT)
+		base_cells.fill(0)
+		var base_image := Image.create(WIDTH, HEIGHT, false, Image.FORMAT_RGBA8)
+		base_image.fill(Color.TRANSPARENT)
+		for x in range(14, WIDTH - 14):
+			var world_x := float(x * SCALE)
+			var top := int((465.0 + sin(world_x * 0.009) * 22.0 + sin(world_x * 0.022) * 9.0 + 35.0 * exp(-pow((world_x - 640.0) / 180.0, 2))) / SCALE)
+			var edge := minf(float(x - 14), float(WIDTH - 15 - x))
+			var bottom := int(310.0 - maxf(0.0, 24.0 - edge) * 2.5 + sin(x * 0.026) * 7.0)
+			for y in range(top, bottom):
+				base_cells[y * WIDTH + x] = 1
+				base_image.set_pixel(x, y, ground_color(x, y, top))
+		var native_w := WIDTH * SCALE
+		var native_h := HEIGHT * SCALE
+		var base_native := PackedByteArray()
+		base_native.resize(native_w * native_h)
+		base_native.fill(0)
+		for y in HEIGHT:
+			var src_row := y * WIDTH
+			var dst_row0 := (y * SCALE) * native_w
+			var dst_row1 := dst_row0 + native_w
+			for x in WIDTH:
+				if base_cells[src_row + x] != 0:
+					var dx := x * SCALE
+					base_native[dst_row0 + dx] = 1
+					base_native[dst_row0 + dx + 1] = 1
+					base_native[dst_row1 + dx] = 1
+					base_native[dst_row1 + dx + 1] = 1
+		cells = base_cells
+		var first_y := find_first_solid_y()
+		procedural_cache = {
+			"cells": base_cells,
+			"native": base_native,
+			"image": base_image,
+			"first_solid_y": first_y,
+		}
+	cells = PackedByteArray(procedural_cache.cells).duplicate()
+	image = procedural_cache.image.duplicate()
 	texture = ImageTexture.create_from_image(image)
-	first_solid_y = find_first_solid_y()
+	first_solid_y = float(procedural_cache.first_solid_y)
 	revision += 1
 
 func ground_color(x: int, y: int, top: int) -> Color:
@@ -229,7 +281,34 @@ func collision_copy():
 	copy.first_solid_y = first_solid_y
 	copy.revision = revision
 	copy.map_id = map_id
+	copy._is_snapshot = true
 	return copy
+
+## Records only the bytes carved during one synchronous prediction pass on a
+## private snapshot so CPU grid search avoids copying megabytes per cell.
+func begin_undo() -> void:
+	_record_undo = true
+	_undo_cells.clear()
+	_undo_native.clear()
+	_undo_revision = revision
+	_undo_first_solid_y = first_solid_y
+
+func rollback_undo() -> void:
+	if not _record_undo:
+		return
+	var i := _undo_cells.size() - 2
+	while i >= 0:
+		cells[_undo_cells[i]] = _undo_cells[i + 1]
+		i -= 2
+	i = _undo_native.size() - 2
+	while i >= 0:
+		native_cells[_undo_native[i]] = _undo_native[i + 1]
+		i -= 2
+	_undo_cells.clear()
+	_undo_native.clear()
+	revision = _undo_revision
+	first_solid_y = _undo_first_solid_y
+	_record_undo = false
 
 func enable_native() -> void:
 	if not native_cells.is_empty():
@@ -248,19 +327,42 @@ func enable_native() -> void:
 		native_cells = PackedByteArray(native_cache[map_id]).duplicate()
 		# Enabled at Match.start, before any crater; keep odd source pixels even
 		# when the corresponding coarse cell sampled a transparent centre.
+	elif WIDTH == 640 and HEIGHT == 400 and not procedural_cache.is_empty() and cells == procedural_cache.cells:
+		native_cells = PackedByteArray(procedural_cache.native).duplicate()
+	elif not cells.has(1):
+		native_cells.resize(width * height)
+		native_cells.fill(0)
 	else:
 		# Procedural fixtures have no source raster: expand their explicit cells.
-		native_cells.resize(width*height)
-		for y in height:
-			for x in width:
-				native_cells[y*width+x] = cells[(y/SCALE)*WIDTH+x/SCALE]
+		native_cells.resize(width * height)
+		native_cells.fill(0)
+		for y in HEIGHT:
+			var src_row := y * WIDTH
+			var dst_row0 := (y * SCALE) * width
+			var dst_row1 := dst_row0 + width
+			for x in WIDTH:
+				var value := cells[src_row + x]
+				if value != 0:
+					var dx := x * SCALE
+					native_cells[dst_row0 + dx] = value
+					native_cells[dst_row0 + dx + 1] = value
+					native_cells[dst_row1 + dx] = value
+					native_cells[dst_row1 + dx + 1] = value
 
 func _clear_native_cell(x: int, y: int) -> void:
 	if native_cells.is_empty():
 		return
+	var row_width := WIDTH * SCALE
 	for dy in SCALE:
+		var base := (y * SCALE + dy) * row_width + x * SCALE
 		for dx in SCALE:
-			native_cells[(y*SCALE+dy)*WIDTH*SCALE+x*SCALE+dx] = 0
+			var at := base + dx
+			var prev := native_cells[at]
+			if prev != 0:
+				if _record_undo:
+					_undo_native.append(at)
+					_undo_native.append(prev)
+				native_cells[at] = 0
 
 func native_solid(point: Vector2i) -> bool:
 	var width := WIDTH*SCALE
@@ -311,12 +413,18 @@ func carve_native(spans: Array[Vector3i]) -> int:
 			continue
 		var left := maxi(0,span.y)
 		var right := mini(width,span.z)
+		var row_offset := span.x * width
 		for x in range(left,right):
-			var at := span.x*width+x
-			removed += native_cells[at]
-			native_cells[at] = 0
+			var at := row_offset + x
+			var prev := native_cells[at]
+			if prev != 0:
+				removed += prev
+				if _record_undo:
+					_undo_native.append(at)
+					_undo_native.append(prev)
+				native_cells[at] = 0
 			changed[Vector2i(x/SCALE,span.x/SCALE)] = true
-		if visual!=null:
+		if visual!=null and not _record_undo:
 			var density := float(visual.get_width())/visual_rect.size.x
 			var y0 := maxi(0,int(floor((span.x-visual_rect.position.y)*density)))
 			var y1 := mini(visual.get_height(),int(ceil((span.x+1-visual_rect.position.y)*density)))
@@ -325,14 +433,21 @@ func carve_native(spans: Array[Vector3i]) -> int:
 			if x1>x0 and y1>y0:
 				visual.fill_rect(Rect2i(x0,y0,x1-x0,y1-y0),Color.TRANSPARENT)
 	for cell in changed:
-		cells[cell.y*WIDTH+cell.x] = native_cells[(cell.y*SCALE+1)*width+cell.x*SCALE+1]
-		if image!=null and cells[cell.y*WIDTH+cell.x]==0:
+		var cell_at := cell.y * WIDTH + cell.x
+		var prev_cell := cells[cell_at]
+		var next_val := native_cells[(cell.y*SCALE+1)*width+cell.x*SCALE+1]
+		if _record_undo and prev_cell != next_val:
+			_undo_cells.append(cell_at)
+			_undo_cells.append(prev_cell)
+		cells[cell_at] = next_val
+		if image!=null and not _record_undo and cells[cell_at]==0:
 			image.set_pixel(cell.x,cell.y,Color.TRANSPARENT)
 	revision += 1
-	if visual_texture!=null:
-		visual_texture.update(visual)
-	if texture!=null:
-		texture.update(image)
+	if not _record_undo:
+		if visual_texture!=null:
+			visual_texture.update(visual)
+		if texture!=null:
+			texture.update(image)
 	# Presentation events retain their existing2×2-cell particle unit.
 	return removed/(SCALE*SCALE)
 
@@ -343,15 +458,26 @@ func carve(center: Vector2, radius: float) -> int:
 	var bottom := mini(HEIGHT - 1, int((center.y + radius) / SCALE) + 1)
 	# Removed cells feed the ground particles (Projectile.cs: removed pixels / 32).
 	var removed := 0
+	var radius_sq := radius * radius
 	for y in range(top, bottom + 1):
+		var row_offset := y * WIDTH
+		var wy := float(y * SCALE)
 		for x in range(left, right + 1):
-			if Vector2(x * SCALE, y * SCALE).distance_squared_to(center) <= radius * radius:
-				removed += cells[y * WIDTH + x]
-				cells[y * WIDTH + x] = 0
+			if Vector2(x * SCALE, wy).distance_squared_to(center) <= radius_sq:
+				var at := row_offset + x
+				var prev := cells[at]
+				if prev != 0:
+					removed += prev
+					if _record_undo:
+						_undo_cells.append(at)
+						_undo_cells.append(prev)
+					cells[at] = 0
 				_clear_native_cell(x,y)
-				if image != null:
+				if image != null and not _record_undo:
 					image.set_pixel(x, y, Color.TRANSPARENT)
 	revision += 1
+	if _record_undo:
+		return removed
 	if visual != null:
 		carve_visual(center, radius)
 	if image == null:

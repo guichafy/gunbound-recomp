@@ -9,12 +9,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class WorkflowTests(unittest.TestCase):
     def test_gates_and_queue(self):
+        for workflow_name in ('desktop.yml', 'desktop-nightly.yml'):
+            text = (ROOT / '.github/workflows' / workflow_name).read_text()
+            data = yaml.safe_load(text)
+            self.assertEqual(data['permissions'], {'contents': 'read'}, workflow_name)
+            self.assertNotIn('pull_request_target', text, workflow_name)
+            for job in data['jobs'].values():
+                for step in job['steps']:
+                    if 'uses' in step:
+                        self.assertRegex(step['uses'], r'^[\w/-]+@[0-9a-f]{40}$', f'{workflow_name}: {step["uses"]}')
+                        if step['uses'].startswith('actions/checkout@'):
+                            self.assertFalse(step['with']['persist-credentials'], workflow_name)
         data = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())
         self.assertIn('edited', data.get('on', data.get(True))['pull_request']['types'])
         self.assertEqual(data['concurrency']['queue'], 'max')
         self.assertFalse(data['concurrency']['cancel-in-progress'])
         self.assertEqual(data['concurrency']['group'], "${{ github.event_name == 'push' && 'desktop-main-releases' || format('desktop-pr-run-{0}', github.run_id) }}")
-        self.assertEqual(data['permissions'], {'contents': 'read'})
         jobs = data['jobs']
         for name in ('lint', 'version', 'desktop'):
             policy = jobs['automation' if name == 'lint' else name]['concurrency']
@@ -23,35 +33,29 @@ class WorkflowTests(unittest.TestCase):
             suffix = ', matrix.platform' if name == 'desktop' else ''
             group = 'desktop-{0}-desktop-{1}' if name == 'desktop' else 'desktop-{0}-' + name
             self.assertEqual(policy['group'], "${{ format('" + group + "', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id" + suffix + ") }}")
-        self.assertEqual(jobs['release']['permissions'], {'contents': 'write','actions':'read'})
+        self.assertEqual(jobs['release']['permissions'], {'contents': 'write', 'actions': 'read'})
         self.assertEqual(jobs['release']['needs'], ['version', 'desktop', 'promote', 'android', 'android-acceptance'])
         self.assertIn("github.event_name == 'push'", jobs['release']['if'])
-        self.assertEqual({x['platform'] for x in jobs['desktop']['strategy']['matrix']['include']}, {'macos','windows'})
-        for job in jobs.values():
-            for step in job['steps']:
-                if 'uses' in step:
-                    self.assertRegex(step['uses'], r'^[\w/-]+@[0-9a-f]{40}$')
-                    if step['uses'].startswith('actions/checkout@'):
-                        self.assertFalse(step['with']['persist-credentials'])
-        self.assertNotIn('pull_request_target', (ROOT / '.github/workflows/desktop.yml').read_text())
+        self.assertEqual({x['platform'] for x in jobs['desktop']['strategy']['matrix']['include']}, {'macos', 'windows'})
 
     def test_only_pr_runs_full_validation(self):
         jobs = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())['jobs']
         pr = "github.event_name == 'pull_request'"
         push = "github.event_name == 'push'"
         self.assertEqual(jobs['automation']['if'], pr)
+        self.assertNotIn('needs', jobs['version'])  # version runs in parallel with automation on PR
         self.assertEqual(jobs['lint']['if'], 'always() && ' + pr)
-        self.assertEqual(jobs['lint']['needs'], ['automation', 'version', 'desktop', 'android'])
+        self.assertEqual(jobs['lint']['needs'], ['automation', 'version', 'verify-tests', 'desktop', 'android'])
         gate = jobs['lint']['steps'][0]
         for job in jobs['lint']['needs']:
             self.assertIn('needs.' + job + '.result', gate['env']['RESULTS'])
-        self.assertEqual(gate['run'], 'test "$RESULTS" = "success success success success"')
+        self.assertEqual(gate['run'], 'test "$RESULTS" = "success success success success success"')
         version = jobs['version']['steps']
         guard = next(s for s in version if 'verify_merge.py' in s.get('run', ''))
         self.assertEqual(guard['if'], push)
         self.assertLess(version.index(guard), next(i for i, s in enumerate(version) if s.get('id') == 'release'))
         steps = jobs['desktop']['steps']
-        for command in ['test_asate_satellite_audio', 'match_groups.py']:
+        for command in ['test_asate_satellite_audio', '--platform-suites']:
             step = next(s for s in steps if command in s.get('run', ''))
             self.assertTrue(step['if'].startswith(pr + ' && ') or step['if'] == pr)
         commands = [s.get('run', '') for s in steps]
@@ -60,7 +64,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertLess(apply, load)
         self.assertLess(load, package)
         self.assertEqual(steps[load]['if'], push)
-        diagnostics = [s for s in jobs['android']['steps'] if 'ANDROID_CI_TOKEN' in s.get('run', '')]
+        diagnostics = [s for s in jobs['android-build']['steps'] + jobs['android-smoke-api36']['steps']
+                       if 'diagnostic_token' in str(s) or 'ANDROID_CI_TOKEN' in str(s)]
         self.assertEqual(len(diagnostics), 3)
         for step in diagnostics:
             self.assertEqual(step['if'], pr + " || vars.ANDROID_PUBLICATION_ENABLED == 'true'")
@@ -85,8 +90,9 @@ class WorkflowTests(unittest.TestCase):
         self.assertLess(steps.index(download), index['reuse'])
         rebuild = "needs.version.outputs.source_run == ''"
         self.assertIn("(github.event_name == 'pull_request' || " + rebuild + ')', jobs['desktop']['if'])
-        self.assertIn(rebuild, jobs['android']['if'])
-        self.assertIn("vars.ANDROID_PUBLICATION_ENABLED == 'true'", jobs['android']['if'])
+        for job_name in ('android-build', 'android-smoke-api36', 'android-smoke-api24', 'android'):
+            self.assertIn(rebuild, jobs[job_name]['if'])
+            self.assertIn("vars.ANDROID_PUBLICATION_ENABLED == 'true'", jobs[job_name]['if'])
         promote = jobs['promote']
         self.assertIn("needs.version.outputs.source_run != ''", promote['if'])
         self.assertIn("github.event_name == 'push'", promote['if'])
@@ -118,19 +124,20 @@ class WorkflowTests(unittest.TestCase):
 
     def test_desktop_sparse_checkout_covers_documentary_fixtures(self):
         data = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())
-        checkout = next(step for step in data['jobs']['desktop']['steps']
-                        if step.get('uses', '').startswith('actions/checkout@'))
-        included = checkout['with']['sparse-checkout'].split()
         references = []
         for script in (ROOT / 'tests').glob('test_*.gd'):
             references += [(script.name, path) for path in
                            re.findall(r"res://(docs/[^\"]+)", script.read_text(encoding='utf-8'))]
         self.assertTrue(references, 'The inventory must include documentary fixture consumers')
-        for script, path in references:
-            with self.subTest(script=script, fixture=path):
-                self.assertTrue(any(path == entry or path.startswith(entry.rstrip('/') + '/')
-                                    for entry in included),
-                                f'{script}: sparse checkout excludes required fixture {path}')
+        for job_name in ('test-groups', 'desktop'):
+            checkout = next(step for step in data['jobs'][job_name]['steps']
+                            if step.get('uses', '').startswith('actions/checkout@'))
+            included = checkout['with']['sparse-checkout'].split()
+            for script, path in references:
+                with self.subTest(job=job_name, script=script, fixture=path):
+                    self.assertTrue(any(path == entry or path.startswith(entry.rstrip('/') + '/')
+                                        for entry in included),
+                                    f'{job_name}/{script}: sparse checkout excludes required fixture {path}')
 
     def test_required_checks_and_full_test_command_preserved(self):
         data = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())
@@ -138,12 +145,26 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(jobs['lint']['name'], 'Lint and automation tests')
         self.assertEqual(jobs['version']['name'], 'Calculate release version')
         self.assertEqual(jobs['desktop']['name'], 'Test, build and smoke (${{ matrix.platform }})')
-        # The full suite runs as four category groups, and desktop verifies their union.
-        self.assertIn('python scripts/ci/match_groups.py ${{ matrix.platform }} --group ${{ matrix.group }}',
-                      [step.get('run') for step in jobs['match-groups']['steps']])
-        self.assertIn('python scripts/ci/match_groups.py ${{ matrix.platform }} --verify .tools/groups',
-                      [step.get('run') for step in jobs['desktop']['steps']])
-        self.assertIn('match-groups', jobs['desktop']['needs'])
+        self.assertEqual(jobs['android']['name'], 'Build and smoke Android candidate')
+        # PR runs all five category groups on Linux and verifies their union before lint passes.
+        self.assertIn('python scripts/ci/match_groups.py linux --group ${{ matrix.group }}',
+                      [step.get('run') for step in jobs['test-groups']['steps']])
+        self.assertIn('python scripts/ci/match_groups.py linux --verify .tools/groups --no-import',
+                      [step.get('run') for step in jobs['verify-tests']['steps']])
+        self.assertIn('verify-tests', jobs['lint']['needs'])
+
+    def test_nightly_workflow_runs_full_macos_and_windows_matrix(self):
+        nightly = yaml.safe_load((ROOT / '.github/workflows/desktop-nightly.yml').read_text())
+        triggers = nightly.get('on', nightly.get(True))
+        self.assertIn('schedule', triggers)
+        self.assertIn('workflow_dispatch', triggers)
+        jobs = nightly['jobs']
+        matrix = jobs['nightly-groups']['strategy']['matrix']
+        self.assertEqual(matrix['platform'], ['macos', 'windows'])
+        self.assertEqual(matrix['group'], [0, 1, 2, 3, 4])
+        verify_cmds = [step.get('run', '') for step in jobs['nightly-verify']['steps']]
+        self.assertIn('python scripts/ci/match_groups.py macos --verify .tools/groups --no-import', verify_cmds)
+        self.assertIn('python scripts/ci/match_groups.py windows --verify .tools/groups --no-import', verify_cmds)
 
 
 if __name__ == '__main__':

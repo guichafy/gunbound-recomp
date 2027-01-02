@@ -65,22 +65,27 @@ jobs:
         run: python -m ruff check --select E9,F63,F7,F82 scripts tests
       - name: Test automation
         run: python -m unittest discover -s tests -p 'test_ci_*.py' -v
+      - name: Cache actionlint binary
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ~/.local/actionlint
+          key: actionlint-v1.7.12-linux-x64
       - name: Workflow lint
         # actionlint 1.7.12 predates GitHub's concurrency.queue. Ignore ONLY
         # that diagnostic; tests/test_ci_workflow.py validates its exact policy.
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
-          "$(go env GOPATH)/bin/actionlint" -ignore 'unexpected key "queue" for "concurrency" section' .github/workflows/desktop.yml
+          if [[ ! -x "$HOME/.local/actionlint/actionlint" ]]; then
+            mkdir -p "$HOME/.local/actionlint"
+            GOBIN="$HOME/.local/actionlint" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          fi
+          "$HOME/.local/actionlint/actionlint" -ignore 'unexpected key "queue" for "concurrency" section' \
+            .github/workflows/desktop.yml .github/workflows/desktop-nightly.yml
 
   version:
     name: Calculate release version
     concurrency:
       group: ${{ format('desktop-{0}-version', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    needs: automation
-    if: >-
-      !cancelled() && ((github.event_name == 'pull_request' && needs.automation.result == 'success') ||
-      (github.event_name == 'push' && needs.automation.result == 'skipped'))
     permissions:
       contents: read
       pull-requests: read
@@ -154,26 +159,22 @@ jobs:
           python scripts/ci/promote.py decide --plan release-plan/release-plan.json
           --source-run "$SOURCE_RUN" --version "$RELEASE_VERSION" --tree "$(git rev-parse 'HEAD^{tree}')"
 
-  # Five category runners per platform; see scripts/ci/match_groups.py.
-  match-groups:
-    name: Desktop tests (${{ matrix.platform }}, group ${{ matrix.group }})
+  # Five Linux category runners execute the full deterministic simulation,
+  # parses, model/scene suites, Python coverage and all 103 matches on PRs;
+  # see ADR-187 and scripts/ci/match_groups.py.
+  test-groups:
+    name: Desktop tests (linux, group ${{ matrix.group }})
     if: github.event_name == 'pull_request'
     needs: version
     concurrency:
-      group: ${{ format('desktop-{0}-experiment-{1}-{2}', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id, matrix.platform, matrix.group) }}
+      group: ${{ format('desktop-{0}-test-linux-{1}', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id, matrix.group) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     strategy:
       fail-fast: false
       matrix:
-        platform: [macos, windows]
         group: [0, 1, 2, 3, 4]
-        include:
-          - platform: macos
-            runner: macos-15
-          - platform: windows
-            runner: windows-2022
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 150
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -194,29 +195,42 @@ jobs:
           cache: pip
           cache-dependency-path: .github/requirements-ci.txt
       - run: python -m pip install -r .github/requirements-ci.txt
+      - name: Cache verified tool downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            .tools/cache
+            .tools/gunbound-client
+          key: linux-test-tools-${{ hashFiles('.github/ci-tools.json') }}
+      - name: Cache Godot imported resources
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .godot/imported
+          key: linux-godot-4.7.2-imported-${{ hashFiles('project.godot', 'assets/**/*.import') }}
+          restore-keys: linux-godot-4.7.2-imported-
       - name: Install verified editor and original test inputs
         run: python scripts/ci/bootstrap.py --no-legacy-sound --skip-templates
-      - name: Apply the same version to both packages
+      - name: Apply the shared release version
         env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: python scripts/ci/release.py --apply "$RELEASE_VERSION"
       - name: Run assigned cases
         env:
           RELEASE_SHA: ${{ needs.version.outputs.sha }}
-        run: python scripts/ci/match_groups.py ${{ matrix.platform }} --group ${{ matrix.group }}
+        run: python scripts/ci/match_groups.py linux --group ${{ matrix.group }}
       - name: Upload successful group report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: group-${{ matrix.platform }}-${{ matrix.group }}
+          name: group-linux-${{ matrix.group }}
           overwrite: true
           path: .tools/check-logs/report.json
           if-no-files-found: error
           retention-days: 14
-      - name: Save group diagnostics
-        if: always()
+      - name: Save group 0 diagnostics and coverage
+        if: always() && matrix.group == 0
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: quality-${{ matrix.platform }}-${{ matrix.group }}
+          name: quality-linux-${{ matrix.group }}
           overwrite: true
           path: |
             .tools/check-logs/
@@ -224,15 +238,57 @@ jobs:
             .tools/coverage-html/
           if-no-files-found: error
           retention-days: 14
+      - name: Save match group diagnostics on failure
+        if: failure() && matrix.group != 0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-linux-${{ matrix.group }}
+          overwrite: true
+          path: .tools/check-logs/
+          if-no-files-found: warn
+          retention-days: 14
+
+  verify-tests:
+    name: Verify Linux test groups
+    if: "!cancelled() && github.event_name == 'pull_request' && needs.version.result == 'success'"
+    needs: [version, test-groups]
+    concurrency:
+      group: ${{ format('desktop-{0}-verify-linux', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id) }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every Linux test group to succeed
+        env:
+          GROUP_STATUS: ${{ needs.test-groups.result }}
+        run: test "$GROUP_STATUS" = "success"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            scripts
+            tests
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Download the five Linux category reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: group-linux-*
+          path: .tools/groups
+      - name: Verify every parse, suite, coverage gate and the 103 matches
+        env:
+          RELEASE_SHA: ${{ needs.version.outputs.sha }}
+        run: python scripts/ci/match_groups.py linux --verify .tools/groups --no-import
 
   desktop:
     name: Test, build and smoke (${{ matrix.platform }})
     concurrency:
       group: ${{ format('desktop-{0}-desktop-{1}', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id, matrix.platform) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    needs: [version, match-groups]
-    # Category groups run only on PRs. A failed group must fail the required
-    # desktop check instead of skipping it.
+    needs: version
+    # Runs in parallel with test-groups and Android on PRs (ADR-187).
     # On main, only a fork PR or a manual fallback rebuilds; same-repo PR packages are promoted.
     if: >-
       !cancelled() && needs.version.result == 'success' &&
@@ -246,13 +302,8 @@ jobs:
           - runner: windows-2022
             platform: windows
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 150
+    timeout-minutes: 60
     steps:
-      - name: Require the expected group status
-        env:
-          GROUP_STATUS: ${{ needs.match-groups.result }}
-          EXPECTED: ${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}
-        run: test "$GROUP_STATUS" = "$EXPECTED"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -272,6 +323,20 @@ jobs:
           cache: pip
           cache-dependency-path: .github/requirements-ci.txt
       - run: python -m pip install -r .github/requirements-ci.txt
+      - name: Cache verified tool downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            .tools/cache
+            .tools/gunbound-client
+          key: ${{ matrix.platform }}-desktop-tools-${{ github.event_name == 'push' && 'release' || 'pr' }}-${{ hashFiles('.github/ci-tools.json') }}
+          restore-keys: ${{ matrix.platform }}-desktop-tools-
+      - name: Cache Godot imported resources
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .godot/imported
+          key: ${{ matrix.platform }}-godot-4.7.2-imported-${{ hashFiles('project.godot', 'assets/**/*.import') }}
+          restore-keys: ${{ matrix.platform }}-godot-4.7.2-imported-
       - name: Install verified editor, templates and PR test inputs
         run: python scripts/ci/bootstrap.py --no-legacy-sound ${{ github.event_name == 'push' && '--skip-client' || '' }}
       - name: Fast cross-platform audio reproducibility checks
@@ -286,17 +351,9 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: python scripts/ci/release.py --apply "$RELEASE_VERSION"
-      - name: Download the five category reports for this platform
+      - name: Import resources and run platform-sensitive suites on native host
         if: github.event_name == 'pull_request'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: group-${{ matrix.platform }}-*
-          path: .tools/groups
-      - name: Verify every suite and the 103 matches before importing for export
-        if: github.event_name == 'pull_request'
-        env:
-          RELEASE_SHA: ${{ needs.version.outputs.sha }}
-        run: python scripts/ci/match_groups.py ${{ matrix.platform }} --verify .tools/groups
+        run: python scripts/ci/check.py --platform-suites --no-parse --no-python
       - name: Import versioned resources for release
         if: github.event_name == 'push'
         run: '"$GODOT" --headless --path . --editor --import'
@@ -310,10 +367,11 @@ jobs:
         with:
           name: desktop-${{ matrix.platform }}
           overwrite: true
+          compression-level: 0
           path: builds/dist/*
           if-no-files-found: error
           retention-days: 14
-      - name: Upload logs and coverage even on failure
+      - name: Upload package and suite logs even on failure
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -322,23 +380,26 @@ jobs:
           path: |
             .tools/check-logs/
             .tools/package-logs/
-            .tools/coverage.xml
-            .tools/coverage-html/
           if-no-files-found: warn
           retention-days: 14
 
-  android:
-    name: Build and smoke Android candidate
+  android-build:
+    name: Build Android APKs
     needs: version
+    concurrency:
+      group: ${{ format('desktop-{0}-android-build', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id) }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     # The signed distribution APK needs main secrets; the test APK is promoted from the PR.
     if: >-
       !cancelled() && needs.version.result == 'success' &&
       (github.event_name == 'pull_request' || needs.version.outputs.source_run == '' ||
       vars.ANDROID_PUBLICATION_ENABLED == 'true')
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 45
     permissions:
       contents: read
+    outputs:
+      diagnostic_token: ${{ steps.token.outputs.diagnostic_token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -346,18 +407,28 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
-      - name: Install emulator and screenshot observation dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libpulse0 libxkbcommon0 libnss3 tesseract-ocr
-          test -c /dev/kvm
-          sudo chmod a+rw /dev/kvm
+          cache: pip
+          cache-dependency-path: .github/requirements-ci.txt
       - name: Install locked Python dependencies before client bootstrap
         run: python -m pip install -r .github/requirements-ci.txt
+      - name: Cache verified Android build tools
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            .tools/cache
+            .tools/gunbound-client
+          key: linux-android-build-tools-${{ github.event_name == 'push' && 'release' || 'pr' }}-${{ hashFiles('.github/ci-tools.json') }}
+          restore-keys: linux-android-build-tools-
+      - name: Cache Godot imported resources
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .godot/imported
+          key: linux-godot-4.7.2-imported-${{ hashFiles('project.godot', 'assets/**/*.import') }}
+          restore-keys: linux-godot-4.7.2-imported-
       - name: Verify editor and Android templates for this target
         run: python scripts/ci/bootstrap.py --target android --no-legacy-sound ${{ github.event_name == 'push' && '--skip-client' || '' }}
-      - name: Prepare exact locked SDK JDK and emulator images in the workspace
-        run: python scripts/ci/android_tools.py --emulator
+      - name: Prepare exact locked SDK and JDK in the workspace without emulator images
+        run: python scripts/ci/android_tools.py
       - name: Apply shared version and import resources
         env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
@@ -365,32 +436,19 @@ jobs:
           python scripts/ci/release.py --apply "$RELEASE_VERSION"
           "$GODOT" --headless --path . --editor --import
       - name: Build diagnostic with isolated profile token
+        id: token
         if: github.event_name == 'pull_request' || vars.ANDROID_PUBLICATION_ENABLED == 'true'
         run: |
-          python -c 'import uuid,os;open(os.environ["GITHUB_ENV"],"a").write("ANDROID_CI_TOKEN="+uuid.uuid4().hex+"\n")'
+          python -c 'import uuid,os;open(os.environ["GITHUB_OUTPUT"],"a").write("diagnostic_token="+uuid.uuid4().hex+"\n")'
       - name: Export diagnostic APK without production credentials
         if: github.event_name == 'pull_request' || vars.ANDROID_PUBLICATION_ENABLED == 'true'
+        env:
+          ANDROID_CI_TOKEN: ${{ steps.token.outputs.diagnostic_token }}
         run: python scripts/build_android.py --mode diagnostic --token "$ANDROID_CI_TOKEN" --output builds/android/diagnostic.apk
-      - name: Boot API36 disposable x86_64 emulator
-        run: python scripts/ci/android_tools.py --boot-api 36
-      - name: Execute diagnostic APK model scene and persistence checks
-        if: github.event_name == 'pull_request' || vars.ANDROID_PUBLICATION_ENABLED == 'true'
-        env:
-          RELEASE_VERSION: ${{ needs.version.outputs.version }}
-        run: >-
-          python scripts/ci/android_ui_smoke.py --diagnostic
-          --apk builds/android/diagnostic.apk --app-id com.chafy.gunboundrecomp.ci
-          --token "$ANDROID_CI_TOKEN" --version "$RELEASE_VERSION"
-          --output .tools/android-reports/diagnostic
-      - name: Build and smoke installable test APK without distribution credentials
+      - name: Export installable test APK without distribution credentials
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true')
-        env:
-          RELEASE_VERSION: ${{ needs.version.outputs.version }}
-          RELEASE_SHA: ${{ needs.version.outputs.sha }}
-        run: |
-          python scripts/build_android.py --mode candidate --output builds/android/candidate.apk
-          python scripts/ci/android_ui_smoke.py --apk builds/android/candidate.apk --app-id com.chafy.gunboundrecomp.ci --version "$RELEASE_VERSION" --output .tools/android-reports/final-api36
-      - name: Sign and smoke exact persistent-key APK on main only
+        run: python scripts/build_android.py --mode candidate --output builds/android/candidate.apk
+      - name: Sign exact persistent-key APK on main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -399,7 +457,6 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
-          RELEASE_SHA: ${{ needs.version.outputs.sha }}
         run: |
           export ANDROID_KEYSTORE="$RUNNER_TEMP/gunbound-release.keystore"
           trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
@@ -407,11 +464,222 @@ jobs:
           unset ANDROID_KEYSTORE_BASE64
           apk="builds/dist/Gunbound-Recomp-$RELEASE_VERSION-Android.apk"
           python scripts/build_android.py --mode distribution --output "$apk"
-          python scripts/ci/android_ui_smoke.py --apk "$apk" --app-id com.chafy.gunboundrecomp --version "$RELEASE_VERSION" --output .tools/android-reports/final-api36
-          python scripts/build_android.py --mode distribution --finalize --output "$apk" --diagnostic-report .tools/android-reports/diagnostic/report.json --ui-report .tools/android-reports/final-api36/report.json --commit "$RELEASE_SHA"
+      - name: Upload built diagnostic APK for API 36 smoke
+        if: github.event_name == 'pull_request' || vars.ANDROID_PUBLICATION_ENABLED == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-built-diagnostic
+          overwrite: true
+          compression-level: 0
+          path: |
+            builds/android/diagnostic.apk
+            builds/android/diagnostic.inspection.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Upload built test APK for parallel emulator smoke
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-built-final
+          overwrite: true
+          compression-level: 0
+          path: |
+            builds/android/candidate.apk
+            builds/android/candidate.inspection.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Upload built distribution APK for parallel emulator smoke
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-built-final
+          overwrite: true
+          compression-level: 0
+          path: |
+            builds/dist/*.apk
+            builds/dist/*.inspection.json
+          if-no-files-found: error
+          retention-days: 1
+
+  android-smoke-api36:
+    name: Smoke Android API 36
+    needs: [version, android-build]
+    concurrency:
+      group: ${{ format('desktop-{0}-android-api36', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id) }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    if: >-
+      !cancelled() && needs.version.result == 'success' && needs.android-build.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.version.outputs.source_run == '' ||
+      vars.ANDROID_PUBLICATION_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            scripts
+            assets/classic
+            assets/hd/classic/buttons_smooth_4x
+            assets/hd/classic/room_settings_4x
+            assets/hd/classic/room_status_4x
+            assets/xfs/jewel
+            assets/xfs/hud_options_fallback
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: .github/requirements-ci.txt
+      - name: Install emulator and screenshot observation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpulse0 libxkbcommon0 libnss3 tesseract-ocr
+          test -c /dev/kvm
+          sudo chmod a+rw /dev/kvm
+      - name: Install locked Python dependencies
+        run: python -m pip install -r .github/requirements-ci.txt
+      - name: Cache verified API 36 emulator archives
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .tools/cache/android
+          key: linux-android-emu-36-${{ hashFiles('.github/ci-tools.json') }}
+      - name: Prepare exact locked SDK JDK and API 36 emulator image
+        run: python scripts/ci/android_tools.py --emulator --api 36
+      - name: Download built diagnostic APK
+        if: github.event_name == 'pull_request' || vars.ANDROID_PUBLICATION_ENABLED == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-built-diagnostic
+          path: builds/android
+      - name: Download built test APK
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true')
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-built-final
+          path: builds/android
+      - name: Download built distribution APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-built-final
+          path: builds/dist
+      - name: Boot API36 disposable x86_64 emulator
+        run: python scripts/ci/android_tools.py --boot-api 36
+      - name: Execute diagnostic APK model scene and persistence checks
+        if: github.event_name == 'pull_request' || vars.ANDROID_PUBLICATION_ENABLED == 'true'
+        env:
+          ANDROID_CI_TOKEN: ${{ needs.android-build.outputs.diagnostic_token }}
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: >-
+          python scripts/ci/android_ui_smoke.py --diagnostic
+          --apk builds/android/diagnostic.apk --app-id com.chafy.gunboundrecomp.ci
+          --token "$ANDROID_CI_TOKEN" --version "$RELEASE_VERSION"
+          --output .tools/android-reports/diagnostic
+      - name: Smoke final APK on API 36
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+          ANDROID_DISTRIBUTION: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true' }}
+        run: |
+          if [[ "$ANDROID_DISTRIBUTION" == "true" ]]; then
+            apk="builds/dist/Gunbound-Recomp-$RELEASE_VERSION-Android.apk"
+            app=com.chafy.gunboundrecomp
+          else
+            apk=builds/android/candidate.apk
+            app=com.chafy.gunboundrecomp.ci
+          fi
+          python scripts/ci/android_ui_smoke.py --apk "$apk" --app-id "$app" --version "$RELEASE_VERSION" --output .tools/android-reports/final-api36
       - name: Stop API36 emulator
         if: always()
         run: '"$ADB" -s emulator-5554 emu kill || true'
+      - name: Collect API 36 smoke reports
+        run: |
+          mkdir -p builds/smoke
+          cp .tools/android-reports/final-api36/report.json builds/smoke/smoke-api36.json
+          if [[ -f .tools/android-reports/diagnostic/report.json ]]; then
+            cp .tools/android-reports/diagnostic/report.json builds/smoke/diagnostic-report.json
+          fi
+      - name: Upload API 36 smoke reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-smoke-api36
+          overwrite: true
+          path: builds/smoke/*.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Preserve API 36 evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-evidence-api36
+          overwrite: true
+          path: |
+            .tools/android-reports/
+            .tools/android/emulator-*.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  android-smoke-api24:
+    name: Smoke Android API 24
+    needs: [version, android-build]
+    concurrency:
+      group: ${{ format('desktop-{0}-android-api24', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id) }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    if: >-
+      !cancelled() && needs.version.result == 'success' && needs.android-build.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.version.outputs.source_run == '' ||
+      vars.ANDROID_PUBLICATION_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            scripts
+            assets/classic
+            assets/hd/classic/buttons_smooth_4x
+            assets/hd/classic/room_settings_4x
+            assets/hd/classic/room_status_4x
+            assets/xfs/jewel
+            assets/xfs/hud_options_fallback
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: .github/requirements-ci.txt
+      - name: Install emulator and screenshot observation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpulse0 libxkbcommon0 libnss3 tesseract-ocr
+          test -c /dev/kvm
+          sudo chmod a+rw /dev/kvm
+      - name: Install locked Python dependencies
+        run: python -m pip install -r .github/requirements-ci.txt
+      - name: Cache verified API 24 emulator archives
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .tools/cache/android
+          key: linux-android-emu-24-${{ hashFiles('.github/ci-tools.json') }}
+      - name: Prepare exact locked SDK JDK and API 24 emulator image
+        run: python scripts/ci/android_tools.py --emulator --api 24
+      - name: Download built test APK
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true')
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-built-final
+          path: builds/android
+      - name: Download built distribution APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-built-final
+          path: builds/dist
       - name: Boot minimum API24 disposable x86_64 emulator
         run: python scripts/ci/android_tools.py --boot-api 24
       - name: Smoke same final APK on minimum supported API
@@ -430,59 +698,161 @@ jobs:
       - name: Stop disposable emulator
         if: always()
         run: '"$ADB" -s emulator-5554 emu kill || true'
+      - name: Collect API 24 smoke report
+        run: |
+          mkdir -p builds/smoke
+          cp .tools/android-reports/final-api24/report.json builds/smoke/smoke-api24.json
+      - name: Upload API 24 smoke report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-smoke-api24
+          overwrite: true
+          path: builds/smoke/smoke-api24.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Preserve API 24 evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-evidence-api24
+          overwrite: true
+          path: |
+            .tools/android-reports/
+            .tools/android/emulator-*.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  android:
+    name: Build and smoke Android candidate
+    needs: [version, android-build, android-smoke-api36, android-smoke-api24]
+    concurrency:
+      group: ${{ format('desktop-{0}-android-final', github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id) }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    if: >-
+      !cancelled() && needs.version.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.version.outputs.source_run == '' ||
+      vars.ANDROID_PUBLICATION_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Require Android build and both emulator smokes to succeed
+        env:
+          RESULTS: ${{ needs.android-build.result }} ${{ needs.android-smoke-api36.result }} ${{ needs.android-smoke-api24.result }}
+        run: test "$RESULTS" = "success success success"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /project.godot
+            /.github/
+            /scripts/
+            /docs/GODOT_LICENSE.txt
+            /docs/GODOT_COPYRIGHT.txt
+            /assets/openbound/OPENBOUND_CODE_LICENSE.GPL
+            /assets/openbound/ATTRIBUTION.md
+            /assets/xfs/ATTRIBUTION.md
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Download built test APK
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true')
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-built-final
+          path: builds/android
+      - name: Download built distribution APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-built-final
+          path: builds/dist
+      - name: Download API 36 smoke reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-smoke-api36
+          path: builds/smoke
+      - name: Download API 24 smoke report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-smoke-api24
+          path: builds/smoke
+      - name: Collect and validate test candidate reports for release promotion
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true')
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cp builds/smoke/smoke-api24.json builds/android/smoke-api24.json
+          cp builds/smoke/smoke-api36.json builds/android/smoke-api36.json
+          python -c 'import os, pathlib, sys; sys.path.insert(0, "scripts/ci"); from publish import validate_test_candidate; validate_test_candidate(pathlib.Path("builds/android"), os.environ["RELEASE_VERSION"])'
+      - name: Upload installable test APK for PR and main
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-test-candidates-not-for-distribution
+          overwrite: true
+          compression-level: 0
+          path: |
+            builds/android/candidate.apk
+            builds/android/candidate.inspection.json
+            builds/android/smoke-api24.json
+            builds/android/smoke-api36.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Cache verified Android inspection tools for distribution finalization
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            .tools/cache
+            .tools/gunbound-client
+          key: linux-android-build-tools-release-${{ hashFiles('.github/ci-tools.json') }}
+          restore-keys: linux-android-build-tools-
+      - name: Finalize signed distribution manifest after both emulator smokes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
+        env:
+          ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+          RELEASE_SHA: ${{ needs.version.outputs.sha }}
+        run: |
+          python scripts/ci/android_tools.py
+          python scripts/ci/release.py --apply "$RELEASE_VERSION"
+          apk="builds/dist/Gunbound-Recomp-$RELEASE_VERSION-Android.apk"
+          python scripts/build_android.py --mode distribution --finalize \
+            --output "$apk" \
+            --diagnostic-report builds/smoke/diagnostic-report.json \
+            --ui-report builds/smoke/smoke-api36.json \
+            --ui-report-api24 builds/smoke/smoke-api24.json \
+            --commit "$RELEASE_SHA"
       - name: Upload signed main package before human approval
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-package
+          overwrite: true
+          compression-level: 0
           path: |
             builds/dist/*.apk
             builds/dist/*-Android.json
             builds/dist/*.apk.sha256
           if-no-files-found: error
           retention-days: 14
-      - name: Collect smoke reports for the GitHub release
-        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true')
-        run: |
-          cp .tools/android-reports/final-api24/report.json builds/android/smoke-api24.json
-          cp .tools/android-reports/final-api36/report.json builds/android/smoke-api36.json
-      - name: Upload installable test APKs for PR and main
-        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED != 'true')
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: android-test-candidates-not-for-distribution
-          path: |
-            builds/android/*.apk
-            builds/android/candidate.inspection.json
-            builds/android/smoke-api*.json
-          if-no-files-found: error
-          retention-days: 14
-      - name: Preserve Android evidence even on failure
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: android-evidence
-          path: |
-            .tools/android-reports/
-            .tools/android/emulator-*.log
-            builds/android/*.inspection.json
-            builds/dist/*.inspection.json
-          if-no-files-found: warn
-          retention-days: 14
 
-  # Keep the protected context and require Android without delaying either build.
+  # Keep the protected context and require Linux test verification, desktop and Android.
   lint:
     name: Lint and automation tests
     if: always() && github.event_name == 'pull_request'
-    needs: [automation, version, desktop, android]
+    needs: [automation, version, verify-tests, desktop, android]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
     steps:
       - name: Require every PR job to succeed
         env:
-          RESULTS: ${{ needs.automation.result }} ${{ needs.version.result }} ${{ needs.desktop.result }} ${{ needs.android.result }}
-        run: test "$RESULTS" = "success success success success"
+          RESULTS: ${{ needs.automation.result }} ${{ needs.version.result }} ${{ needs.verify-tests.result }} ${{ needs.desktop.result }} ${{ needs.android.result }}
+        run: test "$RESULTS" = "success success success success success"
 
   promote:
     name: Promote tested PR packages
@@ -539,6 +909,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-promoted
+          compression-level: 0
           path: promoted/desktop/*
           if-no-files-found: error
           retention-days: 14
@@ -547,6 +918,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-test-candidates-not-for-distribution
+          compression-level: 0
           path: |
             promoted/android/candidate.apk
             promoted/android/candidate.inspection.json

@@ -1,5 +1,32 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Otimização do CI e estratégia de testes — Pacote A + B
+
+REQ-01/32/45/52 e REQ-ANDROID-V1 ([ADR-187](DECISIONS.md), [plano](CI_SPEEDUP_AB.md)).
+Preservar os quatro checks obrigatórios de `.github/main-protection.json`,
+`Build and smoke Android candidate` em `verify_merge.py` e a promoção de
+pacotes testados na `main`.
+
+1. No PR, executar os cinco grupos completos (parses em lote, todas as suítes
+   Godot em paralelo, testes Python com cobertura da automação, `test_performance`
+   e as 103 partidas) em Linux (`ubuntu-24.04`) e bloquear o check obrigatório
+   `Lint and automation tests` com `match_groups.py linux --verify --no-import`.
+2. No PR, executar em paralelo `Test, build and smoke (macos)` e
+   `Test, build and smoke (windows)` com as suítes sensíveis a plataforma
+   (cena, login local, conforto, áudio, LAN, auditoria de loja, smoke e
+   desempenho), reprodutibilidade de áudio, empacotamento nativo, verificação
+   de assinatura/arquitetura e `smoke.gd` no pacote extraído.
+3. No PR e na `main` (quando reconstruir), paralelizar os emuladores Android
+   (`android-build` → `android-smoke-api36` e `android-smoke-api24` → `android`)
+   com cache validado por hash e artefato de candidato contendo apenas
+   `candidate.apk`, inspeção e relatórios das duas APIs.
+4. Manter em `desktop-nightly.yml` a bateria completa com as 103 partidas em
+   `macos-15` e `windows-2022`.
+5. Otimizar a previsão de tiro (`FlightSnapshot`/`Terrain` com undo-log no
+   snapshot privado, cache de `stamp_tilt`/`settle_actors` por revisão e cache
+   de terreno procedural) preservando exatamente os mesmos resultados físicos e
+   o isolamento do estado vivo.
+
 ## Controles de configuração da sala
 
 REQ-02/12/19/20, REQ-MAPS-45.3 e REQ-LAN-3. Mostrar na própria prévia

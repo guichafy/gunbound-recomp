@@ -49,17 +49,25 @@ def diagnostic_report(output: str, token: str, version: str) -> dict:
     return report
 
 
-def signing_config(env: dict, distribution: bool) -> dict:
+def verify_distribution_cert(env: dict, distribution: bool) -> str | None:
     if not distribution:
-        return {}
+        return None
     if env.get('GITHUB_EVENT_NAME') != 'push' or env.get('GITHUB_REF') != 'refs/heads/main':
         if env.get('GITHUB_EVENT_NAME'):
             raise ValueError('Distribution signing is restricted to main push')
+    cert = env.get('ANDROID_CERT_SHA256', '')
+    if not re.fullmatch('[0-9a-fA-F]{64}', cert):
+        raise ValueError('Invalid signing certificate fingerprint')
+    return cert
+
+
+def signing_config(env: dict, distribution: bool) -> dict:
+    if not distribution:
+        return {}
+    verify_distribution_cert(env, True)
     required = ('ANDROID_KEYSTORE', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_CERT_SHA256')
     if any(not env.get(key) for key in required):
         raise ValueError('Persistent Android signing inputs are required; no debug fallback')
-    if not re.fullmatch('[0-9a-fA-F]{64}', env['ANDROID_CERT_SHA256']):
-        raise ValueError('Invalid signing certificate fingerprint')
     if not Path(env['ANDROID_KEYSTORE']).is_file():
         raise ValueError('Persistent signing keystore missing')
     return {key: env[key] for key in required}
@@ -349,6 +357,7 @@ def main():
     parser.add_argument('--finalize',action='store_true')
     parser.add_argument('--diagnostic-report',type=Path)
     parser.add_argument('--ui-report',type=Path)
+    parser.add_argument('--ui-report-api24',type=Path)
     parser.add_argument('--commit')
     parser.add_argument('--tools',type=Path,default=ROOT / '.tools/android-tools.json')
     args = parser.parse_args()
@@ -358,9 +367,19 @@ def main():
     if args.finalize:
         if not args.output or not args.diagnostic_report or not args.ui_report or not args.commit:
             parser.error('--finalize requires output, both reports and commit')
-        signing=signing_config(os.environ,args.mode=='distribution')
-        inspection=inspect_apk(output,tools,project_version(ROOT),APP_ID if args.mode=='distribution' else APP_ID+'.ci',signing.get('ANDROID_CERT_SHA256'))
-        write_manifest(output,inspection,json.loads(args.diagnostic_report.read_text()),json.loads(args.ui_report.read_text()),project_version(ROOT),args.commit)
+        app_id = APP_ID if args.mode == 'distribution' else APP_ID + '.ci'
+        version = project_version(ROOT)
+        cert = verify_distribution_cert(os.environ, args.mode == 'distribution')
+        inspection = inspect_apk(output, tools, version, app_id, cert)
+        if args.ui_report_api24:
+            digest = hashlib.file_digest(output.open('rb'), 'sha256').hexdigest()
+            api24 = json.loads(args.ui_report_api24.read_text())
+            expected = {'kind': 'final-ui', 'status': 'passed', 'app_id': app_id,
+                        'apk_sha256': digest, 'version': version, 'executed_abi': 'x86_64', 'android_api': 24}
+            if any(api24.get(k) != v for k, v in expected.items()):
+                raise ValueError('Final API 24 UI smoke does not identify this APK/version/x86_64 execution')
+        write_manifest(output, inspection, json.loads(args.diagnostic_report.read_text()),
+                       json.loads(args.ui_report.read_text()), version, args.commit)
         return
     result = export_apk(ROOT,os.environ.get('GODOT','godot'),tools,output,args.mode,token)
     report = dict(result,version=project_version(ROOT),mode=args.mode,token=token,

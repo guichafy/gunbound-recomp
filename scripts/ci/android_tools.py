@@ -74,9 +74,10 @@ def safe_tar(archive: Path, destination: Path) -> None:
         source.extractall(destination, filter='data')
 
 
-def prepare(root: Path, emulator: bool = False) -> dict[str, str]:
+def prepare(root: Path, emulator: bool = False, apis: tuple[int, ...] | None = None) -> dict[str, str]:
     if (platform.system(), platform.machine().lower()) != ('Linux', 'x86_64'):
         raise ValueError('Pinned Android CI toolchain requires Linux/x86_64; local SDK must be supplied explicitly')
+    allowed_images = None if apis is None else {image_package(api) for api in apis}
     config = bootstrap.CONFIG['android']
     cache = root / '.tools/cache/android'
     destination = root / '.tools/android'
@@ -99,6 +100,8 @@ def prepare(root: Path, emulator: bool = False) -> dict[str, str]:
     for package in config['packages']:
         name = package['package']
         if not emulator and (name == 'emulator' or name.startswith('system-images;')):
+            continue
+        if emulator and allowed_images is not None and name.startswith('system-images;') and name not in allowed_images:
             continue
         archive = bootstrap.download(package['url'], cache / Path(package['url']).name, package.get('sha256',package['sha1']), 'sha256' if package.get('sha256') else 'sha1')
         if archive.stat().st_size != package['size']:
@@ -254,13 +257,16 @@ def boot(root: Path, tools: dict, api: int) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--emulator', action='store_true')
+    parser.add_argument('--api', dest='apis', type=int, choices=[24, 36], action='append')
     parser.add_argument('--boot-api',type=int,choices=[24,36])
     args = parser.parse_args()
+    if args.apis and not args.emulator:
+        parser.error('--api requires --emulator')
     if args.boot_api:
         values=json.loads((bootstrap.ROOT / '.tools/android-tools.json').read_text())
         boot(bootstrap.ROOT,values,args.boot_api)
         return
-    values = prepare(bootstrap.ROOT, args.emulator)
+    values = prepare(bootstrap.ROOT, args.emulator, apis=tuple(args.apis) if args.apis else None)
     for key, value in values.items():
         if '\n' in value or '\r' in value:
             raise ValueError('Unsafe environment value')

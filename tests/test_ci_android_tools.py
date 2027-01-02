@@ -187,6 +187,74 @@ class AndroidToolsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             android_tools.image_package(35)
 
+    def test_prepare_filters_emulator_system_images_by_requested_api(self):
+        import android_tools, subprocess, tarfile, zipfile
+        from unittest.mock import patch
+        config = bootstrap.CONFIG['android']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fake_jdk = root / 'jdk.tar.gz'
+            with tarfile.open(fake_jdk, 'w:gz') as tar:
+                java_bin = root / 'java'
+                java_bin.write_text('#!/bin/sh\n')
+                tar.add(java_bin, arcname='jdk-17/bin/java')
+
+            def make_pkg_zip(pkg):
+                archive = root / (pkg['package'].replace(';', '_') + '.zip')
+                if not archive.exists():
+                    top = 'pkg'
+                    with zipfile.ZipFile(archive, 'w') as zf:
+                        zf.writestr(f'{top}/source.properties',
+                                    f"Pkg.Revision={pkg['revision']}\nPkg.Path={pkg['package']}\n")
+                        if pkg['package'] == 'platform-tools':
+                            zf.writestr(f'{top}/adb', 'x')
+                        elif pkg['package'].startswith('build-tools;'):
+                            for tool in ('apksigner', 'zipalign', 'aapt'):
+                                zf.writestr(f'{top}/{tool}', 'x')
+                return archive
+
+            pkg_by_url = {p['url']: p for p in config['packages']}
+            for apis, expected_present, expected_absent in [
+                (None, ['system-images;android-24;default;x86_64', 'system-images;android-36;default;x86_64'], []),
+                ((24,), ['system-images;android-24;default;x86_64'], ['system-images;android-36;default;x86_64']),
+                ((36,), ['system-images;android-36;default;x86_64'], ['system-images;android-24;default;x86_64']),
+            ]:
+                downloaded = []
+                def fake_download(url, target, expected, algorithm='sha256'):
+                    if url == config['java']['url']:
+                        return fake_jdk
+                    pkg = pkg_by_url[url]
+                    downloaded.append(pkg['package'])
+                    return make_pkg_zip(pkg)
+
+                real_stat = Path.stat
+                expected_sizes = {pkg['package'].replace(';', '_') + '.zip': pkg['size'] for pkg in config['packages']}
+
+                class SizeOverlay:
+                    def __init__(self, base, size):
+                        self._base = base
+                        self.st_size = size
+                    def __getattr__(self, attr):
+                        return getattr(self._base, attr)
+
+                def fake_stat(self_path, *args, **kwargs):
+                    base = real_stat(self_path, *args, **kwargs)
+                    if self_path.name in expected_sizes:
+                        return SizeOverlay(base, expected_sizes[self_path.name])
+                    return base
+
+                run_root = root / ('run_' + ('all' if apis is None else str(apis[0])))
+                with patch.object(android_tools.platform, 'system', return_value='Linux'), \
+                     patch.object(android_tools.platform, 'machine', return_value='x86_64'), \
+                     patch.object(android_tools.bootstrap, 'download', side_effect=fake_download), \
+                     patch.object(Path, 'stat', fake_stat), \
+                     patch.object(android_tools.subprocess, 'check_output', return_value=config['java']['version']):
+                    android_tools.prepare(run_root, emulator=True, apis=apis)
+                for pkg in expected_present:
+                    self.assertIn(pkg, downloaded)
+                for pkg in expected_absent:
+                    self.assertNotIn(pkg, downloaded)
+
     def test_jdk_tar_allows_internal_links_but_rejects_escape_before_write(self):
         import io,tarfile
         import android_tools

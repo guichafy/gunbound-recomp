@@ -1,0 +1,130 @@
+name: Desktop Nightly Matrix
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-nightly
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+  SUITE_TIMEOUT: '900'
+
+jobs:
+  nightly-groups:
+    name: Nightly desktop tests (${{ matrix.platform }}, group ${{ matrix.group }})
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos, windows]
+        group: [0, 1, 2, 3, 4]
+        include:
+          - platform: macos
+            runner: macos-15
+          - platform: windows
+            runner: windows-2022
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            assets
+            locales
+            scenes
+            scripts
+            tests
+            docs/sdd
+            docs/exit-restoration-preview
+            docs/jewel-implementation
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: .github/requirements-ci.txt
+      - run: python -m pip install -r .github/requirements-ci.txt
+      - name: Cache verified tool downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            .tools/cache
+            .tools/gunbound-client
+          key: ${{ matrix.platform }}-test-tools-${{ hashFiles('.github/ci-tools.json') }}
+          restore-keys: ${{ matrix.platform }}-desktop-tools-pr-${{ hashFiles('.github/ci-tools.json') }}
+      - name: Cache Godot imported resources
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .godot/imported
+          key: ${{ matrix.platform }}-godot-4.7.2-imported-${{ hashFiles('project.godot', 'assets/**/*.import') }}
+          restore-keys: ${{ matrix.platform }}-godot-4.7.2-imported-
+      - name: Install verified editor and original test inputs
+        run: python scripts/ci/bootstrap.py --no-legacy-sound --skip-templates
+      - name: Run assigned cases
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: python scripts/ci/match_groups.py ${{ matrix.platform }} --group ${{ matrix.group }}
+      - name: Upload successful group report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: group-${{ matrix.platform }}-${{ matrix.group }}
+          overwrite: true
+          path: .tools/check-logs/report.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save group diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-nightly-${{ matrix.platform }}-${{ matrix.group }}
+          overwrite: true
+          path: .tools/check-logs/
+          if-no-files-found: warn
+          retention-days: 7
+
+  nightly-verify:
+    name: Verify nightly desktop matrix
+    needs: nightly-groups
+    if: "!cancelled()"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every macOS and Windows group to succeed
+        env:
+          GROUP_STATUS: ${{ needs.nightly-groups.result }}
+        run: test "$GROUP_STATUS" = "success"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            scripts
+            tests
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Download macOS and Windows category reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: group-*
+          path: .tools/groups
+      - name: Verify macOS full matrix union
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: python scripts/ci/match_groups.py macos --verify .tools/groups --no-import
+      - name: Verify Windows full matrix union
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: python scripts/ci/match_groups.py windows --verify .tools/groups --no-import

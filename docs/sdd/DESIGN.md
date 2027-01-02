@@ -1,5 +1,32 @@
 # Design implementado
 
+## Otimização do CI e estratégia de testes — ADR-187
+
+[Plano e trade-offs](CI_SPEEDUP_AB.md).
+
+- **Simulação:** `Terrain.collision_copy()` marca `_is_snapshot = true`.
+  `Match.predict_shot()` usa `FlightSnapshot.capture_for_prediction(self)`
+  quando o terreno já pertence a um snapshot privado, ativando `begin_undo()` /
+  `rollback_undo()` em `Terrain` para restaurar somente os bytes removidos por
+  `carve`/`carve_native` em vez de copiar ~4 MB por célula da grade da CPU.
+  `stamp_tilt()` e `settle_actors()` verificam `(terrain.revision, posições)`
+  antes de repetir varreduras verticais. `Terrain` cacheia a arena procedural
+  (`procedural_cache`) e o recorte visual por `(map_id, Art.enabled)`.
+- **Executor:** `tests/support/parse_check.gd` compila lotes de `.gd` por
+  processo com fallback para `--check-only` em falhas. `scripts/ci/check.py`
+  paraleliza as suítes do grupo comum pelos workers (serializando só os três
+  grupos que compartilham caminhos em `.tools/`) e separa `test_ci_*.py` (sob
+  `coverage`) dos testes de assets Python (em `ProcessPoolExecutor`).
+  `gunbound_xfs.py` cacheia `read_toc` e otimiza `LZHUF.decode()`.
+- **Workflows:** `desktop.yml` inicia `automation` e `version` em paralelo;
+  no PR dispara em paralelo `test-groups` (5× `ubuntu-24.04`), `desktop`
+  (1× `macos-15` + 1× `windows-2022` com suítes de plataforma + pacote/smoke)
+  e o fan-out Android (`android-build` → `android-smoke-api36` ∥
+  `android-smoke-api24` → `android`). `verify-tests` valida a união dos cinco
+  relatórios Linux e `lint` exige sucesso de todos. `actions/cache` cobre
+  `.godot/imported`, `.tools/cache` (sempre revalidados por SHA) e `actionlint`.
+  `desktop-nightly.yml` repete os cinco grupos completos em macOS e Windows.
+
 ## Escurecimento do cenário no SS
 
 [BattleArt](SS_SKY.md) lê a arma aceita e o tempo de voo do modelo.

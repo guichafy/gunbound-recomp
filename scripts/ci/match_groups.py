@@ -120,10 +120,11 @@ def verify(paths, identity):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('platform', choices=['macos', 'windows'])
+    parser.add_argument('platform', choices=['linux', 'macos', 'windows'])
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--group', type=int, choices=range(len(CATEGORIES)))
     mode.add_argument('--verify', type=Path)
+    parser.add_argument('--no-import', action='store_true')
     args = parser.parse_args()
     sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     if sha != os.environ['RELEASE_SHA'] or sha != os.environ['GITHUB_SHA']:
@@ -133,8 +134,9 @@ def main():
     if args.verify:
         paths = sorted(args.verify.glob(f'group-{args.platform}-*/report.json'))
         verify(paths, identity)
-        with tempfile.TemporaryDirectory(prefix='gunbound-ci-export-') as profile:
-            check.import_project(os.environ['GODOT'], check.ROOT / '.tools/check-logs', Path(profile))
+        if not args.no_import:
+            with tempfile.TemporaryDirectory(prefix='gunbound-ci-export-') as profile:
+                check.import_project(os.environ['GODOT'], check.ROOT / '.tools/check-logs', Path(profile))
     else:
         check.main([], selection=plan(args.platform)[args.group], identity=dict(identity, group=args.group))
 

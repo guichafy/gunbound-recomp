@@ -1,5 +1,71 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Otimização do CI e estratégia de testes — Pacote A + B / ADR-187 (01/01/2027)
+
+Pacote A + B aprovado pelo usuário para reduzir o tempo de parede do CI de ~40 min
+(PR #111, ~230 runner-min) sem abrir mão de cobertura, determinismo nem segurança.
+Especificação, diagnóstico medido e trade-offs em [CI_SPEEDUP_AB](CI_SPEEDUP_AB.md)
+e [ADR-187](DECISIONS.md).
+
+**Camada A (engenharia pura, perda zero):**
+- `scripts/terrain.gd`, `scripts/flight_snapshot.gd`, `scripts/match.gd`: undo-log
+  em `Terrain` (`begin_undo`/`rollback_undo` gravando pares `(índice, valor)` para
+  `carve` e `carve_native`), reutilização de máscara privada em
+  `FlightSnapshot.capture_for_prediction` quando `terrain._is_snapshot` está ativo,
+  cache de suporte em voo (`_settle_actors_cached()`, mantendo `settle_actors()`
+  direto incondicional), cache do terreno procedural e cache clássico de 1 entrada
+  para o foreground (evitando retenção de mapas HD na RAM mobile).
+- `scripts/gunbound_xfs.py`: cache de `read_toc` por `(realpath, mtime_ns, size)`
+  devolvendo cópias isoladas e variáveis locais no laço quente `LZHUF.decode`.
+- `scripts/ci/check.py` + `tests/support/parse_check.gd`: parse em lote em GDScript
+  com fallback individual automático em caso de falha ou ausência do helper;
+  paralelização das ~155 suítes de `group 0` preservando `SERIALIZED_SUITE_GROUPS`
+  (`.tools/i18n`, `.tools/android-v1`, `.tools/missing-shop-directory`,
+  `test_lan_room`+`test_lan_scene`) e mantendo `test_performance` isolado;
+  separação dos testes Python de automação (`test_ci_*.py`, sob `coverage`) das
+  25 suítes de assets (em paralelo fora do `coverage`); nova flag `--platform-suites`.
+- `scripts/ci/match_groups.py`: suporte a `linux` e `--no-import` na verificação.
+- `scripts/ci/android_tools.py` e `scripts/ci/android_package.py`: filtro `--api`
+  para baixar apenas a imagem do emulador necessária por job; `--finalize` valida
+  certificado via `verify_distribution_cert` sem exigir keystore privado e aceita
+  `--ui-report-api24`.
+
+**Camada B (estratégia por plataforma):**
+- `.github/workflows/desktop.yml`: `automation` ∥ `version`; em PR, 5 runners
+  `ubuntu-24.04` (`test-groups` + `verify-tests`) executam todos os parses, suítes,
+  cobertura Python e 103 partidas; em paralelo, `desktop` (`macos-15` e
+  `windows-2022`) roda reprodutibilidade de áudio, 11 suítes sensíveis a OS
+  (`--platform-suites`), empacotamento nativo, assinatura/arquitetura e `smoke.gd`
+  extraído; Android em fan-out (`android-build` → `android-smoke-api36` ∥
+  `android-smoke-api24` → `android`), removendo `diagnostic.apk` (700 MB) do
+  artefato candidato, subindo `android-evidence-*` apenas em falha, usando
+  `compression-level: 0` em APKs/ZIPs e adicionando `actions/cache` (SHA fixado)
+  com revalidação criptográfica preservada em `bootstrap.py`/`android_tools.py`.
+  Os 5 nomes de checks obrigatórios e a promoção na `main` permanecem intactos.
+- `.github/workflows/desktop-nightly.yml`: matriz completa de 5 grupos (103
+  partidas) em `macos-15` e `windows-2022` via `schedule` diário e
+  `workflow_dispatch`.
+
+**Validação local executada:**
+- `actionlint` (ignorando apenas `concurrency.queue`, igual ao CI): PASS nos dois
+  workflows (`desktop.yml` e `desktop-nightly.yml`).
+- `python3 -m py_compile` em todos os 12 arquivos Python tocados/criados: PASS.
+- `unittest` local: 126/126 testes passaram nas 15 suítes executáveis sem `cv2` e
+  `coverage` (`test_ci_workflow`, `test_ci_android_workflow`, `test_ci_match_groups`,
+  `test_ci_android_tools`, `test_ci_android_package`, `test_ci_xfs_perf`,
+  `test_ci_promote`, `test_ci_verify_merge`, `test_ci_bootstrap`, `test_ci_packages`,
+  `test_ci_release`, `test_ci_publish`, `test_ci_android_acceptance`,
+  `test_ci_android_local` e os 19 testes não-`coverage` de `test_ci_runner`).
+
+**Limites locais / pendente no CI:**
+- `godot`, `ruff`, `coverage` e `cv2` (`opencv-python-headless`) não estão
+  instalados neste ambiente Linux. Ficam para o CI do PR: `ruff check`,
+  `test_full_runner_*` (`coverage`), `test_ci_android_native_ui.py` e
+  `AndroidChargeTests` (`cv2`), parse/execução de `tests/support/parse_check.gd` e
+  `tests/test_prediction_cache.gd`, bateria completa das 103 partidas, pacotes
+  macOS/Windows, fan-out Android real, medição de ganho de tempo (cache frio e
+  quente), promoção na `main` e primeira execução do `desktop-nightly.yml`.
+
 ## Alcance da mira do JD (01/01/2027)
 
 REQ-TURN-3. As folhas de mira do JD pintam de 10 a 40, mas o tiro vai de 15 a 55.

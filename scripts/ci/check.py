@@ -25,6 +25,30 @@ MATCH_CASES = {
 }
 # Suites that time real frames; they run alone once the parallel lanes finish.
 ISOLATED_SUITES = ('test_performance',)
+# Suites that share a fixed workspace fixture directory or localhost LAN port
+# range; each group runs sequentially in its own lane while other suites run in
+# parallel across runner workers.
+SERIALIZED_SUITE_GROUPS = (
+    ('test_i18n', 'test_lobby_settings', 'test_settings_i18n'),
+    ('test_android_layout', 'test_android_lifecycle', 'test_android_resources', 'test_android_touch'),
+    ('test_avatar_profile', 'test_avatar_continuity'),
+    ('test_lan_room', 'test_lan_scene'),
+)
+# Platform-sensitive suites kept on native macOS/Windows PR runners alongside
+# native packaging, architecture/signing checks and full extracted smoke.gd.
+PLATFORM_SUITES = (
+    'test_scene',
+    'test_local_login',
+    'test_comfort',
+    'test_client_audio',
+    'test_music_screens',
+    'test_lan_room',
+    'test_lan_match',
+    'test_lan_scene',
+    'test_shop_audit',
+    'test_ci_smoke',
+    'test_performance',
+)
 
 
 class TimedResult(unittest.TextTestResult):
@@ -122,9 +146,21 @@ def prepare_test_dirs(root):
         (root / '.tools' / name).mkdir(parents=True, exist_ok=True)
 
 
-def python_tests(timings_path=None):
-    names = [name for name in suite_names() if (ROOT / f'tests/{name}.py').exists()]
-    names += [p.stem for p in sorted((ROOT / 'tests').glob('test_ci_*.py'))]
+def asset_python_suites():
+    if not (ROOT / 'tests/suites.txt').is_file():
+        return []
+    return [name for name in suite_names() if (ROOT / f'tests/{name}.py').exists()]
+
+
+def python_tests(timings_path=None, scope='all', suites=None):
+    if suites:
+        names = list(suites)
+    elif scope == 'ci':
+        names = [p.stem for p in sorted((ROOT / 'tests').glob('test_ci_*.py'))]
+    elif scope == 'assets':
+        names = asset_python_suites()
+    else:
+        names = asset_python_suites() + [p.stem for p in sorted((ROOT / 'tests').glob('test_ci_*.py'))]
     loader = unittest.TestLoader()
     suite = unittest.TestSuite(loader.discover(str(ROOT / 'tests'), pattern=f'{name}.py') for name in names)
     result = unittest.TextTestRunner(verbosity=2, resultclass=TimedResult).run(suite)
@@ -137,23 +173,53 @@ def python_tests(timings_path=None):
     return 0 if result.wasSuccessful() and not result.skipped else 1
 
 
-def python_lane(logs, profile):
+def python_lane(logs, profile, workers=1):
+    started = time.perf_counter()
     env = isolated_env(profile)
     # Never accept an earlier run's coverage or timings as this run's evidence.
     env['COVERAGE_FILE'] = str(logs / 'coverage-data')
     Path(env['COVERAGE_FILE']).unlink(missing_ok=True)
     timings = logs / 'python-times.json'
+    ci_timings = logs / 'python-ci-times.json'
     timings.unlink(missing_ok=True)
-    # The gate measures CI automation. Keep every asset test, but do not trace
-    # their per-pixel/decompression loops into an unmeasured coverage scope.
-    results = {'python': run_logged([sys.executable, '-m', 'coverage', 'run', '--branch', '--source=scripts/ci',
-                                    str(Path(__file__).resolve()), '--python-tests', '--python-timings', str(timings)],
-                                   logs / 'python.log', 900, env=env)}
+    ci_timings.unlink(missing_ok=True)
+    # The gate measures CI automation. Keep every asset test, running them in
+    # parallel outside coverage so per-pixel/XFS loops pay neither tracing nor
+    # single-thread overhead.
+    ci_result = run_logged([sys.executable, '-m', 'coverage', 'run', '--branch', '--source=scripts/ci',
+                            str(Path(__file__).resolve()), '--python-tests', '--python-scope', 'ci',
+                            '--python-timings', str(ci_timings)],
+                           logs / 'python.log', 900, env=env)
+    all_timings = json.loads(ci_timings.read_text(encoding='utf-8')) if ci_timings.is_file() else []
+    assets = asset_python_suites()
+    asset_results = {}
+    if assets:
+        def run_asset(name):
+            part_timings = logs / f'python-{name}-times.json'
+            part_timings.unlink(missing_ok=True)
+            res = run_logged([sys.executable, str(Path(__file__).resolve()), '--python-tests',
+                              '--python-suite', name, '--python-timings', str(part_timings)],
+                             logs / f'python-{name}.log', 900, env=env)
+            rows = json.loads(part_timings.read_text(encoding='utf-8')) if part_timings.is_file() else []
+            return name, res, rows
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            for name, res, rows in pool.map(run_asset, assets):
+                asset_results[name] = res
+                all_timings.extend(rows)
+                if not res['ok']:
+                    print('FAIL', f'python:{name}', res['seconds'], 's', flush=True)
+                    print((logs / f'python-{name}.log').read_text(encoding='utf-8', errors='replace')[-6000:], flush=True)
+    timings.write_text(json.dumps(all_timings, indent=2) + '\n', encoding='utf-8')
+    failed_assets = [res for res in asset_results.values() if not res['ok']]
+    ok = ci_result['ok'] and not failed_assets
+    exit_code = ci_result['exit'] if not ci_result['ok'] else (failed_assets[0]['exit'] if failed_assets else 0)
+    results = {'python': {**ci_result, 'ok': ok, 'exit': exit_code,
+                          'seconds': round(time.perf_counter() - started, 3)}}
     print(('OK' if results['python']['ok'] else 'FAIL'), 'python', results['python']['seconds'], 's', flush=True)
-    if not results['python']['ok']:
+    if not ci_result['ok']:
         print((logs / 'python.log').read_text(encoding='utf-8', errors='replace')[-12000:], flush=True)
-    elif timings.is_file():
-        for row in sorted(json.loads(timings.read_text(encoding='utf-8')), key=lambda row: row['seconds'], reverse=True)[:15]:
+    elif results['python']['ok']:
+        for row in sorted(all_timings, key=lambda row: row['seconds'], reverse=True)[:15]:
             print(f"PYTHON TIME {row['seconds']:.3f}s {row['test']}", flush=True)
     for mode, path in [('xml', '.tools/coverage.xml'), ('html', '.tools/coverage-html')]:
         results['coverage_' + mode] = run_logged([sys.executable, '-m', 'coverage', mode,
@@ -166,21 +232,82 @@ def python_lane(logs, profile):
     return results
 
 
-def godot_lane(godot, logs, profile, suites, parse):
+def all_gd_scripts():
+    return sorted(list((ROOT / 'scripts').rglob('*.gd')) + list((ROOT / 'tests').rglob('*.gd')))
+
+
+def parse_scripts_individual(godot, logs, profile, keys):
     results = {}
     env = isolated_env(profile)
+    for key in keys:
+        label = key.replace('/', '-').replace('\\', '-')
+        results[key] = run_logged([godot, '--headless', '--log-file', str(logs / f'parse-{label}-engine.log'),
+                                   '--path', str(ROOT), '--check-only', '--script', key],
+                                  logs / f'parse-{label}.log', 60, env=env)
+        if not results[key]['ok']:
+            print('FAIL parse', key, flush=True)
+    return results
+
+
+def parse_scripts(godot, logs, profile, scripts=None, batch_id='all'):
+    items = all_gd_scripts() if scripts is None else list(scripts)
+    keys = [s.relative_to(ROOT).as_posix() if isinstance(s, Path) else str(s).replace('\\', '/') for s in items]
+    if not keys:
+        return {}
+    if not (ROOT / 'tests/support/parse_check.gd').is_file():
+        return parse_scripts_individual(godot, logs, profile, keys)
+    logs.mkdir(parents=True, exist_ok=True)
+    list_file = logs / f'parse-batch-{batch_id}.list'
+    list_file.write_text('\n'.join(keys) + '\n', encoding='utf-8')
+    log = logs / f'parse-batch-{batch_id}.log'
+    batch = run_logged([godot, '--headless', '--log-file', str(logs / f'parse-batch-{batch_id}-engine.log'),
+                        '--path', str(ROOT), '--script', 'tests/support/parse_check.gd',
+                        '--', f'--list={list_file}'],
+                       log, max(120, len(keys) * 2), summary=True, env=isolated_env(profile))
+    text = log.read_text(encoding='utf-8', errors='replace')
+    ok_keys = {line.rstrip('\r') for line in re.findall(r'^PARSE OK (.+)$', text, re.M)}
+    if batch['ok'] and ok_keys == set(keys):
+        per = round(batch['seconds'] / len(keys), 3)
+        print('OK', f'parse-batch-{batch_id}', len(keys), 'scripts', batch['seconds'], 's', flush=True)
+        return {key: {'ok': True, 'exit': 0, 'seconds': per, 'matches': 0,
+                      'log': batch['log'], 'checks': 1} for key in keys}
+    print('FALLBACK', f'parse-batch-{batch_id}', 're-checking individually', flush=True)
+    return parse_scripts_individual(godot, logs, profile, keys)
+
+
+def godot_lane(godot, logs, profile, suites, parse):
+    results = {}
     if parse:
-        for script in sorted(list((ROOT / 'scripts').rglob('*.gd')) + list((ROOT / 'tests').rglob('*.gd'))):
-            key = str(script.relative_to(ROOT))
-            label = key.replace('/', '-').replace('\\', '-')
-            results[key] = run_logged([godot, '--headless', '--log-file', str(logs / f'parse-{label}-engine.log'),
-                                       '--path', str(ROOT), '--check-only', '--script', key],
-                                      logs / f'parse-{label}.log', 60, env=env)
-            if not results[key]['ok']:
-                print('FAIL parse', key, flush=True)
+        results.update(parse_scripts(godot, logs, profile))
     for name in suites:
         results.update(match_or_suite(godot, logs, profile, name))
     return results
+
+
+def schedule_common(godot, logs, profile, common, parse, workers):
+    tasks = {}
+    if parse:
+        scripts = all_gd_scripts()
+        chunks = min(max(1, workers), max(1, len(scripts)))
+        for index in range(chunks):
+            chunk = scripts[index::chunks]
+            if chunk:
+                parse_profile = profile(f'parse-{index}')
+                tasks[f'parse-{index}'] = (
+                    lambda c=chunk, p=parse_profile, idx=str(index): parse_scripts(godot, logs, p, c, batch_id=idx)
+                )
+    grouped = set()
+    for index, group in enumerate(SERIALIZED_SUITE_GROUPS):
+        present = [name for name in group if name in common]
+        if len(present) > 1:
+            grouped.update(present)
+            group_profile = profile(f'group-{index}')
+            tasks[f'group-{index}'] = lambda s=present, p=group_profile: godot_lane(godot, logs, p, s, False)
+    for name in common:
+        if name not in grouped:
+            suite_profile = profile(name)
+            tasks[name] = lambda n=name, p=suite_profile: match_or_suite(godot, logs, p, n)
+    return tasks
 
 
 def match_label(name, shard, shards):
@@ -223,15 +350,23 @@ def import_project(godot, logs, profile):
 def main(argv=None, *, selection=None, identity=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--python-tests', action='store_true')
+    parser.add_argument('--python-scope', choices=['all', 'ci', 'assets'], default='all')
+    parser.add_argument('--python-suite', nargs='*')
     parser.add_argument('--python-timings')
     parser.add_argument('--workers', type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument('--godot', default=os.environ.get('GODOT', '/Applications/Godot.app/Contents/MacOS/Godot'))
     parser.add_argument('--suites', nargs='*')
+    parser.add_argument('--platform-suites', action='store_true')
+    parser.add_argument('--no-parse', action='store_true')
+    parser.add_argument('--no-python', action='store_true')
+    parser.add_argument('--no-import', action='store_true')
     args = parser.parse_args(argv)
     if args.workers < 1:
         parser.error('--workers must be positive')
+    if args.suites and args.platform_suites:
+        parser.error('--suites and --platform-suites are mutually exclusive')
     if args.python_tests:
-        raise SystemExit(python_tests(args.python_timings))
+        raise SystemExit(python_tests(args.python_timings, scope=args.python_scope, suites=args.python_suite))
     godot = str(Path(args.godot).resolve())
     prepare_test_dirs(ROOT)
     logs = ROOT / '.tools/check-logs'
@@ -245,19 +380,26 @@ def main(argv=None, *, selection=None, identity=None):
             path = profiles / name
             path.mkdir()
             return path
-        results['import'] = import_project(godot, logs, profile('import'))
-        suites = args.suites or godot_suites()
+        if not args.no_import:
+            results['import'] = import_project(godot, logs, profile('import'))
+        if args.platform_suites:
+            suites = list(PLATFORM_SUITES)
+        else:
+            suites = args.suites or godot_suites()
         # Only category group 0 runs the parse, suite and Python lanes.
         if identity and identity['group'] != 0:
             suites = list(MATCH_CASES)
         common = [name for name in suites if name not in MATCH_CASES and name not in ISOLATED_SUITES]
-        common_profile = profile('godot')
+        custom_selection = bool(args.suites or args.platform_suites)
+        run_parse = not args.no_parse and not custom_selection and bool(common)
+        run_python = not args.no_python and not custom_selection and bool(common)
         tasks = {}
-        if common:
-            tasks['godot'] = lambda: godot_lane(godot, logs, common_profile, common, not args.suites)
-        if not args.suites and common:
+        if common or run_parse:
+            tasks.update(schedule_common(godot, logs, profile, common, run_parse, args.workers))
+        if run_python:
             python_profile = profile('python')
-            tasks['python'] = lambda: python_lane(logs, python_profile)
+            py_workers = max(1, args.workers // 2)
+            tasks['python'] = lambda p=python_profile, w=py_workers: python_lane(logs, p, w)
         # Preserve each case's original shard identity even when scheduling
         # only a subset on this runner. Dictionary order drives the queue.
         jobs = match_jobs()
@@ -270,7 +412,7 @@ def main(argv=None, *, selection=None, identity=None):
         results.update(run_parallel(tasks, args.workers))
         for name in suites:
             if name in ISOLATED_SUITES:
-                results.update(match_or_suite(godot, logs, common_profile, name))
+                results.update(match_or_suite(godot, logs, profile(name), name))
     report = {'scope': 'GDScript suite results; line coverage is Python only', 'workers': args.workers,
               'seconds': round(time.perf_counter() - started, 3),
               'matches': sum(value.get('matches', 0) for value in results.values()), 'results': results}

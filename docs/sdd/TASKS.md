@@ -1,5 +1,16 @@
 # Entregas e próximos trabalhos
 
+## Otimização do CI e estratégia de testes — Pacote A + B / ADR-187 (01/01/2027)
+
+- [x] Diagnosticar gargalos reais das execuções de CI dos PRs #110/#111 e registrar [CI_SPEEDUP_AB](CI_SPEEDUP_AB.md) e [ADR-187](DECISIONS.md).
+- [x] Otimizar caminhos quentes da simulação (`Terrain` undo-log em snapshot, cache procedural e cache clássico de 1 entrada; `FlightSnapshot.capture_for_prediction`; cache de suporte em `Match`; cache de TOC e laço quente em `gunbound_xfs.py`).
+- [x] Paralelizar `check.py` (parse em lote via `tests/support/parse_check.gd` com fallback individual, suítes paralelas com `SERIALIZED_SUITE_GROUPS`, testes Python de assets paralelos fora do `coverage` e `--platform-suites`), estender `match_groups.py` para `linux` + `--no-import`, e filtrar imagens por `--api` em `android_tools.py` + `--ui-report-api24` / cert-only `--finalize` em `android_package.py`.
+- [x] Refatorar `.github/workflows/desktop.yml` (`automation` ∥ `version`, `test-groups` Linux + `verify-tests`, `desktop` nativo em paralelo com suítes OS-sensíveis + pacote/smoke, fan-out Android `android-build` → `api36` ∥ `api24` → `android`, caches verificados) e criar `.github/workflows/desktop-nightly.yml` (matriz completa macOS + Windows).
+- [x] Criar `tests/test_prediction_cache.gd` (+ `.uid` e registro em `tests/suites.txt`) e `tests/test_ci_xfs_perf.py`; atualizar e expandir os testes `test_ci_*`.
+- [x] Validação local leve: `actionlint`, `py_compile` e 126/126 testes unitários executáveis sem `cv2`/`coverage` passaram.
+- [ ] Rodar bateria completa, `ruff`, `coverage`, `cv2`, `test_prediction_cache.gd`, `parse_check.gd`, pacotes macOS/Windows e fan-out Android no CI de um PR e medir o tempo real ponta a ponta (cache frio e quente).
+- [ ] Validar promoção na `main` e primeira execução agendada/manual de `desktop-nightly.yml`.
+
 ## Dano, escudo, vida e itens por rodada — REQ-TURN-1 a 4 (01/01/2027)
 
 - [x] Executar no PE as funções de mira, itens, escudo, EMP, Vida e Bunge.
