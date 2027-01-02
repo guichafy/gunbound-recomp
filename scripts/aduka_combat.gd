@@ -160,7 +160,9 @@ static func projectile_contact(start: Vector2i, end: Vector2i, terrain, actors: 
 					resolved = contact
 					break
 		if int(resolved.actor)>=0 or resolved.has("jewel"):
-			var blocked := terrain_sweep_1px(start,Vector2i(resolved.position),terrain)
+			var resolved_point := Vector2i(resolved.position)
+			var resolved_distance := absi(resolved_point.x-start.x) if horizontal else absi(resolved_point.y-start.y)
+			var blocked := terrain_sweep_1px(start,end,terrain,0,resolved_distance)
 			if not blocked.is_empty():
 				return _spark_contact_result(blocked,model,spark_samples)
 		elif distance>coarse_step:
