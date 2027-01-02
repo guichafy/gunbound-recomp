@@ -56,8 +56,11 @@ Depois do rebase sobre a ADR-187, a previsão reaproveita o terreno e continua
 devolvendo o mesmo `damage`. Os 466 scripts compilam e 36 suítes curtas passam,
 entre elas `test_prediction_cache` 84 e as três acima.
 
-Pendências: bateria completa e 103 partidas no CI, e o usuário jogar nos três
-níveis para confirmar o equilíbrio.
+O CI do PR #112 passou: bateria completa e 103 partidas no Linux, pacotes de macOS e
+Windows e Android. Falta o usuário jogar nos três níveis para confirmar o equilíbrio.
+
+Os outros dois sinais sem dono do cliente também foram fechados: `bfd3` (+25% do
+atirador) e `bfd6` (−20% no alvo) nunca são ligados ([prova](TURN_RULES.md)).
 
 ## Otimização do CI e estratégia de testes — Pacote A + B / ADR-187 (01/01/2027)
 

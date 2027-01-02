@@ -79,10 +79,29 @@ comporta como o cliente, e a [ADR-189](DECISIONS.md) mantém o bônus fora.
 Limite: a conclusão vale para este PE. Um servidor comercial poderia enviar o byte
 1, mas não há registro disso nas fontes do projeto.
 
-## Sem resposta
+## Bônus do atirador e proteção do alvo: existem no código, mas nada os liga
 
-- `45f840` tem um terceiro bônus, pelo sinal `bfd3` do atirador. Ele começa
-  desligado e nenhum item em `4cc5c0` o liga. Também não foi portado.
+São dois sinais do mobile, vizinhos dos sinais de item.
+
+| Sinal | Efeito se estivesse ligado | Onde é lido |
+| --- | --- | --- |
+| `bfd3`, atirador | +25% de dano: 125% na faixa clara e 100% fora dela | `45f840` e as quatro cópias do Knight: `47c358`, `47c9ad`, `47fe51`, `4801fc` |
+| `bfd6`, alvo | −20% de vulnerabilidade ao dano comum | `45db20`, em `45e54a` |
+
+- Os dois nascem desligados em `458b80`, quando o mobile é criado.
+- A busca pelos bytes dos dois endereços no PE inteiro só acha essa criação e as
+  leituras. O uso de itens (`4cc5c0`), a limpeza do turno (`43a8d5`) e a cópia de
+  estado (`4209f5`, `463d1c`, `4d1115`) param em `bfd0`, o sinal anterior.
+- Em `54878e` os bytes de `bfd6` aparecem por acaso, dentro de uma constante
+  matemática.
+- As 17 criações de mobile reservam `d1d4` bytes, e nenhuma cópia em bloco usa esse
+  tamanho.
+
+O bônus soma com Power Up e Blood: com um deles seria 145% na faixa clara e 116% fora.
+O porte já trata a proteção (`native_protection`) e também nunca a liga. O `bfd3`
+continua sem porte. O jogo já se comporta como o cliente.
+
+Limite: análise deste PE. O motivo de os sinais existirem é desconhecido.
 
 ## Prova
 
