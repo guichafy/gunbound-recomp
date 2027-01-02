@@ -631,7 +631,7 @@ func _barrel_terrain_hit(from: Vector2, to: Vector2, native_mask: bool) -> Dicti
 	var direction := 1 if (delta.x if horizontal else delta.y) >= 0 else -1
 	var start_minor := start.y if horizontal else start.x
 	var delta_minor := delta.y if horizontal else delta.x
-	var use_native := native_mask and not terrain.native_cells.is_empty()
+	var use_native: bool = native_mask and not terrain.native_cells.is_empty()
 	var last_free := from
 	for distance in range(major + 1):
 		var minor := start_minor + (Physics.quot(delta_minor * distance, major) if major > 0 else 0)
