@@ -28,7 +28,7 @@ func _run() -> void:
 		if rel.is_empty():
 			continue
 		checked += 1
-		var loaded := ResourceLoader.load("res://" + rel, "GDScript")
+		var loaded: Resource = ResourceLoader.load("res://" + rel, "GDScript")
 		if loaded == null or not (loaded is GDScript):
 			failures += 1
 			printerr("FAIL: parse ", rel)
