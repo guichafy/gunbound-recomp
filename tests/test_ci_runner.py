@@ -17,10 +17,60 @@ PATH = Path(__file__).resolve().parents[1] / 'scripts/ci/check.py'
 
 class RunnerTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict(os.environ, GITHUB_STEP_SUMMARY=''))
         self.assertTrue(PATH.exists(), 'portable runner missing')
         spec = importlib.util.spec_from_file_location('ci_check', PATH)
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)
+
+    def test_scene_failure_reports_location_and_escaped_cause(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            summary = root / 'summary'
+            def fail(command, log, *args, **kwargs):
+                log.write_text("FAIL: guest 100% <lost>\n    at: res://tests/test_lan_scene.gd:204\n")
+                return dict(ok=False, checks=57, matches=0, seconds=2, exit=1)
+            with patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(summary)), \
+                    patch.object(self.module, 'run_logged', fail), redirect_stdout(io.StringIO()) as out:
+                self.module.match_or_suite('godot', root, root, 'test_lan_scene')
+            self.assertIn('::error file=tests/test_lan_scene.gd,line=204', out.getvalue())
+            self.assertIn('100%25', out.getvalue())
+            self.assertIn('./scripts/check.sh test_lan_scene', summary.read_text())
+            self.assertIn('&lt;lost&gt;', summary.read_text())
+
+    def test_pr_stops_queued_work_and_preserves_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ran = []
+            def single(godot, logs, profile, name, *args):
+                ran.append(name)
+                return {name: {'ok': False}}
+            with patch.object(self.module, 'ROOT', Path(tmp)), \
+                    patch.object(self.module, 'match_or_suite', single), self.assertRaises(SystemExit) as done:
+                self.module.main(['--no-import', '--platform-suites', '--workers', '1', '--stop-on-failure'])
+            self.assertEqual(done.exception.code, 1)
+            self.assertEqual(ran, ['test_lan_scene'])
+            report = json.loads((Path(tmp) / '.tools/check-logs/report.json').read_text())
+            self.assertFalse(report['results']['test_lan_scene']['ok'])
+
+    def test_pr_does_not_start_pending_tasks_after_failure(self):
+        ran = []
+        def run(name):
+            ran.append(name)
+            return {name: {'ok': False}}
+        got = self.module.run_parallel({i: lambda n=i: run(n) for i in range(5)}, 1, stop=threading.Event())
+        self.assertEqual(ran, [0])
+        self.assertFalse(got[0]['ok'])
+
+    def test_remote_failure_stops_new_work_and_keeps_completed_results(self):
+        ran = []
+        def task():
+            ran.append(1)
+            return {'done': {'ok': True}}
+        with patch.object(self.module.time, 'monotonic', side_effect=[0, 0, 46]):
+            got = self.module.run_parallel({'first': task, 'late': task}, 1, stop=threading.Event(), guard=lambda: True)
+        self.assertEqual(ran, [1])
+        self.assertTrue(got['done']['ok'])
+        self.assertFalse(got['blocked']['ok'])
 
     def test_success_requires_summary(self):
         for code, expected in [("print('CHECKS: 5 | FAILURES: 0')", True), ("print('nothing')", False),
@@ -246,7 +296,7 @@ print('OK')
         # coverage made a Windows frame take 87 ms against its 40 ms budget.
         self.assertIn('test_performance', getattr(self.module, 'ISOLATED_SUITES', ()))
         order = []
-        def parallel(tasks, workers):
+        def parallel(tasks, workers, stop, guard):
             results = {}
             for name, task in tasks.items():
                 results.update(task())
@@ -348,6 +398,34 @@ print('OK')
         self.assertEqual(ran[-1], 'test_performance')
         parse_mock.assert_not_called()
         py_mock.assert_not_called()
+
+    def test_pr_stops_asset_queue_on_automation_failure_but_keeps_coverage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            commands = []
+            def run(command, log, *args, **kwargs):
+                commands.append(command)
+                log.write_text('test log')
+                return dict(ok='--python-scope' not in command, exit=1, seconds=0)
+            with patch.object(self.module, 'asset_python_suites', return_value=['test_asset']), \
+                    patch.object(self.module, 'run_logged', run), redirect_stdout(io.StringIO()):
+                results = self.module.python_lane(root, root, stop=threading.Event())
+            self.assertFalse(results['python']['ok'])
+            self.assertFalse(any('--python-suite' in command for command in commands))
+            self.assertIn('automation_coverage', results)
+
+    def test_cancelled_assets_cannot_report_success(self):
+        stop = threading.Event()
+        stop.set()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def passed(command, log, *args, **kwargs):
+                log.write_text('ok')
+                return dict(ok=True, exit=0, seconds=1)
+            with patch.object(self.module, 'asset_python_suites', return_value=['test_asset']), \
+                    patch.object(self.module, 'run_logged', passed), redirect_stdout(io.StringIO()):
+                result = self.module.python_lane(root, root, stop=stop)
+            self.assertFalse(result['python']['ok'])
 
     def test_python_lane_runs_asset_suites_outside_coverage_and_fails_on_asset_error(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -1,5 +1,28 @@
 # Registro de decisões
 
+## ADR-190 — Feedback e interrupção do CI de PR (01/01/2027)
+
+REQ-01/32/45/52 e REQ-ANDROID-V1. [Medições e plano](CI_SPEEDUP_AB.md#feedback-de-pr).
+Substitui a divisão por família no Linux e o esgotamento das filas de PR da
+ADR-187. O grupo 0 mantém as suítes. Os quatro demais recebem primeiro os casos
+de maior mediana histórica, sempre na fila com menor soma. A verificação
+recalcula o plano no mesmo commit e exige a mesma tentativa e os 103 casos.
+
+Cada falha do executor gera diagnóstico no job. O check obrigatório de lint
+lista os nove resultados que exige. Mantemos os nomes protegidos. As matrizes
+continuam com `fail-fast: false` para preservar evidências em curso. Nos PRs,
+uma falha local fecha a fila. Antes de etapas caras, `pr_guard.py` consulta os
+jobs da tentativa com leitura de Actions. Se confirmar falha ou timeout, encerra
+com erro e identifica os bloqueios no log. Se a consulta falhar, prossegue.
+Sem permissão de escrita nem cancelamento da publicação. A duração de uma
+tarefa em andamento pode exceder o intervalo entre consultas.
+
+O nightly da main aquece importações por sistema, árvore de assets, projeto e
+ferramentas. Os PRs ainda executam o import. SDK e JDK compartilham uma chave.
+Excluímos o pacote de templates, emulador e imagens de sistema do cache para
+reduzir descarte por espaço. Os downloads continuam validados e podem demorar
+mais em um segundo PR ou tentativa.
+
 ## ADR-189 — CPU mira pelo dano e bônus de 15% desligado (01/01/2027)
 
 REQ-08 e REQ-TURN-3. Duas pendências da ADR-186.

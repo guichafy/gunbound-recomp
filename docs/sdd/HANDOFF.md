@@ -1,5 +1,18 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## Feedback de CI dos PRs — ADR-190 (01/01/2027)
+
+[Pacotes A, B e C](CI_SPEEDUP_AB.md#feedback-de-pr). Anotações e resumo,
+cache da main pelo nightly, filas Linux por mediana e interrupção cooperativa
+nos PRs. Manter o token de leitura fora dos subprocessos de teste.
+
+75 testes focados de automação, Ruff, actionlint nos dois workflows e
+`git diff --check` passaram. Em projeto mínimo, Godot 4.7.2 registrou arquivo e
+linha de falha intencional. A consulta de leitura reconheceu Windows e lint no
+run 53226360277. A execução ampla dos testes Python foi interrompida para
+limitar o uso local. Faltam automação completa, partidas, pacotes, APIs Android,
+aquecimento e medições reais no GitHub. Nenhum workflow disparado.
+
 ## Troca de mobile na sala (01/01/2027)
 
 REQ-HD-BETA. Com “New Graphics (beta)” ligada, cada escolha na sala parava o jogo de

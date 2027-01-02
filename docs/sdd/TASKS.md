@@ -1,5 +1,13 @@
 # Entregas e próximos trabalhos
 
+## Feedback do CI — ADR-190 (01/01/2027)
+
+- [x] Implementar [A, B e C](CI_SPEEDUP_AB.md#feedback-de-pr), verificar as
+  filas com tempos gravados e a rejeição de relatórios parciais.
+- [x] Validar 75 testes focados, lint, arquivo e linha em projeto Godot mínimo.
+- [ ] No CI, confirmar as 103 partidas, automação completa, pacotes, smokes,
+  aquecimento na main e tempo entre primeira falha e fim do PR.
+
 ## Troca de mobile na sala — REQ-HD-BETA (01/01/2027)
 
 - [x] Medir a travada e separar leitura, envio à GPU e desenho.

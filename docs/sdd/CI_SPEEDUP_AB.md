@@ -118,3 +118,35 @@ runner em 15 jobs:
   PR, verificar cache hit no segundo run, validar as 103 partidas com
   otimização bit-a-bit contra o comportamento esperado, validar promoção na
   `main` e testar `desktop-nightly.yml`.
+
+## Feedback de PR
+
+Segunda rodada, ADR-190. No run 53226360277 o log do Windows registrou
+`test_lan_scene` em 6min37s. O job falhou em 7min51s e o CI em 19min49s.
+
+1. A. Testar anotações, resumo e status final com falhas de cena, importação e
+   automação. Preservar os logs e o código de saída.
+2. B. Usar os tempos Linux dos runs 53223124935, 53225615263 e 53226843062
+   para dividir partidas. Antecipar regressões observadas, manter isolamento e
+   aquecer importações pela main sem encher o cache com arquivos de distribuição.
+3. C. Testar interrupção cooperativa das filas e verificar falhas da tentativa
+   atual antes de etapas caras. Uma consulta indisponível mantém o trabalho.
+   Relatório parcial, job pulado ou cancelado nunca libera o merge.
+4. Conferir contratos de automação, lint e simulação com tempos gravados.
+   Medir tempos reais, cache e diagnósticos no próximo PR autorizado.
+
+### Simulação da fila Linux
+
+Em cada run, distribuímos as durações registradas por quatro workers em
+cada grupo, sem importação, fila de runners nem grupo 0. A maior duração
+estimada caiu de 603 para 534 s, de 905 para 700 s e de 713 para 540 s,
+respectivamente. As mesmas três execuções calibraram as medianas. Medir o
+efeito total em outros PRs, incluindo a espera por Android e macOS.
+
+### Verificação remota pendente
+
+Comparar o horário da primeira anotação, o primeiro job vermelho e o fim do
+run. Conferir se os jobs interrompidos indicam a origem no passo de consulta,
+se os artefatos de falha continuam acessíveis e se o próximo PR sem troca de
+assets recupera a chave gravada pelo nightly da main. Um PR verde exige os
+cinco relatórios completos e todos os checks da ADR-187.

@@ -1,5 +1,14 @@
 # Design implementado
 
+## Feedback de CI — ADR-190
+
+[Plano e evidências](CI_SPEEDUP_AB.md#feedback-de-pr). Em PR, `test_lan_scene`
+abre as suítes em isolamento. As filas de Godot e Python compartilham um sinal
+de parada e os trabalhos iniciados terminam. No Linux, o executor verifica
+falhas externas antes das suítes e entre tarefas, com intervalo mínimo de 45 s
+na fila paralela. As etapas de pacote e Android também consultam a tentativa.
+O nightly mantém a divisão por família em macOS e Windows e aquece o Linux.
+
 ## Otimização do CI e estratégia de testes — ADR-187
 
 [Plano e trade-offs](CI_SPEEDUP_AB.md).

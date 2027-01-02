@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Shared test runner for local development and CI, with durable logs and explicit coverage scope."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from threading import Event
 import time
 import unittest
 
@@ -24,10 +26,10 @@ MATCH_CASES = {
     'test_classic_matches': list(range(1, 17)),
 }
 # Suites that time real frames or real-time localhost ENet sync; they run alone
-# once the parallel lanes finish so competing Godot scenes never starve them.
+# outside the parallel lanes so competing Godot scenes never starve them.
 ISOLATED_SUITES = ('test_lan_scene', 'test_performance')
-# Long non-match suites submitted first in group 0 to avoid straggler tails.
-HEAVY_COMMON_SUITES = ('test_cpu_tactics',)
+# Submit long or recently failing suites first (PR runs 298 and 302).
+HEAVY_COMMON_SUITES = ('test_cpu_tactics', 'test_lan_match', 'test_turtle_projectiles', 'test_ci_smoke')
 # Suites that share a fixed workspace fixture directory; each group runs
 # sequentially in its own lane while other suites run in parallel across workers.
 SERIALIZED_SUITE_GROUPS = (
@@ -108,18 +110,68 @@ def run_logged(command, log, timeout, summary=False, cwd=None, env=None):
             'checks': sum(map(int, re.findall(r'CHECKS:\s*(\d+)', text)))}
 
 
-def run_parallel(tasks, workers):
-    """Collect every result, even if one worker raises; never hide a failed lane."""
+def report_failure(label, log, result, suite=None):
+    if not os.environ.get('GITHUB_STEP_SUMMARY'):
+        return
+    lines = log.read_text(encoding='utf-8', errors='replace').splitlines()
+    index = next((i for i, line in enumerate(lines) if ERRORS.search(line) or
+                  line.startswith(('TIMEOUT', 'FAIL ', 'AssertionError:', 'Coverage failure:'))), None)
+    cause = f"exit {result['exit']} — see {log.name}"
+    location = f'tests/{suite}.gd' if suite else ''
+    if index is not None:
+        cause = lines[index]
+        frame = re.search(r'res://([\w./-]+\.gd):([1-9]\d*)\b', ' '.join(lines[index:index + 2]))
+        if frame:
+            location = f'{frame[1]}:{frame[2]}'
+    annotate(label, cause, location, suite)
+
+
+def annotate(label, cause, location='', suite=None):
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if not summary:
+        return
+    cause = cause.splitlines()[0][:500] if cause else 'See job log'
+    label = re.sub(r'[^\w./ -]', '_', label)
+    params = 'file=' + location.replace(':', ',line=') + ',' if location else ''
+    print(f"::error {params}title={label}::{cause.replace('%', '%25')}", flush=True)
+    with open(summary, 'a', encoding='utf-8') as out:
+        out.write(f'### {label} {location}\n\n<pre>{escape(cause)}</pre>\n\n')
+        if suite and suite not in MATCH_CASES:
+            out.write(f'`./scripts/check.sh {suite}`\n\n')
+
+
+def run_parallel(tasks, workers, stop=None, guard=None):
+    """Drain running diagnostics, but leave queued work unstarted after a PR failure."""
     results = {}
+    queue = iter(tasks.items())
+    next_check = time.monotonic() + 45
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        pending = {pool.submit(task): name for name, task in tasks.items()}
-        for future in as_completed(pending):
-            name = pending[future]
-            try:
-                results.update(future.result())
-            except Exception as error:
-                results[name] = {'ok': False, 'error': repr(error)}
-                print('FAIL', name, error, flush=True)
+        pending = {}
+        while True:
+            while len(pending) < workers and not (stop and stop.is_set()):
+                name, task = next(queue, (None, None))
+                if task is None:
+                    break
+                if stop and guard and time.monotonic() >= next_check:
+                    if guard():
+                        results['blocked'] = {'ok': False}
+                        stop.set()
+                        break
+                    next_check = time.monotonic() + 45
+                pending[pool.submit(task)] = name
+            if not pending:
+                break
+            done, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for future in done:
+                name = pending.pop(future)
+                try:
+                    results.update(future.result())
+                except Exception as error:
+                    results[name] = {'ok': False, 'error': repr(error)}
+                    annotate(name, str(error))
+                    print('FAIL', name, error, flush=True)
+            if stop and any(not row['ok'] for row in results.values()):
+                stop.set()
     return results
 
 
@@ -174,7 +226,7 @@ def python_tests(timings_path=None, scope='all', suites=None):
     return 0 if result.wasSuccessful() and not result.skipped else 1
 
 
-def python_lane(logs, profile, workers=1):
+def python_lane(logs, profile, workers=1, stop=None):
     started = time.perf_counter()
     env = isolated_env(profile)
     # Never accept an earlier run's coverage or timings as this run's evidence.
@@ -191,6 +243,10 @@ def python_lane(logs, profile, workers=1):
                             str(Path(__file__).resolve()), '--python-tests', '--python-scope', 'ci',
                             '--python-timings', str(ci_timings)],
                            logs / 'python.log', 900, env=env)
+    if not ci_result['ok']:
+        report_failure('python', logs / 'python.log', ci_result)
+        if stop:
+            stop.set()
     all_timings = json.loads(ci_timings.read_text(encoding='utf-8')) if ci_timings.is_file() else []
     assets = asset_python_suites()
     asset_results = {}
@@ -201,20 +257,20 @@ def python_lane(logs, profile, workers=1):
             res = run_logged([sys.executable, str(Path(__file__).resolve()), '--python-tests',
                               '--python-suite', name, '--python-timings', str(part_timings)],
                              logs / f'python-{name}.log', 900, env=env)
-            rows = json.loads(part_timings.read_text(encoding='utf-8')) if part_timings.is_file() else []
-            return name, res, rows
-        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-            for name, res, rows in pool.map(run_asset, assets):
-                asset_results[name] = res
-                all_timings.extend(rows)
-                if not res['ok']:
-                    print('FAIL', f'python:{name}', res['seconds'], 's', flush=True)
-                    print((logs / f'python-{name}.log').read_text(encoding='utf-8', errors='replace')[-6000:], flush=True)
+            if not res['ok']:
+                report_failure(name, logs / f'python-{name}.log', res)
+                print('FAIL', f'python:{name}', res['seconds'], 's', flush=True)
+                print((logs / f'python-{name}.log').read_text(encoding='utf-8', errors='replace')[-6000:], flush=True)
+            res['times'] = json.loads(part_timings.read_text(encoding='utf-8')) if part_timings.is_file() else []
+            return {name: res}
+        asset_results = run_parallel({name: lambda n=name: run_asset(n) for name in assets}, workers, stop)
+        for res in asset_results.values():
+            all_timings.extend(res.get('times', []))
     timings.write_text(json.dumps(all_timings, indent=2) + '\n', encoding='utf-8')
     failed_assets = [res for res in asset_results.values() if not res['ok']]
-    ok = ci_result['ok'] and not failed_assets
-    exit_code = ci_result['exit'] if not ci_result['ok'] else (failed_assets[0]['exit'] if failed_assets else 0)
-    results = {'python': {**ci_result, 'ok': ok, 'exit': exit_code,
+    ok = ci_result['ok'] and not failed_assets and len(asset_results) == len(assets)
+    exit_code = ci_result['exit'] or (failed_assets[0].get('exit') if failed_assets else 0)
+    results = {'python': {**ci_result, 'ok': ok, 'exit': exit_code if ok else (exit_code or 1),
                           'seconds': round(time.perf_counter() - started, 3)}}
     print(('OK' if results['python']['ok'] else 'FAIL'), 'python', results['python']['seconds'], 's', flush=True)
     if not ci_result['ok']:
@@ -229,6 +285,8 @@ def python_lane(logs, profile, workers=1):
     results['automation_coverage'] = run_logged([sys.executable, '-m', 'coverage', 'report',
                                                 '--include=scripts/ci/*', '--fail-under=40'],
                                                logs / 'coverage-report.log', 120, env=env)
+    if not results['automation_coverage']['ok']:
+        report_failure('automation_coverage', logs / 'coverage-report.log', results['automation_coverage'])
     print((logs / 'coverage-report.log').read_text(encoding='utf-8'), flush=True)
     return results
 
@@ -246,6 +304,7 @@ def parse_scripts_individual(godot, logs, profile, keys):
                                    '--path', str(ROOT), '--check-only', '--script', key],
                                   logs / f'parse-{label}.log', 60, env=env)
         if not results[key]['ok']:
+            report_failure(key, logs / f'parse-{label}.log', results[key])
             print('FAIL parse', key, flush=True)
     return results
 
@@ -338,6 +397,7 @@ def match_or_suite(godot, logs, profile, name, shard=0, shards=1):
         validate_matches(result, log, name, MATCH_CASES[name][shard::shards])
     print(('OK' if result['ok'] else 'FAIL'), label, result['checks'], 'checks', result['matches'], 'matches', result['seconds'], 's', flush=True)
     if not result['ok']:
+        report_failure(label, log, result, name)
         # The artifact may be out of reach: name the cause in the job log too.
         lines = log.read_text(encoding='utf-8', errors='replace').splitlines()
         print(*[line for line in lines if ERRORS.search(line)][:20], f"exit {result['exit']}", sep='\n', flush=True)
@@ -349,12 +409,13 @@ def import_project(godot, logs, profile):
                          '--editor', '--path', str(ROOT), '--import'],
                         logs / 'import.log', 900, env=isolated_env(profile))
     if not result['ok']:
+        report_failure('import', logs / 'import.log', result)
         print((logs / 'import.log').read_text(errors='replace')[-6000:])
         raise SystemExit(1)
     return result
 
 
-def main(argv=None, *, selection=None, identity=None):
+def main(argv=None, *, selection=None, identity=None, guard=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--python-tests', action='store_true')
     parser.add_argument('--python-scope', choices=['all', 'ci', 'assets'], default='all')
@@ -363,6 +424,7 @@ def main(argv=None, *, selection=None, identity=None):
     parser.add_argument('--workers', type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument('--godot', default=os.environ.get('GODOT', '/Applications/Godot.app/Contents/MacOS/Godot'))
     parser.add_argument('--suites', nargs='*')
+    parser.add_argument('--stop-on-failure', action='store_true')
     parser.add_argument('--platform-suites', action='store_true')
     parser.add_argument('--no-parse', action='store_true')
     parser.add_argument('--no-python', action='store_true')
@@ -381,6 +443,7 @@ def main(argv=None, *, selection=None, identity=None):
     (logs / 'report.json').unlink(missing_ok=True)
     results = {}
     started = time.perf_counter()
+    stop = Event() if args.stop_on_failure else None
     with tempfile.TemporaryDirectory(prefix='gunbound-ci-profile-') as temporary:
         profiles = Path(temporary)
         def profile(name):
@@ -404,7 +467,7 @@ def main(argv=None, *, selection=None, identity=None):
         if run_python:
             python_profile = profile('python')
             py_workers = max(1, args.workers // 2)
-            tasks['python'] = lambda p=python_profile, w=py_workers: python_lane(logs, p, w)
+            tasks['python'] = lambda p=python_profile, w=py_workers: python_lane(logs, p, w, stop)
         if common or run_parse:
             tasks.update(schedule_common(godot, logs, profile, common, run_parse, args.workers))
         # Preserve each case's original shard identity even when scheduling
@@ -416,9 +479,17 @@ def main(argv=None, *, selection=None, identity=None):
                 shard_profile = profile(label)
                 tasks[label] = lambda n=name, s=shard, p=shard_profile, c=count: match_or_suite(godot, logs, p, n, s, c)
         print(f'CI workers: {args.workers}; one complete match per process', flush=True)
-        results.update(run_parallel(tasks, args.workers))
+        if stop:
+            if guard and guard():
+                results['blocked'] = {'ok': False}
+            elif 'test_lan_scene' in suites:
+                results.update(match_or_suite(godot, logs, profile('test_lan_scene'), 'test_lan_scene'))
+        if all(row['ok'] for row in results.values()):
+            results.update(run_parallel(tasks, args.workers, stop, guard))
         for name in suites:
-            if name in ISOLATED_SUITES:
+            if stop and any(not row['ok'] for row in results.values()):
+                break
+            if name in ISOLATED_SUITES and name not in results:
                 results.update(match_or_suite(godot, logs, profile(name), name))
     report = {'scope': 'GDScript suite results; line coverage is Python only', 'workers': args.workers,
               'seconds': round(time.perf_counter() - started, 3),

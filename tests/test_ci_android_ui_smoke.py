@@ -362,6 +362,28 @@ class AndroidUISmokeTests(unittest.TestCase):
         self.assertEqual(len(frames.taps),2)
         self.assertEqual(frames.actions_attempted[-1]['attempts'],2)
 
+    def test_failed_ui_reports_first_error_without_token_or_second_command(self):
+        import io
+        from contextlib import redirect_stdout
+        spec=importlib.util.spec_from_file_location('android_ui_test',PATH)
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)
+            apk=output/'test.apk'
+            apk.touch()
+            summary=output/'summary'
+            argv=['android_ui_smoke.py','--apk',str(apk),'--app-id','com.example',
+                  '--version','0.20.5','--token','private','--output',str(output)]
+            with patch.dict(m.os.environ,GITHUB_STEP_SUMMARY=str(summary)),patch.object(m.sys,'argv',argv), \
+                    patch.object(m,'Device',return_value=Mock(log_pid=None)),redirect_stdout(io.StringIO()) as log, \
+                    patch.object(m,'final_ui',side_effect=ValueError('OCR CAMERA private\n::warning::bad')), \
+                    self.assertRaises(ValueError):
+                m.main()
+            self.assertIn('::error',log.getvalue())
+            self.assertIn('OCR CAMERA',summary.read_text())
+            self.assertNotIn('private',summary.read_text()+log.getvalue())
+            self.assertNotIn('::warning::',log.getvalue())
+
     def test_failed_new_run_cannot_leave_an_old_pass_report(self):
         import tempfile
         from unittest.mock import patch
