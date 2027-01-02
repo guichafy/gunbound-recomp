@@ -269,6 +269,7 @@ print('OK')
 
     def test_schedule_common_parallelizes_independent_suites_and_serializes_collisions(self):
         self.assertTrue(set(self.module.PLATFORM_SUITES).issubset(self.module.godot_suites()))
+        self.assertIn('test_lan_scene', self.module.ISOLATED_SUITES)
         for group in self.module.SERIALIZED_SUITE_GROUPS:
             self.assertTrue(set(group).issubset(self.module.godot_suites()), group)
         with tempfile.TemporaryDirectory() as temp:
@@ -279,7 +280,7 @@ print('OK')
                 p = profiles / name
                 p.mkdir()
                 return p
-            common = ['test_scene', 'test_map', 'test_i18n', 'test_settings_i18n', 'test_lan_room', 'test_lan_scene']
+            common = ['test_scene', 'test_map', 'test_cpu_tactics', 'test_i18n', 'test_settings_i18n', 'test_avatar_profile', 'test_avatar_continuity']
             lanes = []
             singles = []
             with patch.object(self.module, 'ROOT', root), \
@@ -288,11 +289,12 @@ print('OK')
                 tasks = self.module.schedule_common('godot', root / 'logs', make_profile, common, parse=False, workers=4)
                 for task in tasks.values():
                     task()
-            self.assertEqual(sorted(singles), ['test_map', 'test_scene'])
-            self.assertEqual(lanes, [(['test_i18n', 'test_settings_i18n'], False), (['test_lan_room', 'test_lan_scene'], False)])
+            self.assertEqual(singles[0], 'test_cpu_tactics')
+            self.assertEqual(sorted(singles), ['test_cpu_tactics', 'test_map', 'test_scene'])
+            self.assertEqual(lanes, [(['test_i18n', 'test_settings_i18n'], False), (['test_avatar_profile', 'test_avatar_continuity'], False)])
             self.assertIn('test_scene', tasks)
             self.assertIn('test_map', tasks)
-            self.assertEqual(len(tasks), 4)
+            self.assertEqual(len(tasks), 5)
 
     def test_parse_scripts_uses_batch_helper_and_falls_back_on_failure(self):
         with tempfile.TemporaryDirectory() as temp:

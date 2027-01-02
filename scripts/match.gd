@@ -1272,10 +1272,13 @@ func _settle_actors_cached() -> void:
 	settle_actors()
 
 func settle_actors() -> void:
+	var moved := false
 	for index in range(actors.size()):
 		var actor: Dictionary = actors[index]
 		if int(actor.hp) <= 0 or bool(actor.get("jewel_waiting",false)):
 			continue
+		var before_pos := Vector2(actor.pos)
+		var before_hp := int(actor.hp)
 		var stance := stance_of(index)
 		var floor_y: float = terrain.surface_at(actor.pos.x, actor.pos.y + 10.0)
 		var drop := maxf(0.0, floor_y - stance - float(actor.pos.y))
@@ -1285,8 +1288,13 @@ func settle_actors() -> void:
 		actor.pos.y = floor_y - stance
 		if terrain.is_void(floor_y) or float(actor.pos.y) > terrain.world_size().y:
 			kill_by_fall(index)
+		if Vector2(actor.pos) != before_pos or int(actor.hp) != before_hp:
+			moved = true
 	stamp_tilt()
-	_record_support_state()
+	if moved:
+		invalidate_support_cache()
+	else:
+		_record_support_state()
 
 func choose_respawn(index: int, x: float) -> bool:
 	return MatchMode.choose_respawn(self,index,x)

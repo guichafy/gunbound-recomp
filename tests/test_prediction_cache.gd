@@ -123,7 +123,9 @@ func support_cache_tracks_changes() -> void:
 	check(not model._support_unchanged(), "Crater invalidates support cache via terrain revision")
 	model.advance_projectiles(Combat.STEP)
 	check(float(model.actors[0].pos.y) > float(actor0_pos.y), "Flight tick settles actor into new crater")
-	check(model._support_unchanged(), "Support cache warms again after settling")
+	check(not model._support_unchanged(), "Moving actor leaves support cache cold until fixed point is confirmed")
+	model.advance_projectiles(Combat.STEP)
+	check(model._support_unchanged(), "Support cache warms again after confirming settled fixed point")
 	# Direct callers of settle_actors() must still work even if a test edits
 	# terrain.cells directly without incrementing terrain.revision.
 	var before_manual_y: float = float(model.actors[1].pos.y)
