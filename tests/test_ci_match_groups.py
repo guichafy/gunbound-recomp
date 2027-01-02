@@ -52,6 +52,15 @@ class GroupTests(unittest.TestCase):
         for run in data.values():
             self.assertEqual(run['last']['split'], max(run[k]['split'] for k in ('macos', 'windows')))
 
+    def test_linux_reduces_longest_queue_with_recorded_cases(self):
+        rows = groups.samples('linux')
+        self.assertGreaterEqual(len(rows), 3)
+        for row in rows:
+            def longest(plan):
+                return max(compare_desktop.simulate(dict(row, setup=0, godot=0), group, False)
+                           for group in plan[1:])
+            self.assertLess(longest(groups.plan('linux')), longest(groups.plan()), row['run'])
+
     def test_categories_isolate_the_common_lanes_and_each_family(self):
         plan = groups.plan()
         self.assertEqual([category[0] for category in groups.CATEGORIES],

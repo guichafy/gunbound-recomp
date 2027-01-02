@@ -2,8 +2,7 @@
 
 Each platform runs five jobs. Group 0 has every parse, model and scene suite,
 the Python lane, coverage and the isolated frame test; the others run match
-families. JEWEL, the slowest family, is split by alternating shards so no
-single family sets the wall time.
+cases balanced by historical duration on Linux and by family on native hosts.
 """
 import argparse
 import json
@@ -14,6 +13,7 @@ import subprocess
 import tempfile
 
 import check
+import pr_guard
 
 
 def cases():
@@ -48,7 +48,8 @@ CATEGORIES = (
 
 
 def plan(platform=None):
-    """Same category split on both hosts; platform is kept for the callers."""
+    if platform == 'linux':
+        return [[]] + balanced_plan(platform)
     jobs = check.match_jobs()
     groups = [[label for label, (name, shard, _) in jobs.items() if name in families and shard % parts == part]
               for _, families, part, parts in CATEGORIES]
@@ -58,15 +59,16 @@ def plan(platform=None):
 
 
 def balanced_plan(platform):
-    """Two timing-balanced groups of the #78 experiment, kept for compare_desktop."""
+    """Keep the two native groups for the historical #78 simulator."""
     rows = samples(platform)
     costs = [timings(row) for row in rows]
     weights = {label: median(cost[label] for cost in costs) for label in cases()}
     # Reserve the cost of the two concurrent lanes and the isolated frame test.
-    loads = [median(r['common'] + r['python'] + r['workers'] * r['perf'] for r in rows), 0]
-    groups = [[], []]
+    loads = [0] * (len(CATEGORIES) - 1) if platform == 'linux' else [
+        median(r['common'] + r['python'] + r['workers'] * r['perf'] for r in rows), 0]
+    groups = [[] for _ in loads]
     for label in sorted(weights, key=weights.get, reverse=True):
-        index = int(loads[1] < loads[0])
+        index = loads.index(min(loads))
         groups[index].append(label)
         loads[index] += weights[label]
     return groups
@@ -138,7 +140,10 @@ def main():
             with tempfile.TemporaryDirectory(prefix='gunbound-ci-export-') as profile:
                 check.import_project(os.environ['GODOT'], check.ROOT / '.tools/check-logs', Path(profile))
     else:
-        check.main([], selection=plan(args.platform)[args.group], identity=dict(identity, group=args.group))
+        token = os.environ.pop('PR_STATUS_TOKEN', '')
+        check.main(['--stop-on-failure'] if args.platform == 'linux' else [],
+                   selection=plan(args.platform)[args.group], identity=dict(identity, group=args.group),
+                   guard=lambda: pr_guard.blocked(token))
 
 
 if __name__ == '__main__':

@@ -18,11 +18,13 @@ completa e desempenho abaixo são para o GitHub Actions.
   A cobertura Python mede `scripts/ci`.
 - `match_groups.py` divide os testes do PR (`linux`) e do nightly
   (`macos`/`windows`) em `CATEGORIES`: o grupo 0 tem parse, suítes, Python,
-  cobertura e desempenho; os outros, uma família de partidas cada. A união
+  cobertura e desempenho. O Linux distribui as partidas por tempo mediano
+  e o nightly mantém as famílias da ADR-187. A união
   deve conter cada caso uma vez, com o mesmo SHA, plataforma, execução e
   tentativa (`--no-import` pula o import na etapa dedicada `verify-tests`).
-  Preserve os bloqueios para falhas e relatórios ausentes. `balanced_plan` só
-  serve ao simulador histórico `compare_desktop.py`.
+  Preserve os bloqueios para falhas e relatórios ausentes. `balanced_plan`
+  serve ao Linux e ao simulador histórico `compare_desktop.py`. Em PR, preserve
+  o isolamento do token de `pr_guard.py` e os diagnósticos em curso (ADR-190).
 - Em `package.py` e `smoke.gd`, teste o pacote extraído fora do checkout
   com perfil temporário. Confira o fluxo de sala, loading e JEWEL e os
   manifestos. Em `android_tools.py` (`--api`) e `android_package.py`

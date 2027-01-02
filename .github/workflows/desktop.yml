@@ -175,6 +175,9 @@ jobs:
         group: [0, 1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -195,19 +198,28 @@ jobs:
           cache: pip
           cache-dependency-path: .github/requirements-ci.txt
       - run: python -m pip install -r .github/requirements-ci.txt
+      - &pr-guard
+        name: Check for earlier PR failures
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/ci/pr_guard.py
       - name: Cache verified tool downloads
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: |
-            .tools/cache
+            .tools/cache/*.zip
+            .tools/cache/SHA512-SUMS.txt
             .tools/gunbound-client
           key: linux-test-tools-${{ hashFiles('.github/ci-tools.json') }}
+      - name: Identify original resources
+        id: assets
+        run: echo "tree=$(git rev-parse HEAD:assets)" >> "$GITHUB_OUTPUT"
       - name: Cache Godot imported resources
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: .godot/imported
-          key: linux-godot-4.7.2-imported-${{ hashFiles('project.godot', 'assets/**/*.import') }}
-          restore-keys: linux-godot-4.7.2-imported-
+          key: linux-godot-4.7.2-imported-${{ steps.assets.outputs.tree }}-${{ hashFiles('project.godot', '.github/ci-tools.json') }}
       - name: Install verified editor and original test inputs
         run: python scripts/ci/bootstrap.py --no-legacy-sound --skip-templates
       - name: Apply the shared release version
@@ -216,6 +228,7 @@ jobs:
         run: python scripts/ci/release.py --apply "$RELEASE_VERSION"
       - name: Run assigned cases
         env:
+          PR_STATUS_TOKEN: ${{ github.token }}
           RELEASE_SHA: ${{ needs.version.outputs.sha }}
         run: python scripts/ci/match_groups.py linux --group ${{ matrix.group }}
       - name: Upload successful group report
@@ -303,6 +316,9 @@ jobs:
             platform: windows
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -322,21 +338,24 @@ jobs:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: .github/requirements-ci.txt
+      - *pr-guard
       - run: python -m pip install -r .github/requirements-ci.txt
       - name: Cache verified tool downloads
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: |
-            .tools/cache
+            .tools/cache/*.zip
+            .tools/cache/SHA512-SUMS.txt
             .tools/gunbound-client
-          key: ${{ matrix.platform }}-desktop-tools-${{ github.event_name == 'push' && 'release' || 'pr' }}-${{ hashFiles('.github/ci-tools.json') }}
-          restore-keys: ${{ matrix.platform }}-desktop-tools-
+          key: ${{ matrix.platform }}-test-tools-${{ hashFiles('.github/ci-tools.json') }}
+      - name: Identify original resources
+        id: assets
+        run: echo "tree=$(git rev-parse HEAD:assets)" >> "$GITHUB_OUTPUT"
       - name: Cache Godot imported resources
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: .godot/imported
-          key: ${{ matrix.platform }}-godot-4.7.2-imported-${{ hashFiles('project.godot', 'assets/**/*.import') }}
-          restore-keys: ${{ matrix.platform }}-godot-4.7.2-imported-
+          key: ${{ matrix.platform }}-godot-4.7.2-imported-${{ steps.assets.outputs.tree }}-${{ hashFiles('project.godot', '.github/ci-tools.json') }}
       - name: Install verified editor, templates and PR test inputs
         run: python scripts/ci/bootstrap.py --no-legacy-sound ${{ github.event_name == 'push' && '--skip-client' || '' }}
       - name: Fast cross-platform audio reproducibility checks
@@ -353,10 +372,11 @@ jobs:
         run: python scripts/ci/release.py --apply "$RELEASE_VERSION"
       - name: Import resources and run platform-sensitive suites on native host
         if: github.event_name == 'pull_request'
-        run: python scripts/ci/check.py --platform-suites --no-parse --no-python
+        run: python scripts/ci/check.py --platform-suites --no-parse --no-python --stop-on-failure
       - name: Import versioned resources for release
         if: github.event_name == 'push'
         run: '"$GODOT" --headless --path . --editor --import'
+      - *pr-guard
       - name: Build and smoke extracted package outside project
         env:
           RELEASE_SHA: ${{ needs.version.outputs.sha }}
@@ -398,6 +418,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+      actions: read
     outputs:
       diagnostic_token: ${{ steps.token.outputs.diagnostic_token }}
     steps:
@@ -411,20 +432,23 @@ jobs:
           cache-dependency-path: .github/requirements-ci.txt
       - name: Install locked Python dependencies before client bootstrap
         run: python -m pip install -r .github/requirements-ci.txt
-      - name: Cache verified Android build tools
+      - *pr-guard
+      - name: Cache locked Android SDK and JDK
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
+        with: &sdk
           path: |
-            .tools/cache
-            .tools/gunbound-client
-          key: linux-android-build-tools-${{ github.event_name == 'push' && 'release' || 'pr' }}-${{ hashFiles('.github/ci-tools.json') }}
-          restore-keys: linux-android-build-tools-
+            .tools/cache/android
+            !.tools/cache/android/x86_64-*.zip
+            !.tools/cache/android/emulator-*.zip
+          key: linux-android-sdk-${{ hashFiles('.github/ci-tools.json') }}
+      - name: Identify original resources
+        id: assets
+        run: echo "tree=$(git rev-parse HEAD:assets)" >> "$GITHUB_OUTPUT"
       - name: Cache Godot imported resources
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: .godot/imported
-          key: linux-godot-4.7.2-imported-${{ hashFiles('project.godot', 'assets/**/*.import') }}
-          restore-keys: linux-godot-4.7.2-imported-
+          key: linux-godot-4.7.2-imported-${{ steps.assets.outputs.tree }}-${{ hashFiles('project.godot', '.github/ci-tools.json') }}
       - name: Verify editor and Android templates for this target
         run: python scripts/ci/bootstrap.py --target android --no-legacy-sound ${{ github.event_name == 'push' && '--skip-client' || '' }}
       - name: Prepare exact locked SDK and JDK in the workspace without emulator images
@@ -435,6 +459,7 @@ jobs:
         run: |
           python scripts/ci/release.py --apply "$RELEASE_VERSION"
           "$GODOT" --headless --path . --editor --import
+      - *pr-guard
       - name: Build diagnostic with isolated profile token
         id: token
         if: github.event_name == 'pull_request' || vars.ANDROID_PUBLICATION_ENABLED == 'true'
@@ -515,6 +540,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -533,6 +559,7 @@ jobs:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: .github/requirements-ci.txt
+      - *pr-guard
       - name: Install emulator and screenshot observation dependencies
         run: |
           sudo apt-get update
@@ -541,11 +568,9 @@ jobs:
           sudo chmod a+rw /dev/kvm
       - name: Install locked Python dependencies
         run: python -m pip install -r .github/requirements-ci.txt
-      - name: Cache verified API 36 emulator archives
+      - name: Cache locked Android SDK and JDK
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: .tools/cache/android
-          key: linux-android-emu-36-${{ hashFiles('.github/ci-tools.json') }}
+        with: *sdk
       - name: Prepare exact locked SDK JDK and API 36 emulator image
         run: python scripts/ci/android_tools.py --emulator --api 36
       - name: Download built diagnostic APK
@@ -578,6 +603,7 @@ jobs:
           --apk builds/android/diagnostic.apk --app-id com.chafy.gunboundrecomp.ci
           --token "$ANDROID_CI_TOKEN" --version "$RELEASE_VERSION"
           --output .tools/android-reports/diagnostic
+      - *pr-guard
       - name: Smoke final APK on API 36
         env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
@@ -635,6 +661,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -653,6 +680,7 @@ jobs:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: .github/requirements-ci.txt
+      - *pr-guard
       - name: Install emulator and screenshot observation dependencies
         run: |
           sudo apt-get update
@@ -661,11 +689,9 @@ jobs:
           sudo chmod a+rw /dev/kvm
       - name: Install locked Python dependencies
         run: python -m pip install -r .github/requirements-ci.txt
-      - name: Cache verified API 24 emulator archives
+      - name: Cache locked Android SDK and JDK
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: .tools/cache/android
-          key: linux-android-emu-24-${{ hashFiles('.github/ci-tools.json') }}
+        with: *sdk
       - name: Prepare exact locked SDK JDK and API 24 emulator image
         run: python scripts/ci/android_tools.py --emulator --api 24
       - name: Download built test APK
@@ -804,12 +830,7 @@ jobs:
       - name: Cache verified Android inspection tools for distribution finalization
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: |
-            .tools/cache
-            .tools/gunbound-client
-          key: linux-android-build-tools-release-${{ hashFiles('.github/ci-tools.json') }}
-          restore-keys: linux-android-build-tools-
+        with: *sdk
       - name: Finalize signed distribution manifest after both emulator smokes
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANDROID_PUBLICATION_ENABLED == 'true'
         env:
@@ -844,15 +865,36 @@ jobs:
   lint:
     name: Lint and automation tests
     if: always() && github.event_name == 'pull_request'
-    needs: [automation, version, verify-tests, desktop, android]
+    needs: [automation, version, test-groups, verify-tests, desktop, android-build, android-smoke-api24, android-smoke-api36, android]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
     steps:
       - name: Require every PR job to succeed
         env:
-          RESULTS: ${{ needs.automation.result }} ${{ needs.version.result }} ${{ needs.verify-tests.result }} ${{ needs.desktop.result }} ${{ needs.android.result }}
-        run: test "$RESULTS" = "success success success success success"
+          RESULTS: >-
+            automation=${{ needs.automation.result }}
+            version=${{ needs.version.result }}
+            test-groups=${{ needs.test-groups.result }}
+            verify-tests=${{ needs.verify-tests.result }}
+            desktop=${{ needs.desktop.result }}
+            android-build=${{ needs.android-build.result }}
+            android-smoke-api24=${{ needs.android-smoke-api24.result }}
+            android-smoke-api36=${{ needs.android-smoke-api36.result }}
+            android=${{ needs.android.result }}
+        run: |
+          echo "### PR checks" >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          read -ra checks <<< "$RESULTS"
+          [[ ${#checks[@]} == 9 ]] || exit 1
+          for result in "${checks[@]}"; do
+            echo "- $result" >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$result" != *=success ]]; then
+              echo "::error title=PR blocked::$result"
+              failed=1
+            fi
+          done
+          exit "$failed"
 
   promote:
     name: Promote tested PR packages

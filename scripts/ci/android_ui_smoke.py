@@ -765,10 +765,14 @@ def main():
     report_path=args.output/'report.json'
     report_path.unlink(missing_ok=True)
     device=Device(args.adb,args.serial,args.output)
-    digest=hashlib.file_digest(args.apk.open('rb'),'sha256').hexdigest()
+    with args.apk.open('rb') as apk:
+        digest=hashlib.file_digest(apk,'sha256').hexdigest()
     try:
         report=diagnostic(device,args.apk,args.app_id,args.token,args.version) if args.diagnostic else final_ui(device,args.apk,args.app_id)
-    except Exception:
+    except Exception as error:
+        from check import annotate
+        cause=str(error).replace(args.token,'***') if args.token else str(error)
+        annotate('Android '+args.output.name, type(error).__name__+' - '+cause)
         if device.log_pid and re.fullmatch(r'\d+',device.log_pid):
             (args.output/'failure-logcat.txt').write_text(device.run('logcat','-d','--pid='+device.log_pid))
         raise

@@ -1,5 +1,13 @@
 # Especificação — Gunbound Recomp 0.20.5
 
+## Feedback e duração do CI de PR — ADR-190
+
+REQ-01/32/45/52 e REQ-ANDROID-V1. [Plano de implementação](CI_SPEEDUP_AB.md#feedback-de-pr).
+Anotar falhas na origem, resumir os bloqueios e poupar trabalho pendente em PR
+reprovado. Preservar as 103 partidas e demais verificações em PR aprovado,
+os quatro checks obrigatórios, identidade dos relatórios, promoção e assinatura.
+O nightly continua completo.
+
 ## Otimização do CI e estratégia de testes — Pacote A + B
 
 REQ-01/32/45/52 e REQ-ANDROID-V1 ([ADR-187](DECISIONS.md), [plano](CI_SPEEDUP_AB.md)).

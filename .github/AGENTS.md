@@ -16,9 +16,8 @@ mais recente desse SHA.
 - Na main, `promote` reaproveita os pacotes do run do PR do próprio
   repositório. Não relaxe a conferência de árvore, versão e SHA-256 de
   `promote.py`; forks e o APK assinado continuam construídos na main.
-- No PR (ADR-187), `test-groups` roda os 5 grupos determinísticos em
-  `ubuntu-24.04` (comuns, JEWEL pares, JEWEL ímpares, mapas e seeds com
-  clássicas) e `verify-tests` valida a união com
+- No PR (ADR-187/190), `test-groups` roda os 5 grupos determinísticos em
+  `ubuntu-24.04` (comuns e quatro filas balanceadas por duração) e `verify-tests` valida a união com
   `match_groups.py linux --verify .tools/groups --no-import`. Em paralelo,
   `desktop` (`macos-15` e `windows-2022`) executa `--platform-suites`,
   reprodutibilidade de áudio, empacotamento nativo e `smoke.gd` extraído;

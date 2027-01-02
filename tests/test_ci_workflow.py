@@ -1,13 +1,41 @@
 """Security and publication gates missing from older actionlint schema."""
 from pathlib import Path
 import re
+import os
+import subprocess
+import tempfile
 import unittest
 import yaml
+
+from test_ci_android_workflow import bash
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_pr_checkpoints_guard_heavy_steps_without_write_permissions(self):
+        jobs = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())['jobs']
+        for name, command in [('desktop', 'package.py'), ('android-build', '--mode diagnostic'),
+                              ('test-groups', 'bootstrap.py'),
+                              ('android-smoke-api24', '--emulator'), ('android-smoke-api36', '--emulator')]:
+            job = jobs[name]
+            steps = job['steps']
+            index = next(i for i, s in enumerate(steps) if command in s.get('run', ''))
+            self.assertTrue(any('pr_guard.py' in s.get('run', '') and s.get('if') == "github.event_name == 'pull_request'"
+                                for s in steps[:index]), name)
+            self.assertEqual(job['permissions'], {'contents': 'read', 'actions': 'read'})
+
+    def test_nightly_populates_linux_import_cache_for_pr(self):
+        nightly = yaml.safe_load((ROOT / '.github/workflows/desktop-nightly.yml').read_text())['jobs']
+        jobs = yaml.safe_load((ROOT / '.github/workflows/desktop.yml').read_text())['jobs']
+        def imports(job):
+            return next(s['with'] for s in job['steps'] if s.get('with', {}).get('path') == '.godot/imported')
+        self.assertIn('warm-linux', nightly)
+        for name in ('android-build', 'test-groups'):
+            self.assertEqual(imports(jobs[name]), imports(nightly['warm-linux']))
+            self.assertNotIn('restore-keys', imports(jobs[name]))
+            self.assertIn('assets', imports(jobs[name])['key'])
+
     def test_gates_and_queue(self):
         for workflow_name in ('desktop.yml', 'desktop-nightly.yml'):
             text = (ROOT / '.github/workflows' / workflow_name).read_text()
@@ -45,11 +73,24 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(jobs['automation']['if'], pr)
         self.assertNotIn('needs', jobs['version'])  # version runs in parallel with automation on PR
         self.assertEqual(jobs['lint']['if'], 'always() && ' + pr)
-        self.assertEqual(jobs['lint']['needs'], ['automation', 'version', 'verify-tests', 'desktop', 'android'])
+        self.assertEqual(jobs['lint']['needs'], ['automation', 'version', 'test-groups', 'verify-tests', 'desktop', 'android-build',
+                                                'android-smoke-api24', 'android-smoke-api36', 'android'])
         gate = jobs['lint']['steps'][0]
         for job in jobs['lint']['needs']:
             self.assertIn('needs.' + job + '.result', gate['env']['RESULTS'])
-        self.assertEqual(gate['run'], 'test "$RESULTS" = "success success success success success"')
+        for status in ('failure', 'skipped', 'cancelled', 'success'):
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'summary'
+                env = dict(os.environ, GITHUB_STEP_SUMMARY=str(path),
+                           RESULTS=' '.join(name + '=' + (status if name == 'android-smoke-api24' else 'success')
+                                            for name in jobs['lint']['needs']))
+                result = subprocess.run([bash(), '-e', '-c', gate['run']], env=env, capture_output=True)
+                self.assertEqual(result.returncode == 0, status == 'success')
+                self.assertIn('android-smoke-api24', path.read_text())
+                self.assertIn(status, path.read_text())
+        with tempfile.TemporaryDirectory() as folder:
+            env = dict(os.environ, GITHUB_STEP_SUMMARY=str(Path(folder) / 'summary'), RESULTS='desktop=success')
+            self.assertNotEqual(subprocess.run([bash(), '-e', '-c', gate['run']], env=env).returncode, 0)
         version = jobs['version']['steps']
         guard = next(s for s in version if 'verify_merge.py' in s.get('run', ''))
         self.assertEqual(guard['if'], push)

@@ -17,6 +17,9 @@ func check(ok: bool, label: String) -> void:
 	if not ok:
 		failures += 1
 		printerr("FAIL: ", label)
+		var frames := get_stack()
+		if frames.size() > 1:
+			printerr("    at: ", frames[1].source, ":", frames[1].line)
 
 func exit_code() -> int:
 	return 0 if failures == 0 else 1
