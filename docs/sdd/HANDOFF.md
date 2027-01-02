@@ -64,9 +64,11 @@ atirador) e `bfd6` (−20% no alvo) nunca são ligados ([prova](TURN_RULES.md)).
 
 ## Tamanho do pacote (01/01/2027)
 
-[ADR-188](DECISIONS.md). O PCK caiu de 681 para 357 MB. O ZIP do Windows foi de 702 para
-380 MB, medido com o executável da 0.34.3. O do macOS deve cair de 725 para cerca
-de 400 MB, uma projeção, porque a exportação precisa de um Mac.
+[ADR-188](DECISIONS.md). O PCK caiu de 681 para 358 MB. O ZIP do Windows foi de 702 para
+380 MB, medido com o executável da 0.34.3. O do macOS foi de 725 para 401 MB, medido no
+pacote do CI do PR #114, que passou no smoke. As faixas `Idle` da troca de mobile, acima,
+entraram depois e somam 11 MB: o PCK está em 369 MB e os ZIPs do CI, em 390 MB (Windows) e
+412 MB (macOS). Elas ficam sem perdas para não atrasar a troca na sala.
 
 Comparação arquivo a arquivo com o PCK publicado da 0.34.3: mudaram só as 121 folhas
 da arte nova, além de versão, cenas e quebras de linha de dois shaders. Em 41 dessas
@@ -76,8 +78,15 @@ Godot 4.7.2 no Linux, um processo por vez e perfil isolado. O smoke completo pas
 com o PCK novo fora do checkout (16 mobiles, 48 tiros, mapas, JEWEL e novos gráficos).
 Passaram 12 suítes com 7.241 verificações, entre elas `test_mobiles_hd_beta` 980,
 `test_new_graphics` 1957 e `test_xfs_hd_migration` 2886. Os 15 testes de
-`test_xfs_import` não rodaram por falta de `avatar.xfs`. Bateria completa, pacotes de
-macOS, Windows e Android ficam para o CI, e falta o aceite visual do usuário.
+`test_xfs_import` não rodaram por falta de `avatar.xfs`.
+
+No run 53233955255 do PR #114, antes da ADR-190, passaram a bateria completa no Linux e os
+pacotes de macOS, Windows e Android. `test_lan_scene` tinha falhado uma vez no Windows e
+uma no macOS, e passou depois nos dois. Falta o aceite visual do usuário.
+
+Um projeto mínimo mostrou que o Godot ignora um `.import` alterado quando só
+`.godot/imported` vem do cache. A chave por árvore de `assets` da ADR-190 evita o caso, e
+`test_ci_workflow` exige essa chave, sem `restore-keys`, nos cinco caches.
 
 ## Otimização do CI e estratégia de testes — Pacote A + B / ADR-187 (01/01/2027)
 
