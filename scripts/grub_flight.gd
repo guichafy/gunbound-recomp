@@ -40,7 +40,7 @@ static func kind_of(shell: Dictionary) -> int:
 ## test: both sweeps call 0x4510f0 (force), 0x451030 (tornado) and 0x4511b0
 ## (electricity) there, the samplers of AdukaWeather.sample. Returns
 ## {"event": "", "explode" or "oob", "position": Vector2i, "mobile": bool, "ricochet": bool}.
-static func tick(shell: Dictionary, cells: PackedByteArray, w: int, h: int, hit_mobile: Callable, weather: Callable = Callable()) -> Dictionary:
+static func tick(shell: Dictionary, cells: PackedByteArray, w: int, h: int, hit_mobile: Callable, weather: Callable = Callable(), strict_terrain: bool = true, initial_contact: Dictionary = {}) -> Dictionary:
 	var kind := int(shell.g_kind)
 	var limit := int(shell.g_limit)
 	var pos: Vector2i = shell.fp_pos
@@ -49,7 +49,11 @@ static func tick(shell: Dictionary, cells: PackedByteArray, w: int, h: int, hit_
 	pos += velocity
 	var terrain_hit := false
 	var mobile_hit := false
-	var contact := _sweep(cells, w, h, Vector2i((pos - velocity).x >> 8, (pos - velocity).y >> 8), Vector2i(pos.x >> 8, pos.y >> 8), hit_mobile, kind == T2, weather)
+	var contact: Dictionary
+	if not initial_contact.is_empty():
+		contact = {"x": int(initial_contact.position.x), "y": int(initial_contact.position.y), "mobile": false}
+	else:
+		contact = _sweep(cells, w, h, Vector2i((pos - velocity).x >> 8, (pos - velocity).y >> 8), Vector2i(pos.x >> 8, pos.y >> 8), hit_mobile, kind == T2, weather, strict_terrain, int(shell.g_ctr) < 0)
 	if not contact.is_empty():
 		inside = Vector2i(contact.x, contact.y)
 		pos = Vector2i(inside.x << 8, inside.y << 8)
@@ -98,10 +102,30 @@ static func finish_frame(shell: Dictionary) -> void:
 	if int(shell.g_ctr) != -1:
 		shell.g_ctr = int(shell.g_ctr) + 1
 
+## Exact 1px unshifted terrain sweep along [previous, current] (ADR-191).
+## After the first ricochet, distance starts at 1 so a border bounce cannot
+## re-trigger on its own un-snapped border pixel.
+static func _terrain_sweep_1px(cells: PackedByteArray, w: int, h: int, previous: Vector2i, current: Vector2i, include_start: bool, max_distance: int = -1) -> Dictionary:
+	var delta := current - previous
+	var horizontal := absi(delta.y) < absi(delta.x)
+	var major := absi(delta.x if horizontal else delta.y)
+	var limit := major if max_distance < 0 else mini(major, max_distance)
+	var direction := 1 if (delta.x if horizontal else delta.y) >= 0 else -1
+	var start_minor := previous.y if horizontal else previous.x
+	var delta_minor := delta.y if horizontal else delta.x
+	var first := 0 if include_start else 1
+	for distance in range(first, limit + 1):
+		var minor := start_minor + (Physics.quot(delta_minor * distance, major) if major > 0 else 0)
+		var x := previous.x + direction * distance if horizontal else minor
+		var y := minor if horizontal else previous.y + direction * distance
+		if _solid(cells, w, h, x, y):
+			return {"x": x, "y": y, "mobile": false}
+	return {}
+
 ## 0x49e650 / 0x4857f0: sample every 8 px along the dominant axis, refine the last
 ## 8 px one pixel at a time (0x458920 / 0x458a00) and clamp leaving the map to a
-## contact on the map edge.
-static func _sweep(cells: PackedByteArray, w: int, h: int, previous: Vector2i, current: Vector2i, hit_mobile: Callable, mobiles: bool, weather: Callable = Callable()) -> Dictionary:
+## contact on the map edge. ADR-191 adds an exact 1px terrain guard when strict_terrain is true.
+static func _sweep(cells: PackedByteArray, w: int, h: int, previous: Vector2i, current: Vector2i, hit_mobile: Callable, mobiles: bool, weather: Callable = Callable(), strict_terrain: bool = true, include_start: bool = false) -> Dictionary:
 	var dx := absi(previous.x - current.x)
 	var dy := absi(previous.y - current.y)
 	var horizontal := dy + 1 < dx + 1
@@ -134,15 +158,32 @@ static func _sweep(cells: PackedByteArray, w: int, h: int, previous: Vector2i, c
 		if weather.is_valid():
 			force_sampled = weather.call(x, y, force_sampled)
 		if _solid(cells, w, h, x, y):
+			if strict_terrain and distance > SWEEP_STRIDE:
+				var earlier := _terrain_sweep_1px(cells, w, h, previous, current, include_start, distance - SWEEP_STRIDE - 1)
+				if not earlier.is_empty():
+					return earlier
 			var fine := _refine(cells, w, h, start, distance, step, slope, acc, horizontal, true, hit_mobile, mobiles)
 			return {"x": fine.x if fine.found else x, "y": fine.y if fine.found else y, "mobile": false}
 		if mobiles and hit_mobile.call(x, y):
 			var fine_body := _refine(cells, w, h, start, distance, step, slope, acc, horizontal, false, hit_mobile, mobiles)
-			return {"x": fine_body.x if fine_body.found else x, "y": fine_body.y if fine_body.found else y, "mobile": true}
+			var bx: int = fine_body.x if fine_body.found else x
+			var by: int = fine_body.y if fine_body.found else y
+			if strict_terrain:
+				var blocked := _terrain_sweep_1px(cells, w, h, previous, Vector2i(bx, by), include_start)
+				if not blocked.is_empty():
+					return blocked
+			return {"x": bx, "y": by, "mobile": true}
 		if x < 0 or x > w - 1 or y < -0x113 or y > h - 1:
-			return {"x": clampi(x, 0, w - 1), "y": clampi(y, -0x113, h - 1), "mobile": false}
+			var clamped := Vector2i(clampi(x, 0, w - 1), clampi(y, -0x113, h - 1))
+			if strict_terrain:
+				var blocked := _terrain_sweep_1px(cells, w, h, previous, clamped, include_start)
+				if not blocked.is_empty():
+					return blocked
+			return {"x": clamped.x, "y": clamped.y, "mobile": false}
 		distance += SWEEP_STRIDE
 		major += step * SWEEP_STRIDE
+	if strict_terrain:
+		return _terrain_sweep_1px(cells, w, h, previous, current, include_start)
 	return {}
 
 static func _solid(cells: PackedByteArray, w: int, h: int, x: int, y: int) -> bool:

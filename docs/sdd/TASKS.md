@@ -1,5 +1,16 @@
 # Entregas e próximos trabalhos
 
+## ITEM LOCKED opaco e bloqueio de tiros através do terreno — ADR-191 (02/01/2027)
+
+- [x] Restaurar preto opaco em `MatchStatus.png` e `MatchStatus.webp`, atualizar
+  importador (`import_xfs_items.py`), `folhas.py`, manifestos e testes de fonte/ativos.
+- [x] Impedir travessia de paredes/cristas na boca de 38 px (`Match._consume_barrel_hit`)
+  e na varredura nativa (`AdukaCombat.terrain_sweep_1px`, `GrubFlight._terrain_sweep_1px`),
+  atualizando `PROTOCOL` para `6`.
+- [x] Adicionar testes de regressão em `test_aduka_combat.gd`, `test_grub_flight.gd`,
+  `test_client_item_assets.gd` e `test_cpu_tactics.gd` (`sea_of_hero_a`).
+- [ ] Confirmar suítes Godot, 103 partidas e pacotes macOS/Windows/Android no CI do PR.
+
 ## Feedback do CI — ADR-190 (01/01/2027)
 
 - [x] Implementar [A, B e C](CI_SPEEDUP_AB.md#feedback-de-pr), verificar as

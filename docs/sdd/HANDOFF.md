@@ -1,5 +1,27 @@
 # Hand-off — Gunbound Recomp 0.20.5
 
+## ITEM LOCKED opaco e bloqueio de tiros através do terreno — ADR-191 (02/01/2027)
+
+REQ-04/05/08/44/45/48 e REQ-HD-BETA. Ver [ADR-191](DECISIONS.md).
+- `MatchStatus.png` e `MatchStatus.webp` passaram a preservar os pixels pretos
+  opacos (0 pixels transparentes), alinhando `import_xfs_items.py` ao
+  `import_xfs_hud.py` e incluindo o ativo em `tapa_furos` (`folhas.py`).
+- `Match.launch_projectile` + `_consume_barrel_hit` checam o segmento
+  `[barrel_origin, hit_pos]` pixel a pixel no primeiro tick físico (exceto
+  `ghost` e `underground`), bloqueando disparos/teleportes através de paredes
+  dentro dos 38 px da boca.
+- `AdukaCombat.projectile_contact` e `GrubFlight._sweep` (padrão
+  `strict_terrain = true`) mantêm o laço nativo para clima/Força/faíscas e
+  adicionam guarda exata de 1 px sem deslocamento para eliminar túneis em
+  paredes finas, cristas (como a espada de `sea_of_hero_a`) e inícios sólidos.
+- `PROTOCOL` em `scripts/net/lan_ports.gd` subiu de `5` para `6`.
+
+Validação local (sem binário Godot instalado nesta máquina e sem
+`.tools/gunbound-client/graphics.xfs`): `py_compile`, testes Python locais
+(`test_new_graphics_assets.py` e automação aplicável), verificação estática dos
+scripts GDScript e `git diff --check`. Suítes Godot, `test_client_item_source.py`,
+103 partidas e pacotes macOS/Windows/Android ficam validados no CI do PR.
+
 ## Feedback de CI dos PRs — ADR-190 (01/01/2027)
 
 [Pacotes A, B e C](CI_SPEEDUP_AB.md#feedback-de-pr). Anotações e resumo,

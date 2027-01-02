@@ -542,6 +542,11 @@ func launch_projectile(projectile: Dictionary) -> void:
 			if bool(projectile.get("fp_ready", false)):
 				projectile.fp_pos = Physics.position_fp(projectile.pos)
 		projectile.erase("launch_actor_pos")
+	if not bool(projectile.get("child", false)):
+		var barrel_owner := int(projectile.get("owner", shot_actor))
+		if barrel_owner >= 0 and barrel_owner < actors.size():
+			projectile.barrel_origin = Vector2(actors[barrel_owner].pos) if int(projectile.get("vehicle", 0)) == 6 else cannon_pivot(barrel_owner)
+			projectile.barrel_muzzle = Vector2(projectile.pos)
 	projectile.launched = true
 	seed_projectile(projectile)
 	# Thor intersects everything: every shell fired while active attaches to it.
@@ -613,6 +618,42 @@ func predict_shot(index: int, angle: float, power: float, weapon: int) -> Dictio
 	if reuse_terrain:
 		terrain.rollback_undo()
 	return closest
+
+## Exact 1px terrain check along [from, to] (inclusive) plus the last free
+## pixel before contact. Prevents the 38px muzzle offset from spawning shells
+## past thin walls, crater rims or low ceilings (ADR-191).
+func _barrel_terrain_hit(from: Vector2, to: Vector2, native_mask: bool) -> Dictionary:
+	var start := Vector2i(from.floor())
+	var finish := Vector2i(to.floor())
+	var delta := finish - start
+	var horizontal := absi(delta.y) < absi(delta.x)
+	var major := absi(delta.x if horizontal else delta.y)
+	var direction := 1 if (delta.x if horizontal else delta.y) >= 0 else -1
+	var start_minor := start.y if horizontal else start.x
+	var delta_minor := delta.y if horizontal else delta.x
+	var use_native := native_mask and not terrain.native_cells.is_empty()
+	var last_free := from
+	for distance in range(major + 1):
+		var minor := start_minor + (Physics.quot(delta_minor * distance, major) if major > 0 else 0)
+		var point := Vector2i(start.x + direction * distance, minor) if horizontal else Vector2i(minor, start.y + direction * distance)
+		var solid: bool = terrain.native_solid(point) if use_native else terrain.is_solid(Vector2(point))
+		if solid:
+			return {"position": Vector2(point), "previous": last_free}
+		last_free = Vector2(point)
+	return {}
+
+func _consume_barrel_hit(projectile: Dictionary, native_mask: bool) -> Dictionary:
+	if not projectile.has("barrel_origin"):
+		return {}
+	var origin := Vector2(projectile.barrel_origin)
+	var expected_muzzle := Vector2(projectile.barrel_muzzle)
+	projectile.erase("barrel_origin")
+	projectile.erase("barrel_muzzle")
+	if bool(projectile.get("ghost", false)) or bool(projectile.get("underground", false)):
+		return {}
+	if Vector2(projectile.pos).distance_squared_to(expected_muzzle) > 1.0:
+		return {}
+	return _barrel_terrain_hit(origin, Vector2(projectile.hit_pos), native_mask)
 
 func cannon_pivot(index: int) -> Vector2:
 	return actors[index].pos + Vector2(0, -14).rotated(body_rotation(index))
@@ -811,47 +852,27 @@ func advance_projectile_tick(delta: float) -> void:
 		if bool(projectile.get("boomer", false)) and not BoomerFlight.advance_state(projectile):
 			projectile.age += travel_delta
 			continue
-		if not underground:
-			apply_weather_contact(projectile)
 		var native_weather := AdukaWeather.active(projectile)
+		var barrel_hit := _consume_barrel_hit(projectile, native_weather)
+		if not underground and barrel_hit.is_empty():
+			apply_weather_contact(projectile)
 		if bool(projectile.get("boomer", false)):
 			if not BoomerFlight.begin_tick(projectile, projectile.tornado.is_empty(), false):
 				projectile.age += travel_delta
 				continue
 		else:
 			projectile.flight_ticks = int(projectile.get("flight_ticks", 0)) + 1
-		Physics.move(projectile)
-		next = {"position": projectile.pos, "velocity": projectile.velocity}
-		# Only ignore the firing actor until the shell has cleared its muzzle.
-		var ignored := Combat.ignored_shooter(float(projectile.age), shot_actor)
-		ClassicFlight.open_shell(projectile)
-		var carrier: Vector2 = Combat.sample_position(next.position, next.velocity, float(projectile.age) + travel_delta, projectile.helix, projectile.phase)
-		var actual: Vector2 = ClassicFlight.hit_point(projectile, carrier)
 		# The teleportation beacon only collides with the ground.
 		var beacon := bool(projectile.get("beacon", false))
+		var previous: Vector2 = projectile.hit_pos
+		var actual: Vector2
 		var hit: Dictionary
-		if ArmorFlight.active(projectile):
-			hit = ArmorFlight.contact(projectile,terrain,actors,self)
-		elif native_weather:
-			var previous_fp := Physics.position_fp(projectile.hit_pos)
-			# MageS2 samples the displaced laser, not its ballistic carrier.
-			var actual_fp := Physics.position_fp(actual)
-			hit = AdukaCombat.projectile_contact(Vector2i(previous_fp.x>>8,previous_fp.y>>8),Vector2i(actual_fp.x>>8,actual_fp.y>>8),terrain,[] if bool(projectile.get("skip_actors",false)) else actors,projectile,self)
-		elif bool(projectile.get("ghost", false)) or underground:
-			hit = Combat.trace_actors(projectile.hit_pos, actual, actors, ignored)
-			if not bool(projectile.get("skip_actors",false)):hit=JewelCombat.contact(self,projectile.hit_pos,actual,hit)
-			# A buried shell explodes on the first free pixel where it resurfaces.
-			if underground:
-				var exit: Dictionary = Combat.burrow_exit(terrain, projectile.hit_pos, actual)
-				if not exit.is_empty() and (hit.is_empty() or float(exit.fraction) < float(hit.fraction)):
-					hit = {"position": exit.position, "actor": -1}
-		else:
-			var bodies: Array = [] if beacon or bool(projectile.get("skip_actors", false)) else actors
-			hit = Combat.trace_segment(projectile.hit_pos, actual, terrain, bodies, ignored)
-			if not beacon and not bool(projectile.get("skip_actors",false)):hit=JewelCombat.contact(self,projectile.hit_pos,actual,hit)
-			# SimulateShot2_Bullet3: the first solid pixel switches the shell to its
-			# "special" underground state there and halves the vertical speed.
-			if bool(projectile.get("burrow", false)) and not hit.is_empty() and int(hit.actor) < 0 and not hit.has("jewel"):
+		if not barrel_hit.is_empty():
+			previous = Vector2(barrel_hit.previous)
+			actual = Vector2(barrel_hit.position)
+			next = {"position": actual, "velocity": projectile.velocity}
+			hit = {"position": actual, "actor": -1}
+			if bool(projectile.get("burrow", false)):
 				projectile.underground = true
 				entered_burrow = true
 				next.position = hit.position
@@ -863,7 +884,47 @@ func advance_projectile_tick(delta: float) -> void:
 				actual = hit.position
 				hit = {}
 				events.append({"type": "burrow", "position": actual})
-		var previous: Vector2 = projectile.hit_pos
+		else:
+			Physics.move(projectile)
+			next = {"position": projectile.pos, "velocity": projectile.velocity}
+			# Only ignore the firing actor until the shell has cleared its muzzle.
+			var ignored := Combat.ignored_shooter(float(projectile.age), shot_actor)
+			ClassicFlight.open_shell(projectile)
+			var carrier: Vector2 = Combat.sample_position(next.position, next.velocity, float(projectile.age) + travel_delta, projectile.helix, projectile.phase)
+			actual = ClassicFlight.hit_point(projectile, carrier)
+			if ArmorFlight.active(projectile):
+				hit = ArmorFlight.contact(projectile,terrain,actors,self)
+			elif native_weather:
+				var previous_fp := Physics.position_fp(projectile.hit_pos)
+				# MageS2 samples the displaced laser, not its ballistic carrier.
+				var actual_fp := Physics.position_fp(actual)
+				hit = AdukaCombat.projectile_contact(Vector2i(previous_fp.x>>8,previous_fp.y>>8),Vector2i(actual_fp.x>>8,actual_fp.y>>8),terrain,[] if bool(projectile.get("skip_actors",false)) else actors,projectile,self)
+			elif bool(projectile.get("ghost", false)) or underground:
+				hit = Combat.trace_actors(projectile.hit_pos, actual, actors, ignored)
+				if not bool(projectile.get("skip_actors",false)):hit=JewelCombat.contact(self,projectile.hit_pos,actual,hit)
+				# A buried shell explodes on the first free pixel where it resurfaces.
+				if underground:
+					var exit: Dictionary = Combat.burrow_exit(terrain, projectile.hit_pos, actual)
+					if not exit.is_empty() and (hit.is_empty() or float(exit.fraction) < float(hit.fraction)):
+						hit = {"position": exit.position, "actor": -1}
+			else:
+				var bodies: Array = [] if beacon or bool(projectile.get("skip_actors", false)) else actors
+				hit = Combat.trace_segment(projectile.hit_pos, actual, terrain, bodies, ignored)
+				if not beacon and not bool(projectile.get("skip_actors",false)):hit=JewelCombat.contact(self,projectile.hit_pos,actual,hit)
+				# SimulateShot2_Bullet3: the first solid pixel switches the shell to its
+				# "special" underground state there and halves the vertical speed.
+				if bool(projectile.get("burrow", false)) and not hit.is_empty() and int(hit.actor) < 0 and not hit.has("jewel"):
+					projectile.underground = true
+					entered_burrow = true
+					next.position = hit.position
+					next.velocity = Vector2(next.velocity.x, next.velocity.y * Combat.BURROW_ENTRY_DAMPING)
+					Physics.import_external_motion(projectile, next.position, next.velocity)
+					projectile.fp_acceleration = Vector2i(0, -Physics.quot(Mobiles.gravity_native(int(actors[shot_actor].vehicle)) * 2 * 256, 100))
+					projectile.previous_draw_pos = next.position
+					projectile.previous_hit_pos = next.position
+					actual = hit.position
+					hit = {}
+					events.append({"type": "burrow", "position": actual})
 		# Dragon S1/S2 (0x46fb20): sparks along this tick's sweep; presentation owns the RNG.
 		if str(projectile.get("flight", "")) == ClassicFlight.DRAGON_SPARKS and not bool(projectile.get("beacon", false)):
 			events.append({"type": "dragon_spark_sweep", "tick": spark_tick, "key": "%d:%d" % [int(projectile.volley), int(projectile.get("sound_group", 0))], "first": int(projectile.flight_ticks) <= 1,
@@ -931,7 +992,8 @@ func advance_grub(projectile: Dictionary, index: int, travel: float) -> void:
 	var weather_sample := func(x: int, y: int, force_sampled: bool) -> bool:
 		return AdukaWeather.sample(self, projectile, Vector2i(x, y), force_sampled)
 	projectile.age += travel
-	var outcome: Dictionary = GrubFlight.tick(projectile, terrain.native_cells, width, height, hit_body, weather_sample)
+	var barrel_hit := _consume_barrel_hit(projectile, true)
+	var outcome: Dictionary = GrubFlight.tick(projectile, terrain.native_cells, width, height, hit_body, weather_sample, true, barrel_hit)
 	Physics.publish_motion(projectile)
 	projectile.hit_pos = Vector2(projectile.g_int)
 	projectile.trail.append(projectile.hit_pos)

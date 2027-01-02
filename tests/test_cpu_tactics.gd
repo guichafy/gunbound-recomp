@@ -29,6 +29,7 @@ func run() -> void:
 	items()
 	damage_aim()
 	movement()
+	sea_of_hero_terrain_block()
 	matches()
 	finish("CPU TACTICS CHECKS")
 
@@ -189,6 +190,36 @@ func movement() -> void:
 	check(absf(float(model.actors[model.active].pos.x) - walk_to) < 2.0 and float(model.actors[model.active].pos.x) < from_x, "The CPU walks to the chosen spot")
 	var after: Dictionary = model.choose_cpu_shot()
 	check(float(after.score) < float(probe.scores[0]), "Aim from the new spot beats the old spot")
+
+## ADR-191: CPU shots on sea_of_hero_a cannot tunnel through the central sword tip.
+func sea_of_hero_terrain_block() -> void:
+	var model = Match.new()
+	model.start(4, 2, 7, "sea_of_hero_a", "original", null, [], [], [], Match.PLAYER, 4)
+	model.actors[Match.PLAYER].pos = Vector2(122.0, model.terrain.surface_at(122.0, 0.0) - model.stance_of(Match.PLAYER))
+	model.actors[Match.CPU].pos = Vector2(1004.0, model.terrain.surface_at(1004.0, 0.0) - model.stance_of(Match.CPU))
+	model.actors[Match.CPU].facing = -1
+	model.stamp_tilt()
+	model.pass_turn()
+	model.weather.wind_force = 0
+	model.weather.columns.clear()
+	model.weather.queue = [{"type": "wind", "extra": 0}]
+	model.wind = Vector2.ZERO
+	model.events.clear()
+	var predicted: Dictionary = model.predict_shot(Match.CPU, 10.0, 76.0, 0)
+	check(bool(predicted.get("hit", false)) and float(predicted.position.x) >= 770.0 and float(predicted.position.x) <= 840.0, "ADR-191 predicted CPU shot stops on sea_of_hero central sword (%s)" % str(predicted.get("position")))
+	check(model.fire(10.0, 76.0, 0), "CPU fires blocked sea_of_hero shot")
+	var impact := Vector2.INF
+	for _frame in 120:
+		model.advance_projectiles(0.05)
+		for event in model.events:
+			if event.type == "explosion":
+				impact = Vector2(event.position)
+				break
+		model.events.clear()
+		if impact != Vector2.INF or model.phase != Match.PHASE_FLIGHT:
+			break
+	check(impact.x >= 770.0 and impact.x <= 840.0 and Vector2(predicted.position).is_equal_approx(impact), "ADR-191 live CPU shot stops on central sword matching prediction (%s)" % str(impact))
+	check(int(model.actors[Match.PLAYER].hp) == int(model.actors[Match.PLAYER].max_hp), "ADR-191 player behind the central sword takes no damage")
 
 func matches() -> void:
 	# One short match (twice, for determinism) on Miramo with CPU tactics against a planner-only pilot.
