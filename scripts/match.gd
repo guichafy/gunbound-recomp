@@ -530,7 +530,8 @@ func shot_shells(index: int, angle: float, power: float, weapon: int) -> Array:
 	return ItemEffects.modify_shells(self, index, angle, power, weapon, Items.definition(item), shells)
 
 func launch_projectile(projectile: Dictionary) -> void:
-	if projectile.has("launch_actor_pos"):
+	var from_muzzle := projectile.has("launch_actor_pos")
+	if from_muzzle:
 		var owner := int(projectile.get("owner", shot_actor))
 		var offset: Vector2 = Vector2(actors[owner].pos) - Vector2(projectile.launch_actor_pos)
 		if offset != Vector2.ZERO:
@@ -542,7 +543,7 @@ func launch_projectile(projectile: Dictionary) -> void:
 			if bool(projectile.get("fp_ready", false)):
 				projectile.fp_pos = Physics.position_fp(projectile.pos)
 		projectile.erase("launch_actor_pos")
-	if not bool(projectile.get("child", false)):
+	if from_muzzle and not bool(projectile.get("child", false)):
 		var barrel_owner := int(projectile.get("owner", shot_actor))
 		if barrel_owner >= 0 and barrel_owner < actors.size():
 			projectile.barrel_origin = Vector2(actors[barrel_owner].pos) if int(projectile.get("vehicle", 0)) == 6 else cannon_pivot(barrel_owner)
