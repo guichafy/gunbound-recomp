@@ -248,15 +248,12 @@ print('OK')
         order = []
         def parallel(tasks, workers):
             results = {}
-            for task in tasks.values():
+            for name, task in tasks.items():
                 results.update(task())
             order.append(('parallel', sorted(tasks)))
             return results
-        def lane(godot, logs, profile, suites, parse):
-            order.append(('lane', list(suites)))
-            return {}
         def single(godot, logs, profile, name, shard=0, shards=1):
-            order.append(('alone', name))
+            order.append(('suite', name))
             return {name: {'ok': True}}
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -264,11 +261,122 @@ print('OK')
                  patch.object(sys, 'argv', ['check.py', '--godot', sys.executable, '--suites', 'test_scene', 'test_performance']), \
                  patch.object(self.module, 'run_logged', lambda *a, **k: {'ok': True}), \
                  patch.object(self.module, 'run_parallel', parallel), \
-                 patch.object(self.module, 'godot_lane', lane), patch.object(self.module, 'match_or_suite', single), \
+                 patch.object(self.module, 'match_or_suite', single), \
                  redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as exit_status:
                 self.module.main()
         self.assertEqual(exit_status.exception.code, False)
-        self.assertEqual(order, [('lane', ['test_scene']), ('parallel', ['godot']), ('alone', 'test_performance')])
+        self.assertEqual(order, [('suite', 'test_scene'), ('parallel', ['test_scene']), ('suite', 'test_performance')])
+
+    def test_schedule_common_parallelizes_independent_suites_and_serializes_collisions(self):
+        self.assertTrue(set(self.module.PLATFORM_SUITES).issubset(self.module.godot_suites()))
+        for group in self.module.SERIALIZED_SUITE_GROUPS:
+            self.assertTrue(set(group).issubset(self.module.godot_suites()), group)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            profiles = root / 'profiles'
+            profiles.mkdir()
+            def make_profile(name):
+                p = profiles / name
+                p.mkdir()
+                return p
+            common = ['test_scene', 'test_map', 'test_i18n', 'test_settings_i18n', 'test_lan_room', 'test_lan_scene']
+            lanes = []
+            singles = []
+            with patch.object(self.module, 'ROOT', root), \
+                 patch.object(self.module, 'godot_lane', side_effect=lambda g, l, p, s, parse: lanes.append((list(s), parse)) or {}), \
+                 patch.object(self.module, 'match_or_suite', side_effect=lambda g, l, p, n: singles.append(n) or {}):
+                tasks = self.module.schedule_common('godot', root / 'logs', make_profile, common, parse=False, workers=4)
+                for task in tasks.values():
+                    task()
+            self.assertEqual(sorted(singles), ['test_map', 'test_scene'])
+            self.assertEqual(lanes, [(['test_i18n', 'test_settings_i18n'], False), (['test_lan_room', 'test_lan_scene'], False)])
+            self.assertIn('test_scene', tasks)
+            self.assertIn('test_map', tasks)
+            self.assertEqual(len(tasks), 4)
+
+    def test_parse_scripts_uses_batch_helper_and_falls_back_on_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'scripts').mkdir()
+            (root / 'tests/support').mkdir(parents=True)
+            (root / 'scripts/a.gd').write_text('extends RefCounted\n')
+            (root / 'scripts/b.gd').write_text('extends RefCounted\n')
+            (root / 'tests/support/parse_check.gd').write_text('extends SceneTree\n')
+            logs = root / 'logs'
+            profile = root / 'profile'
+            profile.mkdir()
+            calls = []
+            def fake_run_logged(command, log, timeout, summary=False, cwd=None, env=None):
+                calls.append(command)
+                log.parent.mkdir(parents=True, exist_ok=True)
+                if 'tests/support/parse_check.gd' in command:
+                    if len(calls) == 1:
+                        log.write_text('PARSE OK scripts/a.gd\nPARSE OK scripts/b.gd\nCHECKS: 2 | FAILURES: 0\n')
+                        return {'ok': True, 'exit': 0, 'seconds': 0.2, 'matches': 0, 'log': str(log), 'checks': 2}
+                    log.write_text('PARSE OK scripts/a.gd\nFAIL: parse scripts/b.gd\nCHECKS: 2 | FAILURES: 1\n')
+                    return {'ok': False, 'exit': 1, 'seconds': 0.2, 'matches': 0, 'log': str(log), 'checks': 2}
+                target = command[command.index('--script') + 1]
+                ok = target == 'scripts/a.gd'
+                log.write_text('' if ok else 'Parse Error')
+                return {'ok': ok, 'exit': 0 if ok else 1, 'seconds': 0.1, 'matches': 0, 'log': str(log), 'checks': 0}
+            with patch.object(self.module, 'ROOT', root), \
+                 patch.object(self.module, 'run_logged', side_effect=fake_run_logged), redirect_stdout(io.StringIO()):
+                ok_res = self.module.parse_scripts('godot', logs, profile, [root / 'scripts/a.gd', root / 'scripts/b.gd'], '0')
+                self.assertEqual(len(calls), 1)
+                self.assertTrue(ok_res['scripts/a.gd']['ok'] and ok_res['scripts/b.gd']['ok'])
+                fail_res = self.module.parse_scripts('godot', logs, profile, [root / 'scripts/a.gd', root / 'scripts/b.gd'], '1')
+                self.assertEqual(len(calls), 4)
+                self.assertTrue(fail_res['scripts/a.gd']['ok'])
+                self.assertFalse(fail_res['scripts/b.gd']['ok'])
+
+    def test_platform_suites_runs_native_subset_without_parse_or_python(self):
+        ran = []
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with patch.object(self.module, 'ROOT', root), \
+                 patch.object(sys, 'argv', ['check.py', '--godot', sys.executable, '--platform-suites', '--no-parse', '--no-python', '--workers', '2']), \
+                 patch.object(self.module, 'run_logged', lambda *a, **k: {'ok': True}), \
+                 patch.object(self.module, 'match_or_suite', side_effect=lambda g, l, p, n, s=0, c=1: ran.append(n) or {n: {'ok': True}}), \
+                 patch.object(self.module, 'parse_scripts') as parse_mock, \
+                 patch.object(self.module, 'python_lane') as py_mock, \
+                 redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as exit_status:
+                self.module.main()
+        self.assertEqual(exit_status.exception.code, False)
+        self.assertEqual(set(ran), set(self.module.PLATFORM_SUITES))
+        self.assertEqual(ran[-1], 'test_performance')
+        parse_mock.assert_not_called()
+        py_mock.assert_not_called()
+
+    def test_python_lane_runs_asset_suites_outside_coverage_and_fails_on_asset_error(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'tests').mkdir()
+            (root / 'tests/suites.txt').write_text('test_asset_ok test_asset_bad\n')
+            (root / 'tests/test_asset_ok.py').touch()
+            (root / 'tests/test_asset_bad.py').touch()
+            logs = root / 'logs'
+            logs.mkdir()
+            profile = root / 'profile'
+            profile.mkdir()
+            commands = []
+            def fake_run_logged(command, log, timeout, summary=False, cwd=None, env=None):
+                commands.append(command)
+                log.parent.mkdir(parents=True, exist_ok=True)
+                log.write_text('ok\n')
+                if '--python-suite' in command and 'test_asset_bad' in command:
+                    return {'ok': False, 'exit': 1, 'seconds': 0.1, 'matches': 0, 'log': str(log), 'checks': 0}
+                return {'ok': True, 'exit': 0, 'seconds': 0.1, 'matches': 0, 'log': str(log), 'checks': 0}
+            with patch.object(self.module, 'ROOT', root), \
+                 patch.object(self.module, 'run_logged', side_effect=fake_run_logged), redirect_stdout(io.StringIO()):
+                results = self.module.python_lane(logs, profile, workers=2)
+            self.assertFalse(results['python']['ok'])
+            self.assertEqual(results['python']['exit'], 1)
+            coverage_cmds = [cmd for cmd in commands if 'coverage' in cmd and 'run' in cmd]
+            asset_cmds = [cmd for cmd in commands if '--python-suite' in cmd]
+            self.assertEqual(len(coverage_cmds), 1)
+            self.assertIn('ci', coverage_cmds[0])
+            self.assertEqual(len(asset_cmds), 2)
+            self.assertTrue(all('coverage' not in cmd for cmd in asset_cmds))
 
 
 if __name__ == '__main__':

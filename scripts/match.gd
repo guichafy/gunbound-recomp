@@ -126,6 +126,36 @@ var map_id := ""
 var volleys: Array = []
 # Gold metadata of the shot in flight (GoldTracker); a FlightSnapshot field.
 var shot_gold: Dictionary = {}
+# Flight-step cache to avoid repeating identical vertical terrain scans when
+# neither craters nor actor positions changed between ticks (ADR-187).
+var _support_revision := -1
+var _support_state: Array = []
+
+func invalidate_support_cache() -> void:
+	_support_revision = -1
+	_support_state.clear()
+
+func _support_unchanged() -> bool:
+	if terrain == null or terrain.revision != _support_revision or _support_state.size() != actors.size():
+		return false
+	for index in range(actors.size()):
+		var actor: Dictionary = actors[index]
+		var entry: Array = _support_state[index]
+		if (entry[0] != Vector2(actor.pos) or int(entry[1]) != int(actor.vehicle)
+				or bool(entry[2]) != (int(actor.hp) > 0)
+				or bool(entry[3]) != bool(actor.get("jewel_waiting", false))):
+			return false
+	return true
+
+func _record_support_state() -> void:
+	if terrain == null:
+		return
+	_support_state.resize(actors.size())
+	for index in range(actors.size()):
+		var actor: Dictionary = actors[index]
+		_support_state[index] = [Vector2(actor.pos), int(actor.vehicle),
+			int(actor.hp) > 0, bool(actor.get("jewel_waiting", false))]
+	_support_revision = terrain.revision
 
 static func normalize_vehicle(vehicle: int) -> int:
 	return Mobiles.normalize(vehicle)
@@ -227,6 +257,7 @@ func start_config(config: Dictionary, mask = null) -> bool:
 	volleys.clear()
 	events.clear()
 	shot_gold = {}
+	invalidate_support_cache()
 	last_shots = actors.map(func(_actor): return {})
 	# The native calendar is global; MageWeather retains its historical name.
 	weather = MageWeather.new()
@@ -297,6 +328,7 @@ func begin_turn() -> void:
 	if check_end():
 		return
 	wind = weather.wind_vector()
+	invalidate_support_cache()
 	stamp_tilt()
 	if mines.any(func(mine):return bool(mine.get("raon_mine",false)) and bool(mine.get("queued",false))):
 		phase = PHASE_MINES
@@ -539,7 +571,10 @@ func seed_projectile(projectile: Dictionary) -> void:
 func predict_shot(index: int, angle: float, power: float, weapon: int) -> Dictionary:
 	# Weather, Thor and salvo craters change the flight: always run the real
 	# flight loop on isolated copies of mask, actors, wind and weather.
-	var simulation = FlightSnapshot.capture(self)
+	var reuse_terrain: bool = terrain._is_snapshot
+	var simulation = FlightSnapshot.capture_for_prediction(self)
+	if reuse_terrain:
+		terrain.begin_undo()
 	var shells: Array = simulation.shot_shells(index, angle, power, weapon)
 	FlightSnapshot.arm(simulation, index, weapon, shells)
 	var closest: Dictionary = {}
@@ -570,6 +605,8 @@ func predict_shot(index: int, angle: float, power: float, weapon: int) -> Dictio
 		closest.jewel_damage=JewelCombat.progress(simulation.jewel_state,index)
 		closest.jewel_blockage=JewelCombat.blocked_resistance(simulation.jewel_state)
 		closest.jewel_winner=simulation.winner
+	if reuse_terrain:
+		terrain.rollback_undo()
 	return closest
 
 func cannon_pivot(index: int) -> Vector2:
@@ -615,6 +652,7 @@ func fire(angle: float, power: float, weapon: int) -> bool:
 	accumulator = 0.0
 	flight_elapsed = 0.0
 	projectile_accumulator = 0.0
+	invalidate_support_cache()
 	events.append({"type": "fire", "actor": active, "vehicle": actors[active].vehicle, "weapon": weapon, "item": str(actors[active].get("turn_item", ""))})
 	for projectile in projectiles:
 		if float(projectile.spawn_at) <= 0.0:
@@ -690,7 +728,7 @@ func advance_idle_tick(delta: float) -> void:
 	AsateEffect.step_satellites(self)
 	KnightEffect.step_ions(self)
 	AdukaEffect.step_thor(self)
-	settle_actors()
+	_settle_actors_cached()
 	step_jewels(delta)
 	if mode==MatchMode.JEWEL:check_end()
 
@@ -709,7 +747,8 @@ func advance_projectile_tick(delta: float) -> void:
 	KnightEffect.step_ions(self)
 	AdukaEffect.step_thor(self)
 	advance_battle_effects()
-	stamp_tilt()
+	if not _support_unchanged():
+		stamp_tilt()
 	flight_elapsed += delta
 	# Dual: OnStartInteracting of the second shot plays the shooting animation.
 	if not volleys.is_empty() and flight_elapsed + TIME_EPSILON >= float(volleys[0].time):
@@ -862,7 +901,7 @@ func advance_projectile_tick(delta: float) -> void:
 	LightningCombat.resolve(self)
 	# Resolve support after this tick's damage/craters, before the next flight
 	# tick tests contact. Prediction runs this same path on its own actors.
-	settle_actors()
+	_settle_actors_cached()
 	step_jewels(delta)
 	if mode==MatchMode.JEWEL and check_end():return
 	var pending_supermine := mines.any(func(mine):return bool(mine.get("raon_mine",false)) and bool(mine.get("crawl",false)) and int(mine.get("owner",-1)) == shot_actor)
@@ -1227,6 +1266,11 @@ func drift_fall(actor: Dictionary, drop: float) -> void:
 		speed += FALL_SPEED_STEP
 	actor.pos.x = x
 
+func _settle_actors_cached() -> void:
+	if _support_unchanged():
+		return
+	settle_actors()
+
 func settle_actors() -> void:
 	for index in range(actors.size()):
 		var actor: Dictionary = actors[index]
@@ -1242,6 +1286,7 @@ func settle_actors() -> void:
 		if terrain.is_void(floor_y) or float(actor.pos.y) > terrain.world_size().y:
 			kill_by_fall(index)
 	stamp_tilt()
+	_record_support_state()
 
 func choose_respawn(index: int, x: float) -> bool:
 	return MatchMode.choose_respawn(self,index,x)

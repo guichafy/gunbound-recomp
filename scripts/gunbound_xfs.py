@@ -9,8 +9,11 @@ blocks of at most 4096 decoded bytes, each [u32 compressed][u32 word checksum]
 large multi-frame .img sheets looked unsolvable. LZHUF is the public-domain
 Okumura/Yoshizaki algorithm (N=4096, F=60, THRESHOLD=2).
 """
+import os
 import struct
 from PIL import Image
+
+_TOC_CACHE = {}
 
 N, F, THRESHOLD = 4096, 60, 2
 N_CHAR = 256 - THRESHOLD + F
@@ -134,30 +137,83 @@ class LZHUF:
 
     def decode(self, size):
         out = bytearray()
-        text, r = self.text, self.r
+        append = out.append
+        text = self.text
+        r = self.r
+        data = self.data
+        data_len = len(data)
+        pos = self.pos
+        buf = self.buf
+        blen = self.blen
+        son = self.son
+        update = self._update
+        d_code = D_CODE
+        d_len = D_LEN
+        mask = N - 1
         while len(out) < size:
-            c = self.son[R]
+            c = son[R]
             while c < T:
-                c = self.son[c + self.bit()]
+                if blen < 9:
+                    c_in = data[pos] if pos < data_len else 0
+                    pos += 1
+                    buf |= c_in << (8 - blen)
+                    blen += 8
+                    if blen < 9:
+                        c_in = data[pos] if pos < data_len else 0
+                        pos += 1
+                        buf |= c_in << (8 - blen)
+                        blen += 8
+                b = (buf >> 15) & 1
+                buf = (buf << 1) & 0xFFFF
+                blen -= 1
+                c = son[c + b]
             c -= T
-            self._update(c)
+            update(c)
             if c < 256:
-                out.append(c)
+                append(c)
                 text[r] = c
-                r = (r + 1) & (N - 1)
+                r = (r + 1) & mask
             else:
-                i = self.byte()
-                pos = D_CODE[i] << 6
-                for _ in range(D_LEN[i] - 2):
-                    i = (i << 1) + self.bit()
-                i = (r - ((pos | (i & 0x3F))) - 1) & (N - 1)
+                if blen < 9:
+                    c_in = data[pos] if pos < data_len else 0
+                    pos += 1
+                    buf |= c_in << (8 - blen)
+                    blen += 8
+                    if blen < 9:
+                        c_in = data[pos] if pos < data_len else 0
+                        pos += 1
+                        buf |= c_in << (8 - blen)
+                        blen += 8
+                i = (buf >> 8) & 0xFF
+                buf = (buf << 8) & 0xFFFF
+                blen -= 8
+                p = d_code[i] << 6
+                for _ in range(d_len[i] - 2):
+                    if blen < 9:
+                        c_in = data[pos] if pos < data_len else 0
+                        pos += 1
+                        buf |= c_in << (8 - blen)
+                        blen += 8
+                        if blen < 9:
+                            c_in = data[pos] if pos < data_len else 0
+                            pos += 1
+                            buf |= c_in << (8 - blen)
+                            blen += 8
+                    b = (buf >> 15) & 1
+                    buf = (buf << 1) & 0xFFFF
+                    blen -= 1
+                    i = (i << 1) + b
+                i = (r - ((p | (i & 0x3F))) - 1) & mask
                 for k in range(c - 255 + THRESHOLD):
                     if len(out) >= size:
                         break
-                    v = text[(i + k) & (N - 1)]
-                    out.append(v)
+                    v = text[(i + k) & mask]
+                    append(v)
                     text[r] = v
-                    r = (r + 1) & (N - 1)
+                    r = (r + 1) & mask
+        self.pos = pos
+        self.buf = buf
+        self.blen = blen
         self.r = r
         return bytes(out)
 
@@ -167,6 +223,11 @@ def lzhuf(data, size):
 
 
 def read_toc(path):
+    st = os.stat(path)
+    key = (os.path.realpath(path), st.st_mtime_ns, st.st_size)
+    cached = _TOC_CACHE.get(key)
+    if cached is not None:
+        return [dict(entry) for entry in cached]
     with open(path, "rb") as f:
         f.seek(-4, 2)
         toc = struct.unpack("<I", f.read(4))[0]
@@ -184,6 +245,7 @@ def read_toc(path):
                 name = rec[:rec.index(b"\0")].decode("latin1")
                 mode, offset, dsize, csize = struct.unpack("<IIII", rec[0x70:0x80])
                 entries.append({"name": name, "mode": mode, "offset": offset, "size": dsize})
+        _TOC_CACHE[key] = tuple(dict(entry) for entry in entries)
         return entries
 
 

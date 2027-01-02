@@ -1,5 +1,42 @@
 # Registro de decisões
 
+## ADR-187 — CI rápido em Linux, paralelismo local e previsão sem cópia de terreno (01/01/2027)
+
+REQ-01/32/45/52 e REQ-ANDROID-V1. O usuário aprovou o pacote A + B após a
+análise dos tempos medidos nos PRs #110 e #111 (~36–40 min de parede, ~230 min
+de runner por PR). Detalhes, diagnóstico e critérios em
+[CI_SPEEDUP_AB.md](CI_SPEEDUP_AB.md).
+
+- **Camada A (sem perda de cobertura):** previsão de tiro reutiliza o terreno
+  privado do snapshot da CPU com undo-log de cratera (em vez de copiar ~4 MB
+  por célula da grade); `stamp_tilt`/`settle_actors` cacheiam por revisão e
+  posições; arena procedural e recorte visual são cacheados em `Terrain`;
+  `check.py` paraleliza suítes do grupo 0, faz parse em lote via
+  `parse_check.gd` e paraleliza testes Python de assets fora do `coverage`;
+  `gunbound_xfs.py` cacheia TOC e otimiza LZHUF; workflow usa `actions/cache`
+  em `.godot/imported`, `.tools/cache` (com verificação de SHA mantida) e
+  `actionlint`; Android separa build e roda API 36 e API 24 em paralelo.
+- **Camada B (estratégia de plataforma):** no PR, os cinco grupos completos
+  (incluindo as 103 partidas e auditoria de assets) rodam em `ubuntu-24.04` com
+  verificação de união em `verify-tests` exigida pelo check obrigatório
+  `Lint and automation tests`. `Test, build and smoke (macos)` e
+  `Test, build and smoke (windows)` rodam em paralelo com suítes sensíveis a
+  plataforma, build nativo e `smoke.gd` completo no pacote extraído. A bateria
+  completa em macOS e Windows passa para o workflow noturno
+  `desktop-nightly.yml`.
+
+**Substitui** a execução duplicada das cinco categorias desktop em macOS e
+Windows em todo PR da decisão "Testes desktop por categoria em paralelo".
+Preserva a promoção na `main`, os quatro checks de `main-protection.json` e
+`Build and smoke Android candidate` em `verify_merge.py`.
+
+**Trade-offs aceitos.** Uma divergência exclusiva de macOS ou Windows em uma
+das 103 partidas longas ou suítes puras seria percebida no nightly, não no PR
+(mitigado pela aritmética inteira 24.8, pelo `smoke.gd` nativo e pelas suítes
+de plataforma em ambos os sistemas). Evidências completas de OCR Android sobem
+somente em falha, e o artefato de candidato Android deixa de incluir
+`diagnostic.apk`.
+
 ## ADR-186 — Dano, escudo, vida e itens pelo cliente (01/01/2027)
 
 REQ-TURN-1 a 4. O usuário aprovou quatro mudanças, depois de ver as diferenças

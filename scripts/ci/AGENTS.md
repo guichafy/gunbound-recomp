@@ -6,20 +6,28 @@ completa e desempenho abaixo são para o GitHub Actions.
 
 - `check.py` compartilha descoberta, perfis temporários, limites de tempo e
   validação de logs com `scripts/check_local.py`. Use `MATCH_CASES` e
-  `match_jobs()` como fonte dos casos. Execute `test_performance` isolado.
+  `match_jobs()` como fonte dos casos. Em `group 0`, `parse_scripts()` usa
+  `tests/support/parse_check.gd` em lotes paralelos (com fallback individual),
+  suítes independentes rodam em paralelo respeitando `SERIALIZED_SUITE_GROUPS`,
+  suítes Python de assets rodam em paralelo fora do `coverage` e
+  `test_performance` roda isolado ao final. Use `--platform-suites` nos hosts
+  nativos macOS/Windows do PR (ADR-187).
 - O comando `python3 scripts/ci/check.py --workers 4` inclui importação,
   compilação, suítes, partidas e cobertura de automação Python.
   Confira `.tools/check-logs/report.json`, os casos e os logs individuais.
   A cobertura Python mede `scripts/ci`.
-- `match_groups.py` divide os testes do PR em `CATEGORIES`: o grupo 0 tem
-  parse, suítes, Python, cobertura e desempenho; os outros, uma família de
-  partidas cada. A união deve conter cada caso uma vez, com o mesmo SHA,
-  plataforma, execução e tentativa. Preserve os bloqueios para falhas e
-  relatórios ausentes. `balanced_plan` só serve ao simulador histórico
-  `compare_desktop.py`.
+- `match_groups.py` divide os testes do PR (`linux`) e do nightly
+  (`macos`/`windows`) em `CATEGORIES`: o grupo 0 tem parse, suítes, Python,
+  cobertura e desempenho; os outros, uma família de partidas cada. A união
+  deve conter cada caso uma vez, com o mesmo SHA, plataforma, execução e
+  tentativa (`--no-import` pula o import na etapa dedicada `verify-tests`).
+  Preserve os bloqueios para falhas e relatórios ausentes. `balanced_plan` só
+  serve ao simulador histórico `compare_desktop.py`.
 - Em `package.py` e `smoke.gd`, teste o pacote extraído fora do checkout
   com perfil temporário. Confira o fluxo de sala, loading e JEWEL e os
-  manifestos. Preserve a separação entre APK de teste e distribuição.
+  manifestos. Em `android_tools.py` (`--api`) e `android_package.py`
+  (`--finalize` + `--ui-report-api24`), preserve a separação entre APK de
+  teste e distribuição e o isolamento dos segredos em `android-build`.
 
 Execute `python3 -m unittest discover -s tests -p 'test_ci_*.py'` com
 as [dependências do CI](../../.github/requirements-ci.txt). Para mudanças no

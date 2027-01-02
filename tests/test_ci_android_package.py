@@ -42,6 +42,19 @@ class AndroidPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'main'):
             m.signing_config(dict(GITHUB_EVENT_NAME='pull_request',GITHUB_REF='refs/heads/main'), distribution=True)
 
+    def test_distribution_cert_verification_does_not_require_keystore(self):
+        m = self.module()
+        cert = 'a' * 64
+        self.assertIsNone(m.verify_distribution_cert({}, False))
+        self.assertEqual(
+            m.verify_distribution_cert(dict(GITHUB_EVENT_NAME='push', GITHUB_REF='refs/heads/main', ANDROID_CERT_SHA256=cert), True),
+            cert,
+        )
+        with self.assertRaisesRegex(ValueError, 'main'):
+            m.verify_distribution_cert(dict(GITHUB_EVENT_NAME='pull_request', GITHUB_REF='refs/heads/main', ANDROID_CERT_SHA256=cert), True)
+        with self.assertRaisesRegex(ValueError, 'certificate'):
+            m.verify_distribution_cert(dict(GITHUB_EVENT_NAME='push', GITHUB_REF='refs/heads/main', ANDROID_CERT_SHA256='bad'), True)
+
     def test_unsigned_export_clears_all_debug_credentials(self):
         m=self.module()
         env=m.unsigned_environment({'GODOT_ANDROID_KEYSTORE_DEBUG_PATH':'private','GODOT_ANDROID_KEYSTORE_DEBUG_USER':'alias','GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD':'secret','JAVA_HOME':'jdk'})
