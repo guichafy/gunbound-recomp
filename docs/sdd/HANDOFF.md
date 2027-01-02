@@ -35,6 +35,22 @@ run 53226360277. A execução ampla dos testes Python foi interrompida para
 limitar o uso local. Faltam automação completa, partidas, pacotes, APIs Android,
 aquecimento e medições reais no GitHub. Nenhum workflow disparado.
 
+## Gravação do perfil e endereço do Go To (02/01/2027)
+
+REQ-10. Com o disco cheio, `JsonStore.write_atomic` trocava o perfil bom por um
+arquivo cortado e informava sucesso. Agora ele relê o que gravou antes de trocar.
+Se estiver diferente, mantém o arquivo anterior e devolve falha. Vale também para
+opções, contas locais e preferências do login.
+
+REQ-LAN-2, extensão declarada. Go To abre com o último endereço que respondeu. O
+endereço fica nas opções da conta. Regras, mensagens e protocolo de rede iguais.
+
+Godot 4.7.2 no Linux, um processo por vez e perfil isolado. `test_avatar_profile`
+repete a gravação em um processo com limite de tamanho de arquivo (2 falhas antes,
+29 verificações sem falha agora; no Windows esse trecho não roda). `test_lan_scene`
+62 e outras oito suítes curtas passaram. Bateria completa, partidas e pacotes ficam
+para o CI.
+
 ## Troca de mobile na sala (01/01/2027)
 
 REQ-HD-BETA. Com “New Graphics (beta)” ligada, cada escolha na sala parava o jogo de

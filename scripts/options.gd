@@ -21,6 +21,8 @@ var new_graphics := false
 var hud_plus := true
 var screen_shake := true
 var fullscreen := true
+# Last address that answered Go To (REQ-LAN-2).
+var lan_address := ""
 # Last room choices (ADR-179); empty until the first room is left or started.
 var room: Dictionary = {}
 # PlayerInformation.SelectedItemTypeList: stable item ids, 6 slots at most.
@@ -29,6 +31,9 @@ var last_save_ok := true
 
 func _init(save_path: String = "user://profile-options.json") -> void:
 	path = save_path
+
+static func valid_address(value) -> bool:
+	return value is String and value.is_valid_ip_address() and value.count(".") == 3
 
 func drag_aiming() -> bool:
 	return aiming == 0
@@ -60,12 +65,13 @@ func load_options() -> void:
 		if data.get(key) is bool:
 			set(key, data[key])
 	room = data.room if data.get("room") is Dictionary else {}
+	lan_address = data.lan_address if valid_address(data.get("lan_address")) else ""
 	if data.get("items") is Array:
 		items = Items.sanitize(data.items)
 
 func save_options() -> bool:
 	last_save_ok = JsonStore.write_atomic(path, {"version": 1, "language": I18n.normalize(language), "sfx": sfx, "bgm": bgm, "scroll": scroll, "aiming": aiming, "background": background, "new_graphics": new_graphics,
-		"hud_plus": hud_plus, "screen_shake": screen_shake, "fullscreen": fullscreen, "room": room, "items": items})
+		"hud_plus": hud_plus, "screen_shake": screen_shake, "fullscreen": fullscreen, "lan_address": lan_address, "room": room, "items": items})
 	return last_save_ok
 
 ## Writes only one value, so an open settings window cannot leak its preview.

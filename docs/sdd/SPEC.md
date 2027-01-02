@@ -49,6 +49,9 @@ sem efeito de clique. Preservar as opções e o ciclo de mapas existentes.
 REQ-LAN-1 a REQ-LAN-6, [LAN_MULTIPLAYER.md](LAN_MULTIPLAYER.md). Sala e
 batalha de 1vs1 a 4vs4 na rede local estão implementadas para macOS e Windows.
 
+Go To abre com o último endereço que respondeu, guardado nas opções da conta
+(extensão declarada).
+
 ## Conforto e legibilidade no treino
 
 REQ-CONF-1 a REQ-CONF-9, [ADR-179](DECISIONS.md). Adaptações declaradas.

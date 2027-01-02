@@ -16,13 +16,18 @@ static func read_dict(path: String):
 	return parser.data
 
 ## Writes `data` next to `path` and renames it over the old file; false on failure.
+## Reading back is what reveals a full disk: a cut file never replaces a good one.
 static func write_atomic(path: String, data: Dictionary) -> bool:
 	var temporary := path + ".tmp"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(JSON.stringify(data, "\t"))
+	var text := JSON.stringify(data, "\t")
+	file.store_string(text)
 	file.close()
+	if FileAccess.get_file_as_bytes(temporary) != text.to_utf8_buffer():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary))
+		return false
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary), ProjectSettings.globalize_path(path)) == OK
 
 static func is_number(value) -> bool:

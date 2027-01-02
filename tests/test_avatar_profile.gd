@@ -1,5 +1,27 @@
 extends "res://tests/support/suite.gd"
+const Store = preload("res://scripts/json_store.gd")
+const CUT := "res://.tools/avatar-profile-cut.json"
+
+## Runs this suite again with a file size limit, which cuts a write as a full disk does.
+func check_cut_save() -> void:
+	if OS.get_name() == "Windows":
+		return
+	check(Store.write_atomic(CUT, {"xp": 600}), "Small save fits")
+	var output := []
+	# OS.execute goes through a shell when it captures: no $ or double quotes here.
+	OS.execute("sh", ["-c", "trap '' XFSZ; ulimit -f 1; exec '%s' --headless --path '%s' -s res://tests/test_avatar_profile.gd -- --cut-save" % [
+		OS.get_executable_path(), ProjectSettings.globalize_path("res://")]], output, true)
+	check("CUT SAVE: false" in "".join(output), "A cut write reports the failure")
+	check(Store.read_dict(CUT) == {"xp": 600.0}, "A cut write keeps the previous save")
+	check(not FileAccess.file_exists(CUT + ".tmp"), "A cut write leaves no partial file")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(CUT))
+
 func run() -> void:
+	if OS.get_cmdline_user_args().has("--cut-save"):
+		print("CUT SAVE: ", Store.write_atomic(CUT, {"owned": "x".repeat(8192)}))
+		quit()
+		return
+	check_cut_save()
 	var Profile = load("res://tests/legacy_profile.gd")
 	var path := "res://.tools/avatar-profile.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
