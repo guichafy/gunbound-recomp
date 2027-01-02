@@ -194,6 +194,16 @@ class WorkflowTests(unittest.TestCase):
                       [step.get('run') for step in jobs['verify-tests']['steps']])
         self.assertIn('verify-tests', jobs['lint']['needs'])
 
+    def test_import_cache_never_restores_other_assets(self):
+        """Godot keeps a restored texture even when its .import settings changed (ADR-188)."""
+        caches = [step['with'] for name in ('desktop.yml', 'desktop-nightly.yml')
+                  for job in yaml.safe_load((ROOT / '.github/workflows' / name).read_text())['jobs'].values()
+                  for step in job.get('steps', []) if '.godot/imported' in step.get('with', {}).get('path', '')]
+        self.assertEqual(len(caches), 5)
+        for cache in caches:
+            self.assertIn('${{ steps.assets.outputs.tree }}', cache['key'])
+            self.assertNotIn('restore-keys', cache)
+
     def test_nightly_workflow_runs_full_macos_and_windows_matrix(self):
         nightly = yaml.safe_load((ROOT / '.github/workflows/desktop-nightly.yml').read_text())
         triggers = nightly.get('on', nightly.get(True))

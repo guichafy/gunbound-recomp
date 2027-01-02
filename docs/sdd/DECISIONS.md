@@ -68,6 +68,9 @@ sem perdas e com mipmaps.
 - As faixas `Theme*` eram reserva da ADR-133 para uma música do cliente ausente ou
   inválida. As duas iam no mesmo PCK. **Substitui** essa reserva só no pacote, onde a
   batalha ficaria sem música nesse caso.
+- O cache de importação do CI só pode voltar para a mesma árvore de `assets`, como na
+  ADR-190. Sem o índice do editor, o Godot mantém a textura restaurada mesmo quando o
+  `.import` mudou. Com `restore-keys`, o pacote sairia sem a redução.
 
 Com “New Graphics (beta)” desligada, a arte é idêntica byte a byte à anterior.
 
