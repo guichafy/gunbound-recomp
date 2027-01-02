@@ -356,8 +356,8 @@ func _clear_native_cell(x: int, y: int) -> void:
 	for dy in SCALE:
 		var base := (y * SCALE + dy) * row_width + x * SCALE
 		for dx in SCALE:
-			var at := base + dx
-			var prev := native_cells[at]
+			var at: int = base + dx
+			var prev: int = native_cells[at]
 			if prev != 0:
 				if _record_undo:
 					_undo_native.append(at)
@@ -413,10 +413,10 @@ func carve_native(spans: Array[Vector3i]) -> int:
 			continue
 		var left := maxi(0,span.y)
 		var right := mini(width,span.z)
-		var row_offset := span.x * width
+		var row_offset: int = span.x * width
 		for x in range(left,right):
-			var at := row_offset + x
-			var prev := native_cells[at]
+			var at: int = row_offset + x
+			var prev: int = native_cells[at]
 			if prev != 0:
 				removed += prev
 				if _record_undo:
@@ -433,15 +433,16 @@ func carve_native(spans: Array[Vector3i]) -> int:
 			if x1>x0 and y1>y0:
 				visual.fill_rect(Rect2i(x0,y0,x1-x0,y1-y0),Color.TRANSPARENT)
 	for cell in changed:
-		var cell_at := cell.y * WIDTH + cell.x
-		var prev_cell := cells[cell_at]
-		var next_val := native_cells[(cell.y*SCALE+1)*width+cell.x*SCALE+1]
+		var cell_pos: Vector2i = cell
+		var cell_at: int = cell_pos.y * WIDTH + cell_pos.x
+		var prev_cell: int = cells[cell_at]
+		var next_val: int = native_cells[(cell_pos.y * SCALE + 1) * width + cell_pos.x * SCALE + 1]
 		if _record_undo and prev_cell != next_val:
 			_undo_cells.append(cell_at)
 			_undo_cells.append(prev_cell)
 		cells[cell_at] = next_val
 		if image!=null and not _record_undo and cells[cell_at]==0:
-			image.set_pixel(cell.x,cell.y,Color.TRANSPARENT)
+			image.set_pixel(cell_pos.x, cell_pos.y, Color.TRANSPARENT)
 	revision += 1
 	if not _record_undo:
 		if visual_texture!=null:
@@ -460,12 +461,12 @@ func carve(center: Vector2, radius: float) -> int:
 	var removed := 0
 	var radius_sq := radius * radius
 	for y in range(top, bottom + 1):
-		var row_offset := y * WIDTH
+		var row_offset: int = y * WIDTH
 		var wy := float(y * SCALE)
 		for x in range(left, right + 1):
 			if Vector2(x * SCALE, wy).distance_squared_to(center) <= radius_sq:
-				var at := row_offset + x
-				var prev := cells[at]
+				var at: int = row_offset + x
+				var prev: int = cells[at]
 				if prev != 0:
 					removed += prev
 					if _record_undo:
